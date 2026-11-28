@@ -40,6 +40,12 @@ class BackgroundProcess(Thread):
                 if Cotacao > 0 and not self.ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"]:
                     self.HMI.DBManager.UpdateCotacao(self.ativo, Cotacao, self.HMI.BolsaOuCripto)
                 if CotacaoDolar > 0: self.HMI.DBManager.UpdateCotacao("USD", CotacaoDolar, self.HMI.BolsaOuCripto)
+            elif self.ThreadName == 'Thread_GetCotacao_Loading':
+                Cotacao = float(self.HMI.YahooFinance.GetCotacao(self.ativo, self.currency))
+                self.HMI.DBManager.SetQuoteFromFetch(self.ativo, Cotacao)
+            elif self.ThreadName == 'Thread_GetCotacaoCripto_Loading':
+                Cotacao, _ = self.HMI.YahooFinance.GetCotacaoCripto(self.ativo, self.currency)
+                self.HMI.DBManager.SetQuoteFromFetch(self.ativo, Cotacao)
             elif self.ThreadName == 'Thread_GetCotacaoCripto_FromExcelImportation':
                 def AtivoExisteNaTabelaDeCotacoes(ativo):
                     Table, cursor = self.HMI.DBManager.GetDataDB("SELECT * FROM Cotações")

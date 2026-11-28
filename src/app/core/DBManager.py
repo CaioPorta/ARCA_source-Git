@@ -23,11 +23,13 @@ from ui.popup import LoadingWindow
 from PyQt5.QtGui import *
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
+from PyQt5.QtCore import QObject
 
 
 class DBManager:
-    def __init__(self, HMI, SetoresBasicos):
+    def __init__(self, HMI, SetoresBasicos, QuoteRequest:QObject | None):
         self.HMI = HMI
+        self.QuoteRequest = QuoteRequest
 
         # Create a ThreadLock to avoid multiple threads accessing DB at the same time, risking double writting or reading dynamic data. 
         self.ThreadLock = Lock()
@@ -370,7 +372,9 @@ class DBManager:
                 # Adicionar linha na Table Cotações: Se modo manual, add 0 à cotação
                 # Cotacao = 0.
                 # try:
-                #     if not ModoManualAtivo: Cotacao = self.HMI.YahooFinance.GetCotacao(ativo, self.GetUserCoinCurrency())
+                #     if not ModoManualAtivo:
+                #         self.AddRowInCurrentDB('Cotações', [('Modo',"Loading"),('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),('Ativo', ativo),('Cotação', 0.)])
+                #         if self.QuoteRequest is not None: self.QuoteRequest.stock_requested.emit(ativo, self.GetUserCoinCurrency())
                 # except Exception as e:
                     # logger.error(e, traceback.format_exception(None, e, e.__traceback__))
                 self.AddRowInCurrentDB('Cotações', [('Modo', "Manual" if ModoManualAtivo else "Auto"),
@@ -640,36 +644,23 @@ class DBManager:
                 not ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"] and
                 not AtivoExisteNaTabelaDeCotacoes(ativo)
                 ):
-                Cotacao = 0.
-                Modo = "Manual"
-                try:
-                    MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
-                    JaFezOPopUp = True
-                    Cotacao, _ = self.HMI.YahooFinance.GetCotacaoCripto(ativo, self.GetUserCoinCurrency())
-                    if Cotacao > 0: Modo = "Auto"
-                except Exception as e:
-                    logger.error(e, traceback.format_exception(None, e, e.__traceback__))
-                finally:
-                    self.AddRowInCurrentDB('Cotações', [('Modo', Modo),
-                                                        ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
-                                                        ('Ativo', ativo),
-                                                        ('Cotação', Cotacao)])
+                MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
+                JaFezOPopUp = True
+                self.AddRowInCurrentDB('Cotações', [('Modo', "Loading"),
+                                                    ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
+                                                    ('Ativo', ativo),
+                                                    ('Cotação', 0.)])
+                if self.QuoteRequest is not None:
+                    self.QuoteRequest.cripto_requested.emit(ativo, self.GetUserCoinCurrency())
             ativo = Par_Direita_text
             if ativo != self.GetUserCoinCurrency() and not ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"] and not AtivoExisteNaTabelaDeCotacoes(ativo) and not ativo == "":
-                Cotacao = 0.
-                Modo = "Manual"
-                try:
-                    if not JaFezOPopUp: MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
-                    Cotacao, _ = self.HMI.YahooFinance.GetCotacaoCripto(ativo, self.GetUserCoinCurrency())
-                    if Cotacao > 0:
-                        Modo = "Auto"
-                except Exception as e:
-                    logger.error(e, traceback.format_exception(None, e, e.__traceback__))
-                finally:
-                    self.AddRowInCurrentDB('Cotações', [('Modo', Modo),
-                                                        ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
-                                                        ('Ativo', ativo),
-                                                        ('Cotação', Cotacao)])
+                if not JaFezOPopUp: MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
+                self.AddRowInCurrentDB('Cotações', [('Modo', "Loading"),
+                                                    ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
+                                                    ('Ativo', ativo),
+                                                    ('Cotação', 0.)])
+                if self.QuoteRequest is not None:
+                    self.QuoteRequest.cripto_requested.emit(ativo, self.GetUserCoinCurrency())
         except Exception as e:
             logger.error(e, traceback.format_exception(None, e, e.__traceback__))
             return False, need_CalcularTributacao
@@ -774,6 +765,17 @@ class DBManager:
                                                     ('Ativo', ativo+"-USD"),
                                                     ('Cotação', Valor)])
 
+    def SetQuoteFromFetch(self, ativo, Cotacao):
+        # Called from a background thread by YahooFinance after a signal-triggered fetch.
+        # Only updates rows still marked 'Loading' so we never overwrite a manual/other value.
+        try:
+            if Cotacao > 0:
+                self.ModifyDB("UPDATE Cotações SET Cotação=(?), Modo='Auto', DataDeAtualização=(?) WHERE Ativo=(?) AND Modo='Loading'", [float(Cotacao), datetime.now(), ativo])
+            else:
+                self.ModifyDB("UPDATE Cotações SET Modo='Manual', Cotação=0 WHERE Ativo=(?) AND Modo='Loading'", [ativo])
+        except Exception as e:
+            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+
     def RemoveUnusedAtivosFromCotacoes(self):
         AtivosDaTabelaCotacoes = []
         AtivosSendoUtilizados = []
@@ -822,9 +824,9 @@ class DBManager:
             DataDeAtualizacao = datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")
             Cotacao = 0.
             if Modo == "Auto":
-                try: Cotacao = self.HMI.YahooFinance.GetCotacao(NomeNovo, self.GetUserCoinCurrency())
-                except Exception as e:
-                    logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+                Modo = "Loading"
+                if self.QuoteRequest is not None:
+                    self.QuoteRequest.stock_requested.emit(NomeNovo, self.GetUserCoinCurrency())
             self.ModifyDB("UPDATE Cotações SET Modo = (?) Where rowid = "+IDc, [(Modo)])
             self.ModifyDB("UPDATE Cotações SET DataDeAtualização = (?) Where rowid = "+IDc, [(DataDeAtualizacao)])
             if NomeAntigo != NomeNovo:
