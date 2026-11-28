@@ -73,9 +73,13 @@ Descrição:
 '''
 
 class YahooFinance(object):
-    def __init__(self, HMI):
+    def __init__(self, HMI, QuoteRequest=None):
         super().__init__()
         self.HMI = HMI
+        self.QuoteRequest = QuoteRequest
+        if self.QuoteRequest is not None:
+            self.QuoteRequest.stock_requested.connect(self.OnGetCotacao)
+            self.QuoteRequest.cripto_requested.connect(self.OnGetCotacaoCripto)
         self.SetoresOffline = ['Indefinido',
                                'Bens Indls / Máqs e Equips',
                                'Bens Indls / Mat Transporte',
@@ -313,6 +317,14 @@ class YahooFinance(object):
 
         # print('Cotacao '+coin+' em '+currency+': ', CotacaoCoinEmCurrency) # Debug
         return CotacaoCoinEmCurrency, CotacaoUSD
+
+    def OnGetCotacao(self, ativo, currency):
+        # Slot for QuoteRequest.stock_requested. Runs the fetch off the calling thread and commits via DBManager.SetQuoteFromFetch.
+        BP(ThreadName='Thread_GetCotacao_Loading', HMI=self.HMI, ativo=ativo, currency=currency).start()
+
+    def OnGetCotacaoCripto(self, ativo, currency):
+        # Slot for QuoteRequest.cripto_requested. Runs the fetch off the calling thread and commits via DBManager.SetQuoteFromFetch.
+        BP(ThreadName='Thread_GetCotacaoCripto_Loading', HMI=self.HMI, ativo=ativo, currency=currency).start()
 
 
     def isShare(self, ShareToBeChecked):

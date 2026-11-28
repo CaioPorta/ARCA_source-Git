@@ -27,6 +27,7 @@ from threading import Lock
 
 import core.DBManager as DBManager
 import core.YahooFinance as YahooFinance
+import core.QuoteRequests as QuoteRequests
 import core.Calcular as Calcular
 import core.VersionChecker as VersionChecker
 import ui.trades.HMI_Trades_page as HMI_Trades_page
@@ -139,9 +140,11 @@ class IHMmain(HMI_PageNavigation, HMI_Presentation, HMI_PageBuilders, HMI_Events
         self.filedialogIsOpen = False
         self.ParteImportacao = 1
 
-        self.YahooFinance = YahooFinance.YahooFinance(self)
+        self.QuoteRequest = QuoteRequests.QuoteRequestBus()
+        self.YahooFinance = YahooFinance.YahooFinance(self, self.QuoteRequest)
         self.DBManager = DBManager.DBManager(self, 
-                                             SetoresBasicos = self.YahooFinance.GetSetoresBasicos()
+                                             SetoresBasicos = self.YahooFinance.GetSetoresBasicos(),
+                                             QuoteRequest=self.QuoteRequest
                                              )
         self.Calcular = Calcular.Calcular(self)
 
