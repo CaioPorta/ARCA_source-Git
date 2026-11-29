@@ -117,7 +117,8 @@ class WorkerThread(QThread):
         if self.__id == 'Thread_CreateTable_11_2':
             self.Thread_CreateTable_11_2()
         elif self.__id == 'Thread_CalcularTributacao':
-            self.HMI.DBManager.LW.show()
+            if self.HMI.QuoteRequest is not None:
+                self.HMI.QuoteRequest.loading_show.emit()
             self.Thread_CalcularTributacao()
         elif self.__id == 'Thread_EsmaecerMsgSucesso':
             self.Thread_EsmaecerMsgSucesso()
@@ -147,10 +148,12 @@ class WorkerThread(QThread):
 
     def Thread_CalcularTributacao(self):
         try:
-            self.HMI.DBManager.LW.show()
+            if self.HMI.QuoteRequest is not None:
+                self.HMI.QuoteRequest.loading_show.emit()
             time.sleep(0.5)
             self.HMI.HMI_Tributacao.CalcularTributacao()
-            self.HMI.DBManager.LW.close()
+            if self.HMI.QuoteRequest is not None:
+                self.HMI.QuoteRequest.loading_close.emit()
             self.HMI.DBManager.CalcularTributacao_is_running = False
         except Exception as e:
             print(e, traceback.format_exception(None, e, e.__traceback__))

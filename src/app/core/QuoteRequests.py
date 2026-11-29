@@ -16,3 +16,11 @@ class QuoteRequestBus(QObject):
     stock_requested = pyqtSignal(str, str)
     # (ativo, currency) -> YahooFinance.GetCotacaoCripto (crypto)
     cripto_requested = pyqtSignal(str, str)
+    # (title, text) -> UI shows a modal warning/info dialog
+    message_requested = pyqtSignal(str, str)
+    # () -> UI shows the loading window while a heavy operation runs on a worker thread
+    loading_show = pyqtSignal()
+    # () -> UI closes the loading window once the heavy operation finished
+    loading_close = pyqtSignal()
+    # 
+    calcular_tributacao = pyqtSignal()
