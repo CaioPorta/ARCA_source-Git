@@ -21,7 +21,7 @@ defined in the mixins and inherited automatically.
 import ctypes
 import sys
 from PyQt5.QtGui import QFont, QCursor, QPixmap, QIcon, QColor
-from PyQt5.QtWidgets import QWidget, QToolTip, QApplication, QGridLayout
+from PyQt5.QtWidgets import QWidget, QToolTip, QApplication, QGridLayout, QMessageBox
 from PyQt5.QtCore import QSize, QCoreApplication
 from threading import Lock
 
@@ -36,6 +36,8 @@ import ui.arca.HMI_ARCA_page as HMI_ARCA_page
 import ui.desempenho.HMI_Desempenho_page as HMI_Desempenho_page
 import ui.mercado.HMI_Mercado_page as HMI_Mercado_page
 from ui.pages import PAGE_BY_NAME
+from ui.popup.LoadingWindow import LoadingWindow
+from core.BackgroundProcesses import WorkerThread
 
 from ui.home_and_parameters.HMI_PageNavigation import HMI_PageNavigation
 from ui.home_and_parameters.HMI_Presentation import HMI_Presentation
@@ -142,10 +144,13 @@ class IHMmain(HMI_PageNavigation, HMI_Presentation, HMI_PageBuilders, HMI_Events
 
         self.QuoteRequest = QuoteRequests.QuoteRequestBus()
         self.YahooFinance = YahooFinance.YahooFinance(self, self.QuoteRequest)
-        self.DBManager = DBManager.DBManager(self, 
-                                             SetoresBasicos = self.YahooFinance.GetSetoresBasicos(),
+        self.DBManager = DBManager.DBManager(SetoresBasicos = self.YahooFinance.GetSetoresBasicos(),
                                              QuoteRequest=self.QuoteRequest
                                              )
+        self.QuoteRequest.message_requested.connect(lambda title, text: QMessageBox.about(self, title, text))
+        self.QuoteRequest.loading_show.connect(self.ShowLoading)
+        self.QuoteRequest.loading_close.connect(self.CloseLoading)
+        self.QuoteRequest.calcular_tributacao.connect(self.CalcularTributacao)
         self.Calcular = Calcular.Calcular(self)
 
         self.DBManager.Disconnect()
@@ -155,3 +160,19 @@ class IHMmain(HMI_PageNavigation, HMI_Presentation, HMI_PageBuilders, HMI_Events
         self.HMI_ARCA = HMI_ARCA_page.HMI_ARCA(self)
         self.HMI_Desempenho = HMI_Desempenho_page.HMI_Desempenho(self)
         self.HMI_Mercado = HMI_Mercado_page.HMI_Mercado(self)
+
+    def ShowLoading(self):
+        if getattr(self, 'LW', None) is None:
+            self.LW = LoadingWindow.LoadingWindow(self)
+        self.LW.show()
+
+    def CloseLoading(self):
+        LW = getattr(self, 'LW', None)
+        if LW is not None:
+            LW.close()
+
+    def CalcularTributacao(self):
+        self.DBManager.CalcularTributacao_is_running = True
+        self.Thread_CalcularTributacao = WorkerThread('Thread_CalcularTributacao', self.HMI)
+        self.Thread_CalcularTributacao.start()
+        # self.Thread_CalcularTributacao.join()

@@ -16,19 +16,14 @@ import traceback
 
 from threading import Lock
 from core.BackgroundProcesses import BackgroundProcess as BP
-from core.BackgroundProcesses import WorkerThread
-
-from ui.popup import LoadingWindow
 
 from PyQt5.QtGui import *
-from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
 from PyQt5.QtCore import QObject
 
 
 class DBManager:
-    def __init__(self, HMI, SetoresBasicos, QuoteRequest:QObject | None):
-        self.HMI = HMI
+    def __init__(self, SetoresBasicos, QuoteRequest:QObject | None):
         self.QuoteRequest = QuoteRequest
 
         # Create a ThreadLock to avoid multiple threads accessing DB at the same time, risking double writting or reading dynamic data. 
@@ -644,7 +639,8 @@ class DBManager:
                 not ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"] and
                 not AtivoExisteNaTabelaDeCotacoes(ativo)
                 ):
-                MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
+                if self.QuoteRequest is not None:
+                    self.QuoteRequest.message_requested.emit('Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
                 JaFezOPopUp = True
                 self.AddRowInCurrentDB('Cotações', [('Modo', "Loading"),
                                                     ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
@@ -654,7 +650,8 @@ class DBManager:
                     self.QuoteRequest.cripto_requested.emit(ativo, self.GetUserCoinCurrency())
             ativo = Par_Direita_text
             if ativo != self.GetUserCoinCurrency() and not ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"] and not AtivoExisteNaTabelaDeCotacoes(ativo) and not ativo == "":
-                if not JaFezOPopUp: MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
+                if not JaFezOPopUp and self.QuoteRequest is not None:
+                    self.QuoteRequest.message_requested.emit('Aviso',"Identificamos uma nova moeda na base de dados("+ativo+").\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
                 self.AddRowInCurrentDB('Cotações', [('Modo', "Loading"),
                                                     ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
                                                     ('Ativo', ativo),
@@ -3999,16 +3996,14 @@ class DBManager:
             logger.debug(row) # Debug
 
     def CalcularTributacao(self):
-        self.CalcularTributacao_is_running = True
-        self.LW = LoadingWindow.LoadingWindow(self.HMI)
-        self.LW.show()
-        self.Thread_CalcularTributacao = WorkerThread('Thread_CalcularTributacao', self.HMI)
-        self.Thread_CalcularTributacao.start()
-        # self.Thread_CalcularTributacao.join()
+        if self.QuoteRequest is not None:
+            self.QuoteRequest.loading_show.emit()
+        if self.QuoteRequest is not None:
+            self.QuoteRequest.calcular_tributacao.emit()
 
     def UpdatePatrimonioRendimento(self):
         # call in HMI_Presentation
-        pass
+        logger.error("UpdatePatrimonioRendimento not implemented. To be removed? Because moved to HMI_Presentation")
 
     #%% Verificações de coerência
 
