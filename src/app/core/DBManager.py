@@ -4097,11 +4097,11 @@ class DBManager:
         try:
             self.ThreadLock.acquire()
             cursor = self.conn.cursor()
-            logger.debug(command, params)
+            logger.debug("%s %s", command, params)
             if params=='': cursor.execute(command)
             else: cursor.execute(command, params)
             self.conn.commit()
         except Exception as e:
-            logger.error("Erro ModifyDB: ",str(e),"\nO comando solicitado foi:\n", command,"\nparâmetros:",params)
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error("Erro ModifyDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", str(e), command, params)
+            logger.error("%s\n%s", e, traceback.format_exception(None, e, e.__traceback__))
         finally: self.ThreadLock.release()
