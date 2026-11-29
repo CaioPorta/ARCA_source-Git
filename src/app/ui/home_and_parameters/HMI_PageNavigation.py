@@ -217,7 +217,7 @@ class HMI_PageNavigation:
                             #         cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
                             #         conn.commit()
                             #         conn.close()
-                            #     self.DBManager.ThreadLock.acquire()
+                            #     self.DBManager.ThreadLock.acquire() # ThreadLock is now private, review this method
                             #     UpdateUserPath(self.User, self.TextBox_Path.text())
                             #     self.DBManager.ThreadLock.release()
                             self.ClearPage()

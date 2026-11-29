@@ -78,6 +78,12 @@ ARCA.py  ──▶  ui/graphical_thread.py    (entry point / main window)
   (SQLite access)     (market data API)       (financial math)      (Thread + QThread pool)
 ```
 
+### Core/UI decoupling via Qt signals
+
+`core/` modules must never import or instantiate GUI widgets (e.g. `LoadingWindow`). Cross-cutting UI concerns — showing a loading window, or surfacing a message box — are routed through the `QuoteRequestBus` in `src/app/core/QuoteRequests.py`, which exposes Qt signals (`message_requested`, `loading_show`, `loading_close`). The GUI (`HMI.py`) owns the widgets and connects to those signals; core classes only emit them. This keeps `core/` free of any PyQt5 import while still driving UI feedback from background work.
+
+For example, `DBManager.CalcularTributacao()` no longer creates a `LoadingWindow`; it emits `loading_show`, and `HMI.ShowLoading()` is responsible for creating/showing the window. The same bus already decouples `DBManager` from `YahooFinance` (see that file's docstring).
+
 ### IHMmain composition
 
 `IHMmain` is a single `QWidget` subclass whose behaviour is split across four mixin modules in `src/app/ui/home_and_parameters/`, re-composed in `HMI.py`. The public surface (`from ui.HMI import IHMmain`) is unchanged; only the file organization differs.
@@ -181,7 +187,8 @@ All modules below live in `src/app/core/` (backend) or `src/app/ui/` (frontend).
 | `DBManager.py` | Backend - SQLite data-access layer: profile/user management, schema creation, CRUD operations |
 | `YahooFinance.py` | Backend - Market-data fetching (yfinance, yahoo_fin, selenium+B3, Binance) |
 | `Calcular.py` | Backend - Financial math: portfolio value (`Patrimonio`) and yield (`Rendimento`) |
-| `BackgroundProcesses.py` | Backend - Threading helpers – `BackgroundProcess` (threading.Thread) and `WorkerThread` (QThread) |
+| `BackgroundProcesses.py` | Backend - Threading helpers – `BackgroundProcess` (threading.Thread) and `WorkerThread` (QThread). Emits `QuoteRequestBus` signals for UI feedback instead of touching GUI widgets directly |
+| `QuoteRequests.py` | Backend - `QuoteRequestBus`: Qt signals that decouple `core/` from the GUI (`message_requested`, `loading_show`, `loading_close`) |
 | `VersionChecker.py` | Backend - Online version check / update |
 
 ### Data model
@@ -214,10 +221,8 @@ E: ARCA
 F: Tributação
 
 ## TODOs
-01 - Make DBManager to be independent from HMI thread. DBManager shouldn't access HMI, it should only accept or refuse the request. If it needs info from HMI, we should know in advance and the HMI thread should forward the info by itself. The goal is that the tests can create a DBManager instance and ask for requests without creating an HMI instance mandatory. Also to be able to dev unit tests. Which lead us to topic 02.
-02 - Make DBManager.ThreadLock to be private only
-03 - Cybersecurity: search for DBManager weaknesses, even if the app will run offline.
-04 - Cybersecurity: Add the EnviarEmailDeConfirmacao email info in a toml, not public in git.
+01 - Cybersecurity: search for DBManager weaknesses, even if the app will run offline.
+02 - Cybersecurity: Add the EnviarEmailDeConfirmacao email info in a toml, not public in git.
 
 Crashes:
 DEFECT 2 - GetAllTickers 
