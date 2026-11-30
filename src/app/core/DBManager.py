@@ -65,7 +65,7 @@ class DBManager:
                conn.cursor()
                return True
             except Exception as e:
-               logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+               logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
                return False
 
         if chk_conn(self.conn): return "Conectado a base de dados: " + str(self.User) + ".db"
@@ -141,7 +141,7 @@ class DBManager:
 
             return True
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return e, traceback.format_exception(None, e, e.__traceback__)
 
     def CheckIfEmailExists(self, EmailToCheck):
@@ -160,7 +160,7 @@ class DBManager:
                 else:
                     Exists = "Arquivo não encontrado"
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:conn.close()
         return Exists
 
@@ -181,7 +181,7 @@ class DBManager:
                     # logger.debug("usuário ta na user.db mas nao tem o arquivo.db")
                     Exists = "Arquivo não encontrado"
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:conn.close()
         return Exists
 
@@ -218,7 +218,7 @@ class DBManager:
         os.remove(self.UserPath+"\\"+self.User+".db")
         currdir = os.getcwd()
         self.ConnectToDB(currdir+'\\Users.db')
-        self.ModifyDB("DELETE FROM Usuários WHERE Usuário = (?)",(self.User))
+        self.ModifyDB("DELETE FROM Usuários WHERE Usuário = (?)",[self.User])
         self.Disconnect()
         return False
 
@@ -246,7 +246,8 @@ class DBManager:
     def Disconnect(self): # Só será desconectada se a CalcularTributacao_is_running estiver em FALSE, condição imposta lá na thread principal
         # Close connection
         try:
-            self.conn.close()
+            if self.conn is not None:
+                self.conn.close()
 
             currdir = os.getcwd() # Bug Fix
             if self.UserPath is not None and self.User is not None and self.UserPath.replace("/","\\") != currdir and exists(currdir+"\\"+self.User+".db"):
@@ -254,7 +255,7 @@ class DBManager:
                 os.remove(currdir+"\\"+self.User+".db")
 
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: 
             return False  # Set self.LoggedIn as False
         
@@ -358,7 +359,7 @@ class DBManager:
             retorno, _ = self.GetDataDB("SELECT * FROM Bolsa")
             retorno = list(filter(lambda x: str(x[0]).find(ativo.replace(" ","_"))>-1, retorno))
             if len(retorno) == 0:
-                logger.info("add ativo: ",ativo)
+                logger.info(f"Add ativo: {ativo}")
                 self.AddRowInCurrentDB("Bolsa", [('Ativo', ativo.replace(" ","_")),
                                                  ('TipoDeAtivo', TipoDeAtivo),
                                                  ('SubtipoDeAtivo', SubtipoDeAtivo),
@@ -371,7 +372,7 @@ class DBManager:
                 #         self.AddRowInCurrentDB('Cotações', [('Modo',"Loading"),('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),('Ativo', ativo),('Cotação', 0.)])
                 #         if self.QuoteRequest is not None: self.QuoteRequest.stock_requested.emit(ativo, self.GetUserCoinCurrency())
                 # except Exception as e:
-                    # logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+                    # logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
                 self.AddRowInCurrentDB('Cotações', [('Modo', "Manual" if ModoManualAtivo else "Auto"),
                                                     ('DataDeAtualização', datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")),
                                                     ('Ativo', ativo),
@@ -423,7 +424,7 @@ class DBManager:
                                                         ('CustoMédio', 'REAL'),
                                                         ('Resultado', 'REAL')])
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
 
     def AddOperacao_Bolsa(self,
                     Corretora: str,
@@ -564,7 +565,7 @@ class DBManager:
                 self.CalcularCelsAutomatizadas(TableNameBruto)
                 self.CalcularCelsAutomatizadas(TableNameDT)
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return False, need_CalcularTributacao
 
         need_CalcularTributacao = True
@@ -659,7 +660,7 @@ class DBManager:
                 if self.QuoteRequest is not None:
                     self.QuoteRequest.cripto_requested.emit(ativo, self.GetUserCoinCurrency())
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return False, need_CalcularTributacao
 
         need_CalcularTributacao = True
@@ -771,7 +772,7 @@ class DBManager:
             else:
                 self.ModifyDB("UPDATE Cotações SET Modo='Manual', Cotação=0 WHERE Ativo=(?) AND Modo='Loading'", [ativo])
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
 
     def RemoveUnusedAtivosFromCotacoes(self):
         AtivosDaTabelaCotacoes = []
@@ -787,7 +788,7 @@ class DBManager:
                 if ativo not in AtivosSendoUtilizados and not ativo == "USD" and not ativo == self.GetUserCoinCurrency():
                     self.ModifyDB("DELETE FROM Cotações WHERE Ativo = (?)", [(ativo)])
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
             self.ModifyDB("VACUUM")
 
@@ -864,7 +865,7 @@ class DBManager:
 
             return True
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return False
 
     def RenameCorretora(self, BolsaOuCripto: str, NewCorretoraName: str, OldCorretoraName: str):
@@ -1011,8 +1012,8 @@ class DBManager:
             self.ModifyDB("DELETE FROM Bancos WHERE Banco = (?)",[("¨"+Banco+"¨")])
             self.ModifyDB("VACUUM")
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
-            logger.error('erro deletando banco')
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
+            logger.error('Erro deletando banco')
         return True
 
     def DeleteCorretora(self, BolsaOuCripto: str, corretora: str):
@@ -1051,7 +1052,7 @@ class DBManager:
                     self.ModifyDB("DELETE FROM Cotações WHERE Ativo = (?)",[(ativo)])
                     self.ModifyDB("VACUUM")
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         return True
 
     def DeleteOperacao(self, Items, table_data, Corretora: str, BolsaOuCripto: str, ativo: str | None):
@@ -1221,7 +1222,7 @@ class DBManager:
         for corretora in corretorasCripto:
             try: Ativos.extend(self.GetAtivos(corretora, "Cripto"))
             except Exception as e:
-                logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+                logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         Ativos = list(set(Ativos))
         return sorted(Ativos)
 
@@ -1247,7 +1248,7 @@ class DBManager:
         for corretora in corretorasBolsa:
             try: Ativos.extend(self.GetAtivos(corretora, "Bolsa"))
             except Exception as e:
-                logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+                logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         Ativos = list(set(Ativos))
         return Ativos
 
@@ -1405,7 +1406,7 @@ class DBManager:
                     if retorno[-1][8] != "NULL":
                         estoque += retorno[-1][8]
                 except Exception as e:
-                    logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+                    logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
 
         elif BolsaOuCripto == "Cripto":
             for corretoraCripto in corretorasCripto:
@@ -1422,7 +1423,7 @@ class DBManager:
                     if retorno[-1][column+2] != "NULL":
                         estoque += retorno[-1][column+2] # Stake
                 except Exception as e:
-                    logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+                    logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         return estoque
 
     def GetCusto(self, ativo: str, corretora: str, BolsaOuCripto: str):
@@ -1741,7 +1742,7 @@ class DBManager:
             retorno, _ = self.GetDataDB("SELECT Modo FROM Cotações WHERE Ativo = (?)",[(ativo)])
             Modo = retorno[0][0]
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: return Modo
 
     def GetUserCoinCurrency(self, LoggedIn: bool = True):
@@ -1962,7 +1963,7 @@ class DBManager:
             for row in retorno:
                 Email = row[1]
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
             conn.close()
             return Email
@@ -1976,7 +1977,7 @@ class DBManager:
             for row in retorno:
                 User = row[0]
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
             conn.close()
             return User
@@ -1989,7 +1990,7 @@ class DBManager:
             for row in retorno:
                 Passwd = row[1]
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
             conn.close()
             return Passwd
@@ -2008,17 +2009,17 @@ class DBManager:
             corretoras = self.GetCorretoras("Bolsa")
             for corretora in corretoras:
                 PatrimonioAux = self.GetPatrimonioTotalCorretora(corretora, "Bolsa")
-                logger.debug(corretora, PatrimonioAux)
+                logger.debug(f"corretora: {corretora}, PatrimonioAux:{PatrimonioAux}")
                 if PatrimonioAux == -1: return -2
                 Patrimonio += PatrimonioAux
             corretoras = self.GetCorretoras("Cripto")
             for corretora in corretoras:
                 PatrimonioAux = self.GetPatrimonioTotalCorretora(corretora, "Cripto")
-                logger.debug(corretora, PatrimonioAux)
+                logger.debug(f"corretora: {corretora}, PatrimonioAux:{PatrimonioAux}")
                 if PatrimonioAux == -1: return -2
                 Patrimonio += PatrimonioAux
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return -1
         return round(Patrimonio, 2)
 
@@ -3003,9 +3004,9 @@ class DBManager:
             cursor = self.conn.cursor()
             cursor.executemany('INSERT INTO Tickers VALUES(?);', ListOfTuples)
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: self.ThreadLock.release()
-        logger.debug(self.GetAllTickers()) # Debug
+        logger.debug(f"{self.GetAllTickers()}") # Debug
 
     #%% Funções auxiliares
 
@@ -3019,7 +3020,7 @@ class DBManager:
             else:
                 os.popen('attrib +h '+DB) # Torna o arquivo oculto na pasta do APP
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
 
     def CreateTableInCurrentDB(self, TableName, ContentType):
         Header = ''
@@ -3082,8 +3083,8 @@ class DBManager:
                 for item in oneRowTupleNotInShape: oneRowListOfTuples.append(('',item))
                 content.append(oneRowListOfTuples)
             for row in content: self.AddRowInCurrentDB(TableName, row)
-        except Exception as e: 
-            logger.error("erro: DBManager função SortByDate\n"+str(e))
+        except Exception as e:
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: 
             self.ModifyDB("DROP TABLE "+TableName+"¨NotSorted") # Deleta a tabela antiga
 
@@ -3098,7 +3099,7 @@ class DBManager:
                 NovaDT_Reposta = []
                 NovaST_Reposta = []
                 # Para cada data, começando da mais antiga pra mais recente, faça:
-                logger.debug(datas)
+                logger.debug(f"{datas}")
                 for Data in datas:
                     # Identificar DT
                     OPsNaData = []
@@ -3111,7 +3112,7 @@ class DBManager:
                         ListaDeIdxDeOPsDeVendaNaData_Variavel = copy.deepcopy(ListaDeIdxDeOPsDeVendaNaData)
                         for idx, aux in enumerate(ListaDeIdxDeOPsDeVendaNaData):
                             i, V = aux
-                            logger.debug(idx)
+                            logger.debug(f"{idx}")
                             ComprasDoDT = 0
                             VendasNoDT = V[2]
                             PassePraProximaOPDeVenda = False
@@ -3151,7 +3152,7 @@ class DBManager:
                                                 doing = False
                                                 PassePraProximaOPDeVenda = True
                                                 # Adiciona uma parte em DT e a outra em ST
-                                                logger.debug('Split')
+                                                logger.debug(f"{Split}")
                                                 logger.debug("ComprasDoDT > VendasNoDT, Add ao DT:\n", tuple(AoDT),"\ne:\n",V)
                                                 AoDT = tuple(AoDT)
                                                 NovaDT_Reposta.append([('Data', AoDT[0]),
@@ -3412,7 +3413,7 @@ class DBManager:
         # TableDTeST_sorted = sorted(TableBruto_Inicial, key=lambda sub: (datetime.strptime(sub[0],"%Y-%m-%d %H:%M:%S"), sub[1]))
         aux = [t[0][:-9] for t in TableBruto_Inicial]
         datas = list(dict.fromkeys(aux))
-        logger.debug('vetor datas:',datas)
+        logger.debug('vetor datas:%s', datas)
 
         if AcabouDeAdd:
             OPAdded = TableBruto_Inicial[-1]
@@ -3642,7 +3643,7 @@ class DBManager:
                 logger.debug(row) # Debug
                 self.AddRowInCurrentDB(TableName, row)
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
             self.ModifyDB("DROP TABLE "+TableName+"¨NA") # Deleta a tabela antiga
 
@@ -3714,7 +3715,7 @@ class DBManager:
         try:ListaDeMoedas.remove(None)
         except Exception as e:
             logger.error(e, traceback.format_exception(None, e, e.__traceback__))
-        logger.debug("Moedas encontradas: ", ListaDeMoedas) # Debug
+        logger.debug("Moedas encontradas: %s", ListaDeMoedas) # Debug
         # 3)
         for coin in ListaDeMoedas:
             Header.append(('EstoqueDe¨'+coin,'REAL'))
@@ -4025,7 +4026,7 @@ class DBManager:
                 retorno = retorno[0][2]
                 if not retorno in ["Depósito", "Drop"]: Status = True
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: return Status
 
     def VerificarSeTemEstoqueNegativo(self, BolsaOuCripto: str, corretora: str, ativo: str | None):
@@ -4049,7 +4050,7 @@ class DBManager:
                         retorno = list(filter(lambda x: x[idx+13]<0 or +x[idx+14]<0 or x[idx+15]<0, Tabela))
                         if len(retorno) > 0: Status = True
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: return Status
 
     def VerificarSeTemCustoNegativo(self, BolsaOuCripto: str, corretora: str, ativo: str | None):
@@ -4073,7 +4074,7 @@ class DBManager:
                         retorno = list(filter(lambda x: x[idx+16]<0, Tabela))
                         if len(retorno) > 0: Status = True
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: return Status
 
     #%% Interface DB
@@ -4089,7 +4090,7 @@ class DBManager:
             pass
             # if not "no such column: EstoqueDe" in str(e): # Awaited error, uncomment only for specific debug, otherwise trades_bolsa may crash
             #     logger.error("Erro GetDataDB: ",str(e),"\nO comando solicitado foi:\n", command,"\nparâmetros:",params)
-            #     logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            #     logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: self.ThreadLock.release()
         return data, cursor.description
 
