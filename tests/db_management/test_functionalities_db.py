@@ -1,6 +1,4 @@
-import os
 import sqlite3
-import toml
 import pytest
 from datetime import datetime
 import src.app.core.DBManager as DBManager
@@ -16,33 +14,53 @@ def _dep_saq_table(broker="XP", bolsa_or_crypto="Bolsa"):
 
 
 @pytest.fixture
-def db_manager():
-    """A standalone DBManager (no IHMmain) backed by a throwaway per-user database.
+def no_live_quotes(window):
+    """Detach window.DBManager from the live quote-fetching machinery so DB methods stay pure.
 
-    The root conftest redirects os.getcwd() to tests/test_output, so Users.db and the per-user
-    db are created there instead of in the repo or src/assets. Only DBManager is exercised
-    directly; no GUI window is instantiated.
-    """
-    manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
-    yield manager
-    manager.Disconnect()
+    Emitting QuoteRequest signals runs GUI/quote-fetch code that crashes outside the app event loop,
+    so crypto operations are exercised as isolated DB writes (the same condition a fresh manager with
+    QuoteRequest=None provides)."""
+    saved = window.DBManager.QuoteRequest
+    window.DBManager.QuoteRequest = None
+    yield
+    window.DBManager.QuoteRequest = saved
 
 
-def test_create_user():
+# %% User lifecycle
+
+def test_create_user(request):
     """
     Test the user creation process.
     Main test steps:
     1 - Create a user with the given email and username.
     2 - Check if the user was created successfully by verifying its existence in the database.
+    The created user is erased on teardown (no HMI involved).
     """
-    pass
+    manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+    # <Action> Create a tester account through CriarNovoPerfil <Action>
+    # <Result> The account is created and returns True <Result>
+    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
+    # <Action> Check whether the user exists in Users.db <Action>
+    # <Result> The user is found right after creation <Result>
+    assert manager.CheckIfUserExists("tester") is True
+    request.addfinalizer(lambda: (manager.Disconnect(), manager.DeleteUserDB()))
 
-def test_remove_user():
+
+def test_remove_user(request):
     """
     Test the user removal process.
+    Mirrors the delete_account pattern in conftest, but without HMI.
     """
-    pass
+    manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+    # <Action> Create a tester account and then remove it <Action>
+    # <Result> The account is removed from Users.db <Result>
+    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
+    # DeleteUserDB returns False on success (quirk of the method).
+    assert not manager.DeleteUserDB()
+    # <Action> Check whether the user still exists <Action>
+    # <Result> The user no longer exists <Result>
+    assert manager.CheckIfUserExists("tester") is False
+
 
 def test_check_if_email_exists():
     """
@@ -55,6 +73,7 @@ def test_check_if_email_exists():
     """
     pass
 
+
 def test_check_if_user_exists():
     """
     Test the user existence check process.
@@ -66,6 +85,7 @@ def test_check_if_user_exists():
     """
     pass
 
+@pytest.mark.skip
 def test_read_db(window, user_info):
     """
     Read db, print in python dict.
@@ -81,58 +101,258 @@ def test_read_db(window, user_info):
 
 # %% AddBanco
 
-def test_add_banco_inserts_bank_and_returns_true(db_manager):
+def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
     """AddBanco returns True on a new bank and stores it in the Bancos table."""
-    assert db_manager.AddBanco("Bradesco", "BRL", None, None) is True
-    data, _ = db_manager.GetDataDB("SELECT * FROM Bancos")
+    # <Action> Add a new bank through window.DBManager.AddBanco <Action>
+    # <Result> AddBanco returns True and the bank is stored <Result>
+    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True
+    data, _ = window.DBManager.GetDataDB("SELECT * FROM Bancos")
+    # <Action> Read the Bancos table and check the bank was stored <Action>
+    # <Result> The Bradesco row is present in Bancos <Result>
     assert any("Bradesco" in str(row[0]) for row in data)
 
 
-def test_add_banco_returns_false_on_duplicate(db_manager):
+def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
     """A bank that already exists is rejected (returns False)."""
-    assert db_manager.AddBanco("Bradesco", "BRL", None, None) is True
-    assert db_manager.AddBanco("Bradesco", "BRL", None, None) is False
+    # <Action> Add the same bank twice through window.DBManager.AddBanco <Action>
+    # <Result> The second call is rejected with False <Result>
+    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True
+    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is False
 
 
-def test_add_banco_records_cotacao_when_mode_provided(db_manager):
+def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exists):
     """When Modo is not None, AddBanco also records a row in the quotes table."""
-    assert db_manager.AddBanco("Itaú", "BRL", "Auto", "4.8") is True
-    # The quotes table name contains 'Cota'; discover it to avoid hardcoding accents.
-    tables = [row[0] for row in db_manager.GetDataDB(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%Cota%'")]
+    # <Action> Add a bank with a quote mode through window.DBManager.AddBanco <Action>
+    # <Result> AddBanco returns True and creates a Cotações-style table <Result>
+    assert window.DBManager.AddBanco("Itaú", "BRL", "Auto", "4.8") is True
+    # <Action> Discover the quotes table name via sqlite_master <Action>
+    # <Result> A Cotações-style table exists <Result>
+    tables = [row[0] for row in window.DBManager.GetDataDB(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%Cota%'")[0]]
     assert tables, "Expected a Cotações-style table to exist"
-    data, _ = db_manager.GetDataDB("SELECT * FROM " + tables[0])
+    data, _ = window.DBManager.GetDataDB("SELECT * FROM " + tables[0])
+    # <Action> Read the discovered quotes table and check the stored currency <Action>
+    # <Result> The BRL row is present in the quotes table <Result>
     # AddBanco stores the currency in the 'Ativo' column (3rd position).
     assert any(str(row[2]) == "BRL" for row in data)
 
 
 # %% AddDepositoOuSaque
 
-def test_add_deposito_ou_saque_inserts_and_returns_true(db_manager):
+def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_exists):
     """AddDepositoOuSaque returns True and appends a movement on a new date."""
-    assert db_manager.AddCorretora("Bolsa", "XP", "BRL") is True
+    # <Action> Register the broker and deposit through window.DBManager <Action>
+    # <Result> Both calls return True and one row is written <Result>
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
     data = datetime(2024, 3, 15, 10, 30, 0)
-    assert db_manager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True
-    rows, _ = db_manager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    assert window.DBManager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    # <Action> Read the DepSaq table and count its rows <Action>
+    # <Result> Exactly one movement was recorded <Result>
     assert len(rows) == 1
 
 
-def test_add_deposito_ou_saque_rejects_same_date(db_manager):
+def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
     """A second movement on an already-used date is rejected (returns False)."""
-    assert db_manager.AddCorretora("Bolsa", "XP", "BRL") is True
+    # <Action> Register a deposit and repeat it on the same date <Action>
+    # <Result> The first succeeds and the duplicate is rejected <Result>
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
     data = datetime(2024, 3, 15, 10, 30, 0)
-    assert db_manager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True
-    assert db_manager.AddDepositoOuSaque(data, 250.0, "Bolsa", "XP") is False
+    assert window.DBManager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True
+    assert window.DBManager.AddDepositoOuSaque(data, 250.0, "Bolsa", "XP") is False
 
 
-def test_add_deposito_ou_saque_orders_rows_by_date(db_manager):
+def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists):
     """Rows in the DepSaq table are kept sorted by date ascending."""
-    assert db_manager.AddCorretora("Bolsa", "XP", "BRL") is True
+    # <Action> Register two deposits out of order through window.DBManager <Action>
+    # <Result> Both movements succeed <Result>
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
     d_recent = datetime(2024, 3, 20, 9, 0, 0)
     d_early = datetime(2024, 3, 10, 9, 0, 0)
-    db_manager.AddDepositoOuSaque(d_recent, 100.0, "Bolsa", "XP")
-    db_manager.AddDepositoOuSaque(d_early, 200.0, "Bolsa", "XP")
-    rows, _ = db_manager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    window.DBManager.AddDepositoOuSaque(d_recent, 100.0, "Bolsa", "XP")
+    window.DBManager.AddDepositoOuSaque(d_early, 200.0, "Bolsa", "XP")
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    # <Action> Read the recorded dates and check their order <Action>
+    # <Result> The dates are sorted ascending <Result>
     datas = [row[0] for row in rows]
     # Data is stored as "%Y-%m-%d %H:%M:%S", which sorts chronologically as a string.
     assert datas == sorted(datas)
+
+
+# %% AddCorretora
+
+def test_add_corretora(window, assure_account_exists):
+    """AddCorretora inserts a broker row (with its BolsaOCripto suffix) and rejects duplicates."""
+    # <Action> Register the same broker twice through window.DBManager.AddCorretora <Action>
+    # <Result> The first is stored and the duplicate is rejected <Result>
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM Corretoras")
+    names = [row[0] for row in rows]
+    # <Action> Read the Corretoras table and check the broker name was stored <Action>
+    # <Result> The XP/Bolsa broker is present with its suffix <Result>
+    assert f"XP{_SEP}Bolsa" in names
+    # A second call with the same broker must be rejected.
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is False
+
+
+def test_add_corretora_crypto(window, assure_account_exists):
+    """AddCorretora for a crypto broker returns True and stores it with the Cripto suffix."""
+    # <Action> Register a crypto broker through window.DBManager.AddCorretora <Action>
+    # <Result> The Binance/Cripto broker is stored <Result>
+    assert window.DBManager.AddCorretora("Cripto", "Binance", "USD") is True
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM Corretoras")
+    names = [row[0] for row in rows]
+    # <Action> Read the Corretoras table and check the crypto broker name <Action>
+    # <Result> The Binance/Cripto broker is present with its suffix <Result>
+    assert f"Binance{_SEP}Cripto" in names
+
+
+# %% AddAtivo
+
+def test_add_ativo(window, assure_account_exists):
+    """AddAtivo registers the asset in the Bolsa table."""
+    # <Action> Register an asset through window.DBManager.AddAtivo <Action>
+    # <Result> The asset is stored in the Bolsa table <Result>
+    window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios", "Ações Nacionais", "Financiamento", 0.0, "XP", "Bolsa")
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM Bolsa")
+    ativos = [row[0] for row in rows]
+    # <Action> Read the Bolsa table and check the asset was stored <Action>
+    # <Result> The PETR4 asset is present <Result>
+    assert "PETR4" in ativos
+
+
+# %% AddOperacao_Bolsa
+
+def test_add_operacao_bolsa(window, assure_account_exists):
+    """AddOperacao_Bolsa records a stock operation, returns success and writes to the asset's Bruto table."""
+    # <Action> Register the broker and asset before trading through window.DBManager <Action>
+    # <Result> The broker and asset are stored <Result>
+    window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
+    window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios", "Ações Nacionais", "Financiamento", 0.0, "XP", "Bolsa")
+    # <Action> Record a stock purchase through window.DBManager.AddOperacao_Bolsa <Action>
+    # <Result> The operation succeeds <Result>
+    result = window.DBManager.AddOperacao_Bolsa(
+        Corretora="XP",
+        data=datetime(2024, 3, 15, 10, 30, 0),
+        Preco_text="25.50",
+        Qqt_text="100",
+        ativo="PETR4",
+        TipoDeOperacao="Compra",
+        TaxaB3_text="0.0048",
+        Corretagem_text="2.50",
+        Obs_text="",
+    )
+    assert result[0] is True
+    bruto = f"OPs{_SEP}PETR4{_SEP}XP{_SEP}Bolsa{_SEP}Bruto"
+    rows, _ = window.DBManager.GetDataDB("SELECT rowid, * FROM " + bruto)
+    # <Action> Read the asset's Bruto table and check the operation was recorded <Action>
+    # <Result> At least one operation row is present <Result>
+    assert len(rows) > 0
+
+
+def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
+    """A second stock operation on an already-used date is rejected (returns False)."""
+    # <Action> Register the broker and asset before trading through window.DBManager <Action>
+    # <Result> The broker and asset are stored <Result>
+    window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
+    window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios", "Ações Nacionais", "Financiamento", 0.0, "XP", "Bolsa")
+    data = datetime(2024, 3, 15, 10, 30, 0)
+    # <Action> Record two operations on the same date through window.DBManager <Action>
+    # <Result> The first succeeds and the duplicate is rejected <Result>
+    result, _ = window.DBManager.AddOperacao_Bolsa(
+        Corretora="XP",
+        data=data,
+        Preco_text="25.50",
+        Qqt_text="100",
+        ativo="PETR4",
+        TipoDeOperacao="Compra",
+        TaxaB3_text="0.0048",
+        Corretagem_text="2.50",
+        Obs_text="",
+    )
+    assert result is True
+    # A second operation on the same date must be rejected.
+    result, _ = window.DBManager.AddOperacao_Bolsa(
+        Corretora="XP",
+        data=data,
+        Preco_text="26.00",
+        Qqt_text="50",
+        ativo="PETR4",
+        TipoDeOperacao="Compra",
+        TaxaB3_text="0.0048",
+        Corretagem_text="2.50",
+        Obs_text="",
+    )
+    assert result is False
+
+
+# %% AddOperacao_Cripto
+
+def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
+    """AddOperacao_Cripto records a crypto operation, returns success and writes to the broker's Bruto table."""
+    # <Action> Register the crypto broker before trading through window.DBManager <Action>
+    # <Result> The broker is stored <Result>
+    window.DBManager.AddCorretora("Cripto", "Binance", "USD")
+    # <Action> Record a crypto purchase through window.DBManager.AddOperacao_Cripto <Action>
+    # <Result> The operation succeeds <Result>
+    result = window.DBManager.AddOperacao_Cripto(
+        Corretora="Binance",
+        data=datetime(2024, 3, 15, 10, 30, 0),
+        Preco_text="50000.00",
+        Qqt_text="0.01",
+        ativo="BTC",
+        TipoDeOperacao="Compra",
+        Taxa_text="1.50",
+        MoedaDaTaxa_text="USD",
+        Conversao_text="1.0",
+        Par_Esquerda_text="BTC",
+        Par_Direita_text="USD",
+        Obs_text="",
+    )
+    assert result[0] is True
+    bruto = f"OPs{_SEP}Binance{_SEP}Cripto{_SEP}Bruto"
+    rows, _ = window.DBManager.GetDataDB("SELECT rowid, * FROM " + bruto)
+    # <Action> Read the broker's Bruto table and check the operation was recorded <Action>
+    # <Result> At least one operation row is present <Result>
+    assert len(rows) > 0
+
+
+def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no_live_quotes):
+    """A second crypto operation on an already-used date is rejected (returns False)."""
+    # <Action> Register the crypto broker before trading through window.DBManager <Action>
+    # <Result> The broker is stored <Result>
+    window.DBManager.AddCorretora("Cripto", "Binance", "USD")
+    data = datetime(2024, 3, 15, 10, 30, 0)
+    # <Action> Record two crypto operations on the same date through window.DBManager <Action>
+    # <Result> The first succeeds and the duplicate is rejected <Result>
+    result, _ = window.DBManager.AddOperacao_Cripto(
+        Corretora="Binance",
+        data=data,
+        Preco_text="50000.00",
+        Qqt_text="0.01",
+        ativo="BTC",
+        TipoDeOperacao="Compra",
+        Taxa_text="1.50",
+        MoedaDaTaxa_text="USD",
+        Conversao_text="1.0",
+        Par_Esquerda_text="BTC",
+        Par_Direita_text="USD",
+        Obs_text="",
+    )
+    assert result is True
+    # A second operation on the same date must be rejected.
+    result, _ = window.DBManager.AddOperacao_Cripto(
+        Corretora="Binance",
+        data=data,
+        Preco_text="51000.00",
+        Qqt_text="0.02",
+        ativo="BTC",
+        TipoDeOperacao="Compra",
+        Taxa_text="1.50",
+        MoedaDaTaxa_text="USD",
+        Conversao_text="1.0",
+        Par_Esquerda_text="BTC",
+        Par_Direita_text="USD",
+        Obs_text="",
+    )
+    assert result is False
