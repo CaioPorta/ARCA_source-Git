@@ -14,7 +14,7 @@ import pandas as pd
 import sqlite3
 import traceback
 
-from threading import Lock
+from threading import Lock, Thread
 from core.BackgroundProcesses import BackgroundProcess as BP
 
 from PyQt5.QtGui import *
@@ -4005,6 +4005,40 @@ class DBManager:
     def UpdatePatrimonioRendimento(self):
         # call in HMI_Presentation
         logger.error("UpdatePatrimonioRendimento not implemented. To be removed? Because moved to HMI_Presentation")
+
+    def AtualizarCotacoes_run(self, currency, yahoo_finance, BolsaOuCripto):
+        # Quote-fetch orchestration moved out of HMI_Presentation: no self.HMI dependency (yahoo_finance is injected).
+        corretoras = self.GetCorretoras("Bolsa")
+        ativos_bolsa = list(dict.fromkeys([ativo for corretora in corretoras for ativo in self.GetAtivos(corretora, "Bolsa")]))
+        thread_list = []
+        for ativo in ativos_bolsa:
+            if self.GetModoCotacao(ativo) == "Auto":
+                thread_list.append(Thread(target=self._FetchQuote_Bolsa, args=(yahoo_finance, ativo, currency, BolsaOuCripto)))
+
+        corretoras = self.GetCorretoras("Cripto")
+        ativos_cripto = list(dict.fromkeys([ativo for corretora in corretoras for ativo in self.GetAtivos(corretora, "Cripto")]))
+        for ativo in ativos_cripto:
+            if self.GetModoCotacao(ativo) == "Auto":
+                thread_list.append(Thread(target=self._FetchQuote_Cripto, args=(yahoo_finance, ativo, currency, BolsaOuCripto)))
+
+        for thread in thread_list: thread.start()
+        for thread in thread_list: thread.join()
+
+    def _FetchQuote_Bolsa(self, yahoo_finance, ativo, currency, BolsaOCripto):
+        try:
+            Cotacao = float(yahoo_finance.GetCotacao(ativo, currency))
+            if Cotacao > 0: self.UpdateCotacao(ativo, Cotacao, BolsaOCripto)
+        except Exception as e:
+            logger.error("Error in Thread_GetCotacao\n", traceback.format_exception(None, e, e.__traceback__))
+
+    def _FetchQuote_Cripto(self, yahoo_finance, ativo, currency, BolsaOCripto):
+        try:
+            Cotacao, CotacaoDolar = yahoo_finance.GetCotacaoCripto(ativo, currency)
+            if Cotacao > 0 and not ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"]:
+                self.UpdateCotacao(ativo, Cotacao, BolsaOCripto)
+            if CotacaoDolar > 0: self.UpdateCotacao("USD", CotacaoDolar, BolsaOCripto)
+        except Exception as e:
+            logger.error("Error in Thread_GetCotacaoCripto\n", traceback.format_exception(None, e, e.__traceback__))
 
     #%% Verificações de coerência
 
