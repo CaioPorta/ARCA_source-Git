@@ -6,6 +6,23 @@ import re
 import sys
 from datetime import datetime
 
+
+class _RobustLogRecord(logging.LogRecord):
+    """LogRecord subclass whose getMessage() tolerates malformed logging calls such as
+    ``logger.info("literal without placeholder", arg)`` instead of raising TypeError."""
+
+    def getMessage(self):
+        msg = str(self.msg)
+        if self.args:
+            try:
+                msg = msg % self.args
+            except (TypeError, ValueError):
+                msg = f"{msg} {self.args!r}"
+        return msg
+
+
+logging.setLogRecordFactory(_RobustLogRecord)
+
 # Single shared logger instance for every test folder. Import it from any test:
 #     from src.app.core.logger_setup import logger
 

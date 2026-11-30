@@ -370,7 +370,7 @@ class HMI_Presentation:
                 self.TextBox_Rendimento.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: orange; border: 1px solid '+Background_Header+'}')
             return True
         except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return False
     
     def EnableAllButtons(self, condition = True):
