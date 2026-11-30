@@ -1383,12 +1383,13 @@ class DBManager:
             try:
                 retorno, description = self.GetDataDB("SELECT * FROM OPs¨"+corretora+"¨Cripto¨Refinado")
                 headers = list(map(lambda x: x[0], description))
-                column = headers.index("EstoqueDe¨"+ativo)
-                estoque = retorno[-1][column]
-                column = headers.index("HoldDe¨"+ativo)
-                estoque += retorno[-1][column]
-                column = headers.index("StakeDe¨"+ativo)
-                estoque += retorno[-1][column]
+                for col in ("EstoqueDe¨"+ativo, "HoldDe¨"+ativo, "StakeDe¨"+ativo):
+                    if col not in headers:
+                        return 0.
+                estoque = 0.
+                estoque += retorno[-1][headers.index("EstoqueDe¨"+ativo)]
+                estoque += retorno[-1][headers.index("HoldDe¨"+ativo)]
+                estoque += retorno[-1][headers.index("StakeDe¨"+ativo)]
             except Exception as e:
                 logger.error(e, traceback.format_exception(None, e, e.__traceback__))
         return estoque
@@ -3709,12 +3710,10 @@ class DBManager:
         ListaDeMoedas = ListaComParesDaEsquerda
         ListaDeMoedas.extend(ListaComParesDaDireita)
         ListaDeMoedas = list(dict.fromkeys(ListaDeMoedas))
-        try:ListaDeMoedas.remove('')
-        except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
-        try:ListaDeMoedas.remove(None)
-        except Exception as e:
-            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
+        if '' in ListaDeMoedas:
+            ListaDeMoedas.remove('')
+        if None in ListaDeMoedas:
+            ListaDeMoedas.remove(None)
         logger.debug("Moedas encontradas: %s", ListaDeMoedas) # Debug
         # 3)
         for coin in ListaDeMoedas:
