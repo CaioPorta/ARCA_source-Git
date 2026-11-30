@@ -894,7 +894,6 @@ class HMI_Presentation:
         # Atualizar tabela de cotações, depois atualizar os valores no HMI
         self.UpdatePatrimonioRendimento()
         currency = self.DBManager.GetUserCoinCurrency()
-
         self.DBManager.AtualizarCotacoes_run(currency, self.YahooFinance, self.BolsaOuCripto)
         self.UpdatePatrimonioRendimento()
         if self.PageID in ["18", "19"]: self.UpdatePage()
