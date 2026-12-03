@@ -11,10 +11,13 @@ from yahoo_fin.stock_info import * # Dar preferencia pra usar essa. Da menos BUG
 
 import pandas as pd
 import pandas_datareader.data as web
+import traceback
 
 from binance.client import Client
-try: client = Client("", "")
-except: pass
+try: 
+    client = Client("", "")
+except Exception as e:
+    print(e, traceback.format_exception(None, e, e.__traceback__))
 
 from datetime import datetime
 from datetime import timedelta
@@ -70,9 +73,13 @@ Descrição:
 '''
 
 class YahooFinance(object):
-    def __init__(self, HMI):
+    def __init__(self, HMI, QuoteRequest=None):
         super().__init__()
         self.HMI = HMI
+        self.QuoteRequest = QuoteRequest
+        if self.QuoteRequest is not None:
+            self.QuoteRequest.stock_requested.connect(self.OnGetCotacao)
+            self.QuoteRequest.cripto_requested.connect(self.OnGetCotacaoCripto)
         self.SetoresOffline = ['Indefinido',
                                'Bens Indls / Máqs e Equips',
                                'Bens Indls / Mat Transporte',
@@ -199,7 +206,7 @@ class YahooFinance(object):
         finally:
             # print('UltimaCotacao '+ativo+': ', UltimaCotacao) # Debug
             # if UltimaCotacao > 0:
-            #     self.HMI.DBManager.UpdateCotacao(ativo, UltimaCotacao)
+            #     self.HMI.DBManager.UpdateCotacao(ativo, UltimaCotacao, self.HMI.BolsaOuCripto)
             return UltimaCotacao
 
     def GetCotacaoCripto(self, coin, currency, date=''):
@@ -311,6 +318,14 @@ class YahooFinance(object):
         # print('Cotacao '+coin+' em '+currency+': ', CotacaoCoinEmCurrency) # Debug
         return CotacaoCoinEmCurrency, CotacaoUSD
 
+    def OnGetCotacao(self, ativo, currency):
+        # Slot for QuoteRequest.stock_requested. Runs the fetch off the calling thread and commits via DBManager.SetQuoteFromFetch.
+        BP(ThreadName='Thread_GetCotacao_Loading', HMI=self.HMI, ativo=ativo, currency=currency).start()
+
+    def OnGetCotacaoCripto(self, ativo, currency):
+        # Slot for QuoteRequest.cripto_requested. Runs the fetch off the calling thread and commits via DBManager.SetQuoteFromFetch.
+        BP(ThreadName='Thread_GetCotacaoCripto_Loading', HMI=self.HMI, ativo=ativo, currency=currency).start()
+
 
     def isShare(self, ShareToBeChecked):
         # return True # Debug pra quando desliga a busca online, fica mais rápido pra testes
@@ -398,8 +413,10 @@ class YahooFinance(object):
 
             list_of_files = glob.glob(DownloadsPath+"/*")
             Last_File = max(list_of_files, key=os.path.getctime)
-            try: os.remove(os.getcwd()+"\\IBOV.csv")
-            except: pass
+            try:
+                os.remove(os.getcwd()+"\\IBOV.csv")
+            except Exception as e:
+                print(e, traceback.format_exception(None, e, e.__traceback__))
             shutil.move(Last_File, os.getcwd()+"\\IBOV.csv")
             # print("Lendo arquivo csv") # Debug
             self.HMI.LW.pbar.setValue(90)
@@ -409,8 +426,10 @@ class YahooFinance(object):
             self.HMI.LW.Label_Titulo.setText("Lista de setores atualizada.")
             self.HMI.LW.Label_Titulo.setStyleSheet('color: green')
             self.HMI.LW.pbar.setValue(100)
-            try: os.remove(os.getcwd()+"\\IBOV.csv")
-            except: pass
+            try:
+                os.remove(os.getcwd()+"\\IBOV.csv")
+            except Exception as e:
+                print(e, traceback.format_exception(None, e, e.__traceback__))
             time.sleep(2) # Tempo pra ler que deu certo
             self.HMI.LW.close()
         except Exception as error:
