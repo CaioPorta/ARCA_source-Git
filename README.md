@@ -220,11 +220,42 @@ D: Cripto
 E: ARCA
 F: Tributação
 
-## TODOs
-01 - Cybersecurity: search for DBManager weaknesses, even if the app will run offline.
-02 - Cybersecurity: Add the EnviarEmailDeConfirmacao email info in a toml, not public in git.
+## TODOs & Known Bugs (code analysis)
 
-Crashes:
-DEFECT 2 - GetAllTickers 
-   HTTP Error 403: Forbidden
-DEFECT 3 - WebDriver.__init__() got an unexpected keyword argument 'chrome_options'
+The list below is my own static review of the source. Items are grouped by file and tagged with severity. Where possible, the exact location and root cause are given so they can be turned into real issues/PRs.
+
+### Existing tracker items
+- **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
+- **02 – Cybersecurity:** move the `EnviarEmailDeConfirmacao` email info into a `.toml`/config file, never commit it publicly.
+
+### Crashes / hard errors
+- **[HIGH] DEFECT 2 – `GetAllTickers` (`YahooFinance.py:130-137`):** uses the deprecated `DataFrame.append()`, which was **removed in pandas 2.0** and now raises `AttributeError`. Replace with `pd.concat([...])`. This is very likely the source of the reported "HTTP Error 403 / crash" on ticker fetch, since a failed call falls through to dead code paths.
+- **[HIGH] DEFECT 3 – Selenium API (`YahooFinance.py:384,399,404`):** `webdriver.Chrome(chrome_options=...)`, `find_element_by_id(...)` and `find_element_by_link_text(...)` were **removed in Selenium 4** (use `Chrome(options=...)`, `find_element(By.ID, ...)`, etc.). See the "Deprecated library APIs" note below.
+- **[MEDIUM] `CheckIfEmailExists` NameError (`DBManager.py:155,157`):** references an undefined variable `UserToCheck` (should be `EmailToCheck`). Whenever a matching email row exists the function raises `NameError`, is caught by the bare `except`, and **always returns `False`** — so existing emails are never detected.
+- **[MEDIUM] `GetDataDB` can raise `NameError` (`DBManager.py:4128`):** on any exception it still executes `return data, cursor.description`, but `cursor` may never have been assigned → a `NameError` replaces the intended graceful error. It also swallows every DB error silently (no logging), so failures are invisible to the user.
+- **[MEDIUM] `ModifyDB` fails silently (`DBManager.py:4130-4140`):** write exceptions are only logged, never raised or returned. Callers assume success even when the row was not written — dangerous for a financial ledger.
+
+### Security issues
+- **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.
+- **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
+- **[LOW] Module-level side effect (`YahooFinance.py:17-20`):** `Client("", "")` runs at import time and prints a full traceback on every launch — noisy and reveals that credentials are expected to be empty here.
+
+### Logic / correctness bugs
+- **[MEDIUM] `Thread_GetAllTickers` overwrites itself (`YahooFinance.py:113-117`):** it assigns `self.Thread_GetAllTickers = BP(...)`, replacing the *method* with an instance attribute. The second time it is called it raises `TypeError`. Also has a bare `except:pass`.
+- **[MEDIUM] Fragile ticker parsing (`YahooFinance.py:138-139`):** assumes column `[0]` holds tickers and blindly does `del List_AllTickers[0]`, discarding whatever the first entry is — if it isn't a header, real data is lost.
+- **[MEDIUM] Dead/incorrect fetch calls (`YahooFinance.py:175,191,234,279`):** `get_data(..., start_date=start_date)` passes the wrong keyword (the API expects `start=`), so methods 1 & 3 always throw and fall through to slower fallbacks.
+- **[LOW] Unary-plus typo (`DBManager.py:4083`):** `+x[idx+14]<0` — the leading `+` is a no-op; likely meant `-x[idx+14]`. Harmless but misleading in negative-stock detection.
+- **[LOW] Decimal precision too low (`Calcular.py:14`):** `ctx.prec = 10` gives only 10 significant digits, which can round large portfolio values incorrectly in a finance app — raise it (e.g. 28).
+- **[MEDIUM] Silent failure sentinels (`Calcular.py:32,60`):** bare `except:` returns `'Erro'` / `-1` without logging, hiding the real cause of a failed performance/wealth calculation.
+
+### Deprecated library APIs (will break on dependency bumps)
+- **Selenium 4:** `chrome_options`, `find_element_by_*` (`YahooFinance.py`).
+- **pandas ≥2.0:** `DataFrame.append()` (`YahooFinance.py:130-137`) and commented `DataFrame.append(...)` in `DBManager.py`.
+- **`yahoo_fin`:** ticker helpers (`tickers_dow`, `tickers_ibovespa`, …) are fragile; the reported 403s come from Yahoo's anti-bot responses. Consider a stable data source / caching + proper error handling instead of the current retry ladder.
+
+### Cross-cutting code-quality TODOs
+- **Pervasive bare `except:` / `except:pass`** across `core/` swallow all errors (including `KeyboardInterrupt`, `SystemExit`). Replace with specific exceptions and always log.
+- **Hardcoded paths & credentials:** `chromedriver.exe` path, Google-scrape URL with a fixed timestamp (`YahooFinance.py:220`), and any email/token config should be externalized, not hardcoded/committed.
+- **Thread-safety:** the README claims shared state is guarded by `ThreadLock`, but `check_same_thread=False` on the SQLite connection (`DBManager.py:243`) plus scattered direct DB access means races are still possible — audit every read/write path against the lock.
+
+> How to use this: each bullet above can become a GitHub issue/PR. Prioritize the **[HIGH]** items (pandas crash, Selenium 4, plaintext passwords, SQL injection) first.
