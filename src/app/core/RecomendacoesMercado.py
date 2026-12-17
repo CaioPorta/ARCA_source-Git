@@ -10,9 +10,10 @@ Fontes:
   O score aqui é CALCULADO por nós a partir do histórico de preços
   da brapi (tendência de médias móveis + RSI + momentum), no mesmo
   formato [-1, 1] para permitir comparação/convergência.
-- Investing.com: não oferece API pública e os Termos de Uso proíbem
-  extração automatizada. A fonte existe na interface como
-  "indisponível", sem dados inventados, até existir uma via legítima.
+(Investing.com foi removido: sem API pública e com extração
+automatizada proibida nos Termos de Uso, era inutilizável de forma
+legítima. Para adicionar uma fonte nova: constante FONTE_*, função
+coletar_* retornando registros normalizados e entrada em COLETORES.)
 
 Horizonte: a Análise do Mercado do Cabrero busca retorno de longo
 prazo (> 6 meses), então os sinais usam timeframe MENSAL / janelas
@@ -27,8 +28,7 @@ import urllib.request
 
 FONTE_TRADINGVIEW = 'TradingView'
 FONTE_BRAPI = 'brapi (calculado)'
-FONTE_INVESTING = 'Investing.com'
-FONTES = [FONTE_TRADINGVIEW, FONTE_BRAPI, FONTE_INVESTING]
+FONTES = [FONTE_TRADINGVIEW, FONTE_BRAPI]
 
 COMPRA = 'Compra'
 VENDA = 'Venda'
@@ -204,18 +204,9 @@ def coletar_brapi():
     return registros
 
 
-# ------------------------------------------------------------------ Investing
-def coletar_investing():
-    raise ErroFonte(
-        'Investing.com não oferece API pública e proíbe extração '
-        'automatizada nos Termos de Uso; fonte indisponível sem '
-        'contornar essa restrição.')
-
-
 COLETORES = {
     FONTE_TRADINGVIEW: coletar_tradingview,
     FONTE_BRAPI: coletar_brapi,
-    FONTE_INVESTING: coletar_investing,
 }
 
 

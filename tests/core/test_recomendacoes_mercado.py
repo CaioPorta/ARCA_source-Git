@@ -77,20 +77,11 @@ def test_convergencias():
             _reg('PETR4', Rec.FONTE_BRAPI, 0.4),
             _reg('VALE3', Rec.FONTE_BRAPI, 0.4),
             _reg('ITUB4', Rec.FONTE_BRAPI, 0.0)]},
-        Rec.FONTE_INVESTING: {'erro': 'indisponível', 'registros': []},
     }
     convergentes = Rec.convergencias(por_fonte)
     assert set(convergentes) == {'PETR4'}
     assert convergentes['PETR4']['recomendacao'] == Rec.COMPRA
     assert len(convergentes['PETR4']['fontes']) == 2
-
-
-def test_investing_indisponivel_sem_dados_inventados():
-    try:
-        Rec.coletar_investing()
-        assert False, 'deveria levantar ErroFonte'
-    except Rec.ErroFonte as erro:
-        assert 'API pública' in str(erro)
 
 
 def test_coletar_todas_isola_falha(monkeypatch):
@@ -101,4 +92,4 @@ def test_coletar_todas_isola_falha(monkeypatch):
     resultado = Rec.coletar_todas()
     assert resultado[Rec.FONTE_TRADINGVIEW]['erro'] is None
     assert resultado[Rec.FONTE_BRAPI]['erro'] == 'caiu'
-    assert resultado[Rec.FONTE_INVESTING]['registros'] == []
+    assert set(resultado) == set(Rec.FONTES)
