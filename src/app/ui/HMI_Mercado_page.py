@@ -12,10 +12,29 @@ from PyQt5.QtWidgets import (
     QToolTip, 
 )
 from PyQt5.QtCore import (
-    QSize, Qt,
+    QSize, Qt, QThread, pyqtSignal,
 )
 
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+import pandas as pd
+
 from ui.pages import PAGE_BY_NAME
+import core.AnaliseMercadoCaio as AnaliseMercadoCaio
+
+
+class Thread_AnaliseMercadoCaio(QThread):
+    """Coleta e analisa os dados fora da thread da interface (~15 s de rede)."""
+    resultado_pronto = pyqtSignal(object)
+    erro_ocorrido = pyqtSignal(str)
+
+    def run(self):
+        try:
+            self.resultado_pronto.emit(AnaliseMercadoCaio.analisar())
+        except AnaliseMercadoCaio.ErroColetaDados as erro:
+            self.erro_ocorrido.emit(str(erro))
+        except Exception as erro:  # não deixar a página travada em "carregando"
+            self.erro_ocorrido.emit("Erro inesperado na análise: %s" % erro)
 
 
 class HMI_Mercado(object):
@@ -97,7 +116,7 @@ class HMI_Mercado(object):
         self.HMI.Movie_Mercado3.start()
 
         self.HMI.Button_Mercado3 = QPushButton("Análise do Mercado\nModelo Cabrero")
-        # self.HMI.Button_Mercado3.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['53'].page_id))
+        self.HMI.Button_Mercado3.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['AnaliseMercadoCaio'].page_id))
         self.HMI.Button_Mercado3.setFont(self.HMI.font24)
         self.HMI.Button_Mercado3.setStyleSheet('QPushButton {background-color: black; color: white; border: 1px solid rgb(0, 0, 0)} QToolTip {background-color: black; color: white;border: black solid 1px}')
         self.HMI.Button_Mercado3.setFixedSize(int(self.HMI.frameGeometry().width()/3*.96),int(self.HMI.frameGeometry().height()/5))
@@ -105,7 +124,7 @@ class HMI_Mercado(object):
         self.HMI.Button_Mercado3.setToolTip("Análise do Mercado Modelo Cabrero")
 
         self.HMI.Button_MercadoInvisivel3 = QPushButton()
-        # self.HMI.Button_MercadoInvisivel3.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['53'].page_id))
+        self.HMI.Button_MercadoInvisivel3.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['AnaliseMercadoCaio'].page_id))
         self.HMI.Button_MercadoInvisivel3.setStyleSheet('QPushButton {background-color: rgba(0, 0, 0, 0); color: white; border: 1px solid rgba(0, 0, 0, 0)} QToolTip {background-color: black; color: white;border: black solid 1px}')
         self.HMI.Button_MercadoInvisivel3.setFixedSize(int(self.HMI.frameGeometry().width()/3*.98),int(self.HMI.frameGeometry().height()*4/5-110))
         self.HMI.Button_MercadoInvisivel3.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -139,4 +158,91 @@ class HMI_Mercado(object):
 
     def CreatePage52(self):pass
 
-    def CreatePage53(self):pass
+    def CreatePage53(self):
+        # Análise do Mercado — Modelo Cabrero (Caio):
+        # derivada da razão de emprego formal (CAGED) x Ibovespa, MM6,
+        # curvas normalizadas (z ponderado) na defasagem ótima.
+        self.Background_1 = QLabel()
+        self.Background_1.setStyleSheet("background-color: rgb(0, 0, 0)")
+
+        self.HMI.Label_Titulo = QLabel('Análise do Mercado — Modelo Cabrero')
+        self.HMI.Label_Titulo.setStyleSheet('color: white')
+        self.HMI.Label_Titulo.setFont(self.HMI.font30)
+        self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.HMI.Label_Status_Mercado53 = QLabel(
+            'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
+        self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
+        self.HMI.Label_Status_Mercado53.setFont(self.HMI.font14)
+        self.HMI.Label_Status_Mercado53.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.HMI.Label_Status_Mercado53.setWordWrap(True)
+
+        # Canvas vazio enquanto os dados não chegam.
+        self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
+        self.HMI.Figura_Mercado53.patch.set_facecolor('black')
+        self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
+
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 5, 3)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 1, 0, 3, 3)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 4, 0, 1, 3, Qt.AlignmentFlag.AlignCenter)
+
+        # Coleta em segundo plano para não travar a interface.
+        self.HMI.setCursor(QCursor(Qt.CursorShape.WaitCursor))
+        self.Thread_Mercado53 = Thread_AnaliseMercadoCaio()
+        self.Thread_Mercado53.resultado_pronto.connect(self.PlotarGrafico_Mercado53)
+        self.Thread_Mercado53.erro_ocorrido.connect(self.MostrarErro_Mercado53)
+        self.Thread_Mercado53.start()
+
+    def PlotarGrafico_Mercado53(self, resultado):
+        self.HMI.unsetCursor()
+        # Se o usuário já saiu da página, não desenha por cima de outra tela.
+        if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
+            return
+        df = resultado['dados']
+        defasagem = resultado['defasagem_otima']
+        r = resultado['r_otimo']
+
+        figura = self.HMI.Figura_Mercado53
+        figura.clear()
+        eixo = figura.add_subplot(111)
+        eixo.set_facecolor('black')
+        eixo.plot(df.index, df['z_derivada'], color='#e74c3c', lw=2,
+                  label='Derivada da razão MM6, z ponderado')
+        # Ibovespa invertido (correlação negativa) e defasado no ponto ótimo.
+        eixo.plot(df.index, -df['z_ibov'].shift(-defasagem),
+                  color='#5dade2', lw=2,
+                  label=('− Ibovespa var12 MM6 defasado %+d meses '
+                         '(ótimo, r=%.2f), z ponderado' % (defasagem, r)))
+        for inicio, fim in AnaliseMercadoCaio.EPISODIOS_PESO_REDUZIDO:
+            eixo.axvspan(pd.Timestamp(inicio), pd.Timestamp(fim),
+                         color='orange', alpha=0.15)
+        eixo.axhline(0, color='gray', ls='--')
+        eixo.grid(alpha=0.3)
+        eixo.set_ylabel('σ (ponderado)', color='white')
+        eixo.set_title('Média móvel 6 meses — defasagem ótima %+d meses (r=%.2f)'
+                       % (defasagem, r), color='white')
+        eixo.tick_params(colors='white')
+        for borda in eixo.spines.values():
+            borda.set_color('white')
+        legenda = eixo.legend(fontsize=9)
+        legenda.get_frame().set_facecolor('black')
+        for texto in legenda.get_texts():
+            texto.set_color('white')
+        figura.tight_layout()
+        self.HMI.GraphWidget_Mercado53.draw()
+
+        self.HMI.Label_Status_Mercado53.setStyleSheet('color: white')
+        self.HMI.Label_Status_Mercado53.setText(
+            'Razão desligamentos/admissões (CAGED, 12m) x Ibovespa (var. 12m), '
+            'MM6, peso 0,25 em Dilma 2 e pandemia (faixas laranja). '
+            'Suavização infla a correlação e correlação não é causalidade.')
+
+    def MostrarErro_Mercado53(self, mensagem):
+        self.HMI.unsetCursor()
+        if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
+            return
+        self.HMI.Label_Status_Mercado53.setStyleSheet('color: red')
+        self.HMI.Label_Status_Mercado53.setText(
+            'Não foi possível carregar a análise. %s '
+            'Verifique a conexão e tente abrir a página novamente.' % mensagem)

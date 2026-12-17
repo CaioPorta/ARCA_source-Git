@@ -1536,6 +1536,13 @@ class IHMmain(QWidget):
                 self.InsertGridLayout(1, 0, 1, 20)
                 self.HMI_Tributacao.CreatePage51()
                 self.PutHeader()
+            elif PageID== PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
+                self.ClearPage()
+                self.PageID= PAGE_BY_NAME['AnaliseMercadoCaio'].page_id
+                self.PageIDAux = ''
+                self.InsertGridLayout(1, 0, 1, 20)
+                self.HMI_Mercado.CreatePage53()
+                self.PutHeader()
             elif PageID== PAGE_BY_NAME['EscolhaMoeda'].page_id:
                 self.ClearPage()
                 self.PageIDAux= PAGE_BY_NAME['EscolhaMoeda'].page_id # Derivação do perfil, Tem ID especial
@@ -4289,6 +4296,22 @@ class IHMmain(QWidget):
             self.HBoxLayout_Header.addWidget(self.Button_Perfil, Qt.AlignmentFlag.AlignRight)
             self.GLayout.addLayout(self.HBoxLayout_Header, 0, 0, 1, 20)
 
+        elif self.PageID in [PAGE_BY_NAME['AnaliseMercadoCaio'].page_id]:
+            self.Button_Return.pressed.connect(lambda: self.CreatePage(PAGE_BY_NAME['AnaliseMercado'].page_id))
+            self.GLayout.addWidget(self.Background_Header, 0, 0, 1, 20)
+
+            self.HBoxLayout_Header.addWidget(self.Button_Return, Qt.AlignmentFlag.AlignLeft)
+            self.HBoxLayout_Header.addWidget(self.Button_AttCotacoes, Qt.AlignmentFlag.AlignLeft)
+            self.HBoxLayout_Header.addWidget(self.Button_Home, Qt.AlignmentFlag.AlignLeft)
+            self.HBoxLayout_Header.addWidget(self.Button_ShowHideValues, Qt.AlignmentFlag.AlignLeft)
+            self.HBoxLayout_Header.addWidget(self.Label_Patrimonio)
+            self.HBoxLayout_Header.addWidget(self.TextBox_Patrimonio, Qt.AlignmentFlag.AlignLeft)
+            self.HBoxLayout_Header.addWidget(self.Label_Rendimento)
+            self.HBoxLayout_Header.addWidget(self.TextBox_Rendimento, Qt.AlignmentFlag.AlignLeft)
+            self.HBoxLayout_Header.addWidget(self.Button_AttCotacoesManuais, Qt.AlignmentFlag.AlignRight)
+            self.HBoxLayout_Header.addWidget(self.Button_Perfil, Qt.AlignmentFlag.AlignRight)
+            self.GLayout.addLayout(self.HBoxLayout_Header, 0, 0, 1, 20)
+
         elif self.PageID in [PAGE_BY_NAME['EdicaoNegociacoes'].page_id, PAGE_BY_NAME['AnaliseMercadoDup'].page_id, PAGE_BY_NAME['Tributacao'].page_id]:
             self.Button_Return.pressed.connect(lambda: self.CreatePage(PAGE_BY_NAME['MinhaCarteira'].page_id))
             self.GLayout.addWidget(self.Background_Header, 0, 0, 1, 20)
@@ -5399,6 +5422,8 @@ class IHMmain(QWidget):
                 self.CreatePage(PAGE_BY_NAME['AuxilioSenha'].page_id)
             elif self.PageID in [PAGE_BY_NAME['ConfirmacaoEmailCriar'].page_id]:
                 self.CreatePage(PAGE_BY_NAME['CriarUsuario'].page_id)
+            elif self.PageID in [PAGE_BY_NAME['AnaliseMercadoCaio'].page_id]:
+                self.CreatePage(PAGE_BY_NAME['AnaliseMercado'].page_id)
             elif self.PageID in [PAGE_BY_NAME['EdicaoNegociacoes'].page_id, PAGE_BY_NAME['ARCA'].page_id, PAGE_BY_NAME['AnaliseMercadoDup'].page_id, PAGE_BY_NAME['Desempenho'].page_id, PAGE_BY_NAME['Tributacao'].page_id]:
                 self.CreatePage(PAGE_BY_NAME['MinhaCarteira'].page_id)
             elif self.PageID in [PAGE_BY_NAME['AcoesNegocios'].page_id, PAGE_BY_NAME['RealEstate'].page_id, PAGE_BY_NAME['Caixa'].page_id, PAGE_BY_NAME['AtivosInternacionais'].page_id, PAGE_BY_NAME['CriptoARCA'].page_id]:

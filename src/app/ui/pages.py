@@ -93,7 +93,7 @@ PAGES: list[PageInfo] = [
     PageInfo('50', 'CriptoARCA', "ARCA: Criptomoedas", parent='11'),
     PageInfo('51', 'Tributacao', "Tributação", parent='1'),
     PageInfo('52', '52', "TODO", parent='TODO'),
-    PageInfo('53', '53', "TODO", parent='TODO'),
+    PageInfo('53', 'AnaliseMercadoCaio', "Análise do Mercado — Modelo Cabrero (emprego formal x Ibovespa)", parent='5'),
 ]
 
 # Every screen, including aux sub-pages and confirm dialogs. This is the authoritative lookup by the

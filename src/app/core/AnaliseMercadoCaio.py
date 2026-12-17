@@ -1,0 +1,194 @@
+# -*- coding: utf-8 -*-
+"""
+Análise do Mercado — Modelo Cabrero (Caio): emprego formal x Ibovespa.
+
+Mecanismo:
+  1. Coleta na API OData do Ipeadata: CAGED antigo (mai/1999-dez/2019)
+     emendado com o Novo CAGED (jan/2020-) e Ibovespa diário.
+  2. Razão desligamentos/admissões em soma móvel de 12 meses, derivada da
+     razão (pp/mês) e variação de 12 meses do Ibovespa (%).
+  3. Médias móveis centradas de 6 meses (MM6) nas duas curvas.
+  4. Peso 0,25 para os episódios extremos (Dilma 2 e pandemia) na
+     correlação e na normalização z-score.
+  5. Varredura de defasagem de -24 a +24 meses (correlação ponderada)
+     para encontrar a defasagem ótima ANTES de plotar.
+
+Este módulo não importa nada de GUI: quem desenha é a página
+(ui/HMI_Mercado_page.py, CreatePage53).
+
+Ressalvas metodológicas:
+  - Suavizar as duas curvas (MM6 sobre séries de 12 meses) infla a
+    correlação mecanicamente; o r é ordem de grandeza, não precisão.
+  - Correlação não é causalidade: as duas séries respondem ao mesmo
+    ciclo econômico, com o emprego atrasado em relação aos preços.
+  - Emenda CAGED antigo/Novo CAGED em 2020 tem quebra metodológica.
+"""
+import json
+import urllib.error
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+# Episódios extremos com peso reduzido na correlação e na normalização.
+EPISODIOS_PESO_REDUZIDO = [
+    ("2015-01", "2016-08"),  # Dilma 2
+    ("2020-03", "2021-12"),  # pandemia
+]
+PESO_REDUZIDO = 0.25
+JANELA_MM = 6          # média móvel centrada, em meses
+DEFASAGEM_MAXIMA = 24  # varredura de defasagem: -24..+24 meses
+
+
+class ErroColetaDados(Exception):
+    """Falha ao coletar os dados no Ipeadata (rede, HTTP ou formato)."""
+
+
+# ------------------------------------------------------------------ coleta
+def _serie_ipeadata(codigo, timeout=60):
+    """Baixa uma série do Ipeadata e devolve DataFrame [data, valor]."""
+    url = ("http://www.ipeadata.gov.br/api/odata4/"
+           "Metadados(SERCODIGO='%s')/Valores" % codigo)
+    requisicao = urllib.request.Request(
+        url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(requisicao, timeout=timeout) as resposta:
+            valores = json.load(resposta)["value"]
+    except (urllib.error.URLError, OSError, ValueError, KeyError) as erro:
+        raise ErroColetaDados(
+            "Não foi possível baixar a série %s do Ipeadata: %s"
+            % (codigo, erro))
+    df = pd.DataFrame(valores)
+    if df.empty or "VALDATA" not in df.columns or "VALVALOR" not in df.columns:
+        raise ErroColetaDados(
+            "Resposta inesperada do Ipeadata para a série %s." % codigo)
+    df["data"] = pd.to_datetime(df["VALDATA"], utc=True).dt.tz_localize(None)
+    df = df.dropna(subset=["VALVALOR"]).sort_values("data")
+    return df[["data", "VALVALOR"]].rename(columns={"VALVALOR": "valor"})
+
+
+def _serie_mensal(codigo, timeout=60):
+    """Série mensal do Ipeadata, indexada pelo 1º dia do mês."""
+    df = _serie_ipeadata(codigo, timeout=timeout)
+    df.index = df["data"].dt.to_period("M").dt.to_timestamp()
+    return df["valor"]
+
+
+def coletar_dados(timeout=60):
+    """
+    Coleta admissões, desligamentos e Ibovespa mensal.
+
+    Devolve um DataFrame mensal com as colunas 'admissoes',
+    'desligamentos' e 'ibovespa' (fechamento de fim de mês).
+    Levanta ErroColetaDados em caso de falha de rede/formato.
+    """
+    # CAGED antigo emendado com o Novo CAGED.
+    admissoes = pd.concat([_serie_mensal("CAGED12_ADMIS", timeout),
+                           _serie_mensal("CAGED12_ADMISNAJU12", timeout)])
+    desligamentos = pd.concat([_serie_mensal("CAGED12_DESLIG", timeout),
+                               _serie_mensal("CAGED12_DESLIGNAJU12", timeout)])
+
+    # Ibovespa: série diária -> fechamento de fim de mês.
+    ibov_diario = _serie_ipeadata("GM366_IBVSP366", timeout).set_index("data")["valor"]
+    # groupby por período em vez de resample("M"): compatível com o
+    # pandas 1.2 do requirements e com versões novas (onde "M" virou "ME").
+    ibov_mensal = ibov_diario.groupby(ibov_diario.index.to_period("M")).last()
+    ibov_mensal.index = ibov_mensal.index.to_timestamp()
+
+    df = pd.DataFrame({"admissoes": admissoes,
+                       "desligamentos": desligamentos})
+    df = df[~df.index.duplicated()].dropna()
+    df["ibovespa"] = ibov_mensal
+    if df.empty:
+        raise ErroColetaDados("Nenhum dado mensal retornado pelo Ipeadata.")
+    return df
+
+
+# -------------------------------------------------------------- manipulação
+def preparar_curvas(df):
+    """
+    A partir do DataFrame de coletar_dados(), calcula as curvas do gráfico:
+    razão 12m, derivada da razão, variação 12m do Ibovespa, MM6 das duas
+    e o peso de cada mês. Devolve um novo DataFrame (não altera o original).
+    """
+    df = df.copy()
+    # Razão em 12 meses (soma móvel elimina a sazonalidade de dezembro).
+    df["razao_12m"] = (df["desligamentos"].rolling(12).sum()
+                       / df["admissoes"].rolling(12).sum() * 100)
+    df["derivada_razao"] = df["razao_12m"].diff()
+    df["ibov_var12"] = df["ibovespa"].pct_change(12) * 100
+
+    # Médias móveis centradas (sem atraso artificial).
+    df["derivada_mm6"] = df["derivada_razao"].rolling(
+        JANELA_MM, center=True).mean()
+    df["ibov_mm6"] = df["ibov_var12"].rolling(JANELA_MM, center=True).mean()
+
+    # Peso menor para os episódios extremos.
+    df["peso"] = 1.0
+    for inicio, fim in EPISODIOS_PESO_REDUZIDO:
+        df.loc[inicio:fim, "peso"] = PESO_REDUZIDO
+    return df
+
+
+def correlacao_ponderada(x, y, w):
+    """Correlação de Pearson ponderada entre as séries x e y, com pesos w."""
+    mascara = x.notna() & y.notna()
+    x, y, w = x[mascara], y[mascara], w[mascara]
+    if len(x) < 3:
+        return float("nan")
+    media_x = np.average(x, weights=w)
+    media_y = np.average(y, weights=w)
+    covariancia = np.average((x - media_x) * (y - media_y), weights=w)
+    denominador = np.sqrt(np.average((x - media_x) ** 2, weights=w)
+                          * np.average((y - media_y) ** 2, weights=w))
+    if denominador == 0:
+        return float("nan")
+    return covariancia / denominador
+
+
+def z_ponderado(serie, pesos):
+    """Normalização z-score usando média e desvio-padrão ponderados."""
+    mascara = serie.notna()
+    media = np.average(serie[mascara], weights=pesos[mascara])
+    desvio = np.sqrt(np.average((serie[mascara] - media) ** 2,
+                                 weights=pesos[mascara]))
+    if desvio == 0:
+        return serie * 0.0
+    return (serie - media) / desvio
+
+
+def defasagem_otima(df):
+    """
+    Varre defasagens de -DEFASAGEM_MAXIMA a +DEFASAGEM_MAXIMA meses e
+    devolve (defasagem_otima, r_otimo, resultados), onde resultados é um
+    dict {defasagem: r}. Defasagem positiva = bolsa depois do emprego;
+    negativa = bolsa antes. Deve ser chamada ANTES de plotar.
+    """
+    resultados = {}
+    for defasagem in range(-DEFASAGEM_MAXIMA, DEFASAGEM_MAXIMA + 1):
+        resultados[defasagem] = correlacao_ponderada(
+            df["derivada_mm6"], df["ibov_mm6"].shift(-defasagem), df["peso"])
+    otima = max(resultados, key=lambda d: abs(resultados[d]))
+    return otima, resultados[otima], resultados
+
+
+def analisar(timeout=60):
+    """
+    Pipeline completo: coleta, prepara as curvas, encontra a defasagem
+    ótima e normaliza. Devolve um dict com:
+      'dados'          DataFrame com todas as curvas (inclui z_derivada/z_ibov)
+      'defasagem_otima' defasagem de maior |r|, em meses
+      'r_otimo'         correlação ponderada nessa defasagem
+      'correlacoes'     dict {defasagem: r} da varredura completa
+    Levanta ErroColetaDados se a coleta falhar.
+    """
+    df = preparar_curvas(coletar_dados(timeout=timeout))
+    otima, r_otimo, correlacoes = defasagem_otima(df)
+    df["z_derivada"] = z_ponderado(df["derivada_mm6"], df["peso"])
+    df["z_ibov"] = z_ponderado(df["ibov_mm6"], df["peso"])
+    return {
+        "dados": df,
+        "defasagem_otima": otima,
+        "r_otimo": r_otimo,
+        "correlacoes": correlacoes,
+    }
