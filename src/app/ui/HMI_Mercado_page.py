@@ -210,13 +210,18 @@ class HMI_Mercado(object):
         figura.clear()
         eixo = figura.add_subplot(111)
         eixo.set_facecolor('black')
+        # Vermelha sobe = razão demissões/admissões subindo = emprego
+        # formal piorando. Azul sobe = Ibovespa (invertido) caindo.
+        # As duas sobem juntas em crise, descem juntas em expansão.
         eixo.plot(df.index, df['z_derivada'], color='#e74c3c', lw=2,
-                  label='Derivada da razão MM6, z ponderado')
+                  label=('Emprego formal piorando ↑ / melhorando ↓\n'
+                         '(variação da razão demissões/admissões, MM6)'))
         # Ibovespa invertido (correlação negativa) e defasado no ponto ótimo.
         eixo.plot(df.index, -df['z_ibov'].shift(-defasagem),
                   color='#5dade2', lw=2,
-                  label=('− Ibovespa var12 MM6 defasado %+d meses '
-                         '(ótimo, r=%.2f), z ponderado' % (defasagem, r)))
+                  label=('Bolsa caindo ↑ / subindo ↓ (Ibovespa invertido,\n'
+                         'variação em 12 meses, MM6, defasado %+d mês)'
+                         % defasagem))
         # Bolinhas nos cruzamentos das curvas: cor pelo ângulo de
         # cruzamento, NORMALIZADA pelo maior ângulo da série plotada
         # (verde claro = toque mais suave; vermelho = cruzamento mais
@@ -267,9 +272,12 @@ class HMI_Mercado(object):
                          color='orange', alpha=0.15)
         eixo.axhline(0, color='gray', ls='--')
         eixo.grid(alpha=0.3)
-        eixo.set_ylabel('σ (ponderado)', color='white')
-        eixo.set_title('Média móvel 6 meses — defasagem ótima %+d meses (r=%.2f)'
-                       % (defasagem, r), color='white')
+        eixo.set_ylabel('desvios-padrão da média (z ponderado)',
+                        color='white')
+        eixo.set_title(
+            'Emprego formal × Ibovespa — as curvas sobem juntas em crise\n'
+            'normalizadas (z ponderado), MM6, defasagem ótima %+d mês '
+            '(correlação r=%.2f)' % (defasagem, r), color='white')
         eixo.tick_params(colors='white')
         for borda in eixo.spines.values():
             borda.set_color('white')
