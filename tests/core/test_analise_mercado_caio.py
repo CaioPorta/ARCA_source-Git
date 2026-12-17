@@ -228,3 +228,77 @@ def test_adicionar_evento_cataclismico_hipotetico():
     curvas = amc.preparar_curvas(df, eventos=eventos)
     assert curvas.loc[pd.Timestamp("2019-07-01"), "peso"] == 0.1
     assert curvas.loc[pd.Timestamp("2019-09-01"), "peso"] == 1.0
+
+
+def _df_bruto_sintetico(meses=240, ruido=0.0, semente=7):
+    """Dados brutos onde ibov_var12 é a derivada da razão adiantada de
+    1 mês e invertida (com ruído opcional): a relação existe já sem
+    suavização, então a MM ótima deve ser a menor (empate técnico)."""
+    rng = np.random.RandomState(semente)
+    indice = pd.date_range("2005-01-01", periods=meses, freq="MS")
+    # Razão 12m oscilando; admissões constantes, desligamentos seguem
+    # a razão (soma 12m aproxima a razão mensal aqui).
+    razao = 90 + 5 * np.sin(np.arange(meses) / 9.0) \
+        + rng.randn(meses) * ruido
+    admissoes = pd.Series(1000.0, index=indice)
+    desligamentos = admissoes * razao / 100.0
+    # Ibovespa: var12 proporcional a -derivada da razão adiantada 1 mês.
+    derivada = pd.Series(razao, index=indice).diff()
+    var12 = -20 * derivada.shift(-1)
+    nivel = 50000 * np.exp(np.cumsum(
+        np.log1p(var12.fillna(0).values / 100.0) / 12.0))
+    return pd.DataFrame({"admissoes": admissoes,
+                         "desligamentos": desligamentos,
+                         "ibovespa": nivel}, index=indice)
+
+
+def test_mm_otima_defasagem_padrao_e_inteiros():
+    df = _df_bruto_sintetico()
+    mm, r, resultados = amc.mm_otima_para_defasagem(df)
+    assert set(resultados) == set(range(amc.MM_MINIMA, amc.MM_MAXIMA + 1))
+    assert isinstance(mm, int) and amc.MM_MINIMA <= mm <= amc.MM_MAXIMA
+    assert r == resultados[mm]
+    # Defasagem padrão é -1 mês.
+    assert amc.DEFASAGEM_PADRAO == -1
+    mm_explicito, r_explicito, _ = amc.mm_otima_para_defasagem(
+        df, defasagem=-1)
+    assert (mm, r) == (mm_explicito, r_explicito)
+    # Só meses inteiros: fração e fora da faixa são erro claro.
+    with pytest.raises(ValueError):
+        amc.mm_otima_para_defasagem(df, defasagem=-1.5)
+    with pytest.raises(ValueError):
+        amc.mm_otima_para_defasagem(df, defasagem=25)
+    with pytest.raises(ValueError):
+        amc.preparar_curvas(df, janela_mm=6.5)
+
+
+def test_mm_otima_empate_tecnico_escolhe_menor_janela():
+    # Sem ruído, várias MM têm |r| quase igual (platô): a escolhida é
+    # a menor dentro do epsilon do máximo, nunca uma maior empatada.
+    df = _df_bruto_sintetico(ruido=0.0)
+    mm, r, resultados = amc.mm_otima_para_defasagem(df, defasagem=-1)
+    maior = max(abs(v) for v in resultados.values())
+    candidatas = [j for j, v in resultados.items()
+                  if abs(v) >= maior - amc.EPSILON_EMPATE_MM]
+    assert mm == min(candidatas)
+
+
+def test_analisar_com_cache_e_mm_dinamica():
+    df = _df_bruto_sintetico(ruido=0.3)
+    resultado = amc.analisar(dados_brutos=df)   # defasagem padrão -1
+    assert resultado["defasagem"] == -1
+    assert resultado["defasagem_otima"] == -1   # compatibilidade
+    assert resultado["dados_brutos"] is df      # cache reaproveitável
+    mm = resultado["mm_otima"]
+    assert resultado["r_otimo"] == resultado["correlacoes_mm"][mm]
+    # Curvas preparadas com a MM escolhida (nomes novo e antigo iguais).
+    curvas = resultado["dados"]
+    pd.testing.assert_series_equal(
+        curvas["derivada_mm"], curvas["derivada_mm6"], check_names=False)
+    esperado = curvas["derivada_razao"].rolling(mm, center=True).mean()
+    pd.testing.assert_series_equal(
+        curvas["derivada_mm"], esperado, check_names=False)
+    # Trocar a defasagem reaproveita o cache, sem recoletar.
+    outro = amc.analisar(defasagem=3, dados_brutos=df)
+    assert outro["defasagem"] == 3
+    assert set(outro["correlacoes_mm"]) == set(range(1, 25))

@@ -8,8 +8,8 @@ from PyQt5.QtGui import (
     QFont, QCursor, QMovie,
 )
 from PyQt5.QtWidgets import (
-    QLabel, QPushButton,
-    QToolTip, 
+    QLabel, QPushButton, QSpinBox,
+    QToolTip,
 )
 from PyQt5.QtCore import (
     QSize, Qt, QThread, pyqtSignal,
@@ -27,13 +27,22 @@ import core.AnaliseMercadoCaio as AnaliseMercadoCaio
 
 
 class Thread_AnaliseMercadoCaio(QThread):
-    """Coleta e analisa os dados fora da thread da interface (~15 s de rede)."""
+    """Analisa fora da thread da interface. Sem cache são ~15 s de
+    rede (coleta); com `dados_brutos` em cache, trocar a defasagem
+    não recoletar nada, só refaz a varredura da MM ótima."""
     resultado_pronto = pyqtSignal(object)
     erro_ocorrido = pyqtSignal(str)
 
+    def __init__(self, defasagem=AnaliseMercadoCaio.DEFASAGEM_PADRAO,
+                 dados_brutos=None):
+        super().__init__()
+        self.defasagem = defasagem
+        self.dados_brutos = dados_brutos
+
     def run(self):
         try:
-            self.resultado_pronto.emit(AnaliseMercadoCaio.analisar())
+            self.resultado_pronto.emit(AnaliseMercadoCaio.analisar(
+                defasagem=self.defasagem, dados_brutos=self.dados_brutos))
         except AnaliseMercadoCaio.ErroColetaDados as erro:
             self.erro_ocorrido.emit(str(erro))
         except Exception as erro:  # não deixar a página travada em "carregando"
@@ -44,6 +53,9 @@ class HMI_Mercado(object):
     def __init__(self, HMI):
         self.HMI = HMI
         QToolTip.setFont(QFont('Arial', 12))
+        # Cache dos dados brutos da página 53: trocar a defasagem
+        # não recoletar do Ipeadata.
+        self.DadosBrutos_Mercado53 = None
 
     def CreatePage5(self):
         self.CreatePage13() # Mudar isso aqui, criar outro ramo provavelmente. Com loggedIn True da pra salvar preferências pessoais, tipo ativo favorito etc
@@ -163,8 +175,10 @@ class HMI_Mercado(object):
 
     def CreatePage53(self):
         # Análise do Mercado — Modelo Cabrero (Caio):
-        # derivada da razão de emprego formal (CAGED) x Ibovespa, MM6,
-        # curvas normalizadas (z ponderado) na defasagem ótima.
+        # derivada da razão de emprego formal (CAGED) x Ibovespa,
+        # curvas normalizadas (z ponderado). O usuário escolhe a
+        # defasagem (meses inteiros, padrão -1) e o programa encontra
+        # a janela da média móvel (MM) ótima para ela.
         self.Background_1 = QLabel()
         self.Background_1.setStyleSheet("background-color: rgb(0, 0, 0)")
 
@@ -180,19 +194,65 @@ class HMI_Mercado(object):
         self.HMI.Label_Status_Mercado53.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.HMI.Label_Status_Mercado53.setWordWrap(True)
 
+        # Entrada da defasagem desejada (meses inteiros) + recalcular.
+        self.HMI.Label_Defasagem_Mercado53 = QLabel(
+            'Defasagem desejada (meses, negativo = bolsa antes):')
+        self.HMI.Label_Defasagem_Mercado53.setStyleSheet('color: white')
+        self.HMI.Label_Defasagem_Mercado53.setFont(self.HMI.font14)
+        self.HMI.Label_Defasagem_Mercado53.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+
+        self.HMI.SpinBox_Defasagem_Mercado53 = QSpinBox()
+        self.HMI.SpinBox_Defasagem_Mercado53.setRange(
+            -AnaliseMercadoCaio.DEFASAGEM_MAXIMA,
+            AnaliseMercadoCaio.DEFASAGEM_MAXIMA)
+        self.HMI.SpinBox_Defasagem_Mercado53.setValue(
+            AnaliseMercadoCaio.DEFASAGEM_PADRAO)
+        self.HMI.SpinBox_Defasagem_Mercado53.setSuffix(' meses')
+        self.HMI.SpinBox_Defasagem_Mercado53.setFont(self.HMI.font14)
+        self.HMI.SpinBox_Defasagem_Mercado53.setToolTip(
+            'Defasagem em meses inteiros. O programa procura a média '
+            'móvel (MM) ótima para essa defasagem.')
+
+        self.HMI.Button_Recalcular_Mercado53 = QPushButton(
+            'Recalcular (achar MM ótima)')
+        self.HMI.Button_Recalcular_Mercado53.setFont(self.HMI.font14)
+        self.HMI.Button_Recalcular_Mercado53.setCursor(
+            QCursor(Qt.CursorShape.PointingHandCursor))
+        self.HMI.Button_Recalcular_Mercado53.pressed.connect(
+            self.Recalcular_Mercado53)
+
         # Canvas vazio enquanto os dados não chegam.
         self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
         self.HMI.Figura_Mercado53.patch.set_facecolor('black')
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
 
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 5, 3)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 6, 3)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 1, 0, 3, 3)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 4, 0, 1, 3, Qt.AlignmentFlag.AlignCenter)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Defasagem_Mercado53, 1, 0, 1, 1)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.SpinBox_Defasagem_Mercado53, 1, 1, 1, 1)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Recalcular_Mercado53, 1, 2, 1, 1)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 2, 0, 3, 3)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 5, 0, 1, 3, Qt.AlignmentFlag.AlignCenter)
 
-        # Coleta em segundo plano para não travar a interface.
+        self.Recalcular_Mercado53()
+
+    def Recalcular_Mercado53(self):
+        # (Re)analisa na defasagem do SpinBox, em segundo plano para
+        # não travar a interface; com cache, sem recoletar.
+        if getattr(self, 'Thread_Mercado53', None) is not None \
+                and self.Thread_Mercado53.isRunning():
+            return
+        defasagem = self.HMI.SpinBox_Defasagem_Mercado53.value()
+        self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
+        self.HMI.Label_Status_Mercado53.setText(
+            'Procurando a MM ótima para a defasagem de %+d meses...'
+            % defasagem if self.DadosBrutos_Mercado53 is not None else
+            'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
+        self.HMI.Button_Recalcular_Mercado53.setEnabled(False)
         self.HMI.setCursor(QCursor(Qt.CursorShape.WaitCursor))
-        self.Thread_Mercado53 = Thread_AnaliseMercadoCaio()
+        self.Thread_Mercado53 = Thread_AnaliseMercadoCaio(
+            defasagem=defasagem, dados_brutos=self.DadosBrutos_Mercado53)
         self.Thread_Mercado53.resultado_pronto.connect(self.PlotarGrafico_Mercado53)
         self.Thread_Mercado53.erro_ocorrido.connect(self.MostrarErro_Mercado53)
         self.Thread_Mercado53.start()
@@ -202,14 +262,17 @@ class HMI_Mercado(object):
         # Se o usuário já saiu da página, não desenha por cima de outra tela.
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
             return
+        self.DadosBrutos_Mercado53 = resultado['dados_brutos']
+        self.HMI.Button_Recalcular_Mercado53.setEnabled(True)
         df = resultado['dados']
-        defasagem = resultado['defasagem_otima']
+        defasagem = resultado['defasagem']
+        mm = resultado['mm_otima']
         # O núcleo calcula a correlação da derivada da razão
         # demissões/admissões com o Ibovespa (negativa). No gráfico
         # plotamos a razão INVERTIDA (admissões/demissões) e o
         # Ibovespa direto, então o sinal do r exibido inverte:
         # as curvas plotadas têm correlação positiva. A defasagem
-        # ótima não muda (a varredura é por |r|).
+        # escolhida não muda (a varredura é por |r|).
         r = -resultado['r_otimo']
 
         figura = self.HMI.Figura_Mercado53
@@ -223,14 +286,15 @@ class HMI_Mercado(object):
         curva_emprego = -df['z_derivada']
         eixo.plot(df.index, curva_emprego, color='#e74c3c', lw=2,
                   label=('Emprego formal melhorando ↑ / piorando ↓\n'
-                         '(variação da razão admissões/demissões, MM6)'))
-        # Ibovespa direto (não invertido), defasado no ponto ótimo.
+                         '(variação da razão admissões/demissões, '
+                         'MM%d)' % mm))
+        # Ibovespa direto (não invertido), na defasagem pedida.
         curva_ibov = df['z_ibov'].shift(-defasagem)
         eixo.plot(df.index, curva_ibov,
                   color='#5dade2', lw=2,
                   label=('Bolsa subindo ↑ / caindo ↓ (Ibovespa,\n'
-                         'variação em 12 meses, MM6, defasado %+d mês)'
-                         % defasagem))
+                         'variação em 12 meses, MM%d, defasado %+d mês)'
+                         % (mm, defasagem)))
         # Bolinhas nos cruzamentos das curvas, nos dois sentidos:
         # PREENCHIMENTO pelo ângulo de cruzamento (verde claro =
         # toque suave, vermelho = cruzamento mais fechado),
@@ -305,8 +369,9 @@ class HMI_Mercado(object):
         eixo.set_title(
             'Emprego formal × Ibovespa — sobem juntas em tempos bons, '
             'caem juntas em crise\n'
-            'normalizadas (z ponderado), MM6, defasagem ótima %+d mês '
-            '(correlação r=%.2f)' % (defasagem, r), color='white')
+            'normalizadas (z ponderado), MM%d (ótima pra defasagem '
+            '%+d mês), correlação r=%.2f' % (mm, defasagem, r),
+            color='white')
         eixo.tick_params(colors='white')
         for borda in eixo.spines.values():
             borda.set_color('white')
@@ -319,8 +384,13 @@ class HMI_Mercado(object):
 
         self.HMI.Label_Status_Mercado53.setStyleSheet('color: white')
         self.HMI.Label_Status_Mercado53.setText(
-            'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m), '
-            'MM6, peso reduzido nos eventos cataclísmicos ('
+            'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m). '
+            'MM%d escolhida por varredura de MM%d-MM%d meses na '
+            'defasagem de %+d meses (o r forma um platô entre janelas '
+            'vizinhas; em empate técnico fica a menor MM). '
+            'Peso reduzido nos eventos cataclísmicos ('
+            % (mm, AnaliseMercadoCaio.MM_MINIMA,
+               AnaliseMercadoCaio.MM_MAXIMA, defasagem)
             + ', '.join('%s: %s' % (nome, ('%g' % peso).replace('.', ','))
                         for nome, _i, _f, peso
                         in AnaliseMercadoCaio.EVENTOS_CATACLISMICOS)
@@ -335,6 +405,7 @@ class HMI_Mercado(object):
 
     def MostrarErro_Mercado53(self, mensagem):
         self.HMI.unsetCursor()
+        self.HMI.Button_Recalcular_Mercado53.setEnabled(True)
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
             return
         self.HMI.Label_Status_Mercado53.setStyleSheet('color: red')
