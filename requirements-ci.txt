@@ -1,0 +1,40 @@
+# Dependências mínimas para rodar os testes no GitHub Actions (windows-latest, Python 3.11).
+#
+# Por que não o requirements.txt da raiz?
+# - Pins antigos sem wheels para Python atual (pandas==1.2.3, numpy==1.20.1, matplotlib==3.3.4).
+# - Linhas inválidas para o pip ("--use-feature=2020-resolver html5lib", "--user gitdir").
+# - Pacotes que os testes não precisam (pyinstaller, spyder-kernels, plotly, pyqtgraph...).
+#
+# Aqui ficam: o framework de teste + tudo que é importado no carregamento do app
+# (src/app), porque os testes de UI instanciam a janela principal inteira.
+
+# Framework de teste
+pytest
+pytest-qt
+pytest-html
+
+# GUI
+PyQt5
+
+# Dados / gráficos importados pelo app
+pandas
+numpy
+matplotlib
+requests
+beautifulsoup4
+python-dateutil
+Pillow
+openpyxl
+xlsxwriter
+
+# Fontes de dados importadas pelo app
+yfinance
+yahoo-fin
+pandas-datareader
+python-binance
+selenium
+playsound
+
+# Exclusivos do Windows (importados pela UI)
+winshell
+pywin32
