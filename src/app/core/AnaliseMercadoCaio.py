@@ -8,7 +8,8 @@ Mecanismo:
   2. Razão desligamentos/admissões em soma móvel de 12 meses, derivada da
      razão (pp/mês) e variação de 12 meses do Ibovespa (%).
   3. Médias móveis centradas de 6 meses (MM6) nas duas curvas.
-  4. Peso 0,25 para os episódios extremos (Dilma 2 e pandemia) na
+  4. Peso reduzido para os eventos "cataclísmicos" de
+     EVENTOS_CATACLISMICOS (crise 2008, Dilma 2, pandemia) na
      correlação e na normalização z-score.
   5. Varredura de defasagem de -24 a +24 meses (correlação ponderada)
      para encontrar a defasagem ótima ANTES de plotar.
@@ -30,19 +31,69 @@ import urllib.request
 import numpy as np
 import pandas as pd
 
-# Episódios extremos com peso reduzido na correlação e na normalização.
-# Crises exógenas extremas (2008, pandemia) e a crise de 2015-16 distorcem
-# a relação emprego x bolsa; peso 0,25 mantém os episódios sem deixar que
-# dominem a correlação nem a escala. Janela de 2008: do Lehman (set/2008)
-# ao fim de 2009 (vale do Ibovespa var12 MM6 em jan/2009, pico da razão
-# 12m em set/2009). Incluir 2008 reduz |r| (0,55 -> 0,50), ou seja, não
-# é ajuste para inflar a correlação: é consistência metodológica.
-EPISODIOS_PESO_REDUZIDO = [
-    ("2008-09", "2009-12"),  # crise financeira global 2008-2009
-    ("2015-01", "2016-08"),  # Dilma 2
-    ("2020-03", "2021-12"),  # pandemia
+# ---------------------------------------------------------------------
+# EVENTOS "CATACLÍSMICOS" — episódios extremos com peso reduzido.
+#
+# Crises exógenas extremas (2008, pandemia) e a crise de 2015-16
+# distorcem a relação emprego x bolsa. Dar peso menor a esses meses
+# (na correlação E na normalização z-score) mantém os episódios no
+# gráfico sem deixar que dominem a correlação nem a escala.
+# Ex.: incluir 2008 reduz |r| (0,55 -> 0,50), ou seja, não é ajuste
+# para inflar a correlação: é consistência metodológica.
+#
+# COMO ADICIONAR UM EVENTO NOVO: basta acrescentar UMA linha à lista
+# abaixo, no formato:
+#
+#     ("Nome do evento", "AAAA-MM", "AAAA-MM", peso),
+#                        início     fim        0 a 1
+#
+#   - datas no formato "AAAA-MM" (ano-mês), início <= fim, inclusive;
+#   - peso entre 0 e 1: 1 = peso normal (sem efeito), 0,25 = o mês
+#     conta 1/4 do normal, 0 = mês ignorado na correlação/escala;
+#   - o nome aparece automaticamente na legenda e no texto de status
+#     do gráfico (faixas laranja), não precisa mexer na interface.
+#
+# Janela de 2008: do Lehman (set/2008) ao fim de 2009 (vale do
+# Ibovespa var12 MM6 em jan/2009, pico da razão 12m em set/2009).
+EVENTOS_CATACLISMICOS = [
+    # (nome, início, fim, peso)
+    ("Crise financeira global", "2008-09", "2009-12", 0.25),
+    ("Dilma 2",                "2015-01", "2016-08", 0.25),
+    ("Pandemia COVID-19",       "2020-03", "2021-12", 0.25),
 ]
+# Compatibilidade com código/testes antigos (não editar: derivados da
+# lista acima).
+EPISODIOS_PESO_REDUZIDO = [(inicio, fim) for _nome, inicio, fim, _peso
+                           in EVENTOS_CATACLISMICOS]
 PESO_REDUZIDO = 0.25
+
+
+def validar_eventos_cataclismicos(eventos):
+    """Valida a lista de eventos; levanta ValueError com mensagem clara
+    se alguma linha estiver malformada. Devolve a lista validada."""
+    for evento in eventos:
+        try:
+            nome, inicio, fim, peso = evento
+        except (TypeError, ValueError):
+            raise ValueError(
+                "Evento cataclísmico malformado: %r. Esperado uma tupla "
+                "(nome, 'AAAA-MM', 'AAAA-MM', peso)." % (evento,))
+        for rotulo, data in (("início", inicio), ("fim", fim)):
+            try:
+                pd.Period(data, freq="M")
+            except (ValueError, TypeError):
+                raise ValueError(
+                    "Evento %r: data de %s inválida: %r "
+                    "(esperado 'AAAA-MM')." % (nome, rotulo, data))
+        if pd.Period(inicio, freq="M") > pd.Period(fim, freq="M"):
+            raise ValueError(
+                "Evento %r: início (%s) depois do fim (%s)."
+                % (nome, inicio, fim))
+        if not isinstance(peso, (int, float)) or not 0 <= peso <= 1:
+            raise ValueError(
+                "Evento %r: peso inválido: %r (esperado número entre "
+                "0 e 1)." % (nome, peso))
+    return eventos
 JANELA_MM = 6          # média móvel centrada, em meses
 DEFASAGEM_MAXIMA = 24  # varredura de defasagem: -24..+24 meses
 
@@ -112,7 +163,7 @@ def coletar_dados(timeout=60):
 
 
 # -------------------------------------------------------------- manipulação
-def preparar_curvas(df):
+def preparar_curvas(df, eventos=EVENTOS_CATACLISMICOS):
     """
     A partir do DataFrame de coletar_dados(), calcula as curvas do gráfico:
     razão 12m, derivada da razão, variação 12m do Ibovespa, MM6 das duas
@@ -130,10 +181,11 @@ def preparar_curvas(df):
         JANELA_MM, center=True).mean()
     df["ibov_mm6"] = df["ibov_var12"].rolling(JANELA_MM, center=True).mean()
 
-    # Peso menor para os episódios extremos.
+    # Peso menor para os eventos cataclísmicos (ver a lista no topo
+    # do módulo; se dois eventos se sobrepuserem, vale o último).
     df["peso"] = 1.0
-    for inicio, fim in EPISODIOS_PESO_REDUZIDO:
-        df.loc[inicio:fim, "peso"] = PESO_REDUZIDO
+    for _nome, inicio, fim, peso in validar_eventos_cataclismicos(eventos):
+        df.loc[inicio:fim, "peso"] = peso
     return df
 
 

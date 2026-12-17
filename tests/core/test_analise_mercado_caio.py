@@ -195,3 +195,36 @@ def test_normalizacao_global_entre_direcoes():
     assert mais_fechado["cor"] == "#f44336"
     suave = min(normalizados, key=lambda c: c["angulo_graus"])
     assert suave["cor"] != "#f44336"
+
+
+def test_eventos_cataclismicos_estrutura_e_alias():
+    # Cada evento é (nome, início, fim, peso) válido; alias antigo derivado.
+    amc.validar_eventos_cataclismicos(amc.EVENTOS_CATACLISMICOS)
+    assert amc.EPISODIOS_PESO_REDUZIDO == [
+        (inicio, fim) for _n, inicio, fim, _p in amc.EVENTOS_CATACLISMICOS]
+    assert all(peso == amc.PESO_REDUZIDO
+               for _n, _i, _f, peso in amc.EVENTOS_CATACLISMICOS)
+
+
+def test_eventos_cataclismicos_validacao():
+    with pytest.raises(ValueError):
+        amc.validar_eventos_cataclismicos([("X", "2020-13", "2020-12", 0.25)])
+    with pytest.raises(ValueError):
+        amc.validar_eventos_cataclismicos([("X", "2020-12", "2020-01", 0.25)])
+    with pytest.raises(ValueError):
+        amc.validar_eventos_cataclismicos([("X", "2020-01", "2020-12", 1.5)])
+    with pytest.raises(ValueError):
+        amc.validar_eventos_cataclismicos([("X", "2020-01", "2020-12")])
+
+
+def test_adicionar_evento_cataclismico_hipotetico():
+    # Adicionar um evento é só uma linha nova na lista.
+    meses = pd.date_range("2019-01-01", periods=36, freq="MS")
+    df = pd.DataFrame({"admissoes": 1000.0, "desligamentos": 900.0,
+                       "ibovespa": np.linspace(50000, 80000, 36)},
+                      index=meses)
+    eventos = amc.EVENTOS_CATACLISMICOS + [
+        ("Evento hipotético", "2019-06", "2019-08", 0.1)]
+    curvas = amc.preparar_curvas(df, eventos=eventos)
+    assert curvas.loc[pd.Timestamp("2019-07-01"), "peso"] == 0.1
+    assert curvas.loc[pd.Timestamp("2019-09-01"), "peso"] == 1.0
