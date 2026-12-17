@@ -2,8 +2,36 @@ from os.path import exists
 from tests.libs.logger_setup import logger
 import os
 import sys
+import types
 import pytest
 import toml
+
+
+def _stub_module(name, **attrs):
+    """Registra um stub mínimo se o pacote real não estiver instalado.
+
+    winshell/playsound/yahoo-fin são pacotes antigos e frágeis de instalar
+    (só sdist ou dependências quebradas) e não são exercitados pelos testes:
+    winshell.desktop() só é usado pelo atualizador, playsound só toca um som
+    e yahoo_fin só busca cotações. Na máquina de desenvolvimento, com os
+    pacotes reais instalados, nenhum stub é registrado.
+    """
+    try:
+        __import__(name)
+        return
+    except ImportError:
+        pass
+    module = types.ModuleType(name)
+    for key, value in attrs.items():
+        setattr(module, key, value)
+    sys.modules[name] = module
+
+
+_stub_module("winshell", desktop=lambda: os.path.expanduser("~/Desktop"))
+_stub_module("playsound", playsound=lambda *args, **kwargs: None)
+_stub_module("yahoo_fin")
+_stub_module("yahoo_fin.stock_info")
+sys.modules["yahoo_fin"].stock_info = sys.modules["yahoo_fin.stock_info"]
 from PyQt5.QtCore import QEventLoop, QTimer, Qt, qInstallMessageHandler
 from PyQt5.QtWidgets import QApplication
 
