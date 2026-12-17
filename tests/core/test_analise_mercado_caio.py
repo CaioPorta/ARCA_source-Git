@@ -78,3 +78,48 @@ def test_coleta_falha_de_rede_vira_erro_claro(monkeypatch):
     monkeypatch.setattr(amc.urllib.request, "urlopen", urlopen_quebrado)
     with pytest.raises(amc.ErroColetaDados):
         amc.coletar_dados(timeout=1)
+
+
+def test_cor_por_angulo_escala_verde_ao_vermelho():
+    assert amc.cor_por_angulo(0) == "#90ee90"     # verde claro
+    assert amc.cor_por_angulo(10) != "#f44336"    # toque suave: longe do vermelho
+    assert amc.cor_por_angulo(90) == "#f44336"    # perpendicular: vermelho
+    # Fora da faixa, satura nos extremos.
+    assert amc.cor_por_angulo(-5) == amc.cor_por_angulo(0)
+    assert amc.cor_por_angulo(120) == amc.cor_por_angulo(90)
+    # Canal verde cai monotonicamente: a cor esquenta com o ângulo.
+    verdes = [int(amc.cor_por_angulo(a)[3:5], 16)
+              for a in (0, 15, 30, 45, 60, 75, 90)]
+    assert verdes == sorted(verdes, reverse=True)
+
+
+def test_cruzamento_perpendicular_e_vermelho():
+    # Inclinações +1 e -1 dz/mês: tangentes a +45° e -45°, ângulo de 90°.
+    cruzamentos = amc.cruzamentos_curvas([0.0, 1.0], [1.0, 0.0])
+    assert len(cruzamentos) == 1
+    cruzamento = cruzamentos[0]
+    assert cruzamento["posicao"] == pytest.approx(0.5)
+    assert cruzamento["y"] == pytest.approx(0.5)
+    assert cruzamento["angulo_graus"] == pytest.approx(90.0)
+    assert cruzamento["cor"] == "#f44336"
+
+
+def test_cruzamento_suave_e_verde():
+    # Inclinações rasas e opostas: curvas quase se encostam, ângulo pequeno.
+    cruzamentos = amc.cruzamentos_curvas([0.0, 0.02], [0.02, 0.0])
+    assert len(cruzamentos) == 1
+    assert cruzamentos[0]["angulo_graus"] < 10.0
+    assert cruzamentos[0]["cor"] != "#f44336"
+
+
+def test_cruzamentos_interpolacao_e_nan():
+    # y1 sobe de 0 a 3 em 3 meses; y2 constante em 1: cruza em posicao 1.
+    cruzamentos = amc.cruzamentos_curvas(
+        [0.0, 1.5, 3.0, float("nan"), 0.0], [1.0, 1.0, 1.0, 1.0, 1.0])
+    assert len(cruzamentos) == 1  # segmento com NaN não gera cruzamento
+    assert cruzamentos[0]["posicao"] == pytest.approx(2.0 / 3.0)
+    assert cruzamentos[0]["y"] == pytest.approx(1.0)
+
+
+def test_sem_cruzamento_sem_bolinha():
+    assert amc.cruzamentos_curvas([2.0, 3.0, 4.0], [0.0, 1.0, 2.0]) == []

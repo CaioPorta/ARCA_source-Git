@@ -17,6 +17,9 @@ from PyQt5.QtCore import (
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.cm import ScalarMappable
+import numpy as np
 import pandas as pd
 
 from ui.pages import PAGE_BY_NAME
@@ -214,6 +217,37 @@ class HMI_Mercado(object):
                   color='#5dade2', lw=2,
                   label=('− Ibovespa var12 MM6 defasado %+d meses '
                          '(ótimo, r=%.2f), z ponderado' % (defasagem, r)))
+        # Bolinhas nos cruzamentos das curvas: cor pelo ângulo de
+        # cruzamento (verde claro = toque suave, perto de 0-10°;
+        # vermelho = cruzamento perpendicular, 90°). Ângulo definido
+        # pelas inclinações em dz/mês — ver core/AnaliseMercadoCaio.py.
+        curva_ibov = -df['z_ibov'].shift(-defasagem)
+        cruzamentos = AnaliseMercadoCaio.cruzamentos_curvas(
+            df['z_derivada'].values, curva_ibov.values)
+        if cruzamentos:
+            datas = []
+            for cruzamento in cruzamentos:
+                posicao = cruzamento['posicao']
+                indice = min(int(posicao), len(df.index) - 2)
+                fracao = posicao - indice
+                datas.append(df.index[indice]
+                             + fracao * (df.index[indice + 1]
+                                         - df.index[indice]))
+            eixo.scatter(
+                datas, [c['y'] for c in cruzamentos],
+                c=[c['cor'] for c in cruzamentos], s=70, zorder=5,
+                edgecolors='white', linewidths=0.8,
+                label='Cruzamentos (cor = ângulo)')
+            mapa_cores = LinearSegmentedColormap.from_list(
+                'angulo_cruzamento',
+                [AnaliseMercadoCaio.cor_por_angulo(a)
+                 for a in (0, 30, 60, 90)])
+            barra = figura.colorbar(
+                ScalarMappable(norm=Normalize(0, 90), cmap=mapa_cores),
+                ax=eixo, ticks=[0, 10, 30, 60, 90], shrink=0.9)
+            barra.set_label('Ângulo do cruzamento (°)', color='white')
+            barra.ax.tick_params(colors='white')
+            barra.outline.set_edgecolor('white')
         for inicio, fim in AnaliseMercadoCaio.EPISODIOS_PESO_REDUZIDO:
             eixo.axvspan(pd.Timestamp(inicio), pd.Timestamp(fim),
                          color='orange', alpha=0.15)
@@ -236,6 +270,8 @@ class HMI_Mercado(object):
         self.HMI.Label_Status_Mercado53.setText(
             'Razão desligamentos/admissões (CAGED, 12m) x Ibovespa (var. 12m), '
             'MM6, peso 0,25 em Dilma 2 e pandemia (faixas laranja). '
+            'Bolinhas = cruzamentos das curvas; cor pelo ângulo do '
+            'cruzamento (verde claro = toque suave, vermelho = 90°). '
             'Suavização infla a correlação e correlação não é causalidade.')
 
     def MostrarErro_Mercado53(self, mensagem):

@@ -192,3 +192,86 @@ def analisar(timeout=60):
         "r_otimo": r_otimo,
         "correlacoes": correlacoes,
     }
+
+
+# ------------------------------------------------- cruzamentos das curvas
+# Bolinhas sobre os cruzamentos das duas curvas plotadas, com a cor em
+# função do ângulo de cruzamento: toque suave (curvas quase paralelas,
+# ângulo perto de 0-10°) = verde claro; cruzamento perpendicular (90°) =
+# vermelho; escala contínua verde -> amarelo -> laranja -> vermelho.
+#
+# Definição do ângulo (depende da escala dos eixos, assumida aqui):
+# inclinação de cada curva = dz por mês no segmento do cruzamento
+# (diferença finita entre os dois meses que cercam o cruzamento);
+# ângulo da tangente = atan(inclinação); ângulo de cruzamento = ângulo
+# agudo entre as duas tangentes, entre 0° e 90°.
+_PARADAS_COR_CRUZAMENTO = [
+    (0.0, (144, 238, 144)),    # verde claro
+    (30.0, (255, 235, 59)),    # amarelo
+    (60.0, (255, 152, 0)),     # laranja
+    (90.0, (244, 67, 54)),     # vermelho
+]
+
+
+def cor_por_angulo(angulo_graus):
+    """Cor (hex '#rrggbb') do ângulo de cruzamento, escala 0°-90°."""
+    angulo = min(max(float(angulo_graus), 0.0), 90.0)
+    for (a0, c0), (a1, c1) in zip(_PARADAS_COR_CRUZAMENTO,
+                                  _PARADAS_COR_CRUZAMENTO[1:]):
+        if angulo <= a1:
+            fracao = (angulo - a0) / (a1 - a0)
+            rgb = tuple(round(c0[i] + fracao * (c1[i] - c0[i]))
+                        for i in range(3))
+            return "#%02x%02x%02x" % rgb
+    return "#%02x%02x%02x" % _PARADAS_COR_CRUZAMENTO[-1][1]
+
+
+def angulo_cruzamento(inclinacao1, inclinacao2):
+    """
+    Ângulo agudo (graus, 0-90) entre duas curvas com as inclinações
+    dadas (dz por mês): diferença entre os atan das inclinações.
+    """
+    diferenca = abs(np.degrees(np.arctan(inclinacao1)
+                               - np.arctan(inclinacao2)))
+    return float(min(diferenca, 180.0 - diferenca))
+
+
+def cruzamentos_curvas(y1, y2):
+    """
+    Cruzamentos entre duas curvas amostradas mês a mês (sequências ou
+    Series alinhadas, NaN ignorado). Devolve lista de dicts com:
+      'posicao'      posição fracionária do cruzamento (em meses, 0 = 1º
+                     ponto), interpolada linearmente entre os meses
+      'y'            valor das curvas no cruzamento (interpolado)
+      'angulo_graus' ângulo agudo entre as tangentes (0-90)
+      'cor'          cor da bolinha pela escala de cor_por_angulo()
+    """
+    y1 = np.asarray(y1, dtype=float)
+    y2 = np.asarray(y2, dtype=float)
+    diferenca = y1 - y2
+    cruzamentos = []
+    for i in range(len(diferenca) - 1):
+        d0, d1 = diferenca[i], diferenca[i + 1]
+        if np.isnan(d0) or np.isnan(d1):
+            continue
+        # Cruzamento no segmento i -> i+1: troca de sinal, ou toque exato
+        # no ponto i (d0 == 0) vindo de sinal oposto ao seguinte.
+        if d0 == 0.0:
+            if i == 0 or np.isnan(diferenca[i - 1]) \
+                    or diferenca[i - 1] == 0.0 or d1 == 0.0:
+                continue
+            fracao = 0.0
+        elif d0 * d1 < 0:
+            fracao = d0 / (d0 - d1)
+        else:
+            continue
+        inclinacao1 = y1[i + 1] - y1[i]   # dz por mês no segmento
+        inclinacao2 = y2[i + 1] - y2[i]
+        angulo = angulo_cruzamento(inclinacao1, inclinacao2)
+        cruzamentos.append({
+            "posicao": i + fracao,
+            "y": float(y1[i] + fracao * inclinacao1),
+            "angulo_graus": angulo,
+            "cor": cor_por_angulo(angulo),
+        })
+    return cruzamentos
