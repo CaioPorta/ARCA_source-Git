@@ -38,6 +38,11 @@ from PyQt5.QtWidgets import QApplication
 from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
 from ui.pages import PAGE_BY_ID
+from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
+    pytest_html_results_table_header,
+    pytest_html_results_table_row,
+    pytest_runtest_makereport,
+)
 
 def _suppress_font_database_warning():
     # Headless (offscreen) Qt has no font directory, so it prints a spurious QFontDatabase warning.
