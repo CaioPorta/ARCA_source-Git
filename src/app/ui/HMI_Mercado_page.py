@@ -218,13 +218,17 @@ class HMI_Mercado(object):
                   label=('− Ibovespa var12 MM6 defasado %+d meses '
                          '(ótimo, r=%.2f), z ponderado' % (defasagem, r)))
         # Bolinhas nos cruzamentos das curvas: cor pelo ângulo de
-        # cruzamento (verde claro = toque suave, perto de 0-10°;
-        # vermelho = cruzamento perpendicular, 90°). Ângulo definido
-        # pelas inclinações em dz/mês — ver core/AnaliseMercadoCaio.py.
+        # cruzamento, NORMALIZADA pelo maior ângulo da série plotada
+        # (verde claro = toque mais suave; vermelho = cruzamento mais
+        # fechado da série). Cor relativa: pode mudar quando dados
+        # novos alterarem o ângulo máximo. Ângulo definido pelas
+        # inclinações em dz/mês — ver core/AnaliseMercadoCaio.py.
         curva_ibov = -df['z_ibov'].shift(-defasagem)
         cruzamentos = AnaliseMercadoCaio.cruzamentos_curvas(
-            df['z_derivada'].values, curva_ibov.values)
+            df['z_derivada'].values, curva_ibov.values,
+            normalizar_cor_pelo_maximo=True)
         if cruzamentos:
+            angulo_maximo = max(c['angulo_graus'] for c in cruzamentos)
             datas = []
             for cruzamento in cruzamentos:
                 posicao = cruzamento['posicao']
@@ -237,15 +241,25 @@ class HMI_Mercado(object):
                 datas, [c['y'] for c in cruzamentos],
                 c=[c['cor'] for c in cruzamentos], s=70, zorder=5,
                 edgecolors='white', linewidths=0.8,
-                label='Cruzamentos (cor = ângulo)')
+                label='Cruzamentos (cor = ângulo, normalizada pelo máximo)')
+            # Colorbar na faixa real de ângulos da série (0 ao máximo
+            # observado), com as mesmas cores normalizadas das bolinhas.
             mapa_cores = LinearSegmentedColormap.from_list(
                 'angulo_cruzamento',
-                [AnaliseMercadoCaio.cor_por_angulo(a)
-                 for a in (0, 30, 60, 90)])
+                [AnaliseMercadoCaio.cor_por_angulo(
+                    fracao * angulo_maximo, angulo_maximo=angulo_maximo)
+                 for fracao in (0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0)])
+            ticks = [angulo_maximo * fracao
+                     for fracao in (0.0, 0.25, 0.5, 0.75, 1.0)]
             barra = figura.colorbar(
-                ScalarMappable(norm=Normalize(0, 90), cmap=mapa_cores),
-                ax=eixo, ticks=[0, 10, 30, 60, 90], shrink=0.9)
-            barra.set_label('Ângulo do cruzamento (°)', color='white')
+                ScalarMappable(
+                    norm=Normalize(0, max(angulo_maximo, 1e-9)),
+                    cmap=mapa_cores),
+                ax=eixo, ticks=ticks, shrink=0.9)
+            barra.ax.set_yticklabels(['%.0f' % tick for tick in ticks])
+            barra.set_label(
+                'Ângulo do cruzamento (°), cor normalizada pelo máximo',
+                color='white')
             barra.ax.tick_params(colors='white')
             barra.outline.set_edgecolor('white')
         for inicio, fim in AnaliseMercadoCaio.EPISODIOS_PESO_REDUZIDO:
@@ -271,7 +285,10 @@ class HMI_Mercado(object):
             'Razão desligamentos/admissões (CAGED, 12m) x Ibovespa (var. 12m), '
             'MM6, peso 0,25 em Dilma 2 e pandemia (faixas laranja). '
             'Bolinhas = cruzamentos das curvas; cor pelo ângulo do '
-            'cruzamento (verde claro = toque suave, vermelho = 90°). '
+            'cruzamento, normalizada pelo maior ângulo da série '
+            '(verde claro = toque mais suave, vermelho = cruzamento '
+            'mais fechado; a cor é relativa e pode mudar com dados '
+            'novos). '
             'Suavização infla a correlação e correlação não é causalidade.')
 
     def MostrarErro_Mercado53(self, mensagem):

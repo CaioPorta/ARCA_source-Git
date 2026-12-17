@@ -199,6 +199,11 @@ def analisar(timeout=60):
 # função do ângulo de cruzamento: toque suave (curvas quase paralelas,
 # ângulo perto de 0-10°) = verde claro; cruzamento perpendicular (90°) =
 # vermelho; escala contínua verde -> amarelo -> laranja -> vermelho.
+# No gráfico a cor é NORMALIZADA pelo maior ângulo de cruzamento da
+# série plotada (o cruzamento mais fechado fica vermelho, contraste
+# total): a cor é relativa à série, então pode mudar quando dados
+# novos alterarem o ângulo máximo. Sem normalização, vale a escala
+# absoluta 0°-90°.
 #
 # Definição do ângulo (depende da escala dos eixos, assumida aqui):
 # inclinação de cada curva = dz por mês no segmento do cruzamento
@@ -213,8 +218,21 @@ _PARADAS_COR_CRUZAMENTO = [
 ]
 
 
-def cor_por_angulo(angulo_graus):
-    """Cor (hex '#rrggbb') do ângulo de cruzamento, escala 0°-90°."""
+def cor_por_angulo(angulo_graus, angulo_maximo=None):
+    """
+    Cor (hex '#rrggbb') do ângulo de cruzamento.
+
+    Sem `angulo_maximo`: escala absoluta 0° (verde claro) a 90°
+    (vermelho). Com `angulo_maximo` > 0: escala normalizada por esse
+    máximo — o ângulo máximo da série fica vermelho e 0° continua
+    verde claro, com contraste total (a cor passa a ser relativa à
+    série plotada). `angulo_maximo` <= 0 (ex.: todos os cruzamentos
+    com ângulo 0) devolve verde claro.
+    """
+    if angulo_maximo is not None:
+        if float(angulo_maximo) <= 0:
+            return "#%02x%02x%02x" % _PARADAS_COR_CRUZAMENTO[0][1]
+        angulo_graus = 90.0 * float(angulo_graus) / float(angulo_maximo)
     angulo = min(max(float(angulo_graus), 0.0), 90.0)
     for (a0, c0), (a1, c1) in zip(_PARADAS_COR_CRUZAMENTO,
                                   _PARADAS_COR_CRUZAMENTO[1:]):
@@ -236,7 +254,7 @@ def angulo_cruzamento(inclinacao1, inclinacao2):
     return float(min(diferenca, 180.0 - diferenca))
 
 
-def cruzamentos_curvas(y1, y2):
+def cruzamentos_curvas(y1, y2, normalizar_cor_pelo_maximo=False):
     """
     Cruzamentos entre duas curvas amostradas mês a mês (sequências ou
     Series alinhadas, NaN ignorado). Devolve lista de dicts com:
@@ -244,7 +262,11 @@ def cruzamentos_curvas(y1, y2):
                      ponto), interpolada linearmente entre os meses
       'y'            valor das curvas no cruzamento (interpolado)
       'angulo_graus' ângulo agudo entre as tangentes (0-90)
-      'cor'          cor da bolinha pela escala de cor_por_angulo()
+      'cor'          cor da bolinha pela escala de cor_por_angulo();
+                     com `normalizar_cor_pelo_maximo`, a escala é
+                     normalizada pelo maior ângulo da série (o
+                     cruzamento mais fechado fica vermelho; cor
+                     relativa, pode mudar com dados novos)
     """
     y1 = np.asarray(y1, dtype=float)
     y2 = np.asarray(y2, dtype=float)
@@ -274,4 +296,9 @@ def cruzamentos_curvas(y1, y2):
             "angulo_graus": angulo,
             "cor": cor_por_angulo(angulo),
         })
+    if normalizar_cor_pelo_maximo and cruzamentos:
+        angulo_maximo = max(c["angulo_graus"] for c in cruzamentos)
+        for cruzamento in cruzamentos:
+            cruzamento["cor"] = cor_por_angulo(
+                cruzamento["angulo_graus"], angulo_maximo=angulo_maximo)
     return cruzamentos

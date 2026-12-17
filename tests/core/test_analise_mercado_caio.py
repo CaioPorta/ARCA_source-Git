@@ -123,3 +123,41 @@ def test_cruzamentos_interpolacao_e_nan():
 
 def test_sem_cruzamento_sem_bolinha():
     assert amc.cruzamentos_curvas([2.0, 3.0, 4.0], [0.0, 1.0, 2.0]) == []
+
+
+def test_cor_por_angulo_normalizada_pelo_maximo():
+    # Máximo da série fica vermelho, mesmo abaixo de 90° absolutos.
+    assert amc.cor_por_angulo(67.6, angulo_maximo=67.6) == "#f44336"
+    assert amc.cor_por_angulo(0, angulo_maximo=67.6) == "#90ee90"
+    # Metade do máximo = metade da escala absoluta (45°).
+    assert amc.cor_por_angulo(33.8, angulo_maximo=67.6) \
+        == amc.cor_por_angulo(45)
+    # Acima do máximo satura; máximo zero/negativo não divide por zero.
+    assert amc.cor_por_angulo(80, angulo_maximo=67.6) == "#f44336"
+    assert amc.cor_por_angulo(0, angulo_maximo=0) == "#90ee90"
+
+
+def test_cruzamentos_cor_normalizada_pelo_maximo():
+    # Cruzamentos: um suave (~2,3°) e um fechado (~72°). Na escala
+    # absoluta nenhum é vermelho; normalizada, o mais fechado é.
+    y1 = [0.0, 0.02, 0.0, 1.0]
+    y2 = [0.02, 0.0, 0.5, 0.0]
+    absolutos = amc.cruzamentos_curvas(y1, y2)
+    normalizados = amc.cruzamentos_curvas(
+        y1, y2, normalizar_cor_pelo_maximo=True)
+    assert len(normalizados) == 3
+    mais_fechado = max(normalizados, key=lambda c: c["angulo_graus"])
+    assert mais_fechado["cor"] == "#f44336"
+    assert all(c["cor"] != "#f44336" for c in absolutos)
+    # Ângulos/posições não mudam com a normalização, só a cor.
+    assert [c["angulo_graus"] for c in normalizados] \
+        == [c["angulo_graus"] for c in absolutos]
+
+
+def test_cruzamento_unico_normalizado_e_vermelho():
+    # Um único cruzamento é o máximo da série: vermelho, mesmo suave.
+    cruzamentos = amc.cruzamentos_curvas(
+        [0.0, 0.02], [0.02, 0.0], normalizar_cor_pelo_maximo=True)
+    assert len(cruzamentos) == 1
+    assert cruzamentos[0]["angulo_graus"] < 10.0
+    assert cruzamentos[0]["cor"] == "#f44336"
