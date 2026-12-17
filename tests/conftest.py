@@ -232,3 +232,31 @@ def user_info(window, request: pytest.FixtureRequest) -> tuple[str, str, str, st
         userpath = os.getcwd()
     logger.info(f"Using user {NomeDeUsuario}")
     return NomeDeUsuario, Senha, Email, Currency, userpath
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    """No GitHub Actions, resume as falhas numa annotation legível via API.
+
+    Os logs completos do runner não são acessíveis pela integração do
+    Muse; annotations do check-run são. Assim dá pra identificar os
+    testes que falham sem ninguém precisar colar o log manualmente.
+    Fora do CI, nada muda. (Markers defect nos testes: ainda não —
+    decisão do Caio, cedo demais pra classificar as falhas.)
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    reports = terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", [])
+    if not reports:
+        return
+    lines = []
+    for report in reports:
+        detail = ""
+        crash = getattr(getattr(report, "longrepr", None), "reprcrash", None)
+        if crash is not None and getattr(crash, "message", ""):
+            detail = crash.message.strip().splitlines()[0]
+        lines.append(f"{report.nodeid} :: {detail}" if detail else report.nodeid)
+    # Workflow commands: escapar %, CR e LF (nessa ordem).
+    for start in range(0, len(lines), 20):
+        chunk = lines[start:start + 20]
+        message = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=Testes falhando ({len(lines)})::{message}")
