@@ -1,0 +1,263 @@
+# -*- coding: utf-8 -*-
+"""
+Recomendações compra/neutro/venda de ativos da B3, por fonte.
+
+Fontes:
+- TradingView: API interna (não oficial/documentada) do scanner,
+  ``scanner.tradingview.com/brazil/scan``. Score = ``Recommend.All``
+  em [-1, 1] (médias móveis + osciladores). Pode mudar sem aviso.
+- brapi.dev: API pública de dados da B3, mas SEM sinal pronto.
+  O score aqui é CALCULADO por nós a partir do histórico de preços
+  da brapi (tendência de médias móveis + RSI + momentum), no mesmo
+  formato [-1, 1] para permitir comparação/convergência.
+- Investing.com: não oferece API pública e os Termos de Uso proíbem
+  extração automatizada. A fonte existe na interface como
+  "indisponível", sem dados inventados, até existir uma via legítima.
+
+Sinal técnico descreve tendência/momentum recente; não é previsão de
+retorno de longo prazo nem recomendação de investimento.
+"""
+import json
+import os
+import urllib.error
+import urllib.request
+
+FONTE_TRADINGVIEW = 'TradingView'
+FONTE_BRAPI = 'brapi (calculado)'
+FONTE_INVESTING = 'Investing.com'
+FONTES = [FONTE_TRADINGVIEW, FONTE_BRAPI, FONTE_INVESTING]
+
+COMPRA = 'Compra'
+VENDA = 'Venda'
+NEUTRO = 'Neutro'
+
+# Timeframe do sinal do TradingView: '' = diário (padrão dessas telas),
+# '|1W' semanal, '|1M' mensal. Diário é o padrão; mensal vira filtro
+# de tendência longa. Trocar aqui muda a página inteira.
+TIMEFRAME_TRADINGVIEW = ''
+
+# Universo brapi: N ativos de maior volume (respeita limites da API).
+BRAPI_TOP_VOLUME = 100
+BRAPI_LOTE = 10  # tickers por requisição de histórico
+
+LIMIAR = 0.1  # |score| <= 0.1 -> Neutro (mesmos buckets do TradingView)
+
+
+class ErroFonte(Exception):
+    """Falha ao coletar uma fonte; as outras fontes seguem normalmente."""
+
+
+def classificar(score):
+    if score is None:
+        return NEUTRO
+    if score > LIMIAR:
+        return COMPRA
+    if score < -LIMIAR:
+        return VENDA
+    return NEUTRO
+
+
+def _registro(ticker, fonte, score, preco=None):
+    return {'ticker': ticker, 'fonte': fonte, 'score': score,
+            'recomendacao': classificar(score), 'preco': preco}
+
+
+def _http_json(url, payload=None, headers=None, timeout=45):
+    dados = json.dumps(payload).encode('utf-8') if payload else None
+    cabecalhos = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+    if payload:
+        cabecalhos['Content-Type'] = 'application/json'
+    if headers:
+        cabecalhos.update(headers)
+    req = urllib.request.Request(url, data=dados, headers=cabecalhos)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode('utf-8'))
+    except (urllib.error.URLError, ValueError) as erro:
+        raise ErroFonte('falha de rede/dados: %s' % erro)
+
+
+# ---------------------------------------------------------------- TradingView
+def normalizar_tradingview(payload):
+    """Payload do scanner -> registros. Espera colunas [name, close, Recommend.All]."""
+    registros = []
+    for item in payload.get('data', []):
+        valores = item.get('d') or []
+        if len(valores) < 3 or valores[2] is None:
+            continue
+        registros.append(_registro(valores[0], FONTE_TRADINGVIEW,
+                                   float(valores[2]), valores[1]))
+    return registros
+
+
+def coletar_tradingview():
+    payload = {
+        'filter': [
+            {'left': 'type', 'operation': 'equal', 'right': 'stock'},
+            # Liquidez mínima: sem isso, papel ilíquido com score 1.0
+            # (ex.: EBTA11) lidera o Top 10 Compra sem significado.
+            {'left': 'volume', 'operation': 'greater', 'right': 100000},
+        ],
+        'options': {'lang': 'pt'},
+        'symbols': {'query': {'types': []}, 'tickers': []},
+        'columns': ['name', 'close', 'Recommend.All' + TIMEFRAME_TRADINGVIEW],
+        'sort': {'sortBy': 'Recommend.All' + TIMEFRAME_TRADINGVIEW,
+                 'sortOrder': 'desc'},
+        'range': [0, 1000],
+    }
+    dados = _http_json('https://scanner.tradingview.com/brazil/scan', payload)
+    registros = normalizar_tradingview(dados)
+    if not registros:
+        raise ErroFonte('scanner do TradingView retornou lista vazia')
+    return registros
+
+
+# ---------------------------------------------------------------------- brapi
+def _media(valores):
+    return sum(valores) / len(valores) if valores else None
+
+
+def _rsi(fechamentos, periodo=14):
+    if len(fechamentos) <= periodo:
+        return None
+    ganhos, perdas = [], []
+    for i in range(1, periodo + 1):
+        diferenca = fechamentos[-periodo - 1 + i] - fechamentos[-periodo - 2 + i]
+        ganhos.append(max(diferenca, 0.0))
+        perdas.append(max(-diferenca, 0.0))
+    media_perda = _media(perdas)
+    if not media_perda:
+        return 100.0
+    rs = _media(ganhos) / media_perda
+    return 100.0 - 100.0 / (1.0 + rs)
+
+
+def calcular_score_brapi(fechamentos):
+    """Score técnico em [-1, 1] a partir de fechamentos diários (antigo->novo).
+
+    Votos: preço vs SMA20/50/200, SMA20 vs SMA50, RSI14 mapeado e
+    momentum de ~3 meses. Média simples dos votos disponíveis.
+    Retorna None sem histórico suficiente (< 60 pregões).
+    """
+    fechamentos = [float(c) for c in fechamentos if c]
+    if len(fechamentos) < 60:
+        return None
+    preco = fechamentos[-1]
+    votos = []
+    for janela in (20, 50, 200):
+        if len(fechamentos) >= janela:
+            votos.append(1.0 if preco > _media(fechamentos[-janela:]) else -1.0)
+    if len(fechamentos) >= 50:
+        votos.append(1.0 if _media(fechamentos[-20:]) > _media(fechamentos[-50:])
+                     else -1.0)
+    rsi = _rsi(fechamentos)
+    if rsi is not None:
+        votos.append(max(-1.0, min(1.0, (rsi - 50.0) / 25.0)))
+    if len(fechamentos) > 63:
+        momentum = preco / fechamentos[-64] - 1.0
+        votos.append(max(-1.0, min(1.0, momentum / 0.20)))
+    return sum(votos) / len(votos) if votos else None
+
+
+def normalizar_brapi(resultados):
+    registros = []
+    for item in resultados:
+        historico = item.get('historicalDataPrice') or []
+        fechamentos = [h.get('adjustedClose') or h.get('close')
+                       for h in historico]
+        score = calcular_score_brapi(fechamentos)
+        if score is None:
+            continue
+        registros.append(_registro(item.get('symbol'), FONTE_BRAPI, score,
+                                   item.get('regularMarketPrice')))
+    return registros
+
+
+def coletar_brapi():
+    # A brapi exige token (gratuito) para histórico fora dos tickers de
+    # teste (PETR4/MGLU3/VALE3/...): sem ele a API responde 401.
+    token = os.environ.get('BRAPI_TOKEN')
+    if not token:
+        raise ErroFonte(
+            'brapi exige token gratuito para o histórico completo: crie '
+            'uma chave em https://brapi.dev/dashboard e defina a variável '
+            'de ambiente BRAPI_TOKEN.')
+    headers = {'Authorization': 'Bearer ' + token}
+    lista = _http_json(
+        'https://brapi.dev/api/quote/list?sortBy=volume&sortOrder=desc'
+        '&limit=%d' % BRAPI_TOP_VOLUME, headers=headers)
+    tickers = [s['stock'] for s in lista.get('stocks', []) if s.get('stock')]
+    if not tickers:
+        raise ErroFonte('brapi não retornou a lista de ativos')
+    registros = []
+    for i in range(0, len(tickers), BRAPI_LOTE):
+        lote = tickers[i:i + BRAPI_LOTE]
+        dados = _http_json(
+            'https://brapi.dev/api/quote/%s?range=1y&interval=1d'
+            % ','.join(lote), headers=headers)
+        registros.extend(normalizar_brapi(dados.get('results', [])))
+    if not registros:
+        raise ErroFonte('brapi não retornou histórico suficiente')
+    return registros
+
+
+# ------------------------------------------------------------------ Investing
+def coletar_investing():
+    raise ErroFonte(
+        'Investing.com não oferece API pública e proíbe extração '
+        'automatizada nos Termos de Uso; fonte indisponível sem '
+        'contornar essa restrição.')
+
+
+COLETORES = {
+    FONTE_TRADINGVIEW: coletar_tradingview,
+    FONTE_BRAPI: coletar_brapi,
+    FONTE_INVESTING: coletar_investing,
+}
+
+
+def coletar_todas():
+    """{fonte: {'registros': [...], 'erro': str|None}}; uma fonte que
+    falha não derruba as outras nem a página."""
+    resultado = {}
+    for fonte in FONTES:
+        try:
+            resultado[fonte] = {'registros': COLETORES[fonte](), 'erro': None}
+        except ErroFonte as erro:
+            resultado[fonte] = {'registros': [], 'erro': str(erro)}
+        except Exception as erro:  # rede/serviço fora do ar etc.
+            resultado[fonte] = {'registros': [],
+                                'erro': 'erro inesperado: %s' % erro}
+    return resultado
+
+
+# ------------------------------------------------------------- ranking/converge
+def top_compra(registros, n=10):
+    compras = [r for r in registros if r['recomendacao'] == COMPRA]
+    return sorted(compras, key=lambda r: -r['score'])[:n]
+
+
+def top_venda(registros, n=10):
+    vendas = [r for r in registros if r['recomendacao'] == VENDA]
+    return sorted(vendas, key=lambda r: r['score'])[:n]
+
+
+def convergencias(por_fonte):
+    """{ticker: {'recomendacao': Compra|Venda, 'fontes': [...]}}.
+
+    Convergente = pelo menos 2 fontes disponíveis concordam em Compra
+    ou em Venda para o mesmo ticker (Neutro não conta como convergência).
+    """
+    votos = {}
+    for fonte, dados in por_fonte.items():
+        for registro in dados.get('registros', []):
+            if registro['recomendacao'] == NEUTRO:
+                continue
+            chave = (registro['ticker'], registro['recomendacao'])
+            votos.setdefault(chave, []).append(fonte)
+    resultado = {}
+    for (ticker, recomendacao), fontes in votos.items():
+        if len(fontes) >= 2:
+            resultado[ticker] = {'recomendacao': recomendacao,
+                                 'fontes': sorted(fontes)}
+    return resultado
