@@ -241,7 +241,7 @@ class HMI_Mercado(object):
             'background-color: black; color: white')
         layout_painel = QVBoxLayout(self.HMI.Painel_Recomendacoes53)
         self.HMI.Label_Recomendacoes53 = QLabel(
-            'Recomendações (sinal técnico diário)\nCarregando fontes...')
+            'Recomendações (sinal mensal, horizonte > 6 meses)\nCarregando fontes...')
         self.HMI.Label_Recomendacoes53.setFont(self.HMI.font14)
         self.HMI.Label_Recomendacoes53.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.HMI.Label_Recomendacoes53.setWordWrap(True)
@@ -328,7 +328,7 @@ class HMI_Mercado(object):
                             convergentes[registro['ticker']]['recomendacao']))
                     lista.addItem(item)
         self.HMI.Label_Recomendacoes53.setText(
-            'Recomendações (sinal técnico diário)\n'
+            'Recomendações (sinal mensal, horizonte > 6 meses)\n'
             '★ = convergente (≥2 fontes concordam)')
         self.HMI.Button_ListaCompleta53.setEnabled(True)
 

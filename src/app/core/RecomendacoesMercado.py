@@ -14,8 +14,11 @@ Fontes:
   extração automatizada. A fonte existe na interface como
   "indisponível", sem dados inventados, até existir uma via legítima.
 
-Sinal técnico descreve tendência/momentum recente; não é previsão de
-retorno de longo prazo nem recomendação de investimento.
+Horizonte: a Análise do Mercado do Cabrero busca retorno de longo
+prazo (> 6 meses), então os sinais usam timeframe MENSAL / janelas
+longas, não osciladores de curto prazo. Mesmo mensal, sinal técnico
+tem evidência fraca como previsão de retorno; serve como filtro de
+tendência longa, não como recomendação de investimento.
 """
 import json
 import os
@@ -31,10 +34,11 @@ COMPRA = 'Compra'
 VENDA = 'Venda'
 NEUTRO = 'Neutro'
 
-# Timeframe do sinal do TradingView: '' = diário (padrão dessas telas),
-# '|1W' semanal, '|1M' mensal. Diário é o padrão; mensal vira filtro
-# de tendência longa. Trocar aqui muda a página inteira.
-TIMEFRAME_TRADINGVIEW = ''
+# Horizonte-alvo da página: retorno além de 6 meses (longo prazo).
+HORIZONTE_MESES = 6
+# Timeframe do sinal do TradingView alinhado ao horizonte: '|1M' mensal
+# ('' seria diário, '|1W' semanal — curto demais para o objetivo).
+TIMEFRAME_TRADINGVIEW = '|1M'
 
 # Universo brapi: N ativos de maior volume (respeita limites da API).
 BRAPI_TOP_VOLUME = 100
@@ -133,29 +137,28 @@ def _rsi(fechamentos, periodo=14):
 
 
 def calcular_score_brapi(fechamentos):
-    """Score técnico em [-1, 1] a partir de fechamentos diários (antigo->novo).
+    """Score técnico de LONGO prazo em [-1, 1] (horizonte > 6 meses).
 
-    Votos: preço vs SMA20/50/200, SMA20 vs SMA50, RSI14 mapeado e
-    momentum de ~3 meses. Média simples dos votos disponíveis.
-    Retorna None sem histórico suficiente (< 60 pregões).
+    Votos, todos de janela longa: preço vs SMA200, SMA50 vs SMA200
+    (golden/death cross), momentum de 6 e 12 meses e RSI calculado
+    sobre fechamentos semanais. Sem oscilador de curto prazo.
+    Retorna None sem histórico suficiente (< 200 pregões).
     """
     fechamentos = [float(c) for c in fechamentos if c]
-    if len(fechamentos) < 60:
+    if len(fechamentos) < 200:
         return None
     preco = fechamentos[-1]
-    votos = []
-    for janela in (20, 50, 200):
-        if len(fechamentos) >= janela:
-            votos.append(1.0 if preco > _media(fechamentos[-janela:]) else -1.0)
-    if len(fechamentos) >= 50:
-        votos.append(1.0 if _media(fechamentos[-20:]) > _media(fechamentos[-50:])
-                     else -1.0)
-    rsi = _rsi(fechamentos)
+    votos = [1.0 if preco > _media(fechamentos[-200:]) else -1.0,
+             1.0 if _media(fechamentos[-50:]) > _media(fechamentos[-200:])
+             else -1.0]
+    for pregoes, escala in ((126, 0.30), (252, 0.50)):  # ~6 e ~12 meses
+        if len(fechamentos) > pregoes:
+            momentum = preco / fechamentos[-pregoes - 1] - 1.0
+            votos.append(max(-1.0, min(1.0, momentum / escala)))
+    semanais = fechamentos[::5]
+    rsi = _rsi(semanais)
     if rsi is not None:
         votos.append(max(-1.0, min(1.0, (rsi - 50.0) / 25.0)))
-    if len(fechamentos) > 63:
-        momentum = preco / fechamentos[-64] - 1.0
-        votos.append(max(-1.0, min(1.0, momentum / 0.20)))
     return sum(votos) / len(votos) if votos else None
 
 
@@ -193,7 +196,7 @@ def coletar_brapi():
     for i in range(0, len(tickers), BRAPI_LOTE):
         lote = tickers[i:i + BRAPI_LOTE]
         dados = _http_json(
-            'https://brapi.dev/api/quote/%s?range=1y&interval=1d'
+            'https://brapi.dev/api/quote/%s?range=2y&interval=1d'
             % ','.join(lote), headers=headers)
         registros.extend(normalizar_brapi(dados.get('results', [])))
     if not registros:
