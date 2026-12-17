@@ -231,32 +231,47 @@ class HMI_Mercado(object):
                   label=('Bolsa subindo ↑ / caindo ↓ (Ibovespa,\n'
                          'variação em 12 meses, MM6, defasado %+d mês)'
                          % defasagem))
-        # Bolinhas nos cruzamentos das curvas: cor pelo ângulo de
-        # cruzamento, NORMALIZADA pelo maior ângulo da série plotada
-        # (verde claro = toque mais suave; vermelho = cruzamento mais
-        # fechado da série). Cor relativa: pode mudar quando dados
-        # novos alterarem o ângulo máximo. Ângulo definido pelas
-        # inclinações em dz/mês — ver core/AnaliseMercadoCaio.py.
+        # Bolinhas nos cruzamentos das curvas, nos dois sentidos:
+        # PREENCHIMENTO pelo ângulo de cruzamento (verde claro =
+        # toque suave, vermelho = cruzamento mais fechado),
+        # NORMALIZADO pelo maior ângulo de todos os cruzamentos;
+        # BORDA pela direção (verde = razão cruza o Ibovespa pra
+        # cima, vermelha = pra baixo). Cor relativa: pode mudar
+        # quando dados novos alterarem o ângulo máximo. Ângulo
+        # definido pelas inclinações em dz/mês — ver
+        # core/AnaliseMercadoCaio.py.
         cruzamentos = AnaliseMercadoCaio.cruzamentos_curvas(
             curva_emprego.values, curva_ibov.values,
             normalizar_cor_pelo_maximo=True)
         if cruzamentos:
             angulo_maximo = max(c['angulo_graus'] for c in cruzamentos)
-            datas = []
-            for cruzamento in cruzamentos:
-                posicao = cruzamento['posicao']
-                indice = min(int(posicao), len(df.index) - 2)
-                fracao = posicao - indice
-                datas.append(df.index[indice]
-                             + fracao * (df.index[indice + 1]
-                                         - df.index[indice]))
-            eixo.scatter(
-                datas, [c['y'] for c in cruzamentos],
-                c=[c['cor'] for c in cruzamentos], s=70, zorder=5,
-                edgecolors='white', linewidths=0.8,
-                label='Cruzamentos (cor = ângulo, normalizada pelo máximo)')
-            # Colorbar na faixa real de ângulos da série (0 ao máximo
-            # observado), com as mesmas cores normalizadas das bolinhas.
+            rotulos = {
+                'subindo': 'Razão cruza o Ibovespa pra cima ↑ '
+                           '(borda verde)',
+                'descendo': 'Razão cruza o Ibovespa pra baixo ↓ '
+                            '(borda vermelha)',
+            }
+            for sentido in ('subindo', 'descendo'):
+                grupo = [c for c in cruzamentos
+                         if c['direcao'] == sentido]
+                if not grupo:
+                    continue
+                datas = []
+                for cruzamento in grupo:
+                    posicao = cruzamento['posicao']
+                    indice = min(int(posicao), len(df.index) - 2)
+                    fracao = posicao - indice
+                    datas.append(df.index[indice]
+                                 + fracao * (df.index[indice + 1]
+                                             - df.index[indice]))
+                eixo.scatter(
+                    datas, [c['y'] for c in grupo],
+                    c=[c['cor'] for c in grupo], s=90, zorder=5,
+                    edgecolors=AnaliseMercadoCaio
+                    .COR_BORDA_CRUZAMENTO[sentido],
+                    linewidths=2.0, label=rotulos[sentido])
+            # Colorbar na faixa real de ângulos (0 ao máximo global),
+            # com as mesmas cores normalizadas do preenchimento.
             mapa_cores = LinearSegmentedColormap.from_list(
                 'angulo_cruzamento',
                 [AnaliseMercadoCaio.cor_por_angulo(
@@ -271,8 +286,8 @@ class HMI_Mercado(object):
                 ax=eixo, ticks=ticks, shrink=0.9)
             barra.ax.set_yticklabels(['%.0f' % tick for tick in ticks])
             barra.set_label(
-                'Ângulo do cruzamento (°), cor normalizada pelo máximo',
-                color='white')
+                'Ângulo do cruzamento (°), preenchimento normalizado '
+                'pelo máximo', color='white')
             barra.ax.tick_params(colors='white')
             barra.outline.set_edgecolor('white')
         for inicio, fim in AnaliseMercadoCaio.EPISODIOS_PESO_REDUZIDO:
@@ -301,11 +316,12 @@ class HMI_Mercado(object):
         self.HMI.Label_Status_Mercado53.setText(
             'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m), '
             'MM6, peso 0,25 em Dilma 2 e pandemia (faixas laranja). '
-            'Bolinhas = cruzamentos das curvas; cor pelo ângulo do '
-            'cruzamento, normalizada pelo maior ângulo da série '
-            '(verde claro = toque mais suave, vermelho = cruzamento '
-            'mais fechado; a cor é relativa e pode mudar com dados '
-            'novos). '
+            'Bolinhas = cruzamentos das curvas: preenchimento pelo '
+            'ângulo do cruzamento, normalizado pelo maior ângulo da '
+            'série (verde claro = toque mais suave, vermelho = '
+            'cruzamento mais fechado; cor relativa, pode mudar com '
+            'dados novos); borda verde = razão cruza o Ibovespa pra '
+            'cima, borda vermelha = pra baixo. '
             'Suavização infla a correlação e correlação não é causalidade.')
 
     def MostrarErro_Mercado53(self, mensagem):

@@ -161,3 +161,37 @@ def test_cruzamento_unico_normalizado_e_vermelho():
     assert len(cruzamentos) == 1
     assert cruzamentos[0]["angulo_graus"] < 10.0
     assert cruzamentos[0]["cor"] == "#f44336"
+
+
+def test_cruzamentos_direcao_e_borda():
+    # y1 sobe cruzando y2 (subindo) e depois cai cruzando de volta
+    # (descendo): bolinha nos dois sentidos, borda verde/vermelha.
+    cruzamentos = amc.cruzamentos_curvas(
+        [0.0, 2.0, 0.0], [1.0, 1.0, 1.0])
+    assert [c["direcao"] for c in cruzamentos] == ["subindo", "descendo"]
+    assert amc.COR_BORDA_CRUZAMENTO["subindo"] == "#00e676"
+    assert amc.COR_BORDA_CRUZAMENTO["descendo"] == "#ff1744"
+    # Preenchimento continua só pelo ângulo, igual nas duas direções.
+    for cruzamento in cruzamentos:
+        assert cruzamento["cor"] == amc.cor_por_angulo(
+            cruzamento["angulo_graus"])
+    # Filtro por direção.
+    so_descendo = amc.cruzamentos_curvas(
+        [0.0, 2.0, 0.0], [1.0, 1.0, 1.0], direcao="descendo")
+    assert len(so_descendo) == 1
+    assert so_descendo[0]["direcao"] == "descendo"
+    with pytest.raises(ValueError):
+        amc.cruzamentos_curvas([0.0, 1.0], [1.0, 0.0], direcao="lado")
+
+
+def test_normalizacao_global_entre_direcoes():
+    # O máximo global normaliza o preenchimento dos dois sentidos:
+    # o cruzamento mais fechado fica vermelho e o suave, claro.
+    y1 = [0.0, 0.02, 0.0, 1.0]
+    y2 = [0.02, 0.0, 0.5, 0.0]
+    normalizados = amc.cruzamentos_curvas(
+        y1, y2, normalizar_cor_pelo_maximo=True)
+    mais_fechado = max(normalizados, key=lambda c: c["angulo_graus"])
+    assert mais_fechado["cor"] == "#f44336"
+    suave = min(normalizados, key=lambda c: c["angulo_graus"])
+    assert suave["cor"] != "#f44336"

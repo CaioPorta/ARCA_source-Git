@@ -195,15 +195,19 @@ def analisar(timeout=60):
 
 
 # ------------------------------------------------- cruzamentos das curvas
-# Bolinhas sobre os cruzamentos das duas curvas plotadas, com a cor em
-# função do ângulo de cruzamento: toque suave (curvas quase paralelas,
-# ângulo perto de 0-10°) = verde claro; cruzamento perpendicular (90°) =
-# vermelho; escala contínua verde -> amarelo -> laranja -> vermelho.
-# No gráfico a cor é NORMALIZADA pelo maior ângulo de cruzamento da
-# série plotada (o cruzamento mais fechado fica vermelho, contraste
-# total): a cor é relativa à série, então pode mudar quando dados
-# novos alterarem o ângulo máximo. Sem normalização, vale a escala
-# absoluta 0°-90°.
+# Bolinhas sobre os cruzamentos das duas curvas plotadas, nos DOIS
+# sentidos. O PREENCHIMENTO codifica o ângulo de cruzamento: toque
+# suave (curvas quase paralelas, ângulo perto de 0-10°) = verde
+# claro; cruzamento perpendicular (90°) = vermelho; escala contínua
+# verde -> amarelo -> laranja -> vermelho. A BORDA codifica a
+# direção: verde = y1 cruza y2 de baixo para cima ('subindo'),
+# vermelha = y1 cruza y2 de cima para baixo ('descendo') — ver
+# COR_BORDA_CRUZAMENTO; a UI desenha a borda a partir de 'direcao'.
+# No gráfico o preenchimento é NORMALIZADO pelo maior ângulo entre
+# TODOS os cruzamentos (máximo global; o cruzamento mais fechado da
+# série fica vermelho, contraste total): a cor é relativa à série,
+# então pode mudar quando dados novos alterarem o ângulo máximo.
+# Sem normalização, vale a escala absoluta 0°-90°.
 #
 # Definição do ângulo (depende da escala dos eixos, assumida aqui):
 # inclinação de cada curva = dz por mês no segmento do cruzamento
@@ -217,10 +221,16 @@ _PARADAS_COR_CRUZAMENTO = [
     (90.0, (244, 67, 54)),     # vermelho
 ]
 
+# Cor da borda da bolinha por direção do cruzamento.
+COR_BORDA_CRUZAMENTO = {
+    "subindo": "#00e676",    # verde: y1 cruza y2 pra cima
+    "descendo": "#ff1744",   # vermelho: y1 cruza y2 pra baixo
+}
+
 
 def cor_por_angulo(angulo_graus, angulo_maximo=None):
     """
-    Cor (hex '#rrggbb') do ângulo de cruzamento.
+    Cor de preenchimento (hex '#rrggbb') do ângulo de cruzamento.
 
     Sem `angulo_maximo`: escala absoluta 0° (verde claro) a 90°
     (vermelho). Com `angulo_maximo` > 0: escala normalizada por esse
@@ -254,7 +264,8 @@ def angulo_cruzamento(inclinacao1, inclinacao2):
     return float(min(diferenca, 180.0 - diferenca))
 
 
-def cruzamentos_curvas(y1, y2, normalizar_cor_pelo_maximo=False):
+def cruzamentos_curvas(y1, y2, normalizar_cor_pelo_maximo=False,
+                       direcao=None):
     """
     Cruzamentos entre duas curvas amostradas mês a mês (sequências ou
     Series alinhadas, NaN ignorado). Devolve lista de dicts com:
@@ -262,12 +273,23 @@ def cruzamentos_curvas(y1, y2, normalizar_cor_pelo_maximo=False):
                      ponto), interpolada linearmente entre os meses
       'y'            valor das curvas no cruzamento (interpolado)
       'angulo_graus' ângulo agudo entre as tangentes (0-90)
-      'cor'          cor da bolinha pela escala de cor_por_angulo();
-                     com `normalizar_cor_pelo_maximo`, a escala é
-                     normalizada pelo maior ângulo da série (o
-                     cruzamento mais fechado fica vermelho; cor
-                     relativa, pode mudar com dados novos)
+      'direcao'      'subindo' se y1 cruza y2 de baixo para cima
+                     (y1 - y2: negativo -> positivo), 'descendo' se
+                     y1 cruza y2 de cima para baixo
+      'cor'          cor de preenchimento pelo ângulo; com
+                     `normalizar_cor_pelo_maximo`, a escala é
+                     normalizada pelo maior ângulo entre os
+                     cruzamentos devolvidos — sem filtro, o máximo
+                     GLOBAL (cor relativa, pode mudar com dados
+                     novos). A borda (direção) vem de
+                     COR_BORDA_CRUZAMENTO['direcao']
+    `direcao` filtra os cruzamentos devolvidos: None (todos, padrão),
+    'subindo' ou 'descendo'. O filtro é aplicado ANTES da
+    normalização de cor, então com filtro o máximo é o dos exibidos.
     """
+    if direcao not in (None, "subindo", "descendo"):
+        raise ValueError(
+            "direcao deve ser None, 'subindo' ou 'descendo': %r" % (direcao,))
     y1 = np.asarray(y1, dtype=float)
     y2 = np.asarray(y2, dtype=float)
     diferenca = y1 - y2
@@ -282,10 +304,16 @@ def cruzamentos_curvas(y1, y2, normalizar_cor_pelo_maximo=False):
             if i == 0 or np.isnan(diferenca[i - 1]) \
                     or diferenca[i - 1] == 0.0 or d1 == 0.0:
                 continue
+            if diferenca[i - 1] * d1 > 0:
+                continue  # toque sem trocar de lado: não é cruzamento
             fracao = 0.0
+            sentido = "subindo" if d1 > 0 else "descendo"
         elif d0 * d1 < 0:
             fracao = d0 / (d0 - d1)
+            sentido = "subindo" if d0 < 0 else "descendo"
         else:
+            continue
+        if direcao is not None and sentido != direcao:
             continue
         inclinacao1 = y1[i + 1] - y1[i]   # dz por mês no segmento
         inclinacao2 = y2[i + 1] - y2[i]
@@ -294,6 +322,7 @@ def cruzamentos_curvas(y1, y2, normalizar_cor_pelo_maximo=False):
             "posicao": i + fracao,
             "y": float(y1[i] + fracao * inclinacao1),
             "angulo_graus": angulo,
+            "direcao": sentido,
             "cor": cor_por_angulo(angulo),
         })
     if normalizar_cor_pelo_maximo and cruzamentos:
