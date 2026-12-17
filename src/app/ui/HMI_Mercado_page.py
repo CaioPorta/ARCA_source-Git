@@ -204,22 +204,31 @@ class HMI_Mercado(object):
             return
         df = resultado['dados']
         defasagem = resultado['defasagem_otima']
-        r = resultado['r_otimo']
+        # O núcleo calcula a correlação da derivada da razão
+        # demissões/admissões com o Ibovespa (negativa). No gráfico
+        # plotamos a razão INVERTIDA (admissões/demissões) e o
+        # Ibovespa direto, então o sinal do r exibido inverte:
+        # as curvas plotadas têm correlação positiva. A defasagem
+        # ótima não muda (a varredura é por |r|).
+        r = -resultado['r_otimo']
 
         figura = self.HMI.Figura_Mercado53
         figura.clear()
         eixo = figura.add_subplot(111)
         eixo.set_facecolor('black')
-        # Vermelha sobe = razão demissões/admissões subindo = emprego
-        # formal piorando. Azul sobe = Ibovespa (invertido) caindo.
-        # As duas sobem juntas em crise, descem juntas em expansão.
-        eixo.plot(df.index, df['z_derivada'], color='#e74c3c', lw=2,
-                  label=('Emprego formal piorando ↑ / melhorando ↓\n'
-                         '(variação da razão demissões/admissões, MM6)'))
-        # Ibovespa invertido (correlação negativa) e defasado no ponto ótimo.
-        eixo.plot(df.index, -df['z_ibov'].shift(-defasagem),
+        # Razão invertida: vermelha sobe = razão admissões/demissões
+        # subindo = emprego formal melhorando. Azul sobe = Ibovespa
+        # (direto, sem inverter) subindo. As duas sobem juntas em
+        # tempos bons e caem juntas em crise.
+        curva_emprego = -df['z_derivada']
+        eixo.plot(df.index, curva_emprego, color='#e74c3c', lw=2,
+                  label=('Emprego formal melhorando ↑ / piorando ↓\n'
+                         '(variação da razão admissões/demissões, MM6)'))
+        # Ibovespa direto (não invertido), defasado no ponto ótimo.
+        curva_ibov = df['z_ibov'].shift(-defasagem)
+        eixo.plot(df.index, curva_ibov,
                   color='#5dade2', lw=2,
-                  label=('Bolsa caindo ↑ / subindo ↓ (Ibovespa invertido,\n'
+                  label=('Bolsa subindo ↑ / caindo ↓ (Ibovespa,\n'
                          'variação em 12 meses, MM6, defasado %+d mês)'
                          % defasagem))
         # Bolinhas nos cruzamentos das curvas: cor pelo ângulo de
@@ -228,9 +237,8 @@ class HMI_Mercado(object):
         # fechado da série). Cor relativa: pode mudar quando dados
         # novos alterarem o ângulo máximo. Ângulo definido pelas
         # inclinações em dz/mês — ver core/AnaliseMercadoCaio.py.
-        curva_ibov = -df['z_ibov'].shift(-defasagem)
         cruzamentos = AnaliseMercadoCaio.cruzamentos_curvas(
-            df['z_derivada'].values, curva_ibov.values,
+            curva_emprego.values, curva_ibov.values,
             normalizar_cor_pelo_maximo=True)
         if cruzamentos:
             angulo_maximo = max(c['angulo_graus'] for c in cruzamentos)
@@ -275,7 +283,8 @@ class HMI_Mercado(object):
         eixo.set_ylabel('desvios-padrão da média (z ponderado)',
                         color='white')
         eixo.set_title(
-            'Emprego formal × Ibovespa — as curvas sobem juntas em crise\n'
+            'Emprego formal × Ibovespa — sobem juntas em tempos bons, '
+            'caem juntas em crise\n'
             'normalizadas (z ponderado), MM6, defasagem ótima %+d mês '
             '(correlação r=%.2f)' % (defasagem, r), color='white')
         eixo.tick_params(colors='white')
@@ -290,7 +299,7 @@ class HMI_Mercado(object):
 
         self.HMI.Label_Status_Mercado53.setStyleSheet('color: white')
         self.HMI.Label_Status_Mercado53.setText(
-            'Razão desligamentos/admissões (CAGED, 12m) x Ibovespa (var. 12m), '
+            'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m), '
             'MM6, peso 0,25 em Dilma 2 e pandemia (faixas laranja). '
             'Bolinhas = cruzamentos das curvas; cor pelo ângulo do '
             'cruzamento, normalizada pelo maior ângulo da série '
