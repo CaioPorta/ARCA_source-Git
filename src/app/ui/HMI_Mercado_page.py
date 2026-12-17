@@ -290,9 +290,13 @@ class HMI_Mercado(object):
                 'pelo máximo', color='white')
             barra.ax.tick_params(colors='white')
             barra.outline.set_edgecolor('white')
-        for inicio, fim in AnaliseMercadoCaio.EPISODIOS_PESO_REDUZIDO:
-            eixo.axvspan(pd.Timestamp(inicio), pd.Timestamp(fim),
-                         color='orange', alpha=0.15)
+        for indice, (inicio, fim) in enumerate(
+                AnaliseMercadoCaio.EPISODIOS_PESO_REDUZIDO):
+            eixo.axvspan(
+                pd.Timestamp(inicio), pd.Timestamp(fim),
+                color='orange', alpha=0.15,
+                label=('Períodos com peso reduzido (0,25): crise 2008, '
+                       'Dilma 2, pandemia') if indice == 0 else None)
         eixo.axhline(0, color='gray', ls='--')
         eixo.grid(alpha=0.3)
         eixo.set_ylabel('desvios-padrão da média (z ponderado)',
@@ -315,7 +319,8 @@ class HMI_Mercado(object):
         self.HMI.Label_Status_Mercado53.setStyleSheet('color: white')
         self.HMI.Label_Status_Mercado53.setText(
             'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m), '
-            'MM6, peso 0,25 em Dilma 2 e pandemia (faixas laranja). '
+            'MM6, peso 0,25 na crise de 2008, Dilma 2 e pandemia '
+            '(faixas laranja). '
             'Bolinhas = cruzamentos das curvas: preenchimento pelo '
             'ângulo do cruzamento, normalizado pelo maior ângulo da '
             'série (verde claro = toque mais suave, vermelho = '

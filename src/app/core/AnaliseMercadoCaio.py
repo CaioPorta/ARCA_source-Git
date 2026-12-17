@@ -31,7 +31,14 @@ import numpy as np
 import pandas as pd
 
 # Episódios extremos com peso reduzido na correlação e na normalização.
+# Crises exógenas extremas (2008, pandemia) e a crise de 2015-16 distorcem
+# a relação emprego x bolsa; peso 0,25 mantém os episódios sem deixar que
+# dominem a correlação nem a escala. Janela de 2008: do Lehman (set/2008)
+# ao fim de 2009 (vale do Ibovespa var12 MM6 em jan/2009, pico da razão
+# 12m em set/2009). Incluir 2008 reduz |r| (0,55 -> 0,50), ou seja, não
+# é ajuste para inflar a correlação: é consistência metodológica.
 EPISODIOS_PESO_REDUZIDO = [
+    ("2008-09", "2009-12"),  # crise financeira global 2008-2009
     ("2015-01", "2016-08"),  # Dilma 2
     ("2020-03", "2021-12"),  # pandemia
 ]
