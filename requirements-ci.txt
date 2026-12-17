@@ -35,7 +35,9 @@ openpyxl
 xlsxwriter
 
 # Fontes de dados importadas pelo app
-yfinance>=0.2,<0.3
+# yfinance pinado: versões novas removeram yf.pdr_override(), usado em
+# src/app/core/YahooFinance.py na importação (quebra a coleta dos testes).
+yfinance==0.2.40
 pandas-datareader>=0.10,<0.12
 python-binance>=1.0,<2
 selenium>=4,<5
