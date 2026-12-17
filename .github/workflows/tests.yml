@@ -4,8 +4,10 @@ name: Tests
 # Runner Windows porque o ARCA é um app Windows/PyQt5 e importa módulos
 # exclusivos do Windows (winshell, win32com/pywin32) já no carregamento da UI.
 on:
-  push:
   pull_request:
+    branches:
+      - main
+      - develop
 
 jobs:
   tests:
