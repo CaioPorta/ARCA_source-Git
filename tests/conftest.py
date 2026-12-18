@@ -119,13 +119,29 @@ def _sem_dialogo_modal_bloqueante(qtbot, monkeypatch, request):
             logger.warning(f"QMessageBox.{_nome} suprimido em teste: {title} - {text}")
             return QMessageBox.Ok
         monkeypatch.setattr(QMessageBox, nome, staticmethod(_noop))
+    # QMessageBox de instancia (exec()) tambem nao pode abrir de verdade:
+    # o loop modal aninhado processa DeferredDelete e o clique real
+    # (pressed) que abriu o dialogo volta para widgets ja destruidos,
+    # matando o processo Qt no meio da suite (test_perfil_subpaginas /
+    # Button_EndAccount). Cancelar e o caminho seguro (nada destrutivo).
+    def _exec_cancelado(self_dialog):
+        logger.warning(
+            f"QMessageBox.exec suprimido em teste: "
+            f"{self_dialog.windowTitle()!r} - {self_dialog.text()!r}")
+        botoes = self_dialog.standardButtons()
+        if botoes & QMessageBox.Cancel:
+            return QMessageBox.Cancel
+        if botoes & QMessageBox.No:
+            return QMessageBox.No
+        return QMessageBox.Ok
+    monkeypatch.setattr(QMessageBox, "exec", _exec_cancelado)
     watchdog = QTimer()
     watchdog.setInterval(2000)
     def _fechar_modal():
         modal = QApplication.activeModalWidget()
         if modal is not None:
             logger.warning(f"Fechando diálogo modal aberto durante teste: {modal.windowTitle()!r}")
-            modal.accept() if hasattr(modal, "accept") else modal.close()
+            modal.close()
     watchdog.timeout.connect(_fechar_modal)
     watchdog.start()
     yield

@@ -57,6 +57,12 @@ def capture_message_boxes(monkeypatch):
     forma que nenhum caminho destrutivo seja confirmado.
     """
     captured = []
+
+    def _capture_exec(self_dialog):
+        captured.append(("exec", self_dialog.windowTitle(),
+                         self_dialog.text()))
+        return QMessageBox.Cancel
+    monkeypatch.setattr(QMessageBox, "exec", _capture_exec)
     for nome in ("about", "information", "warning", "critical", "question"):
         def _capture(parent, title, text, *args, _nome=nome, **kwargs):
             captured.append((_nome, title, text))
