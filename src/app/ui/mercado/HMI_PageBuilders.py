@@ -54,7 +54,13 @@ class Thread_Recomendacoes(QThread):
     resultado_pronto = pyqtSignal(object)
 
     def run(self):
-        self.resultado_pronto.emit(Recomendacoes.coletar_todas())
+        try:
+            resultado = Recomendacoes.coletar_todas()
+        except Exception as erro:  # nunca deixar o painel em "carregando"
+            resultado = {fonte: {'registros': [],
+                                 'erro': 'erro inesperado: %s' % erro}
+                         for fonte in Recomendacoes.FONTES}
+        self.resultado_pronto.emit(resultado)
 
 
 class HMI_PageBuilders:
@@ -375,10 +381,20 @@ class HMI_PageBuilders:
                                 convergentes[registro['ticker']]['fontes']),
                             convergentes[registro['ticker']]['recomendacao']))
                     lista.addItem(item)
-        self.HMI.Label_Recomendacoes53.setText(
-            'Recomendações (sinal mensal, horizonte > 6 meses)\n'
-            '★ = convergente (≥2 fontes concordam)')
-        self.HMI.Button_ListaCompleta53.setEnabled(True)
+        # Coerência offline: sem nenhum registro (ex.: sem internet),
+        # o botão da lista completa fica desabilitado e o rótulo diz
+        # que as fontes estão indisponíveis, em vez de fingir sucesso.
+        tem_registros = any(dados.get('registros')
+                            for dados in por_fonte.values())
+        if tem_registros:
+            self.HMI.Label_Recomendacoes53.setText(
+                'Recomendações (sinal mensal, horizonte > 6 meses)\n'
+                '★ = convergente (≥2 fontes concordam)')
+        else:
+            self.HMI.Label_Recomendacoes53.setText(
+                'Recomendações indisponíveis\n'
+                'Verifique a conexão e abra a página novamente.')
+        self.HMI.Button_ListaCompleta53.setEnabled(tem_registros)
 
     def AbrirListaCompleta_Mercado53(self):
         if not self.Recomendacoes_PorFonte53:

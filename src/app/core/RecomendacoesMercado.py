@@ -77,7 +77,7 @@ def _http_json(url, payload=None, headers=None, timeout=45):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode('utf-8'))
-    except (urllib.error.URLError, ValueError) as erro:
+    except (OSError, ValueError) as erro:  # URLError/HTTPError/timeout/offline
         raise ErroFonte('falha de rede/dados: %s' % erro)
 
 
