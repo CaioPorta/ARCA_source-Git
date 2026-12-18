@@ -200,8 +200,9 @@ class HMI_PageBuilders:
     #   1. lógica/dados em src/app/core/<NovoModulo>.py (sem GUI);
     #   2. método _Painel<NovaFeature>_Mercado53(self) -> QWidget;
     #   3. uma linha no registro PAINEIS_MERCADO53 ajustando a grade.
-    # Nenhum painel conhece os outros; título (linha 0) e status
-    # (linha 4) são da página, não dos painéis.
+    # Nenhum painel conhece os outros; o título (linha 0) é da
+    # página, e a explicação/status do gráfico mora dentro do
+    # painel do gráfico, alinhada à coluna dele (não à página).
     # ------------------------------------------------------------------
     def CreatePage53(self):
         # Análise do Mercado — Modelo Cabrero (Caio):
@@ -218,17 +219,10 @@ class HMI_PageBuilders:
         self.HMI.Label_Titulo.setFont(self.HMI.font30)
         self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.HMI.Label_Status_Mercado53 = QLabel(
-            'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
-        self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
-        self.HMI.Label_Status_Mercado53.setFont(self.HMI.font14)
-        self.HMI.Label_Status_Mercado53.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.HMI.Label_Status_Mercado53.setWordWrap(True)
-
         # Registro de painéis da página (ver arquitetura acima).
         paineis = [
-            (self._PainelGrafico_Mercado53,        1, 0, 3, 2),
-            (self._PainelRecomendacoes_Mercado53,  1, 2, 3, 1),
+            (self._PainelGrafico_Mercado53,        1, 0, 4, 2),
+            (self._PainelRecomendacoes_Mercado53,  1, 2, 4, 1),
             # Próximas features entram aqui, ex.:
             # (self._Painel<NovaFeature>_Mercado53, linha, coluna, rowspan, colspan),
         ]
@@ -238,8 +232,6 @@ class HMI_PageBuilders:
                         Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
         for construir, linha, coluna, rowspan, colspan in paineis:
             grade.addWidget(construir(), linha, coluna, rowspan, colspan)
-        grade.addWidget(self.HMI.Label_Status_Mercado53, 4, 0, 1, 3,
-                        Qt.AlignmentFlag.AlignCenter)
 
     def _PainelGrafico_Mercado53(self):
         """Painel: emprego formal (CAGED) x Ibovespa, defasagem escolhida
@@ -321,6 +313,18 @@ class HMI_PageBuilders:
         grade_grafico.addWidget(self.HMI.Gif_Loading_Mercado53, 0, 0,
                                 Qt.AlignmentFlag.AlignCenter)
         layout_painel.addLayout(grade_grafico)
+
+        # Explicação/status do gráfico dentro do painel, para ficar
+        # alinhada à coluna do gráfico (2/3 da página) e não
+        # centralizada na página inteira, sob as recomendações.
+        self.HMI.Label_Status_Mercado53 = QLabel(
+            'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
+        self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
+        self.HMI.Label_Status_Mercado53.setFont(self.HMI.font14)
+        self.HMI.Label_Status_Mercado53.setAlignment(
+            Qt.AlignmentFlag.AlignCenter)
+        self.HMI.Label_Status_Mercado53.setWordWrap(True)
+        layout_painel.addWidget(self.HMI.Label_Status_Mercado53)
 
         self.Recalcular_Mercado53()
         return self.HMI.Painel_Grafico53
