@@ -1,0 +1,55 @@
+name: Tests
+
+# Executa todos os testes do repositório (pytest tests) a cada push e pull request.
+# Runner Windows porque o ARCA é um app Windows/PyQt5 e importa módulos
+# exclusivos do Windows (winshell, win32com/pywin32) já no carregamento da UI.
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      # Qt sem display: os testes já forçam offscreen via tests/conftest.py,
+      # mas deixamos explícito aqui também.
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Instalar dependências de teste
+        # Não usamos o requirements.txt da raiz: ele tem pins antigos
+        # (pandas 1.2.3, numpy 1.20.1) sem wheels pra Python atual e linhas
+        # inválidas pro pip ("--use-feature=2020-resolver html5lib", "--user gitdir").
+        # requirements-ci.txt traz só o necessário pra importar o app e rodar os testes.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-ci.txt
+
+      - name: Executar todos os testes
+        run: python -m pytest tests -v --html=test_results.html --self-contained-html
+
+      - name: Gerar dashboard de gráficos
+        if: always()
+        run: python scripts/report_charts.py tests/test_output/test_results.html -o tests/test_output/report_charts.html
+
+      - name: Publicar relatório HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            tests/test_output/test_results.html
+            tests/test_output/report_charts.html
+          if-no-files-found: warn
