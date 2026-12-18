@@ -4,14 +4,18 @@
 O log completo do runner nao e acessivel pela integracao; a
 annotation do check-run e. So age no GitHub Actions.
 
-Conteudo sanitizado pra ASCII puro, sem "::" no corpo e sem
-caracteres de controle. Emissao via os.write no fd 1 (fora da
-captura do pytest e sem wrap de terminal). Qualquer excecao no
-proprio diagnostico vira annotation simples, nunca quebra a
-suite nem some em silencio. Escape: %, CR e LF, nessa ordem.
+Emissao incremental: cada falha vira annotation na hora
+(pytest_runtest_logreport), nao no fim da suite. Se um clique
+derrubar o processo Qt, o terminal_summary nunca roda e as
+falhas anteriores somem junto. Niveis alternados pra nao
+estourar o limite de 10 annotations por nivel/step.
+Conteudo sanitizado ASCII, sem "::" no corpo. Escape: %, CR, LF.
 """
 import os
 import re
+
+_contador = [0]
+_niveis = ("error", "warning", "notice")
 
 
 def _sanitize(texto):
@@ -26,39 +30,36 @@ def _escape(texto):
                  .replace("\n", "%0A"))
 
 
-def _emit(nivel, message):
+def _emit(message):
+    nivel = _niveis[_contador[0] % len(_niveis)]
+    _contador[0] += 1
     comando = f"::{nivel} title=UI nav falhas::{_escape(message)}\n"
     os.write(1, comando.encode("ascii", "replace"))
 
 
-def pytest_terminal_summary(terminalreporter, exitstatus, config):
-    if os.environ.get("GITHUB_ACTIONS") != "true" or exitstatus == 0:
+def pytest_runtest_logreport(report):
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    if report.outcome != "failed":
         return
     try:
-        lines = []
-        counts = {}
-        for key in ("failed", "error"):
-            reports = terminalreporter.stats.get(key, [])
-            counts[key] = len(reports)
-            for report in reports:
-                crash = getattr(getattr(report, "longrepr", None),
-                                "reprcrash", None)
-                detail = ""
-                if crash is not None:
-                    bruto = str(getattr(crash, "message", "") or "").strip()
-                    if bruto:
-                        detail = bruto.splitlines()[0][:140]
-                lines.append(_sanitize(
-                    f"{key} {report.nodeid} :: {detail}"))
-        cabecalho = (f"failed {counts.get('failed', 0)} "
-                     f"error {counts.get('error', 0)} total {len(lines)}")
-        if not lines:
-            lines = [f"exitstatus {exitstatus}"]
-        niveis = ("error", "warning", "notice")
-        for indice, start in enumerate(range(0, len(lines), 5)):
-            chunk = lines[start:start + 5]
-            if start == 0:
-                chunk = [cabecalho] + chunk
-            _emit(niveis[indice % len(niveis)], "\n".join(chunk))
-    except Exception as exc:  # diagnostico nunca quebra a suite
-        _emit("error", _sanitize(f"diagnostico falhou: {exc!r}"))
+        crash = getattr(getattr(report, "longrepr", None),
+                        "reprcrash", None)
+        detail = ""
+        if crash is not None:
+            bruto = str(getattr(crash, "message", "") or "").strip()
+            if bruto:
+                detail = bruto.splitlines()[0][:140]
+        _emit(_sanitize(
+            f"{report.when} {report.nodeid} :: {detail}"))
+    except Exception as exc:
+        _emit(_sanitize(f"diagnostico falhou: {exc!r}"))
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    stats = terminalreporter.stats
+    _emit("resumo failed {} error {} passed {} exitstatus {}".format(
+        len(stats.get("failed", [])), len(stats.get("error", [])),
+        len(stats.get("passed", [])), exitstatus))
