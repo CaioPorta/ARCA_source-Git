@@ -12,7 +12,17 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 
+import pytest
+
 import core.RecomendacoesMercado as Rec
+
+
+@pytest.fixture(autouse=True)
+def _token_isolado(tmp_path, monkeypatch):
+    # Token da brapi isolado em tmp: teste nunca lê/grava o real (~/.arca).
+    caminho = str(tmp_path / 'brapi_token')
+    monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
+    return caminho
 
 
 def _reg(ticker, fonte, score):
@@ -222,7 +232,7 @@ def test_api_brapi_conexao_e_recuperacao(monkeypatch):
     2 - Conferir ticker recuperado, header de autorização e chamadas.
     """
     # <Action> Preparar o cenário e executar a coleta/classificação </Action>
-    monkeypatch.setenv('BRAPI_TOKEN', 'token-de-teste')
+    Rec.salvar_token_brapi('token-de-teste')
     chamadas = []
 
     def fake(req, timeout=None):
@@ -248,20 +258,20 @@ def test_api_brapi_conexao_e_recuperacao(monkeypatch):
 
 def test_api_brapi_sem_token_nao_chama_rede(monkeypatch):
     """
-    Sem BRAPI_TOKEN, a brapi nem chama a rede.
+    Sem token salvo, a brapi nem chama a rede.
     Main test steps:
-    1 - Remover o token e proibir qualquer chamada de rede.
-    2 - Conferir ErroFonte citando BRAPI_TOKEN.
+    1 - Sem token (variável de ambiente não conta) e rede proibida.
+    2 - Conferir ErroFonte pedindo inserção pela GUI.
     """
     # <Action> Preparar o cenário e executar a coleta/classificação </Action>
-    monkeypatch.delenv('BRAPI_TOKEN', raising=False)
+    monkeypatch.setenv('BRAPI_TOKEN', 'nao-deve-ser-usado')
 
     def proibido(req, timeout=None):
         raise AssertionError('não deveria chamar a rede sem token')
 
     monkeypatch.setattr(Rec.urllib.request, 'urlopen', proibido)
     # <Result> Conferir o resultado esperado </Result>
-    with pytest.raises(Rec.ErroFonte, match='BRAPI_TOKEN'):
+    with pytest.raises(Rec.ErroFonte, match='Token brapi'):
         Rec.coletar_brapi()
 
 
@@ -332,7 +342,7 @@ def test_sem_internet_coletar_todas_coerente(monkeypatch):
         raise urllib.error.URLError('sem internet')
 
     monkeypatch.setattr(Rec.urllib.request, 'urlopen', fake)
-    monkeypatch.setenv('BRAPI_TOKEN', 'token-de-teste')
+    Rec.salvar_token_brapi('token-de-teste')
     resultado = Rec.coletar_todas()
     # <Result> Conferir o resultado esperado </Result>
     assert set(resultado) == set(Rec.FONTES)
@@ -341,3 +351,29 @@ def test_sem_internet_coletar_todas_coerente(monkeypatch):
         assert dados['erro']
     assert Rec.convergencias(resultado) == {}
     assert Rec.top_compra(resultado[Rec.FONTE_TRADINGVIEW]['registros']) == []
+
+
+def test_token_brapi_salvar_carregar_remover(_token_isolado):
+    """
+    Token inserido na GUI persiste local, troca e remove.
+    Main test steps:
+    1 - Salvar, carregar, trocar e remover o token.
+    2 - Conferir cada estado e rejeição de token com espaços.
+    """
+    # <Action> Salvar o token como a GUI faz </Action>
+    Rec.salvar_token_brapi('  abc123  ')
+    # <Result> Carrega sem espaços e arquivo existe fora do repo </Result>
+    assert Rec.carregar_token_brapi() == 'abc123'
+    assert os.path.isfile(_token_isolado)
+    # <Action> Trocar o token </Action>
+    Rec.salvar_token_brapi('xyz789')
+    # <Result> Novo token vale </Result>
+    assert Rec.carregar_token_brapi() == 'xyz789'
+    # <Action> Remover e tentar salvar inválido </Action>
+    Rec.remover_token_brapi()
+    # <Result> Sem token; inválido levanta ValueError </Result>
+    assert Rec.carregar_token_brapi() is None
+    with pytest.raises(ValueError):
+        Rec.salvar_token_brapi('com espaço')
+    with pytest.raises(ValueError):
+        Rec.salvar_token_brapi('   ')

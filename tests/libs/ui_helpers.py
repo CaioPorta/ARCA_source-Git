@@ -3,7 +3,7 @@ import os
 
 from PyQt5.QtCore import Qt, QTimer, QEventLoop
 from PyQt5.QtGui import QCursor
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication, QLineEdit
 
 from ui.HMI import IHMmain
 from ui.pages import PAGE_BY_ID
@@ -395,3 +395,27 @@ def interagir_popup_lista_completa(window, qtbot, acao):
     _show_click(window.Button_ListaCompleta53)
     qtbot.mouseClick(window.Button_ListaCompleta53, Qt.LeftButton)
     return resultado.get('valor')
+
+
+def interagir_dialogo_token_brapi(window, qtbot, token):
+    """
+    Clicar 'Token brapi' e confirmar o diálogo real com `token`.
+
+    Devolve o echo mode do campo (teste confere que é Password).
+    Sem asserts aqui: quem confere o resultado é o teste.
+    """
+    resultado = {}
+
+    def _interagir():
+        dialogo = QApplication.activeModalWidget()
+        if dialogo is not None:
+            campo = dialogo.findChild(QLineEdit)
+            resultado['echo'] = campo.echoMode()
+            resultado['preenchido'] = campo.text()
+            campo.setText(token)
+            dialogo.accept()
+
+    QTimer.singleShot(500, _interagir)
+    _show_click(window.Button_TokenBrapi53)
+    qtbot.mouseClick(window.Button_TokenBrapi53, Qt.LeftButton)
+    return resultado

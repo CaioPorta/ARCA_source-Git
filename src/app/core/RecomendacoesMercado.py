@@ -176,15 +176,52 @@ def normalizar_brapi(resultados):
     return registros
 
 
-def coletar_brapi():
+# Token da brapi: inserido pelo usuário na GUI (botão "Token brapi" do
+# painel) e guardado localmente, fora do repositório, junto do cache
+# do gráfico (~/.arca/). O usuário nunca mexe em variável de ambiente.
+def caminho_token_brapi():
+    return os.path.join(os.path.expanduser('~'), '.arca', 'brapi_token')
+
+
+def carregar_token_brapi():
+    try:
+        with open(caminho_token_brapi(), encoding='utf-8') as arquivo:
+            return arquivo.read().strip() or None
+    except OSError:
+        return None
+
+
+def salvar_token_brapi(token):
+    token = (token or '').strip()
+    if not token or any(c.isspace() for c in token):
+        raise ValueError('token inválido: cole a chave sem espaços')
+    caminho = caminho_token_brapi()
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with open(caminho, 'w', encoding='utf-8') as arquivo:
+        arquivo.write(token)
+    try:  # só o dono lê (no Windows é best-effort)
+        os.chmod(caminho, 0o600)
+    except OSError:
+        pass
+    return token
+
+
+def remover_token_brapi():
+    try:
+        os.remove(caminho_token_brapi())
+    except OSError:
+        pass
+
+
+def coletar_brapi(token=None):
     # A brapi exige token (gratuito) para histórico fora dos tickers de
     # teste (PETR4/MGLU3/VALE3/...): sem ele a API responde 401.
-    token = os.environ.get('BRAPI_TOKEN')
+    token = token or carregar_token_brapi()
     if not token:
         raise ErroFonte(
             'brapi exige token gratuito para o histórico completo: crie '
-            'uma chave em https://brapi.dev/dashboard e defina a variável '
-            'de ambiente BRAPI_TOKEN.')
+            'uma chave em https://brapi.dev/dashboard e insira pelo '
+            'botão "Token brapi" deste painel.')
     headers = {'Authorization': 'Bearer ' + token}
     lista = _http_json(
         'https://brapi.dev/api/quote/list?sortBy=volume&sortOrder=desc'

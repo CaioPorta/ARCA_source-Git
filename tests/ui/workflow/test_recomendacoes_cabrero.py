@@ -54,6 +54,7 @@ def _abrir_modelo_cabrero(harness, monkeypatch):
 
 
 def _esperar_coleta(window, qtbot):
+    # <Result> Coleta termina sem travar a interface </Result>
     qtbot.waitUntil(
         lambda: not window.HMI_Mercado.Thread_Recomendacoes53.isRunning(),
         timeout=10000)
@@ -78,8 +79,6 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
 
     # <Result> Enquanto carrega, botão da lista completa desabilitado </Result>
     assert not window.Button_ListaCompleta53.isEnabled()
-
-    # <Action> Esperar a coleta terminar </Action>
     _esperar_coleta(window, qtbot)
 
     # <Result> Cada aba mostra "Indisponível: ...", o rótulo não finge
@@ -101,7 +100,7 @@ def test_painel_com_dados_e_botao_lista_completa(
     2 - Esperar a coleta e conferir Top 10, ★ e botão habilitado.
     3 - Clicar "Ver lista completa" e conferir o popup real e seus filtros.
     """
-    # <Action> Fontes com dados, abrir a página e esperar a coleta </Action>
+    # <Action> Fontes com dados e abrir a página do Modelo Cabrero </Action>
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
         lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6),
@@ -138,3 +137,52 @@ def test_painel_com_dados_e_botao_lista_completa(
     assert filtrado[0] == 2 and 'PETR4' in filtrado[1]
     assert venda[0] == 1 and 'VALE3' in venda[1]
     logger.info("[OK] Painel com dados: Top 10, ★, popup e filtros.")
+
+
+def test_token_brapi_inserido_pela_gui(
+        harness, assure_account_exists, login, monkeypatch, tmp_path):
+    """
+    Token da brapi entra pela GUI, persiste e pode ser removido.
+    Main test steps:
+    1 - Abrir o Modelo Cabrero sem token salvo.
+    2 - Inserir o token pelo botão/diálogo (campo password, vazio).
+    3 - Conferir salvo local, botão "configurado" e recoletar.
+    4 - Remover deixando o campo vazio e conferir.
+    """
+    # <Action> Token isolado em tmp, fontes simuladas, abrir a página </Action>
+    caminho = str(tmp_path / 'brapi_token')
+    monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
+    monkeypatch.setitem(
+        Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
+        lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6)])
+    monkeypatch.setitem(
+        Rec.COLETORES, Rec.FONTE_BRAPI,
+        lambda: [_reg('PETR4', Rec.FONTE_BRAPI, 0.4)])
+    window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
+    _esperar_coleta(window, qtbot)
+
+    # <Result> Botão indica token não configurado </Result>
+    assert 'não configurado' in window.Button_TokenBrapi53.text()
+    assert Rec.carregar_token_brapi() is None
+
+    # <Action> Inserir o token pelo diálogo da GUI </Action>
+    dialogo = ui.interagir_dialogo_token_brapi(
+        window, qtbot, 'token-de-teste')
+    _esperar_coleta(window, qtbot)
+
+    # <Result> Campo password e vazio; token salvo; botão configurado </Result>
+    from PyQt5.QtWidgets import QLineEdit
+    assert dialogo['echo'] == QLineEdit.Password
+    assert dialogo['preenchido'] == ''
+    assert Rec.carregar_token_brapi() == 'token-de-teste'
+    assert 'configurado' in window.Button_TokenBrapi53.text()
+    assert 'não configurado' not in window.Button_TokenBrapi53.text()
+
+    # <Action> Remover deixando o campo vazio </Action>
+    ui.interagir_dialogo_token_brapi(window, qtbot, '')
+    _esperar_coleta(window, qtbot)
+
+    # <Result> Token removido e botão volta a não configurado </Result>
+    assert Rec.carregar_token_brapi() is None
+    assert 'não configurado' in window.Button_TokenBrapi53.text()
+    logger.info("[OK] Token brapi pela GUI: inserir, persistir, remover.")

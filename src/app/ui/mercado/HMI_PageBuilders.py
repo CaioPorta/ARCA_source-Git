@@ -6,7 +6,8 @@ HMI_PageBuilders - pagebuilders helpers (inherited by the composition root).
 from PyQt5.QtGui import (QBrush, QColor, QCursor, QFont, QMovie)
 from PyQt5.QtWidgets import (QHBoxLayout, QLabel, QListWidget,
                              QListWidgetItem, QPushButton, QSpinBox,
-                             QTabWidget, QToolTip, QVBoxLayout, QWidget)
+                             QInputDialog, QLineEdit, QMessageBox, QTabWidget, QToolTip,
+                             QVBoxLayout, QWidget)
 from PyQt5.QtCore import (QSize, Qt, QThread, pyqtSignal)
 
 from matplotlib.figure import Figure
@@ -345,14 +346,60 @@ class HMI_PageBuilders:
         self.HMI.Button_ListaCompleta53.pressed.connect(
             self.AbrirListaCompleta_Mercado53)
         layout_painel.addWidget(self.HMI.Button_ListaCompleta53)
+        self.HMI.Button_TokenBrapi53 = QPushButton()
+        self.HMI.Button_TokenBrapi53.setFont(self.HMI.font14)
+        self.HMI.Button_TokenBrapi53.setStyleSheet(
+            'QPushButton {background-color: rgb(30,30,30); color: white; '
+            'border: 1px solid rgb(60,60,60); padding: 6px}')
+        self.HMI.Button_TokenBrapi53.setCursor(
+            QCursor(Qt.CursorShape.PointingHandCursor))
+        self.HMI.Button_TokenBrapi53.pressed.connect(
+            self.ConfigurarTokenBrapi_Mercado53)
+        layout_painel.addWidget(self.HMI.Button_TokenBrapi53)
+        self._AtualizarBotaoTokenBrapi53()
         self.Recomendacoes_PorFonte53 = None
         self.Recomendacoes_Convergentes53 = {}
 
+        self._ColetarRecomendacoes53()
+        return self.HMI.Painel_Recomendacoes53
+
+    def _AtualizarBotaoTokenBrapi53(self):
+        configurado = Recomendacoes.carregar_token_brapi() is not None
+        self.HMI.Button_TokenBrapi53.setText(
+            'Token brapi: configurado (trocar/remover)' if configurado
+            else 'Token brapi: não configurado (inserir)')
+
+    def _ColetarRecomendacoes53(self):
         self.Thread_Recomendacoes53 = Thread_Recomendacoes()
         self.Thread_Recomendacoes53.resultado_pronto.connect(
             self.PreencherRecomendacoes_Mercado53)
         self.Thread_Recomendacoes53.start()
-        return self.HMI.Painel_Recomendacoes53
+
+    def ConfigurarTokenBrapi_Mercado53(self):
+        # Token entra só pela GUI (nunca variável de ambiente) e fica
+        # guardado localmente; o campo abre vazio, sem mostrar o atual.
+        configurado = Recomendacoes.carregar_token_brapi() is not None
+        texto, aceito = QInputDialog.getText(
+            self.HMI, 'Token brapi',
+            'Cole o token gratuito de https://brapi.dev/dashboard '
+            '(fica guardado só neste computador).'
+            + ('\nDeixe vazio e confirme para remover o atual.'
+               if configurado else ''),
+            QLineEdit.Password)
+        if not aceito:
+            return
+        if not texto.strip():
+            if configurado:
+                Recomendacoes.remover_token_brapi()
+        else:
+            try:
+                Recomendacoes.salvar_token_brapi(texto)
+            except ValueError as erro:
+                QMessageBox.warning(self.HMI, 'Token brapi', str(erro))
+                return
+        self._AtualizarBotaoTokenBrapi53()
+        if not self.Thread_Recomendacoes53.isRunning():
+            self._ColetarRecomendacoes53()
 
     def PreencherRecomendacoes_Mercado53(self, por_fonte):
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
