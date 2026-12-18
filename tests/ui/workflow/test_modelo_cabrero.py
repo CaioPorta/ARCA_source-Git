@@ -17,7 +17,7 @@ from tests.libs.logger_setup import logger
 from ui.pages import PAGE_BY_ID
 
 
-def _resultado_minimo(defasagem=-1, dados_brutos=None):
+def _resultado_minimo(defasagem=-1, dados_brutos=None, **_kwargs):
     indice = pd.date_range("2020-01-01", periods=24, freq="MS")
     dados = pd.DataFrame(
         {
