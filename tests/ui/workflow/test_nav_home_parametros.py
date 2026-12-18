@@ -6,9 +6,20 @@ crashar e leva à página/popup esperado. Sem casos funcionais de
 inserir/alterar/remover dados (PR futura); caminhos destrutivos
 são abertos e cancelados, e-mail é mockado.
 """
+import os
+
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
+
+
+def _step(window, nome):
+    """Annotation temporária de diagnóstico (crash em test_perfil)."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        _step.n = getattr(_step, "n", 0) + 1
+        nivel = ("notice", "warning", "error")[(_step.n - 1) // 9 % 3]
+        msg = f"::{nivel} title=perfil-step-{_step.n:02d}::{nome} VersionUpdate={getattr(window,'VersionUpdate',None)} aux={nav.aux_page_name(window)}\n"
+        os.write(1, msg.encode("ascii", "replace"))
 
 
 def test_login_elementos(harness, monkeypatch):
@@ -142,45 +153,47 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
 
     # <Action> Home -> Perfil </Action>
     # <Result> Página aux Perfil </Result>
+    _step(window, 'antes-go-perfil')
     ui.go_Perfil_page(window, qtbot, harness.for_visual_check)
+    _step(window, 'depois-go-perfil')
     assert nav.aux_page_name(window) == "Perfil"
 
     # <Action> Clicar Mudar email e voltar </Action>
     # <Result> Aux MudarEmail abre e retorna ao Perfil </Result>
     assert nav.is_clickable(window, "Button_MudarEmail")
-    nav.click(window, qtbot, "Button_MudarEmail")
+    _step(window, "antes-Button_MudarEmail"); nav.click(window, qtbot, "Button_MudarEmail"); _step(window, "depois-Button_MudarEmail")
     assert nav.aux_page_name(window) == "MudarEmail"
-    nav.click_return(window, qtbot)
+    _step(window, 'antes-return'); nav.click_return(window, qtbot); _step(window, 'depois-return')
     assert nav.aux_page_name(window) == "Perfil"
 
     # <Action> Clicar Mudar senha, alterar com campos vazios </Action>
     # <Result> Aux MudarSenha abre e continua nela (inválido) </Result>
     assert nav.is_clickable(window, "Button_MudarSenha")
-    nav.click(window, qtbot, "Button_MudarSenha")
+    _step(window, "antes-Button_MudarSenha"); nav.click(window, qtbot, "Button_MudarSenha"); _step(window, "depois-Button_MudarSenha")
     assert nav.aux_page_name(window) == "MudarSenha"
     if nav.is_clickable(window, "Button_Alterar"):
-        nav.click(window, qtbot, "Button_Alterar")
+        _step(window, "antes-Button_Alterar"); nav.click(window, qtbot, "Button_Alterar"); _step(window, "depois-Button_Alterar")
         assert nav.aux_page_name(window) == "MudarSenha"
-    nav.click_return(window, qtbot)
+    _step(window, 'antes-return'); nav.click_return(window, qtbot); _step(window, 'depois-return')
     assert nav.aux_page_name(window) == "Perfil"
 
     # <Action> Clicar moeda no header e trocar a seleção </Action>
     # <Result> Aux EscolhaMoeda abre, seleção não crasha, volta </Result>
     if nav.is_clickable(window, "Button_Currency"):
-        nav.click(window, qtbot, "Button_Currency")
+        _step(window, "antes-Button_Currency"); nav.click(window, qtbot, "Button_Currency"); _step(window, "depois-Button_Currency")
         assert nav.aux_page_name(window) == "EscolhaMoeda"
         combo = nav.widget(window, "ComboBox_Currency")
         if combo is not None and combo.count() > 1:
             combo.setCurrentIndex(1)
         assert nav.aux_page_name(window) == "EscolhaMoeda"
-        nav.click_return(window, qtbot)
+        _step(window, 'antes-return'); nav.click_return(window, qtbot); _step(window, 'depois-return')
         assert nav.aux_page_name(window) == "Perfil"
 
     # <Action> Clicar encerrar conta (diálogo cancelado) </Action>
     # <Result> Diálogo abre, conta intacta, continua no Perfil </Result>
     if nav.is_clickable(window, "Button_EndAccount"):
         antes = len(popups)
-        nav.click(window, qtbot, "Button_EndAccount")
+        _step(window, "antes-Button_EndAccount"); nav.click(window, qtbot, "Button_EndAccount"); _step(window, "depois-Button_EndAccount")
         assert nav.aux_page_name(window) == "Perfil"
         assert window.LoggedIn
 
@@ -188,15 +201,15 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     # <Result> Popup de versão abre, continua no Perfil </Result>
     if nav.is_clickable(window, "Button_VersionInfo"):
         antes = len(popups)
-        nav.click(window, qtbot, "Button_VersionInfo")
+        _step(window, "antes-Button_VersionInfo"); nav.click(window, qtbot, "Button_VersionInfo"); _step(window, "depois-Button_VersionInfo")
         assert nav.aux_page_name(window) == "Perfil"
         assert len(popups) > antes
 
     # <Action> Voltar à Home e clicar Sair </Action>
     # <Result> Home, depois Login deslogado </Result>
-    nav.click_return(window, qtbot)
+    _step(window, 'antes-return'); nav.click_return(window, qtbot); _step(window, 'depois-return')
     assert nav.page_name(window) == "Home"
     assert nav.is_clickable(window, "Button_Sair")
-    nav.click(window, qtbot, "Button_Sair")
+    _step(window, "antes-Button_Sair"); nav.click(window, qtbot, "Button_Sair"); _step(window, "depois-Button_Sair")
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Perfil e subpáginas sem crash.")
