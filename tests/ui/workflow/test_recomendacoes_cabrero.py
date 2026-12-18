@@ -54,7 +54,6 @@ def _abrir_modelo_cabrero(harness, monkeypatch):
 
 
 def _esperar_coleta(window, qtbot):
-    # <Result> Coleta termina sem travar a interface </Result>
     qtbot.waitUntil(
         lambda: not window.HMI_Mercado.Thread_Recomendacoes53.isRunning(),
         timeout=10000)
@@ -79,6 +78,8 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
 
     # <Result> Enquanto carrega, botão da lista completa desabilitado </Result>
     assert not window.Button_ListaCompleta53.isEnabled()
+
+    # <Action> Esperar a coleta terminar </Action>
     _esperar_coleta(window, qtbot)
 
     # <Result> Cada aba mostra "Indisponível: ...", o rótulo não finge
@@ -109,6 +110,8 @@ def test_painel_com_dados_e_botao_lista_completa(
         Rec.COLETORES, Rec.FONTE_BRAPI,
         lambda: [_reg('PETR4', Rec.FONTE_BRAPI, 0.4)])
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
+
+    # <Action> Esperar a coleta terminar </Action>
     _esperar_coleta(window, qtbot)
 
     # <Result> Top 10 com ★ no convergente e botão habilitado </Result>
