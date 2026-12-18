@@ -40,10 +40,16 @@ jobs:
       - name: Executar todos os testes
         run: python -m pytest tests -v --html=test_results.html --self-contained-html
 
+      - name: Gerar dashboard de gráficos
+        if: always()
+        run: python scripts/report_charts.py tests/test_output/test_results.html -o tests/test_output/report_charts.html
+
       - name: Publicar relatório HTML
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: tests/test_output/test_results.html
-          if-no-files-found: ignore
+          path: |
+            tests/test_output/test_results.html
+            tests/test_output/report_charts.html
+          if-no-files-found: warn
