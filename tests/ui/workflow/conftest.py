@@ -31,7 +31,9 @@ def _escape(texto):
                  .replace("\n", "%0A"))
 
 
-def pytest_configure(config):
+def pytest_collection_modifyitems(session, config, items):
+    # conftest de subdiretorio carrega depois do pytest_configure;
+    # este hook e o primeiro ponto confiavel pra guardar o config.
     _config[0] = config
 
 
