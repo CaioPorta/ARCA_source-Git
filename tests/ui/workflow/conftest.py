@@ -16,8 +16,11 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
             crash = getattr(getattr(report, "longrepr", None),
                             "reprcrash", None)
             detail = ""
-            if crash is not None and getattr(crash, "message", ""):
-                detail = crash.message.strip().splitlines()[0]
+            if crash is not None:
+                detail = f"{crash.path}:{crash.lineno} {crash.message}"
+            texto = str(getattr(report, "longreprtext", "") or "")
+            cauda = " | ".join(texto.strip().splitlines()[-6:])
+            detail = f"{detail} || {cauda}"[:900]
             lines.append(f"{key} {report.nodeid} :: {detail}")
     if not lines:
         lines = [f"exitstatus={exitstatus} stats="
