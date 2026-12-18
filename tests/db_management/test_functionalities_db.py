@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import pytest
 from datetime import datetime
@@ -85,18 +86,25 @@ def test_check_if_user_exists():
     """
     pass
 
-@pytest.mark.skip
-def test_read_db(window, user_info):
+def test_read_db(window, assure_account_exists, user_info):
     """
     Read db, print in python dict.
     """
     user, password, email, moedacorrente, userpath = user_info
-    
-    conn = sqlite3.connect(userpath, check_same_thread=False)
-    conn.cursor()
-    data = db_helpers.GetAllDataDB(conn, command="SELECT * FROM Perfil")
+
+    # userpath é o diretório do banco (os.getcwd() redirecionado para
+    # tests/test_output), não o arquivo: conectar direto nele dá
+    # sqlite3.OperationalError: unable to open database file.
+    # assure_account_exists garante que <user>.db existe com a tabela Perfil,
+    # independente da ordem de execução dos testes.
+    conn = sqlite3.connect(os.path.join(userpath, f"{user}.db"), check_same_thread=False)
+    try:
+        data, cursor = db_helpers.GetAllDataDB(conn, command="SELECT * FROM Perfil")
+        cursor.close()
+    finally:
+        conn.close()
     logger.info(f"DB data: {data}")
-    assert data
+    assert data[0]
 
 
 # %% AddBanco

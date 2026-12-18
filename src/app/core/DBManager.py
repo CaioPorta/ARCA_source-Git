@@ -240,6 +240,16 @@ class DBManager:
         return False
 
     def ConnectToDB(self, DB):
+        # Fecha a conexão anterior antes de trocar de banco. Sem isso ela fica
+        # aberta até o GC coletar os ciclos de traceback das exceções engolidas
+        # em GetDataDB/ModifyDB, e no Windows o arquivo .db não pode ser
+        # apagado enquanto isso (PermissionError WinError 32 no teardown).
+        if self.conn is not None:
+            try:
+                self.conn.close()
+            except Exception:
+                pass
+            self.conn = None
         self.conn = sqlite3.connect(DB, check_same_thread=False)
         # self.PersistenceDB() # ideia abandonada
 

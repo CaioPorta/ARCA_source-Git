@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
 from os.path import exists
 from tests.libs.logger_setup import logger
+import gc
 import os
+import time
 import sys
 import types
 import pytest
@@ -167,8 +169,22 @@ def delete_account(window) -> None:
     """
     Helper function to delete the tester account from the database.
     Shall be executed only if Users.db exists.
+
+    No Windows, apagar tester.db falha com WinError 32 se alguma conexão
+    sqlite ainda estiver aberta (ex.: cursor preso num ciclo de traceback de
+    exceção engolida, ou a thread de cotações usando o banco). gc.collect()
+    libera esses ciclos; o retry cobre uma thread terminando de usar o arquivo.
     """
-    assert not window.DBManager.DeleteUserDB()
+    last_error = None
+    for _ in range(5):
+        gc.collect()
+        try:
+            assert not window.DBManager.DeleteUserDB()
+            return
+        except PermissionError as e:
+            last_error = e
+            time.sleep(0.5)
+    raise last_error
 
 @pytest.fixture(scope="function", autouse=False)
 def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> None:
