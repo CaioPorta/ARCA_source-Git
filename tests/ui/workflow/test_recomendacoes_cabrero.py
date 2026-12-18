@@ -101,7 +101,7 @@ def test_painel_com_dados_e_botao_lista_completa(
     2 - Esperar a coleta e conferir Top 10, ★ e botão habilitado.
     3 - Clicar "Ver lista completa" e conferir o popup real e seus filtros.
     """
-    # <Action> Fontes com dados e abrir a página do Modelo Cabrero </Action>
+    # <Action> Fontes com dados, abrir a página e esperar a coleta </Action>
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
         lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6),
@@ -110,8 +110,6 @@ def test_painel_com_dados_e_botao_lista_completa(
         Rec.COLETORES, Rec.FONTE_BRAPI,
         lambda: [_reg('PETR4', Rec.FONTE_BRAPI, 0.4)])
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
-
-    # <Action> Esperar a coleta terminar </Action>
     _esperar_coleta(window, qtbot)
 
     # <Result> Top 10 com ★ no convergente e botão habilitado </Result>
