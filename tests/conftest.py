@@ -369,6 +369,15 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     """
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
+    # Contagens exatas numa annotation propria (passed/failed/error/
+    # skipped nao sao legiveis pela API de annotations sem isso).
+    stats = terminalreporter.stats
+    contagens = " ".join(
+        f"{chave}={len(stats.get(chave, []))}"
+        for chave in ("passed", "failed", "error", "skipped",
+                      "xfailed", "xpassed", "deselected"))
+    os.write(1, f"::notice title=Resumo testes::{contagens}\n".encode(
+        "ascii", "replace"))
     reports = terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", [])
     if not reports:
         return
