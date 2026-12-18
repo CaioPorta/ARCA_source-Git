@@ -27,4 +27,5 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         chunk = lines[start:start + 10]
         message = "\n".join(chunk).replace("%", "%25") \
             .replace("\r", "%0D").replace("\n", "%0A")
-        print(f"::error title=UI nav falhas ({len(lines)})::{message}")
+        os.write(1, f"::error title=UI nav falhas::{message}\n"
+                 .encode("utf-8", "replace"))
