@@ -344,3 +344,54 @@ def go_previous_page(window, qtbot, for_visual_check, expected_page: str):
     visual_sleep(for_visual_check)
     assert observed_page == expected_page, f"Expected {expected_page} page, but got {observed_page} page."
     logger.info(f"[OK] Navigated to {expected_page}.")
+
+
+def go_ModeloCabrero_page(window, qtbot, for_visual_check,
+                          expected_page='AnaliseMercadoCaio'):
+    """
+    Navigate to the Modelo Cabrero page from Análise do Mercado.
+
+    Pre-requisite: be on the Análise do Mercado page, where the
+    'Modelo Cabrero' button (Button_Mercado3) lives.
+    """
+    observed_page = PAGE_BY_ID[window.PageID].name
+    visual_sleep(for_visual_check)
+    assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
+
+    assert getattr(window, 'Button_Mercado3', None) is not None, \
+        "'Modelo Cabrero' button not found; expected to be on the Análise do Mercado page."
+    _show_click(window.Button_Mercado3)
+    qtbot.mouseClick(window.Button_Mercado3, Qt.LeftButton)
+
+    observed_page = PAGE_BY_ID[window.PageID].name
+    visual_sleep(for_visual_check)
+    assert observed_page == expected_page, f"Expected {expected_page} page, but got {observed_page} page."
+    logger.info(f"[OK] Navigated to {expected_page}.")
+
+
+def recomendacoes_textos(window, fonte):
+    """Textos da lista Top 10 da fonte no painel de recomendações."""
+    lista = window.HMI_Mercado.Listas_Recomendacoes53[fonte]
+    return [lista.item(i).text() for i in range(lista.count())]
+
+
+def interagir_popup_lista_completa(window, qtbot, acao):
+    """
+    Clicar 'Ver lista completa' e interagir com o popup real (modal).
+
+    `acao(popup)` roda com o popup aberto e devolve o que o teste quer
+    conferir; o popup é fechado em seguida. Sem asserts aqui: quem
+    confere o resultado é o teste.
+    """
+    resultado = {}
+
+    def _interagir():
+        popup = QApplication.activeModalWidget()
+        if popup is not None:
+            resultado['valor'] = acao(popup)
+            popup.close()
+
+    QTimer.singleShot(500, _interagir)
+    _show_click(window.Button_ListaCompleta53)
+    qtbot.mouseClick(window.Button_ListaCompleta53, Qt.LeftButton)
+    return resultado.get('valor')
