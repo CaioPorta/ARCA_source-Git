@@ -1,28 +1,38 @@
 # -*- coding: utf-8 -*-
 import os
 
-import tests.libs.ui_helpers as ui  # noqa: F401  (helpers de UI, uso futuro)
-
 
 def test_create_account(window, assure_account_exists, user_info):
     """
-    Test the account creation process.
-
-    assure_account_exists cria a conta tester (Users.db + tester.db) quando
-    ela ainda não existe e registra a remoção no teardown. Antes este teste
-    pedia uma fixture `delete_account` inexistente (é uma função comum em
-    tests/conftest.py, sem @pytest.fixture), então falhava no setup.
+    Objetivo: a conta tester existe em disco e registrada no Users.db.
+    Main test steps:
+    1 - Conta garantida pela fixture assure_account_exists.
+    2 - Conferir o arquivo <user>.db e o registro via CheckIfUserExists.
     """
     user, password, email, moedacorrente, userpath = user_info
+    # <Action> Conferir arquivo e registro da conta tester </Action>
+    # <Result> Arquivo existe e usuário consta no Users.db </Result>
     assert os.path.exists(os.path.join(userpath, f"{user}.db"))
+    assert window.DBManager.CheckIfUserExists(user) is True
+    assert window.DBManager.CheckIfEmailExists(email) is True
 
 
-def test_delete_account(window, assure_account_exists, login, user_info):
+def test_delete_account(window, assure_account_exists, user_info):
     """
-    Test the account deletion process.
-
-    A remoção em si acontece no finalizer de assure_account_exists
-    (delete_account -> DBManager.DeleteUserDB) durante o teardown.
+    Objetivo: DeleteUserDB remove arquivo e registro da conta.
+    Main test steps:
+    1 - Deletar a conta tester explicitamente no teste.
+    2 - Conferir arquivo e registro removidos.
+    3 - Recriar a conta para o finalizer da fixture não quebrar.
     """
     user, password, email, moedacorrente, userpath = user_info
-    assert os.path.exists(os.path.join(userpath, f"{user}.db"))
+    manager = window.DBManager
+    # <Action> Deletar a conta tester </Action>
+    # <Result> Arquivo e registro somem </Result>
+    assert manager.DeleteUserDB() is True
+    assert not os.path.exists(os.path.join(userpath, f"{user}.db"))
+    assert manager.CheckIfUserExists(user) is False
+    # <Action> Recriar a conta para o teardown da fixture </Action>
+    # <Result> Conta recriada </Result>
+    assert manager.CriarNovoPerfil(user, password, email, moedacorrente,
+                                   userpath) is True

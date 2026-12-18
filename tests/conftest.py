@@ -184,7 +184,7 @@ def delete_account(window) -> None:
     for _ in range(5):
         gc.collect()
         try:
-            assert not window.DBManager.DeleteUserDB()
+            assert window.DBManager.DeleteUserDB() is True
             return
         except PermissionError as e:
             last_error = e
