@@ -33,7 +33,7 @@ _stub_module("playsound", playsound=lambda *args, **kwargs: None)
 _stub_module("yahoo_fin")
 _stub_module("yahoo_fin.stock_info")
 sys.modules["yahoo_fin"].stock_info = sys.modules["yahoo_fin.stock_info"]
-from PyQt5.QtCore import QEventLoop, QTimer, Qt, qInstallMessageHandler
+from PyQt5.QtCore import QEvent, QEventLoop, QTimer, Qt, qInstallMessageHandler
 from PyQt5.QtWidgets import QApplication
 
 from ui.HMI import IHMmain
@@ -89,6 +89,11 @@ def window(qtbot, request: pytest.FixtureRequest) -> IHMmain:
     Fixture to launch the application.
     """
     QApplication.setStyle("fusion")  # ARCA.py sets self.app.setStyle("fusion") before building widgets.
+    # pytest-qt closes the previous test's window and calls deleteLater() on it, but
+    # processEvents() does not deliver DeferredDelete events, so closed IHMmain
+    # leftovers (kept alive e.g. by a failed test's traceback) would still show up
+    # in QApplication.topLevelWidgets() and pollute this test. Drain them first.
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     window = IHMmain()
     window.initialize(check_version=False)  # initialize() shows the window maximized (HMI.py:113).
     QApplication.instance().processEvents()  # let showMaximized() and the maximized layout fully apply (real app runs app.exec_()).
