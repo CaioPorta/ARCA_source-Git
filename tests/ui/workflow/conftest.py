@@ -15,6 +15,7 @@ import os
 import re
 
 _contador = [0]
+_config = [None]
 _niveis = ("error", "warning", "notice")
 
 
@@ -30,11 +31,23 @@ def _escape(texto):
                  .replace("\n", "%0A"))
 
 
+def pytest_configure(config):
+    _config[0] = config
+
+
 def _emit(message):
     nivel = _niveis[_contador[0] % len(_niveis)]
     _contador[0] += 1
     comando = f"::{nivel} title=UI nav falhas::{_escape(message)}\n"
-    os.write(1, comando.encode("ascii", "replace"))
+    dados = comando.encode("ascii", "replace")
+    capture = None
+    if _config[0] is not None:
+        capture = _config[0].pluginmanager.get_plugin("capturemanager")
+    if capture is not None:
+        with capture.global_and_fixture_disabled():
+            os.write(1, dados)
+    else:
+        os.write(1, dados)
 
 
 def pytest_runtest_logreport(report):
