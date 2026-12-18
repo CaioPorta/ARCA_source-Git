@@ -55,6 +55,14 @@ class DBManager:
 
         self.conn = None
         self._connected_db = None
+        # Dois slots de conexão: o banco do usuário (único) e o Users.db,
+        # que é a exceção e pode ficar aberto em paralelo ao do usuário.
+        # self.conn/_connected_db apontam sempre para o slot ativo, porque
+        # os chamadores usam self.conn logo após ConnectToDB.
+        self._user_conn = None
+        self._user_db = None
+        self._users_conn = None
+        self._users_db = None
         self.User = None
         self.UserPath = None
         self.Email = None
@@ -241,35 +249,60 @@ class DBManager:
         return False
 
     def ConnectToDB(self, DB):
-        # Não permitir múltiplas conexões com a mesma instância de DBManager:
-        # se já está conectado neste banco, mantém a conexão atual.
-        # Trocar de banco (Users.db <-> <user>.db) continua permitido: a
-        # conexão anterior é fechada antes, senão ela fica aberta até o GC
-        # coletar os ciclos de traceback das exceções engolidas em
-        # GetDataDB/ModifyDB, e no Windows o arquivo .db não pode ser
-        # apagado enquanto isso (PermissionError WinError 32 no teardown).
+        # Não permitir múltiplas conexões de banco de usuário na mesma
+        # instância de DBManager: se já está conectado neste banco, mantém
+        # a conexão atual (False); trocar de usuário fecha a conexão
+        # anterior antes, senão ela fica aberta até o GC coletar os ciclos
+        # de traceback das exceções engolidas em GetDataDB/ModifyDB, e no
+        # Windows o arquivo .db não pode ser apagado enquanto isso
+        # (PermissionError WinError 32 no teardown).
+        # Exceção: o Users.db é o único banco que permite acesso paralelo.
+        # Conectar nele não fecha a conexão do usuário (e vice-versa): os
+        # dois slots coexistem, self.conn só muda para o slot ativo, e o
+        # Disconnect() fecha o ativo e restaura o outro como ativo.
         db_path = os.path.normcase(os.path.abspath(DB))
-        if self.conn is not None:
-            if getattr(self, "_connected_db", None) == db_path:
-                return False
+        if self.conn is not None and getattr(self, "_connected_db", None) == db_path:
+            return False
+        if os.path.basename(db_path).lower() == "users.db":
+            slot_conn, slot_db = "_users_conn", "_users_db"
+        else:
+            slot_conn, slot_db = "_user_conn", "_user_db"
+        conn = getattr(self, slot_conn, None)
+        if conn is not None and getattr(self, slot_db, None) != db_path:
             try:
-                self.conn.close()
+                conn.close()
             except Exception:
                 pass
-            self.conn = None
-            self._connected_db = None
-        self.conn = sqlite3.connect(DB, check_same_thread=False)
+            conn = None
+        if conn is None:
+            conn = sqlite3.connect(DB, check_same_thread=False)
+            setattr(self, slot_conn, conn)
+            setattr(self, slot_db, db_path)
+        self.conn = conn
         self._connected_db = db_path
         # self.PersistenceDB() # ideia abandonada
         return True
 
     def Disconnect(self): # Só será desconectada se a CalcularTributacao_is_running estiver em FALSE, condição imposta lá na thread principal
-        # Close connection
+        # Fecha a conexão ativa; se o outro slot (Users.db em paralelo, ou
+        # o banco do usuário) ainda estiver aberto, ele volta a ser o ativo.
         try:
             if self.conn is not None:
-                self.conn.close()
-                self.conn = None
-                self._connected_db = None
+                active = self.conn
+                if getattr(self, "_users_conn", None) is active:
+                    self._users_conn = None
+                    self._users_db = None
+                    self.conn = getattr(self, "_user_conn", None)
+                    self._connected_db = getattr(self, "_user_db", None)
+                elif getattr(self, "_user_conn", None) is active:
+                    self._user_conn = None
+                    self._user_db = None
+                    self.conn = getattr(self, "_users_conn", None)
+                    self._connected_db = getattr(self, "_users_db", None)
+                else:
+                    self.conn = None
+                    self._connected_db = None
+                active.close()
 
             currdir = os.getcwd() # Bug Fix
             if self.UserPath is not None and self.User is not None and self.UserPath.replace("/","\\") != currdir and exists(currdir+"\\"+self.User+".db"):
