@@ -1432,6 +1432,13 @@ class HMI_PageNavigation:
                 self.InsertGridLayout(1, 0, 1, 20)
                 self.HMI_Tributacao.CreatePage51()
                 self.PutHeader()
+            elif PageID== PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
+                self.ClearPage()
+                self.PageID= PAGE_BY_NAME['AnaliseMercadoCaio'].page_id
+                self.PageIDAux = ''
+                self.InsertGridLayout(1, 0, 1, 20)
+                self.HMI_Mercado.CreatePage53()
+                self.PutHeader()
             elif PageID== PAGE_BY_NAME['EscolhaMoeda'].page_id:
                 self.ClearPage()
                 self.PageIDAux= PAGE_BY_NAME['EscolhaMoeda'].page_id # Derivação do perfil, Tem ID especial
