@@ -25,15 +25,17 @@ class Thread_AnaliseMercadoCaio(QThread):
     erro_ocorrido = pyqtSignal(str)
 
     def __init__(self, defasagem=AnaliseMercadoCaio.DEFASAGEM_PADRAO,
-                 dados_brutos=None):
+                 dados_brutos=None, forcar_coleta=False):
         super().__init__()
         self.defasagem = defasagem
         self.dados_brutos = dados_brutos
+        self.forcar_coleta = forcar_coleta
 
     def run(self):
         try:
             self.resultado_pronto.emit(AnaliseMercadoCaio.analisar(
-                defasagem=self.defasagem, dados_brutos=self.dados_brutos))
+                defasagem=self.defasagem, dados_brutos=self.dados_brutos,
+                forcar_coleta=self.forcar_coleta))
         except AnaliseMercadoCaio.ErroColetaDados as erro:
             self.erro_ocorrido.emit(str(erro))
         except Exception as erro:  # não deixar a página travada em "carregando"
@@ -144,7 +146,7 @@ class HMI_PageBuilders:
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_2, 0, 0, 5, 1)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_3, 0, 1, 5, 1)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_4, 0, 2, 5, 1)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 4, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Gif_Mercado1, 0, 0, 4, 1, Qt.AlignmentFlag.AlignCenter)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_MercadoInvisivel1, 0, 0, 4, 1, Qt.AlignmentFlag.AlignCenter)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Mercado1, 4, 0, 1, 1)
@@ -211,22 +213,39 @@ class HMI_PageBuilders:
         self.HMI.Button_Recalcular_Mercado53.pressed.connect(
             self.Recalcular_Mercado53)
 
+        # Atualizar: tenta coletar de novo na API (ignora o cache em
+        # memória e o CSV local; conseguindo, atualiza gráfico e cache).
+        self.HMI.Button_Atualizar_Mercado53 = QPushButton('Atualizar dados')
+        self.HMI.Button_Atualizar_Mercado53.setFont(self.HMI.font14)
+        self.HMI.Button_Atualizar_Mercado53.setCursor(
+            QCursor(Qt.CursorShape.PointingHandCursor))
+        self.HMI.Button_Atualizar_Mercado53.setToolTip(
+            'Coleta os dados de novo no Ipeadata e atualiza o gráfico '
+            'e a cópia local usada quando o PC está offline.')
+        self.HMI.Button_Atualizar_Mercado53.pressed.connect(
+            self.Atualizar_Mercado53)
+
         # Canvas vazio enquanto os dados não chegam.
         self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
         self.HMI.Figura_Mercado53.patch.set_facecolor('black')
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
 
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 6, 3)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 6, 4)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 4, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Defasagem_Mercado53, 1, 0, 1, 1)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.SpinBox_Defasagem_Mercado53, 1, 1, 1, 1)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Recalcular_Mercado53, 1, 2, 1, 1)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 2, 0, 3, 3)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 5, 0, 1, 3, Qt.AlignmentFlag.AlignCenter)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Atualizar_Mercado53, 1, 3, 1, 1)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 2, 0, 3, 4)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 5, 0, 1, 4, Qt.AlignmentFlag.AlignCenter)
 
         self.Recalcular_Mercado53()
 
-    def Recalcular_Mercado53(self):
+    def Atualizar_Mercado53(self):
+        # Botão Atualizar: recoletar na API mesmo já tendo dados.
+        self.Recalcular_Mercado53(forcar_coleta=True)
+
+    def Recalcular_Mercado53(self, forcar_coleta=False):
         # (Re)analisa na defasagem do SpinBox, em segundo plano para
         # não travar a interface; com cache, sem recoletar.
         if getattr(self, 'Thread_Mercado53', None) is not None \
@@ -236,12 +255,16 @@ class HMI_PageBuilders:
         self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
         self.HMI.Label_Status_Mercado53.setText(
             'Procurando a MM ótima para a defasagem de %+d meses...'
-            % defasagem if getattr(self, 'DadosBrutos_Mercado53', None) is not None else
+            % defasagem if getattr(self, 'DadosBrutos_Mercado53', None) is not None
+            and not forcar_coleta else
             'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
         self.HMI.Button_Recalcular_Mercado53.setEnabled(False)
+        self.HMI.Button_Atualizar_Mercado53.setEnabled(False)
         self.HMI.setCursor(QCursor(Qt.CursorShape.WaitCursor))
         self.Thread_Mercado53 = Thread_AnaliseMercadoCaio(
-            defasagem=defasagem, dados_brutos=getattr(self, 'DadosBrutos_Mercado53', None))
+            defasagem=defasagem,
+            dados_brutos=getattr(self, 'DadosBrutos_Mercado53', None),
+            forcar_coleta=forcar_coleta)
         self.Thread_Mercado53.resultado_pronto.connect(self.PlotarGrafico_Mercado53)
         self.Thread_Mercado53.erro_ocorrido.connect(self.MostrarErro_Mercado53)
         self.Thread_Mercado53.start()
@@ -253,6 +276,7 @@ class HMI_PageBuilders:
             return
         self.DadosBrutos_Mercado53 = resultado['dados_brutos']
         self.HMI.Button_Recalcular_Mercado53.setEnabled(True)
+        self.HMI.Button_Atualizar_Mercado53.setEnabled(True)
         df = resultado['dados']
         defasagem = resultado['defasagem']
         mm = resultado['mm_otima']
@@ -371,9 +395,12 @@ class HMI_PageBuilders:
         figura.tight_layout()
         self.HMI.GraphWidget_Mercado53.draw()
 
-        self.HMI.Label_Status_Mercado53.setStyleSheet('color: white')
+        aviso = resultado.get('aviso')
+        self.HMI.Label_Status_Mercado53.setStyleSheet(
+            'color: orange' if aviso else 'color: white')
         self.HMI.Label_Status_Mercado53.setText(
-            'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m). '
+            (aviso + ' ' if aviso else '')
+            + 'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m). '
             'MM%d escolhida por varredura de MM%d-MM%d meses na '
             'defasagem de %+d meses (o r forma um platô entre janelas '
             'vizinhas; em empate técnico fica a menor MM). '
@@ -395,9 +422,10 @@ class HMI_PageBuilders:
     def MostrarErro_Mercado53(self, mensagem):
         self.HMI.unsetCursor()
         self.HMI.Button_Recalcular_Mercado53.setEnabled(True)
+        self.HMI.Button_Atualizar_Mercado53.setEnabled(True)
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
             return
         self.HMI.Label_Status_Mercado53.setStyleSheet('color: red')
         self.HMI.Label_Status_Mercado53.setText(
             'Não foi possível carregar a análise. %s '
-            'Verifique a conexão e tente abrir a página novamente.' % mensagem)
+            'Verifique a conexão e use o botão Atualizar dados.' % mensagem)
