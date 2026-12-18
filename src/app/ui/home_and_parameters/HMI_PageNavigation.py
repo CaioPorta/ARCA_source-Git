@@ -116,8 +116,11 @@ class HMI_PageNavigation:
                 if self.PageIDAux== PAGE_BY_NAME['ConfirmacaoLogout'].page_id:
                     if self.TextBox_CodigoDeConfirmacao.text() == self.CodigoDeConfirmacaoGerado:
                         if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
-                            self.LoggedIn = self.DBManager.DeleteUserDB()
-                            if not self.LoggedIn:
+                            # DeleteUserDB retorna True = conta deletada
+                            # (sucesso), nao o estado de login: quem
+                            # desloga e esta tela, explicitamente.
+                            if self.DBManager.DeleteUserDB():
+                                self.LoggedIn = False
                                 if os.path.exists(os.getcwd()+"\\images\\ProfilePhoto_"+self.User+".jpg"):
                                     os.remove(os.getcwd()+"\\images\\ProfilePhoto_"+self.User+".jpg")
 

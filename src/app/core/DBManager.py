@@ -223,6 +223,9 @@ class DBManager:
             return False
 
     def DeleteUserDB(self):
+        # Retorna True quando a conta foi deletada (sucesso). Nao e o
+        # estado de login (LoggedIn): apos deletar, o chamador deve
+        # deslogar explicitamente.
         # Fecha os dois slots: Disconnect() só fecha o ativo, e se o
         # Users.db estiver ativo o banco do usuário continua aberto no
         # outro slot, bloqueando o os.remove no Windows (WinError 32).
