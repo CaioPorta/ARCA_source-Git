@@ -19,7 +19,7 @@ import win32com.client as win32
 
 class HMI_Events:
     def CalcularTributacao(self):
-        self.HMI.DBManager.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...\n")
+        self.HMI.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...\n")
         def GenerateListOfMonthsYears(DataInicial, DataFinal):
             Resposta = [DataInicial]
             UmMes = dateutil.relativedelta.relativedelta(months=1)
@@ -40,7 +40,7 @@ class HMI_Events:
             if len(Datas) > 0:
                 return datetime.strptime(min(Datas), '%Y-%m-%d %H:%M:%S').replace(day=1, hour=0, minute=0, second=0, microsecond=0) # Retorna a menor data em datetime
             return datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        self.HMI.DBManager.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...")
+        self.HMI.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...")
         cursor = self.HMI.DBManager.conn.cursor()
         # Definir tabelas de tributação
         retorno, cursor = self.HMI.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
@@ -56,17 +56,17 @@ class HMI_Events:
         DataFinal = datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         MesesAnos = GenerateListOfMonthsYears(DataInicial, DataFinal)
         loading = 1
-        self.HMI.DBManager.LW.pbar.setValue(loading)
+        self.HMI.LW.pbar.setValue(loading)
         # Para cada tabela de tributação, faça
         for TabelaTibutacao_Nome, TabelasOPs_Nome in TabelasTributacao:
             loading += 1
-            self.HMI.DBManager.LW.pbar.setValue(loading)
+            self.HMI.LW.pbar.setValue(loading)
             # Para cada mês/ano, faça
             content = []
             for i, MesAno in enumerate(MesesAnos):
                 loading += 23/len(MesesAnos)
-                self.HMI.DBManager.LW.pbar.setValue(int(loading))
-                self.HMI.DBManager.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...\n\n"+str(TabelaTibutacao_Nome)+": "+str(MesAno.strftime("%Y/%m")))
+                self.HMI.LW.pbar.setValue(int(loading))
+                self.HMI.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...\n\n"+str(TabelaTibutacao_Nome)+": "+str(MesAno.strftime("%Y/%m")))
                 # counter = 0
                 # while counter < 1000000/len(MesesAnos): # Tempo pra ver a animação da barra de carregamento ;)
                 #     counter+=1
@@ -160,7 +160,7 @@ class HMI_Events:
             self.HMI.DBManager.ModifyDB("DELETE FROM "+TabelaTibutacao_Nome)
             for row in content: # Overwrite Tables
                 self.HMI.DBManager.AddRowInCurrentDB(TabelaTibutacao_Nome, row)
-            self.HMI.DBManager.LW.pbar.setValue(100)
+            self.HMI.LW.pbar.setValue(100)
         self.HMI.CalcularTributacao_is_running = False
 
 
@@ -405,7 +405,7 @@ class HMI_Events:
                                 if "¨Bolsa" in corretora:
                                     SheetsToBeConsidered = list(filter(lambda x: corretora+"¨Bruto" in x, sheets))
                                     corretora = corretora.replace("¨Bolsa", "")
-                                    CorretoraCoinCurrency = self.HMI.DBManager.GetCorretoraCoinCurrency(corretora, "Bolsa")
+                                    CorretoraCoinCurrency = self.HMI.DBManager.GetCorretoraCoinCurrency("Bolsa", corretora)
                                     header = ['Ativo', 'Quantidade em ' + year, 'Preço Médio (' + CorretoraCoinCurrency + ')']
                                     WriteHeader(worksheet, header)
 
@@ -422,7 +422,7 @@ class HMI_Events:
                                 elif "¨Cripto" in corretora:
                                     corretora = corretora.replace("¨Cripto", "")
                                     sheet = "OPs¨" + corretora + "¨Cripto¨Refinado"
-                                    CorretoraCoinCurrency = self.HMI.DBManager.GetCorretoraCoinCurrency(corretora, "Cripto")
+                                    CorretoraCoinCurrency = self.HMI.DBManager.GetCorretoraCoinCurrency("Cripto", corretora)
                                     header = ['Ativo', 'Quantidade em ' + year, 'Preço Médio (' + CorretoraCoinCurrency + ')', 'Custo (' + CorretoraCoinCurrency + ')']
                                     WriteHeader(worksheet, header)
 

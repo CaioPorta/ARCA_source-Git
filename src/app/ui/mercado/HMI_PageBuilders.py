@@ -9,6 +9,7 @@ from PyQt5.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QListWidget,
                              QInputDialog, QLineEdit, QMessageBox, QTabWidget, QToolTip,
                              QVBoxLayout, QWidget)
 from PyQt5.QtCore import (QSize, Qt, QThread, pyqtSignal)
+from PyQt5 import sip
 
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
@@ -427,6 +428,12 @@ class HMI_PageBuilders:
 
     def PreencherRecomendacoes_Mercado53(self, por_fonte):
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
+            return
+        # A coleta é assíncrona: se a página foi reconstruída/destruída
+        # enquanto a thread rodava, as listas antigas já foram deletadas
+        # pelo Qt e tocar nelas levanta RuntimeError no event loop.
+        if any(sip.isdeleted(lista)
+               for lista in getattr(self, 'Listas_Recomendacoes53', {}).values()):
             return
         self.Recomendacoes_PorFonte53 = por_fonte
         convergentes = Recomendacoes.convergencias(por_fonte)

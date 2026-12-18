@@ -116,8 +116,11 @@ class HMI_PageNavigation:
                 if self.PageIDAux== PAGE_BY_NAME['ConfirmacaoLogout'].page_id:
                     if self.TextBox_CodigoDeConfirmacao.text() == self.CodigoDeConfirmacaoGerado:
                         if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
-                            self.LoggedIn = self.DBManager.DeleteUserDB()
-                            if not self.LoggedIn:
+                            # DeleteUserDB retorna True = conta deletada
+                            # (sucesso), nao o estado de login: quem
+                            # desloga e esta tela, explicitamente.
+                            if self.DBManager.DeleteUserDB():
+                                self.LoggedIn = False
                                 if os.path.exists(os.getcwd()+"\\images\\ProfilePhoto_"+self.User+".jpg"):
                                     os.remove(os.getcwd()+"\\images\\ProfilePhoto_"+self.User+".jpg")
 
@@ -166,10 +169,10 @@ class HMI_PageNavigation:
                             self.CreatePage1()
                             self.PutHeader()
                             self.YahooFinance.Thread_GetAllTickers()
-                            self.DBManager.UpdatePatrimonioRendimento()
+                            self.UpdatePatrimonioRendimento()
                             # self.DBManager.AtualizarCotacoes()
                     else:
-                        if not self.TextBox_NovaSenha1.text() == self.TextBox_NovaSenha2.text():
+                        if self.TextBox_NovaSenha1.text() != self.TextBox_NovaSenha2.text():
                             try: self.Label_Erro1.deleteLater()
                             except Exception as e:
                                 print(e, traceback.format_exception(None, e, e.__traceback__))
@@ -193,21 +196,33 @@ class HMI_PageNavigation:
                             self.TextBox_NovaSenha1.setFocus()
                 elif self.PageID== PAGE_BY_NAME['ConfirmacaoEmailCriar'].page_id:
                     if self.TextBox_CodigoDeConfirmacao.text() == self.CodigoDeConfirmacaoGerado: # Condições para passar pra página 1
-                        self.LoggedIn = self.DBManager.CriarNovoPerfil()
+                        user = self.TextBox_NomeDeUsuario.text()
+                        senha = self.TextBox_Senha1.text()
+                        email = self.TextBox_Email.text().lower()
+                        moedacorrente = self.ComboBox_Currency.currentText()
+                        userpath = self.TextBox_Path.text()
+                        self.LoggedIn = self.DBManager.CriarNovoPerfil(user = user,
+                                                                       senha = senha,
+                                                                       email = email.lower(),
+                                                                       moedacorrente = moedacorrente,
+                                                                       userpath = userpath,
+                                                                       )
                         if self.LoggedIn:
-                            self.User = self.TextBox_NomeDeUsuario.text()
-                            self.Email = self.TextBox_Email.text().lower()
+                            self.User = user
+                            self.Email = email
                             if self.DBManager.CheckIfUserExists(self.User) == "Arquivo não encontrado":
-                                def UpdateUserPath(UserName, PathNovo):
-                                    currdir = os.getcwd()
-                                    conn = sqlite3.connect(currdir+'\\Users.db')
-                                    cursor = conn.cursor()
-                                    cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
-                                    conn.commit()
-                                    conn.close()
-                                self.DBManager.ThreadLock.acquire()
-                                UpdateUserPath(self.User, self.TextBox_Path.text())
-                                self.DBManager.ThreadLock.release()
+                                logger.error("""Arquivo não encontrado. Comentei esse trem aqui embaixo pq nao lembro porque ele existe. 
+                                             Se der ruim, descomentar e procurar um jeito mais elegante de fazer isso.""")
+                            #     def UpdateUserPath(UserName, PathNovo):
+                            #         currdir = os.getcwd()
+                            #         conn = sqlite3.connect(currdir+'\\Users.db')
+                            #         cursor = conn.cursor()
+                            #         cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
+                            #         conn.commit()
+                            #         conn.close()
+                            #     self.DBManager.ThreadLock.acquire() # ThreadLock is now private, review this method
+                            #     UpdateUserPath(self.User, self.TextBox_Path.text())
+                            #     self.DBManager.ThreadLock.release()
                             self.ClearPage()
                             self.PageID= PAGE_BY_NAME['Home'].page_id
                             self.PageIDAux = ''
@@ -215,7 +230,7 @@ class HMI_PageNavigation:
                             self.CreatePage1()
                             self.PutHeader()
                             self.YahooFinance.Thread_GetAllTickers()
-                            self.DBManager.UpdatePatrimonioRendimento()
+                            self.UpdatePatrimonioRendimento()
                             # self.DBManager.AtualizarCotacoes()
                         else:
                             try: self.Label_Erro1.deleteLater()
@@ -265,7 +280,7 @@ class HMI_PageNavigation:
                         self.CreatePage1()
                         self.PutHeader()
                         self.YahooFinance.Thread_GetAllTickers()
-                        self.DBManager.UpdatePatrimonioRendimento()
+                        self.UpdatePatrimonioRendimento()
                         # self.DBManager.AtualizarCotacoes()
                     else:
                         self.LoggedIn = False
@@ -605,7 +620,7 @@ class HMI_PageNavigation:
                         if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
                             if self.TextBox_CodigoDeConfirmacao.text() == self.CodigoDeConfirmacaoGerado: # Condições para passar pra página 9
                                 # Mudar Email
-                                self.DBManager.UpdateEmail(self.TextBox_Email.text())
+                                self.Email = self.DBManager.UpdateEmail(self.TextBox_Email.text())
                                 self.ClearPage()
                                 self.PageIDAux= PAGE_BY_NAME['Perfil'].page_id
                                 self.InsertGridLayout(1, 0, 1, 3)
@@ -697,8 +712,12 @@ class HMI_PageNavigation:
                     if self.PageID== PAGE_BY_NAME['AdicionarCorretoraBolsa'].page_id:
                         if len(self.TextBox_NovaCorretora.text())>0 and len(self.TextBox_NovaCorretora.text())<9:
                             if not self.DBManager.CalcularTributacao_is_running:
-                                Executado = self.DBManager.AddCorretora()
+                                BolsaOuCripto = self.BolsaOuCripto
+                                Corretora = self.TextBox_NovaCorretora.text().replace(" ","_")
+                                MoedaCorrente = self.ComboBox_Currency.currentText()
+                                Executado = self.DBManager.AddCorretora(BolsaOuCripto, Corretora, MoedaCorrente)
                                 if Executado:
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
                                     self.ClearPage()
                                     self.PageID= PAGE_BY_NAME['EdicaoNegociacoesBolsa'].page_id
                                     self.PageIDAux = ''
@@ -730,8 +749,14 @@ class HMI_PageNavigation:
                     elif self.PageID== PAGE_BY_NAME['RenomearCorretoraBolsa'].page_id:
                         if len(self.TextBox_NovoNomeCorretora.text())>0 and len(self.TextBox_NovoNomeCorretora.text())<9:
                             if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
-                                Executado = self.DBManager.RenameCorretora()
+                                NewCorretoraName = self.TextBox_NovoNomeCorretora.text()
+                                OldCorretoraName = self.ComboBox_Corretoras.currentText()
+                                Executado = self.DBManager.RenameCorretora(BolsaOuCripto = self.BolsaOuCripto,
+                                                                           NewCorretoraName = NewCorretoraName,
+                                                                           OldCorretoraName = OldCorretoraName,
+                                                                           )
                                 if Executado:
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
                                     self.ClearPage()
                                     self.PageID= PAGE_BY_NAME['EdicaoNegociacoesBolsa'].page_id
                                     self.PageIDAux = ''
@@ -763,7 +788,10 @@ class HMI_PageNavigation:
                     elif self.PageID== PAGE_BY_NAME['SaldoContaCorrenteBolsa'].page_id:
                         try:
                             if not self.DBManager.CalcularTributacao_is_running:
-                                self.DBManager.UpdateContaCorrente()
+                                CCAtualizada_text = self.TextBox_CCAtualizada.text()
+                                Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                                self.DBManager.UpdateContaCorrente(CCAtualizada_text, Corretora)
+                                self.UpdatePatrimonioRendimento()
                                 self.ClearPage()
                                 self.PageID= PAGE_BY_NAME['EdicaoNegociacoesBolsa'].page_id
                                 self.PageIDAux = ''
@@ -794,8 +822,12 @@ class HMI_PageNavigation:
                     if self.PageID== PAGE_BY_NAME['AdicionarCorretoraCripto'].page_id:
                         if len(self.TextBox_NovaCorretora.text())>0 and len(self.TextBox_NovaCorretora.text())<12:
                             if not self.DBManager.CalcularTributacao_is_running:
-                                Executado = self.DBManager.AddCorretora()
+                                BolsaOuCripto = self.BolsaOuCripto
+                                Corretora = self.TextBox_NovaCorretora.text().replace(" ","_")
+                                MoedaCorrente = self.ComboBox_Currency.currentText()
+                                Executado = self.DBManager.AddCorretora(BolsaOuCripto, Corretora, MoedaCorrente)
                                 if Executado:
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
                                     self.ClearPage()
                                     self.PageID= PAGE_BY_NAME['EdicaoNegociacoesCripto'].page_id
                                     self.PageIDAux = ''
@@ -826,8 +858,14 @@ class HMI_PageNavigation:
                     elif self.PageID== PAGE_BY_NAME['RenomearCorretoraCripto'].page_id:
                         if len(self.TextBox_NovoNomeCorretora.text())>0 and len(self.TextBox_NovoNomeCorretora.text())<12:
                             if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
-                                Executado = self.DBManager.RenameCorretora()
+                                NewCorretoraName = self.TextBox_NovoNomeCorretora.text()
+                                OldCorretoraName = self.ComboBox_Corretoras.currentText()
+                                Executado = self.DBManager.RenameCorretora(BolsaOuCripto = self.BolsaOuCripto,
+                                                                           NewCorretoraName = NewCorretoraName,
+                                                                           OldCorretoraName = OldCorretoraName,
+                                                                           )
                                 if Executado:
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
                                     self.ClearPage()
                                     self.PageID= PAGE_BY_NAME['EdicaoNegociacoesCripto'].page_id
                                     self.PageIDAux = ''
@@ -866,7 +904,21 @@ class HMI_PageNavigation:
                     if self.PageID== PAGE_BY_NAME['AdicionarNovoBanco'].page_id:
                         if len(self.TextBox_NovoBanco.text())>0 and len(self.TextBox_NovoBanco.text())<12:
                             if not self.DBManager.CalcularTributacao_is_running:
-                                Executado = self.DBManager.AddBanco()
+                                Banco = self.TextBox_NovoBanco.text().replace(" ","_")
+                                MoedaCorrente = self.ComboBox_Currency.currentText()
+                                UserMoedaCorrente = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
+                                Modo = None
+                                Cotacao = None
+                                if MoedaCorrente != UserMoedaCorrente and not self.DBManager.AtivoExisteNaTabelaDeCotacoes(MoedaCorrente):
+                                    Cotacao = 0.
+                                    Modo = "Manual"
+                                    try:
+                                        MessageBox_Msg1 = QMessageBox.about(self,'Aviso',"Identificamos uma nova moeda na base de dados.\nA operação seguinte pode levar alguns minutos,\npois irá buscar online a cotação atual dessa moeda.\nNÃO FECHE O PROGRAMA DURANTE O PROCESSO SEGUINTE!")
+                                        Cotacao, _ = self.YahooFinance.GetCotacaoCripto(MoedaCorrente, UserMoedaCorrente)
+                                        if Cotacao > 0: Modo = "Auto"
+                                    except Exception as e:
+                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                Executado = self.DBManager.AddBanco(Banco, MoedaCorrente, Modo, Cotacao)
                                 if Executado:
                                     self.ClearPage()
                                     self.PageID= PAGE_BY_NAME['EditacaoContasCorrentesBancos'].page_id
@@ -899,7 +951,11 @@ class HMI_PageNavigation:
                     elif self.PageID== PAGE_BY_NAME['RenomearBanco'].page_id:
                         if len(self.TextBox_NovoNomeBanco.text())>0 and len(self.TextBox_NovoNomeBanco.text())<12:
                             if not self.DBManager.CalcularTributacao_is_running:
-                                Executado = self.DBManager.RenameBanco()
+                                NewBancoName = self.TextBox_NovoNomeBanco.text()
+                                OldBancoName = self.ComboBox_Bancos.currentText()
+                                Executado = self.DBManager.RenameBanco(NewBancoName = NewBancoName,
+                                                                       OldBancoName = OldBancoName,
+                                                                       )
                                 if Executado:
                                     self.ClearPage()
                                     self.PageID= PAGE_BY_NAME['EditacaoContasCorrentesBancos'].page_id
@@ -976,17 +1032,65 @@ class HMI_PageNavigation:
                     if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
                         if PageID == PAGE_BY_NAME['_RegistrosBolsa_'].page_id:
                             self.Modo = 'Manual'
-                            self.DBManager.RenameAtivo()
+                            NomeAntigo = self.ComboBox_Ativos.currentText().replace(" ","_")
+                            NomeNovo = self.TextBox_NovoNomeAtivo.text().replace(" ","_")
+                            TipoDeAtivo = self.ComboBox_TipoDeAtivo.currentText()
+                            SubtipoDeAtivo = self.ComboBox_SubtipoDeAtivo.currentText()
+                            Setor = self.ComboBox_SetorAtivo.currentText()
+                            Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                            self.DBManager.RenameAtivo(
+                                NomeAntigo = NomeAntigo,
+                                NomeNovo = NomeNovo,
+                                TipoDeAtivo = TipoDeAtivo,
+                                SubtipoDeAtivo = SubtipoDeAtivo,
+                                Setor = Setor,
+                                Modo = self.Modo,
+                                Corretora = Corretora,
+                                BolsaOuCripto = self.BolsaOuCripto,
+                            )
+                            self.HMI_ARCA.Flag_RecalcularGraficos = True
                         elif PageID == PAGE_BY_NAME['RegistrosBolsa_'].page_id:
                             self.Modo = 'Auto'
-                            self.DBManager.RenameAtivo()
+                            NomeAntigo = self.ComboBox_Ativos.currentText().replace(" ","_")
+                            NomeNovo = self.TextBox_NovoNomeAtivo.text().replace(" ","_")
+                            TipoDeAtivo = self.ComboBox_TipoDeAtivo.currentText()
+                            SubtipoDeAtivo = self.ComboBox_SubtipoDeAtivo.currentText()
+                            Setor = self.ComboBox_SetorAtivo.currentText()
+                            Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                            self.DBManager.RenameAtivo(
+                                NomeAntigo = NomeAntigo,
+                                NomeNovo = NomeNovo,
+                                TipoDeAtivo = TipoDeAtivo,
+                                SubtipoDeAtivo = SubtipoDeAtivo,
+                                Setor = Setor,
+                                Modo = self.Modo,
+                                Corretora = Corretora,
+                                BolsaOuCripto = self.BolsaOuCripto,
+                            )
+                            self.HMI_ARCA.Flag_RecalcularGraficos = True
                     else:
                         MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                 elif self.PageID== PAGE_BY_NAME['CotacaoNaoEncontradaManualBolsa'].page_id:
                     if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
                         if PageID == PAGE_BY_NAME['RegistrosBolsa_'].page_id:
                             self.Modo = 'Manual'
-                            self.DBManager.RenameAtivo()
+                            NomeAntigo = self.ComboBox_Ativos.currentText().replace(" ","_")
+                            NomeNovo = self.TextBox_NovoNomeAtivo.text().replace(" ","_")
+                            TipoDeAtivo = self.ComboBox_TipoDeAtivo.currentText()
+                            SubtipoDeAtivo = self.ComboBox_SubtipoDeAtivo.currentText()
+                            Setor = self.ComboBox_SetorAtivo.currentText()
+                            Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                            self.DBManager.RenameAtivo(
+                                NomeAntigo = NomeAntigo,
+                                NomeNovo = NomeNovo,
+                                TipoDeAtivo = TipoDeAtivo,
+                                SubtipoDeAtivo = SubtipoDeAtivo,
+                                Setor = Setor,
+                                Modo = self.Modo,
+                                Corretora = Corretora,
+                                BolsaOuCripto = self.BolsaOuCripto,
+                            )
+                            self.HMI_ARCA.Flag_RecalcularGraficos = True
                     else:
                         MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                 self.ClearPage()
@@ -995,9 +1099,16 @@ class HMI_PageNavigation:
                 self.InsertGridLayout(1, 0, 1, 20)
                 self.HMI_Trades.HMI_Trades_Bolsa.CreatePage23()
                 self.PutHeader()
+                ativo = None
+                if self.BolsaOuCripto == "Bolsa":
+                    ativo = self.ComboBox_Ativos.currentText()
 
-                if self.DBManager.VerificarSeTemEstoqueNegativo(): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
-                elif self.DBManager.VerificarSeTemCustoNegativo(): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','CUSTO NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
+                if self.DBManager.VerificarSeTemEstoqueNegativo(self.BolsaOuCripto,
+                                                                self.ComboBox_Corretoras.currentText(),
+                                                                ativo): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
+                elif self.DBManager.VerificarSeTemCustoNegativo(self.BolsaOuCripto,
+                                                                self.ComboBox_Corretoras.currentText(),
+                                                                ativo): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','CUSTO NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
             elif PageID in [PAGE_BY_NAME['InformarDepositosSaqBolsa'].page_id, '24_']:
                 if PageID  == '24_':
                     try:
@@ -1006,7 +1117,9 @@ class HMI_PageNavigation:
                         sinal = 1 if self.Deposito else -1
                         Valor = float(self.TextBox_Valor.text())*sinal
                         if not self.DBManager.CalcularTributacao_is_running:
-                            if self.DBManager.AddDepositoOuSaque(Data, Valor):
+                            Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                            if self.DBManager.AddDepositoOuSaque(Data, Valor, self.BolsaOuCripto, Corretora):
+                                self.UpdatePatrimonioRendimento()
                                 self.TextBox_Valor.setText('')
                                 self.OnButtonPressed('Deposito')
                                 self.HMI_Trades.HMI_Trades_Bolsa.CreateTable_24_2()
@@ -1069,8 +1182,37 @@ class HMI_PageNavigation:
                             check = float(self.TextBox_Preco.text())
                             check = float(self.TextBox_Corretagem.text())
                             if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
-                                deubom = self.DBManager.AddOperacao()
-                                if deubom:
+                                if self.PageID in ['36a','36b']:
+                                    ativo = self.TextBox_NomeNovoAtivo.text().replace(" ","_")
+                                elif self.PageID == PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id:
+                                    ativo = self.ComboBox_Ativos.currentText().replace(" ","_")
+                                Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                                data = self.Selecao_Dia+"/"+self.Selecao_Mes+"/"+self.Selecao_Ano+" "+self.Selecao_Hora+":"+self.Selecao_Minuto+":"+self.Selecao_Segundo
+                                data = datetime.strptime(data, '%d/%m/%Y %H:%M:%S')
+                                TaxaB3_text = self.TextBox_TaxaB3.text()
+                                Qqt_text = self.TextBox_Qqt.text()
+                                Preco_text = self.TextBox_Preco.text()
+                                TipoDeOperacao = self.TipoDeOperacao
+                                Corretagem_text = self.TextBox_Corretagem.text()
+                                Obs_text = self.TextBox_Obs.text()
+
+                                result, need_CalcularTributacao = self.DBManager.AddOperacao_Bolsa(Corretora = Corretora,
+                                                                          data = data,
+                                                                          Preco_text = Preco_text,
+                                                                          Qqt_text = Qqt_text,
+                                                                          ativo = ativo,
+                                                                          TipoDeOperacao = TipoDeOperacao,
+                                                                          TaxaB3_text = TaxaB3_text,
+                                                                          Corretagem_text = Corretagem_text,
+                                                                          Obs_text = Obs_text
+                                                                          )
+                                if result:
+                                    if need_CalcularTributacao:
+                                        # Calcular a tributação devida de ST e de DT
+                                        # self.CalcularTributacao() # Via thread
+                                        self.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                                        self.UpdatePatrimonioRendimento()
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
                                     try:
                                         self.Msg = OperacaoRegistradaComSucesso.OperacaoRegistradaComSucesso(self, 4)
                                         self.LimparPage()
@@ -1131,11 +1273,61 @@ class HMI_PageNavigation:
 
                             if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
                                 try:
-                                    self.DBManager.AddAtivo()
-                                    self.DBManager.AddOperacao() # Sempre vai dar bom na criação do ativo
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
+                                    ativo = self.TextBox_NomeNovoAtivo.text()
+                                    ModoManualAtivo = self.ModoManualAtivo
+                                    TipoDeAtivo = self.ComboBox_TipoDeAtivo.currentText()
+                                    SubtipoDeAtivo = self.ComboBox_SubtipoDeAtivo.currentText()
+                                    Setor = self.ComboBox_SetorAtivo.currentText()
+                                    Cotacao = self.Cache_Cotacao
+                                    Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                                    BolsaOuCripto = self.BolsaOuCripto
+                                    self.DBManager.AddAtivo(ativo,
+                                                            ModoManualAtivo,
+                                                            TipoDeAtivo,
+                                                            SubtipoDeAtivo,
+                                                            Setor,
+                                                            Cotacao,
+                                                            Corretora,
+                                                            BolsaOuCripto
+                                                            )
+                                    self.AtualizarCotacoes()
+                                    
+                                    self.HMI_ARCA.Flag_RecalcularGraficos = True
+                                    if self.PageID in ['36a','36b']:
+                                        ativo = self.TextBox_NomeNovoAtivo.text().replace(" ","_")
+                                    elif self.PageID == PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id:
+                                        ativo = self.ComboBox_Ativos.currentText().replace(" ","_")
+                                    Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                                    data = self.Selecao_Dia+"/"+self.Selecao_Mes+"/"+self.Selecao_Ano+" "+self.Selecao_Hora+":"+self.Selecao_Minuto+":"+self.Selecao_Segundo
+                                    data = datetime.strptime(data, '%d/%m/%Y %H:%M:%S')
+                                    TaxaB3_text = self.TextBox_TaxaB3.text()
+                                    Qqt_text = self.TextBox_Qqt.text()
+                                    Preco_text = self.TextBox_Preco.text()
+                                    TipoDeOperacao = self.TipoDeOperacao
+                                    Corretagem_text = self.TextBox_Corretagem.text()
+                                    Obs_text = self.TextBox_Obs.text()
+
+                                    result, need_CalcularTributacao = self.DBManager.AddOperacao_Bolsa(Corretora = Corretora,
+                                                                     data = data,
+                                                                     Preco_text = Preco_text,
+                                                                     Qqt_text = Qqt_text,
+                                                                     ativo = ativo,
+                                                                     TipoDeOperacao = TipoDeOperacao,
+                                                                     TaxaB3_text = TaxaB3_text,
+                                                                     Corretagem_text = Corretagem_text,
+                                                                     Obs_text = Obs_text
+                                                                     ) # Sempre vai dar bom na criação do ativo
+                                    if need_CalcularTributacao:
+                                        # Calcular a tributação devida de ST e de DT
+                                        # self.CalcularTributacao() # Via thread
+                                        self.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                                        self.UpdatePatrimonioRendimento()
                                     self.AcabouDeRegistrarNovoAtivo = True
                                     self.ComboBox_Ativos.clear()
-                                    ativos = self.DBManager.GetAtivos()
+                                    ativos = self.DBManager.GetAtivos(self.ComboBox_Corretoras.currentText(),
+                                                                      self.BolsaOuCripto
+                                                                      )
                                     for idx, ativo in enumerate(ativos):
                                         self.ComboBox_Ativos.addItem(ativo)
                                         if ativo == self.TextBox_NomeNovoAtivo.text():
@@ -1282,10 +1474,20 @@ class HMI_PageNavigation:
                 self.InsertGridLayout(1, 0, 1, 20)
                 self.HMI_Trades.HMI_Trades_Criptomoedas.CreatePage40()
                 self.PutHeader()
+                ativo = None
+                if BolsaOuCripto == "Bolsa": 
+                    ativo = self.ComboBox_Ativos.currentText()
 
-                if self.DBManager.VerificarPrimeiraOperacao(): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','A primeira operação deve ser do tipo DEPÓSITO ou DROP.')
-                elif self.DBManager.VerificarSeTemEstoqueNegativo(): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
-                elif self.DBManager.VerificarSeTemCustoNegativo(): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','CUSTO NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
+                if self.DBManager.VerificarPrimeiraOperacao(self.BolsaOuCripto,
+                                                            self.ComboBox_Corretoras.currentText(),
+                                                            ativo):
+                    MessageBox_Msg1 = QMessageBox.about(self,'Aviso','A primeira operação deve ser do tipo DEPÓSITO ou DROP.')
+                elif self.DBManager.VerificarSeTemEstoqueNegativo(self.BolsaOuCripto,
+                                                                  self.ComboBox_Corretoras.currentText(),
+                                                                  ativo): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
+                elif self.DBManager.VerificarSeTemCustoNegativo(self.BolsaOuCripto,
+                                                                self.ComboBox_Corretoras.currentText(),
+                                                                ativo): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','CUSTO NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
             elif PageID== PAGE_BY_NAME['InformarNovaOperacaoCripto'].page_id:
                 try: self.Label_Erro1.deleteLater()
                 except Exception as e:
@@ -1303,8 +1505,45 @@ class HMI_PageNavigation:
                         if not self.TextBox_Par_Esquerda.text() == self.TextBox_Par_Direita.text():
                             if not self.TextBox_Par_Esquerda.text() == '' or not self.TextBox_Par_Direita.text() == '':
                                 if not self.DBManager.CalcularTributacao_is_running and not self.AtualizarCotacoes_is_running:
-                                    deubom = self.DBManager.AddOperacao()
-                                    if deubom:
+                                    if self.PageID in ['36a','36b']:
+                                        ativo = self.TextBox_NomeNovoAtivo.text().replace(" ","_")
+                                    elif self.PageID == PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id:
+                                        ativo = self.ComboBox_Ativos.currentText().replace(" ","_")
+                                    Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
+                                    data = self.Selecao_Dia+"/"+self.Selecao_Mes+"/"+self.Selecao_Ano+" "+self.Selecao_Hora+":"+self.Selecao_Minuto+":"+self.Selecao_Segundo
+                                    data = datetime.strptime(data, '%d/%m/%Y %H:%M:%S')
+                                    TaxaB3_text = self.TextBox_TaxaB3.text()
+                                    Qqt_text = self.TextBox_Qqt.text()
+                                    Preco_text = self.TextBox_Preco.text()
+                                    TipoDeOperacao = self.TipoDeOperacao
+                                    Corretagem_text = self.TextBox_Corretagem.text()
+                                    Obs_text = self.TextBox_Obs.text()
+                                    Taxa_text = self.TextBox_Taxa.text()
+                                    MoedaDaTaxa_text = self.TextBox_MoedaDaTaxa.text()
+                                    Conversao_text = self.TextBox_Conversao.text()
+                                    Par_Esquerda_text = self.TextBox_Par_Esquerda.text()
+                                    Par_Direita_text = self.TextBox_Par_Direita.text()
+
+                                    result, need_CalcularTributacao = self.DBManager.AddOperacao_Cripto(Corretora = Corretora,
+                                                                               data = data,
+                                                                               Qqt_text = Qqt_text,
+                                                                               Preco_text = Preco_text,
+                                                                               ativo = Par_Esquerda_text,
+                                                                               TipoDeOperacao = TipoDeOperacao,
+                                                                               Obs_text = Obs_text,
+                                                                               Taxa_text = Taxa_text,
+                                                                               MoedaDaTaxa_text = MoedaDaTaxa_text,
+                                                                               Conversao_text = Conversao_text,
+                                                                               Par_Esquerda_text = Par_Esquerda_text,
+                                                                               Par_Direita_text = Par_Direita_text,
+                                                                               )
+                                    if result:
+                                        if need_CalcularTributacao:
+                                            # Calcular a tributação devida de ST e de DT
+                                            # self.CalcularTributacao() # Via thread
+                                            self.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                                            self.UpdatePatrimonioRendimento()
+                                        self.HMI_ARCA.Flag_RecalcularGraficos = True
                                         try:
                                             self.Msg = OperacaoRegistradaComSucesso.OperacaoRegistradaComSucesso(self, 5)
                                             self.LimparPage()

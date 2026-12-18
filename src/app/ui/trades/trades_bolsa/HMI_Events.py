@@ -132,8 +132,14 @@ class HMI_Events:
 
                 returnValue = MessageBox_Msg1.exec()
                 if returnValue == QMessageBox.Yes:
-                    self.HMI.DBManager.DeleteDepositoOuSaque(TotalSelecao)
-                    self.HMI.CreatePage(PAGE_BY_NAME['InformarDepositosSaqBolsa'].page_id)
+                    DeuBom = self.HMI.DBManager.DeleteDepositoOuSaque(self.HMI.BolsaOuCripto,
+                                                                    self.HMI.ComboBox_Corretoras.currentText(),
+                                                                    TotalSelecao,
+                                                                    self.HMI.HMI_Trades.HMI_Trades_Bolsa.data_24_1,
+                                                                    )
+                    if DeuBom:
+                        self.HMI.UpdatePatrimonioRendimento()
+                        self.HMI.CreatePage(PAGE_BY_NAME['InformarDepositosSaqBolsa'].page_id)
             else:
                 MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
 
@@ -185,8 +191,14 @@ class HMI_Events:
             self.HMI.TextBox_Obs.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
             self.HMI.TipoDeOperacao = "Venda"
             if "Desdobramento;" in self.HMI.TextBox_Obs.text() or "Grupamento;" in self.HMI.TextBox_Obs.text():
-                self.HMI.TextBox_Qqt.setText(str(int(self.HMI.DBManager.GetEstoque(self.HMI.ComboBox_Ativos.currentText()))))
-                self.HMI.TextBox_Preco.setText(str(self.HMI.DBManager.GetPrecoMedio(self.HMI.ComboBox_Ativos.currentText())))
+                self.HMI.TextBox_Qqt.setText(str(int(self.HMI.DBManager.GetEstoque(self.HMI.BolsaOuCripto,
+                                                                                   self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                   self.HMI.ComboBox_Ativos.currentText(),
+                                                                                   ))))
+                self.HMI.TextBox_Preco.setText(str(self.HMI.DBManager.GetPrecoMedio(self.HMI.ComboBox_Ativos.currentText(),
+                                                                                    self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                    self.HMI.BolsaOuCripto,
+                                                                                    )))
                 self.HMI.TextBox_Corretagem.setText("0")
                 self.HMI.TextBox_TaxaB3.setText("0")
             self.HMI.TextBox_Qqt.setFocus()
@@ -195,8 +207,14 @@ class HMI_Events:
             if not "Desdobramento;" in self.HMI.TextBox_Obs.text():
                 self.HMI.TextBox_Obs.setText("Desdobramento; "+self.HMI.TextBox_Obs.text().replace("Grupamento; ","").replace("Grupamento;","").replace("Bonificação; ","").replace("Bonificação;",""))
                 if self.HMI.TipoDeOperacao == "Venda":
-                    self.HMI.TextBox_Qqt.setText(str(int(self.HMI.DBManager.GetEstoque(self.HMI.ComboBox_Ativos.currentText()))))
-                    self.HMI.TextBox_Preco.setText(str(self.HMI.DBManager.GetPrecoMedio(self.HMI.ComboBox_Ativos.currentText())))
+                    self.HMI.TextBox_Qqt.setText(str(int(self.HMI.DBManager.GetEstoque(self.HMI.BolsaOuCripto,
+                                                                                       self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                       self.HMI.ComboBox_Ativos.currentText(),
+                                                                                       ))))
+                    self.HMI.TextBox_Preco.setText(str(self.HMI.DBManager.GetPrecoMedio(self.HMI.ComboBox_Ativos.currentText(),
+                                                                                        self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                        self.HMI.BolsaOuCripto,
+                                                                                        )))
                     self.HMI.TextBox_Corretagem.setText("0")
                     self.HMI.TextBox_TaxaB3.setText("0")
                 elif self.HMI.TipoDeOperacao == "Compra":
@@ -209,8 +227,14 @@ class HMI_Events:
             if not "Grupamento;" in self.HMI.TextBox_Obs.text():
                 self.HMI.TextBox_Obs.setText("Grupamento; "+self.HMI.TextBox_Obs.text().replace("Desdobramento; ","").replace("Desdobramento;","").replace("Bonificação; ","").replace("Bonificação;",""))
                 if self.HMI.TipoDeOperacao == "Venda":
-                    self.HMI.TextBox_Qqt.setText(str(int(self.HMI.DBManager.GetEstoque(self.HMI.ComboBox_Ativos.currentText()))))
-                    self.HMI.TextBox_Preco.setText(str(self.HMI.DBManager.GetPrecoMedio(self.HMI.ComboBox_Ativos.currentText())))
+                    self.HMI.TextBox_Qqt.setText(str(int(self.HMI.DBManager.GetEstoque(self.HMI.BolsaOuCripto,
+                                                                                       self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                       self.HMI.ComboBox_Ativos.currentText(),
+                                                                                       ))))
+                    self.HMI.TextBox_Preco.setText(str(self.HMI.DBManager.GetPrecoMedio(self.HMI.ComboBox_Ativos.currentText(),
+                                                                                        self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                        self.HMI.BolsaOuCripto,
+                                                                                        )))
                     self.HMI.TextBox_Corretagem.setText("0")
                     self.HMI.TextBox_TaxaB3.setText("0")
                 elif self.HMI.TipoDeOperacao == "Compra":
@@ -248,8 +272,25 @@ class HMI_Events:
                         TaxaB3Per = round(TaxaB3/Qqt/Preco*100,2)
                     Obs = self.HMI.TextBox_Obs.text().replace("ST; ","").replace("DT; ","")
                     Item = len(self.HMI.HMI_Trades.HMI_Trades_Bolsa.data_23_1)-self.HMI.HMI_Trades.HMI_Trades_Bolsa.Operacoes[self.HMI.HMI_Trades.HMI_Trades_Bolsa.item]-1
-                    
-                    if self.HMI.DBManager.AlterOperacao(Item, Data, Tipo, Qqt, Preco, Corretagem, TaxaB3, TaxaB3Per, Obs):
+                    ativo = self.ComboBox_Ativos.currentText()
+                    Corretora = self.HMI.ComboBox_Corretoras.currentText()
+                    if self.HMI.DBManager.AlterOperacao(self.HMI.BolsaOuCripto,
+                                                        Corretora,
+                                                        ativo,
+                                                        Item,
+                                                        Data,
+                                                        Tipo,
+                                                        Qqt,
+                                                        Preco,
+                                                        Corretagem,
+                                                        TaxaB3,
+                                                        TaxaB3Per,
+                                                        Obs
+                                                        ):
+                        # self.CalcularTributacao() # Via thread
+                        self.HMI.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                        self.UpdatePatrimonioRendimento()
+                        self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
                         if self.HMI.HMI_Trades.HMI_Trades_Bolsa.item+1 >= len(self.HMI.HMI_Trades.HMI_Trades_Bolsa.Operacoes):
                             self.HMI.CreatePage(PAGE_BY_NAME['RegistrosBolsa'].page_id) # Última alteração da lista
                         else:
@@ -279,7 +320,20 @@ class HMI_Events:
 
         elif ButtonPressed == 'Deletar Ativos da Pagina 23':
             if not self.HMI.DBManager.CalcularTributacao_is_running:
-                self.HMI.DBManager.DeleteOperacao(self.HMI.HMI_Trades.HMI_Trades_Bolsa.Operacoes)
+                Corretora = self.HMI.ComboBox_Corretoras.currentText().replace(" ","_")
+                table_data = self.HMI.HMI_Trades.HMI_Trades_Bolsa.data_23_1
+                ativo = self.HMI.ComboBox_Ativos.currentText().replace(" ","_")
+                _, need_CalcularTributacao = self.HMI.DBManager.DeleteOperacao(self.HMI.HMI_Trades.HMI_Trades_Bolsa.Operacoes,
+                                                                                table_data,
+                                                                                Corretora,
+                                                                                self.HMI.BolsaOuCripto,
+                                                                                ativo,
+                                                                                )
+                if need_CalcularTributacao:
+                    self.HMI.UpdatePatrimonioRendimento()
+                    # self.CalcularTributacao() # Via thread
+                    self.HMI.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
                 self.HMI.CreatePage(PAGE_BY_NAME['RegistrosBolsa'].page_id)
             else:
                 MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')

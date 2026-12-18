@@ -144,7 +144,7 @@ class HMI_Events:
 
             elif self.PageID == "46":
                 if self.ShowValues:
-                    UserCoin = self.DBManager.GetUserCoinCurrency()
+                    UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
                     self.TextBox_Custo.setText('Custo: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Custo, 2):.2f}'))
                     self.TextBox_Retorno.setText('Retorno: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Retorno, 2):.2f}'))
                 else:
@@ -172,7 +172,7 @@ class HMI_Events:
 
             elif self.PageID == "47":
                 if self.ShowValues:
-                    UserCoin = self.DBManager.GetUserCoinCurrency()
+                    UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
                     self.TextBox_Custo.setText('Custo: '+UserCoin+' '+str(f'{round(self.HMI_ARCA.Custo, 2):.2f}'))
                     self.TextBox_Retorno.setText('Retorno: '+UserCoin+' '+str(f'{round(self.HMI_ARCA.Retorno, 2):.2f}'))
                 else:
@@ -200,7 +200,7 @@ class HMI_Events:
 
             elif self.PageID == "48":
                 if self.ShowValues:
-                    UserCoin = self.DBManager.GetUserCoinCurrency()
+                    UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
                     self.TextBox_Custo.setText('Custo: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Custo, 2):.2f}'))
                     self.TextBox_Retorno.setText('Retorno: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Retorno, 2):.2f}'))
                 else:
@@ -228,7 +228,7 @@ class HMI_Events:
 
             elif self.PageID == "49":
                 if self.ShowValues:
-                    UserCoin = self.DBManager.GetUserCoinCurrency()
+                    UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
                     self.TextBox_Custo.setText('Custo: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Custo, 2):.2f}'))
                     self.TextBox_Retorno.setText('Retorno: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Retorno, 2):.2f}'))
                 else:
@@ -256,7 +256,7 @@ class HMI_Events:
 
             elif self.PageID == "50":
                 if self.ShowValues:
-                    UserCoin = self.DBManager.GetUserCoinCurrency()
+                    UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
                     self.TextBox_Custo.setText('Custo: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Custo, 2):.2f}'))
                     self.TextBox_Retorno.setText('Retorno: ' + UserCoin + ' ' + str(f'{round(self.HMI_ARCA.Retorno, 2):.2f}'))
                 else:
@@ -297,10 +297,10 @@ class HMI_Events:
 
         elif ButtonPressed == 'Atualizar Tabela de Cotações':
             for row in range(self.Table_CotaçõesManuais.rowCount()):
-                if not str(self.data_45_1[row][2]) == str(self.Table_CotaçõesManuais.item(row, 2).text()):
+                if str(self.data_45_1[row][2]) != str(self.Table_CotaçõesManuais.item(row, 2).text()):
                     # Apenas atualizar os ativos que são diferentes do início
-                    self.DBManager.UpdateCotacao(self.data_45_1[row][0], self.Table_CotaçõesManuais.item(row, 2).text())
-            self.DBManager.AtualizarCotacoes()
+                    self.DBManager.UpdateCotacao(self.data_45_1[row][0], self.Table_CotaçõesManuais.item(row, 2).text(), self.BolsaOuCripto)
+            self.AtualizarCotacoes()
 
             self.CreatePage(self.PageID)
 
@@ -991,7 +991,7 @@ class HMI_Events:
                                     retorno = retorno[0][0]
                                     return str(retorno)
                                 # Update Conta Corrente em Table ContaCorrente_Corretora_BolsaOuCripto
-                                Valor = self.DBManager.GetEstoque(ativo = UserCoin, corretora = corretora, BolsaOuCripto = "Cripto")
+                                Valor = self.DBManager.GetEstoque(BolsaOuCripto = "Cripto", corretora = corretora, ativo = UserCoin)
                                 self.DBManager.ModifyDB("UPDATE Corretoras SET ContaCorrente = (?) Where rowid = "+GetRowId(corretora), [(Valor)])
 
                                 # Verificar se os dois ativos estão na Cotações (DB). Se não estiverem, coloque e atualize a cotação se for encontrado online.
@@ -1041,8 +1041,8 @@ class HMI_Events:
                                 for thread in thread_list: thread.join()
 
                         # self.DBManager.CalcularTributacao() # Via thread
-                        self.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial, mas tem que comentar as linhas que tem self.HMI.DBManager.LW... em HMI_Tributação.py # Debug
-                        self.DBManager.UpdatePatrimonioRendimento()
+                        self.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial, mas tem que comentar as linhas que tem self.DBManager.LW... em HMI_Tributação.py # Debug
+                        self.UpdatePatrimonioRendimento()
 
                         MessageBox_Msg1 = QMessageBox.about(self,'Informação','Importação bem sucedida.\nBem-vindo de volta '+UserName+'\nAcesse sua conta entrando pela página inicial.')
                     except Exception as msg:
@@ -1155,7 +1155,7 @@ class HMI_Events:
                 elif self.PageIDAux== PAGE_BY_NAME['InsercaoCotacoesManuais'].page_id:
                     HHeader = ['Ativo',
                                'Última atualização',
-                               'Cotação em '+self.DBManager.GetUserCoinCurrency()]
+                               'Cotação em '+self.DBManager.GetUserCoinCurrency(self.LoggedIn)]
                     SizeCol0, SizeCol1, SizeCol2 = self.GetSizeOfTableColumns(self.data_45_1, HHeader)
                     self.SetTableWidth_45_1(SizeCol0, SizeCol1, SizeCol2)
                     self.Table_CotaçõesManuais.setFixedHeight(int(self.frameGeometry().height()*6/10))
