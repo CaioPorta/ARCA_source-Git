@@ -20,14 +20,14 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
                 detail = f"{crash.path}:{crash.lineno} {crash.message}"
             texto = str(getattr(report, "longreprtext", "") or "")
             cauda = " | ".join(texto.strip().splitlines()[-6:])
-            detail = f"{detail} || {cauda}"[:900]
+            detail = f"{detail} || {cauda}"[:350]
             lines.append(f"{key} {report.nodeid} :: {detail}")
     if not lines:
         lines = [f"exitstatus={exitstatus} stats="
                  + ",".join(f"{k}:{len(v)}" for k, v in
                             terminalreporter.stats.items())]
-    for start in range(0, len(lines), 10):
-        chunk = lines[start:start + 10]
+    for start in range(0, len(lines), 5):
+        chunk = lines[start:start + 5]
         message = "\n".join(chunk).replace("%", "%25") \
             .replace("\r", "%0D").replace("\n", "%0A")
         os.write(1, f"::error title=UI nav falhas::{message}\n"
