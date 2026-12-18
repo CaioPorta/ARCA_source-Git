@@ -1523,11 +1523,10 @@ class HMI_PageNavigation:
 
                                     result, need_CalcularTributacao = self.DBManager.AddOperacao_Cripto(Corretora = Corretora,
                                                                                data = data,
-                                                                               TaxaB3_text = TaxaB3_text,
                                                                                Qqt_text = Qqt_text,
                                                                                Preco_text = Preco_text,
+                                                                               ativo = Par_Esquerda_text,
                                                                                TipoDeOperacao = TipoDeOperacao,
-                                                                               Corretagem_text = Corretagem_text,
                                                                                Obs_text = Obs_text,
                                                                                Taxa_text = Taxa_text,
                                                                                MoedaDaTaxa_text = MoedaDaTaxa_text,

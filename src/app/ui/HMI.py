@@ -173,6 +173,6 @@ class IHMmain(HMI_PageNavigation, HMI_Presentation, HMI_PageBuilders, HMI_Events
 
     def CalcularTributacao(self):
         self.DBManager.CalcularTributacao_is_running = True
-        self.Thread_CalcularTributacao = WorkerThread('Thread_CalcularTributacao', self.HMI)
+        self.Thread_CalcularTributacao = WorkerThread('Thread_CalcularTributacao', self)
         self.Thread_CalcularTributacao.start()
         # self.Thread_CalcularTributacao.join()

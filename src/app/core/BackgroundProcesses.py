@@ -152,11 +152,13 @@ class WorkerThread(QThread):
                 self.HMI.QuoteRequest.loading_show.emit()
             time.sleep(0.5)
             self.HMI.HMI_Tributacao.CalcularTributacao()
+        except Exception as e:
+            print(e, traceback.format_exception(None, e, e.__traceback__))
+        finally:
+            # Exceção não pode deixar loading aberto nem flag travada.
             if self.HMI.QuoteRequest is not None:
                 self.HMI.QuoteRequest.loading_close.emit()
             self.HMI.DBManager.CalcularTributacao_is_running = False
-        except Exception as e:
-            print(e, traceback.format_exception(None, e, e.__traceback__))
 
     def Thread_EsmaecerMsgSucesso(self):
         try:self.HMI.Msg.Esmaecer()

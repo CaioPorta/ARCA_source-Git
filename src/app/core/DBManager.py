@@ -14,7 +14,7 @@ import pandas as pd
 import sqlite3
 import traceback
 
-from threading import Lock, Thread
+from threading import Lock, RLock, Thread
 from core.BackgroundProcesses import BackgroundProcess as BP
 
 from PyQt5.QtGui import *
@@ -27,7 +27,7 @@ class DBManager:
         self.QuoteRequest = QuoteRequest
 
         # Create a ThreadLock to avoid multiple threads accessing DB at the same time, risking double writting or reading dynamic data. 
-        self.ThreadLock = Lock()
+        self.ThreadLock = RLock()  # reentrante: SetAllTickers chama ModifyDB com o lock adquirido
 
         self.series_BasicInfo_TiposDeAtivos = pd.Series(['Ações e Negócios',
                                                          'Real Estate',
@@ -156,25 +156,25 @@ class DBManager:
     def CheckIfEmailExists(self, EmailToCheck):
         Exists = False
         EmailToCheck = EmailToCheck.lower()
+        conn = None
         try:
             currdir = os.getcwd() # Get current directory
             conn = sqlite3.connect(currdir+'\\Users.db')
-            retorno = list(conn.execute("SELECT Email FROM Usuários WHERE Email = (?)",[(EmailToCheck)]))
-            for row in retorno:
-                retorno = list(conn.execute("SELECT Path FROM Usuários WHERE Usuário = (?)",[(UserToCheck)]))
-                UserPath = retorno[0][0]
-                file_exists = exists(UserPath+"\\"+UserToCheck+".db")
-                if file_exists:
+            retorno = list(conn.execute("SELECT Usuário, Path FROM Usuários WHERE Email = (?)",[(EmailToCheck)]))
+            for user, UserPath in retorno:
+                if exists(UserPath+"\\"+user+".db"):
                     Exists = True
                 else:
                     Exists = "Arquivo não encontrado"
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
-        finally:conn.close()
+        finally:
+            if conn is not None: conn.close()
         return Exists
 
     def CheckIfUserExists(self, UserToCheck):
         Exists = False
+        conn = None
         try:
             currdir = os.getcwd() # Get current directory
             conn = sqlite3.connect(currdir+'\\Users.db')
@@ -191,7 +191,8 @@ class DBManager:
                     Exists = "Arquivo não encontrado"
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
-        finally:conn.close()
+        finally:
+            if conn is not None: conn.close()
         return Exists
 
     def ChangePassword(self, NewPassword):
@@ -223,13 +224,17 @@ class DBManager:
             return False
 
     def DeleteUserDB(self):
+        # Fecha os dois slots: Disconnect() só fecha o ativo, e se o
+        # Users.db estiver ativo o banco do usuário continua aberto no
+        # outro slot, bloqueando o os.remove no Windows (WinError 32).
+        self.Disconnect()
         self.Disconnect()
         os.remove(self.UserPath+"\\"+self.User+".db")
         currdir = os.getcwd()
         self.ConnectToDB(currdir+'\\Users.db')
         self.ModifyDB("DELETE FROM Usuários WHERE Usuário = (?)",[self.User])
         self.Disconnect()
-        return False
+        return True
 
     def ConnectTo(self, user, senha):
         # Se senha correta, connect
@@ -876,15 +881,19 @@ class DBManager:
             IDc = GetRowId('Cotações',NomeAntigo)
             DataDeAtualizacao = datetime.strptime(datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "%d/%m/%Y %H:%M:%S")
             Cotacao = 0.
+            buscar_cotacao = Modo == "Auto" and self.QuoteRequest is not None
             if Modo == "Auto":
-                Modo = "Loading"
-                if self.QuoteRequest is not None:
-                    self.QuoteRequest.stock_requested.emit(NomeNovo, self.GetUserCoinCurrency())
+                # Sem bus de cotação, Loading nunca seria resolvido.
+                Modo = "Loading" if buscar_cotacao else "Manual"
             self.ModifyDB("UPDATE Cotações SET Modo = (?) Where rowid = "+IDc, [(Modo)])
             self.ModifyDB("UPDATE Cotações SET DataDeAtualização = (?) Where rowid = "+IDc, [(DataDeAtualizacao)])
             if NomeAntigo != NomeNovo:
                 self.ModifyDB("UPDATE Cotações SET Ativo = (?) Where rowid = "+IDc, [(NomeNovo)])
             self.ModifyDB("UPDATE Cotações SET Cotação = (?) Where rowid = "+IDc, [(Cotacao)])
+            # Emitir só depois de gravar Loading/nome novo: se o fetch
+            # voltar rápido, SetQuoteFromFetch precisa casar a linha.
+            if buscar_cotacao:
+                self.QuoteRequest.stock_requested.emit(NomeNovo, self.GetUserCoinCurrency())
 
             TableNameAntiga = str('OPs¨'+NomeAntigo+
                                 '¨'+Corretora+
@@ -1110,7 +1119,7 @@ class DBManager:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         return True
 
-    def DeleteOperacao(self, Items, table_data, Corretora: str, BolsaOuCripto: str, ativo: str | None):
+    def DeleteOperacao(self, Items, table_data, Corretora: str, BolsaOuCripto: str, ativo: str | None = None):
         need_CalcularTributacao = False
         if BolsaOuCripto == "Bolsa":
             # Delete linha
@@ -4168,21 +4177,28 @@ class DBManager:
     #%% Interface DB
 
     def GetDataDB(self, command, params=''):
+        data, description = [], None
+        if self.conn is None:
+            logger.error("GetDataDB sem conexão ativa: %s", command)
+            return data, description
         try:
             self.ThreadLock.acquire()
             cursor = self.conn.cursor()
-            data = []
             if params=='': data = list(cursor.execute(command))
             else: data = list(cursor.execute(command, params))
+            description = cursor.description
         except Exception as e:
             pass
             # if not "no such column: EstoqueDe" in str(e): # Awaited error, uncomment only for specific debug, otherwise trades_bolsa may crash
             #     logger.error("Erro GetDataDB: ",str(e),"\nO comando solicitado foi:\n", command,"\nparâmetros:",params)
             #     logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: self.ThreadLock.release()
-        return data, cursor.description
+        return data, description
 
     def ModifyDB(self, command, params=''):
+        if self.conn is None:
+            logger.error("ModifyDB sem conexão ativa: %s", command)
+            return False
         try:
             self.ThreadLock.acquire()
             cursor = self.conn.cursor()
@@ -4190,7 +4206,9 @@ class DBManager:
             if params=='': cursor.execute(command)
             else: cursor.execute(command, params)
             self.conn.commit()
+            return True
         except Exception as e:
             logger.error("Erro ModifyDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", str(e), command, params)
             logger.error("%s\n%s", e, traceback.format_exception(None, e, e.__traceback__))
+            return False
         finally: self.ThreadLock.release()
