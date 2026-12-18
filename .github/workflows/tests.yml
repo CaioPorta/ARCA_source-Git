@@ -45,11 +45,11 @@ jobs:
         run: python -m pytest tests -v --html=test_results.html --self-contained-html
 
       - name: Gerar dashboard de gráficos
-        if: always()
+        if: ${{ !cancelled() }}
         run: python scripts/report_charts.py tests/test_output/test_results.html -o tests/test_output/report_charts.html
 
       - name: Publicar relatório HTML
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: test-results
