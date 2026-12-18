@@ -29,7 +29,12 @@ def is_clickable(window, attr):
     """Visível na página atual e habilitado (existir não basta:
     atributos de páginas anteriores sobrevivem fechados)."""
     w = widget(window, attr)
-    return w is not None and w.isVisible() and w.isEnabled()
+    # isVisible() é False para widgets fora da área visível/scroll
+    # em offscreen mesmo estando na página; o que importa é estar
+    # na janela atual, com geometria e habilitado. Widgets de
+    # páginas anteriores ficam órfãos (window() != janela).
+    return (w is not None and w.isEnabled() and w.window() is window
+            and w.width() > 0 and w.height() > 0)
 
 
 def click(window, qtbot, attr):
