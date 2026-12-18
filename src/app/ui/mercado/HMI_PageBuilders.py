@@ -230,6 +230,20 @@ class HMI_PageBuilders:
         self.HMI.Figura_Mercado53.patch.set_facecolor('black')
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
 
+        # Gif de loading sobre o gráfico enquanto a coleta/análise
+        # roda na thread, mesmo padrão do botão de atualizar cotações
+        # do cabeçalho (QMovie em ./images/Updating.gif). Começa
+        # escondido; Recalcular_Mercado53 mostra e dá play, e o
+        # fim (gráfico, cache ou erro) para e esconde.
+        self.HMI.Gif_Loading_Mercado53 = QLabel()
+        self.HMI.Movie_Loading_Mercado53 = QMovie("./images/Updating.gif")
+        self.HMI.Movie_Loading_Mercado53.setScaledSize(QSize(50, 50))
+        self.HMI.Gif_Loading_Mercado53.setFixedSize(50, 50)
+        self.HMI.Gif_Loading_Mercado53.setMovie(
+            self.HMI.Movie_Loading_Mercado53)
+        self.HMI.Movie_Loading_Mercado53.jumpToFrame(0)
+        self.HMI.Gif_Loading_Mercado53.hide()
+
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 6, 4)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 4, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Defasagem_Mercado53, 1, 0, 1, 1)
@@ -237,9 +251,24 @@ class HMI_PageBuilders:
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Recalcular_Mercado53, 1, 2, 1, 1)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Atualizar_Mercado53, 1, 3, 1, 1)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 2, 0, 3, 4)
+        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Gif_Loading_Mercado53, 2, 0, 3, 4, Qt.AlignmentFlag.AlignCenter)
         self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 5, 0, 1, 4, Qt.AlignmentFlag.AlignCenter)
 
         self.Recalcular_Mercado53()
+
+    def _MostrarLoading_Mercado53(self):
+        self.HMI.Gif_Loading_Mercado53.show()
+        self.HMI.Movie_Loading_Mercado53.start()
+
+    def _EsconderLoading_Mercado53(self):
+        # getattr: a thread pode terminar depois de o usuário sair
+        # da página e os widgets serem recriados/apagados.
+        movie = getattr(self.HMI, 'Movie_Loading_Mercado53', None)
+        if movie is not None:
+            movie.stop()
+        gif = getattr(self.HMI, 'Gif_Loading_Mercado53', None)
+        if gif is not None:
+            gif.hide()
 
     def Atualizar_Mercado53(self):
         # Botão Atualizar: recoletar na API mesmo já tendo dados.
@@ -260,6 +289,7 @@ class HMI_PageBuilders:
             'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
         self.HMI.Button_Recalcular_Mercado53.setEnabled(False)
         self.HMI.Button_Atualizar_Mercado53.setEnabled(False)
+        self._MostrarLoading_Mercado53()
         self.HMI.setCursor(QCursor(Qt.CursorShape.WaitCursor))
         self.Thread_Mercado53 = Thread_AnaliseMercadoCaio(
             defasagem=defasagem,
@@ -270,6 +300,7 @@ class HMI_PageBuilders:
         self.Thread_Mercado53.start()
 
     def PlotarGrafico_Mercado53(self, resultado):
+        self._EsconderLoading_Mercado53()
         self.HMI.unsetCursor()
         # Se o usuário já saiu da página, não desenha por cima de outra tela.
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
@@ -420,6 +451,7 @@ class HMI_PageBuilders:
             'Suavização infla a correlação e correlação não é causalidade.')
 
     def MostrarErro_Mercado53(self, mensagem):
+        self._EsconderLoading_Mercado53()
         self.HMI.unsetCursor()
         self.HMI.Button_Recalcular_Mercado53.setEnabled(True)
         self.HMI.Button_Atualizar_Mercado53.setEnabled(True)

@@ -10,7 +10,10 @@ teste não depender de rede (Ipeadata) — o que se exercita é a
 interface respondendo, usando as fixtures existentes (harness/login)
 e as helpers de tests/libs/ui_helpers.py.
 """
+import threading
+
 import pandas as pd
+from PyQt5.QtGui import QMovie
 
 import core.AnaliseMercadoCaio as AnaliseMercadoCaio
 import tests.libs.ui_helpers as ui
@@ -227,3 +230,57 @@ def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
     # <Action> Voltar de novo <Action>
     # <Result> Tela de Login <Result>
     ui.go_previous_page(window, qtbot, harness.for_visual_check, "Login")
+
+
+def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
+                                     monkeypatch):
+    """
+    Objetivo: enquanto o gráfico está sendo carregado, o gif de
+    loading (Updating.gif, como nas outras páginas) fica visível e
+    rodando sobre o gráfico; ao terminar a análise, ele some.
+
+    Main test steps:
+    1. Abrir o Modelo Cabrero com a análise bloqueada: gif visível
+       e movie rodando, botões desabilitados.
+    2. Liberar a análise: gif escondido e movie parado, status da
+       análise concluída.
+    """
+    liberar = threading.Event()
+
+    def analisar_bloqueado(defasagem=-1, dados_brutos=None, **_kwargs):
+        liberar.wait(timeout=30)
+        return _resultado_minimo(defasagem, dados_brutos)
+
+    monkeypatch.setattr(AnaliseMercadoCaio, "analisar", analisar_bloqueado)
+    window, qtbot = harness.window, harness.qtbot
+    ui.visual_sleep(harness.for_visual_check)
+
+    try:
+        # <Action> Home -> Análise do Mercado -> Modelo Cabrero, com
+        # a análise ainda carregando <Action>
+        # <Result> Gif de loading visível e rodando sobre o gráfico,
+        # botões desabilitados <Result>
+        ui.go_MercadoDup_page(window, qtbot, harness.for_visual_check)
+        ui.go_ModeloCabrero_page(window, qtbot, harness.for_visual_check)
+        qtbot.waitUntil(
+            lambda: window.Gif_Loading_Mercado53.isVisible()
+            and window.Movie_Loading_Mercado53.state()
+            == QMovie.MovieState.Running,
+            timeout=10000)
+        assert not window.Button_Recalcular_Mercado53.isEnabled()
+        assert not window.Button_Atualizar_Mercado53.isEnabled()
+
+        # <Action> Análise termina <Action>
+        # <Result> Gif escondido e movie parado, status da análise
+        # concluída e botões habilitados <Result>
+        liberar.set()
+        qtbot.waitUntil(
+            lambda: window.Button_Recalcular_Mercado53.isEnabled()
+            and "MM8" in window.Label_Status_Mercado53.text(),
+            timeout=10000)
+        assert not window.Gif_Loading_Mercado53.isVisible()
+        assert window.Movie_Loading_Mercado53.state() \
+            == QMovie.MovieState.NotRunning
+        logger.info("[OK] Modelo Cabrero: gif de loading mostra e some.")
+    finally:
+        liberar.set()
