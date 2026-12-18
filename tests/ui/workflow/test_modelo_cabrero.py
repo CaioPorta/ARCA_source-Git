@@ -15,9 +15,24 @@ import threading
 import pandas as pd
 from PyQt5.QtGui import QMovie
 
+import pytest
+
 import core.AnaliseMercadoCaio as AnaliseMercadoCaio
+import core.RecomendacoesMercado as Rec
 import tests.libs.ui_helpers as ui
 from tests.libs.logger_setup import logger
+
+
+@pytest.fixture(autouse=True)
+def _coletores_offline(monkeypatch):
+    """Sem rede de verdade: abrir a página 53 dispara a coleta de
+    recomendações em thread; sem mock ela bate na TradingView/brapi
+    reais e o resultado enfileirado pode cair no teste seguinte
+    (QListWidget deletado). Fontes offline = tela coerente."""
+    def offline():
+        raise Rec.ErroFonte('sem internet (teste)')
+    for fonte in Rec.FONTES:
+        monkeypatch.setitem(Rec.COLETORES, fonte, offline)
 
 
 def _resultado_minimo(defasagem=-1, dados_brutos=None, **_kwargs):
@@ -68,11 +83,11 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     window, qtbot = harness.window, harness.qtbot
     ui.visual_sleep(harness.for_visual_check)
 
-    # <Action> Home -> Análise do Mercado <Action>
-    # <Result> Menu Análise do Mercado <Result>
+    # <Action> Home -> Análise do Mercado </Action>
+    # <Result> Menu Análise do Mercado </Result>
     ui.go_MercadoDup_page(window, qtbot, harness.for_visual_check)
 
-    # <Action> Clicar "Modelo Cabrero" <Action>
+    # <Action> Clicar "Modelo Cabrero" </Action>
     # <Result> Página AnaliseMercadoCaio com título/controles e, ao
     # fim da análise (mockada), status fora de "carregando" com o
     # botão Recalcular habilitado de novo <Result>
@@ -95,8 +110,8 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     assert window.Button_Home in ui.header_widgets(window)
     assert window.Button_Perfil in ui.header_widgets(window)
 
-    # <Action> Mudar defasagem para 0 e clicar Recalcular <Action>
-    # <Result> Status reflete a nova defasagem <Result>
+    # <Action> Mudar defasagem para 0 e clicar Recalcular </Action>
+    # <Result> Status reflete a nova defasagem </Result>
     ui.recalcular_modelo_cabrero(window, qtbot, 0)
     qtbot.waitUntil(
         lambda: window.Button_Recalcular_Mercado53.isEnabled()
@@ -104,8 +119,8 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
         timeout=10000)
     logger.info("[OK] Modelo Cabrero: interações responderam.")
 
-    # <Action> Voltar <Action>
-    # <Result> Menu Análise do Mercado <Result>
+    # <Action> Voltar </Action>
+    # <Result> Menu Análise do Mercado </Result>
     ui.go_previous_page(window, qtbot, harness.for_visual_check,
                         "AnaliseMercado")
 
@@ -149,8 +164,8 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
     assert "Sem conexão" in window.Label_Status_Mercado53.text()
     assert window.Button_Recalcular_Mercado53.isEnabled()
 
-    # <Action> Rede volta e o usuário clica Atualizar dados <Action>
-    # <Result> Status perde o aviso de desatualizado <Result>
+    # <Action> Rede volta e o usuário clica Atualizar dados </Action>
+    # <Result> Status perde o aviso de desatualizado </Result>
     monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados",
                         lambda timeout=60: _dados_brutos_sinteticos())
     ui.atualizar_dados_modelo_cabrero(window, qtbot)
@@ -229,13 +244,13 @@ def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
     assert ui.header_widgets(window) == [window.Button_Return]
     logger.info("[OK] Modelo Cabrero sem login: só botão Return.")
 
-    # <Action> Voltar <Action>
-    # <Result> Menu Análise do Mercado <Result>
+    # <Action> Voltar </Action>
+    # <Result> Menu Análise do Mercado </Result>
     ui.go_previous_page(window, qtbot, harness.for_visual_check,
                         "AnaliseMercado")
 
-    # <Action> Voltar de novo <Action>
-    # <Result> Tela de Login <Result>
+    # <Action> Voltar de novo </Action>
+    # <Result> Tela de Login </Result>
     ui.go_previous_page(window, qtbot, harness.for_visual_check, "Login")
 
 
@@ -277,7 +292,7 @@ def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
         assert not window.Button_Recalcular_Mercado53.isEnabled()
         assert not window.Button_Atualizar_Mercado53.isEnabled()
 
-        # <Action> Análise termina <Action>
+        # <Action> Análise termina </Action>
         # <Result> Gif escondido e movie parado, status da análise
         # concluída e botões habilitados <Result>
         liberar.set()
