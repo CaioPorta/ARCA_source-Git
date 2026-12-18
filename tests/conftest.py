@@ -137,10 +137,25 @@ def _sem_dialogo_modal_bloqueante(qtbot, monkeypatch, request):
     monkeypatch.setattr(QMessageBox, "exec", _exec_cancelado)
     watchdog = QTimer()
     watchdog.setInterval(2000)
+    # Periodo de graca: so fecha modal aberto ha >= 4 s. Sem isso, o
+    # tick de 2 s (fase arbitraria em relacao ao clique) fechava
+    # dialogos legitimos que o teste ia interagir (QInputDialog do
+    # token brapi) antes do helper agir, conforme os testes
+    # anteriores deslocavam a fase. Modal esquecido continua
+    # fechando, so um pouco depois.
+    _modal_visto = {}
     def _fechar_modal():
         modal = QApplication.activeModalWidget()
-        if modal is not None:
+        if modal is None:
+            _modal_visto.clear()
+            return
+        agora = time.monotonic()
+        if _modal_visto.get("id") != id(modal):
+            _modal_visto.update(id=id(modal), desde=agora)
+            return
+        if agora - _modal_visto["desde"] >= 4:
             logger.warning(f"Fechando diálogo modal aberto durante teste: {modal.windowTitle()!r}")
+            _modal_visto.clear()
             modal.close()
     watchdog.timeout.connect(_fechar_modal)
     watchdog.start()

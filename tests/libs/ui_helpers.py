@@ -382,6 +382,34 @@ def recomendacoes_textos(window, fonte):
     return [lista.item(i).text() for i in range(lista.count())]
 
 
+def _agendar_interacao_modal(interagir, tentativas=100):
+    """Chamar `interagir(modal)` assim que um modal estiver aberto.
+
+    Polling de 100 ms em vez de singleShot fixo: com singleShot(500) o
+    watchdog anti-modal do conftest (tick de 2 s em fase arbitraria)
+    podia fechar o dialogo antes da interacao, e o resultado voltava
+    vazio (KeyError no teste do token brapi, deterministico conforme
+    os testes anteriores deslocam a fase). Devolve o timer para o
+    chamador parar apos o clique (que bloqueia ate o modal fechar).
+    """
+    timer = QTimer()
+    restantes = [tentativas]
+
+    def _tentar():
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            timer.stop()
+            interagir(modal)
+            return
+        restantes[0] -= 1
+        if restantes[0] <= 0:
+            timer.stop()
+
+    timer.timeout.connect(_tentar)
+    timer.start(100)
+    return timer
+
+
 def interagir_popup_lista_completa(window, qtbot, acao):
     """
     Clicar 'Ver lista completa' e interagir com o popup real (modal).
@@ -392,15 +420,14 @@ def interagir_popup_lista_completa(window, qtbot, acao):
     """
     resultado = {}
 
-    def _interagir():
-        popup = QApplication.activeModalWidget()
-        if popup is not None:
-            resultado['valor'] = acao(popup)
-            popup.close()
+    def _interagir(popup):
+        resultado['valor'] = acao(popup)
+        popup.close()
 
-    QTimer.singleShot(500, _interagir)
+    timer = _agendar_interacao_modal(_interagir)
     _show_click(window.Button_ListaCompleta53)
     qtbot.mouseClick(window.Button_ListaCompleta53, Qt.LeftButton)
+    timer.stop()
     return resultado.get('valor')
 
 
@@ -413,18 +440,17 @@ def interagir_dialogo_token_brapi(window, qtbot, token):
     """
     resultado = {}
 
-    def _interagir():
-        dialogo = QApplication.activeModalWidget()
-        if dialogo is not None:
-            campo = dialogo.findChild(QLineEdit)
-            resultado['echo'] = campo.echoMode()
-            resultado['preenchido'] = campo.text()
-            campo.setText(token)
-            dialogo.accept()
+    def _interagir(dialogo):
+        campo = dialogo.findChild(QLineEdit)
+        resultado['echo'] = campo.echoMode()
+        resultado['preenchido'] = campo.text()
+        campo.setText(token)
+        dialogo.accept()
 
-    QTimer.singleShot(500, _interagir)
+    timer = _agendar_interacao_modal(_interagir)
     _show_click(window.Button_TokenBrapi53)
     qtbot.mouseClick(window.Button_TokenBrapi53, Qt.LeftButton)
+    timer.stop()
     return resultado
 
 def recalcular_modelo_cabrero(window, qtbot, defasagem):
