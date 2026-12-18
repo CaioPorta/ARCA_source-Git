@@ -56,4 +56,5 @@ jobs:
           path: |
             tests/test_output/test_results.html
             tests/test_output/report_charts.html
+            tests/test_output/logs/*.log
           if-no-files-found: warn
