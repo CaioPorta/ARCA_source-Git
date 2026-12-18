@@ -41,13 +41,11 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         lines = [f"exitstatus={exitstatus} stats="
                  + ",".join(f"{k}:{len(v)}" for k, v in
                             terminalreporter.stats.items())]
-    title = (f"UI nav falhas failed={counts.get('failed', 0)} "
-             f"error={counts.get('error', 0)} total={len(lines)}")
-    message = _escape("\n".join(lines))
-    comando = f"::error title={title}::{message}"
-    capture = config.pluginmanager.get_plugin("capturemanager")
-    if capture is not None:
-        with capture.global_and_fixture_disabled():
-            print(comando, file=sys.__stdout__, flush=True)
-    else:
-        print(comando, file=sys.__stdout__, flush=True)
+    cabecalho = (f"failed {counts.get('failed', 0)} "
+                 f"error {counts.get('error', 0)} total {len(lines)}")
+    message = _escape("\n".join([cabecalho] + lines))
+    comando = f"::error title=UI nav falhas::{message}"
+    # terminalreporter escreve direto no terminal do runner,
+    # fora da captura do pytest.
+    terminalreporter.ensure_newline()
+    terminalreporter.write_line(comando)
