@@ -32,7 +32,9 @@ Ressalvas metodológicas:
     ciclo econômico, com o emprego atrasado em relação aos preços.
   - Emenda CAGED antigo/Novo CAGED em 2020 tem quebra metodológica.
 """
+import datetime
 import json
+import os
 import urllib.error
 import urllib.request
 
@@ -174,6 +176,51 @@ def coletar_dados(timeout=60):
     return df
 
 
+
+# ------------------------------------------------------------- cache local
+# Última coleta bem-sucedida salva num CSV invisível ao usuário
+# (fora da pasta do app), para a página continuar utilizável offline:
+# sem internet, o gráfico é desenhado com esses dados e a interface
+# avisa que podem estar desatualizados. O botão "Atualizar dados"
+# tenta coletar de novo e, conseguindo, sobrescreve o cache.
+# ARCA_ANALISE_MERCADO_CACHE permite apontar outro caminho (testes).
+def caminho_cache():
+    return os.environ.get("ARCA_ANALISE_MERCADO_CACHE") or os.path.join(
+        os.path.expanduser("~"), ".arca", "analise_mercado_caio.csv")
+
+
+def salvar_cache(dados_brutos, caminho=None, coletado_em=None):
+    """Salva os dados brutos no cache local. Falha de escrita não é
+    fatal (o gráfico já foi desenhado): devolve False em vez de levantar."""
+    caminho = caminho or caminho_cache()
+    coletado_em = coletado_em or datetime.datetime.now()
+    try:
+        pasta = os.path.dirname(os.path.abspath(caminho))
+        if not os.path.isdir(pasta):
+            os.makedirs(pasta)
+        df = dados_brutos.copy()
+        df["coletado_em"] = coletado_em.isoformat(timespec="seconds")
+        df.to_csv(caminho, index_label="data")
+    except Exception:
+        return False
+    return True
+
+
+def carregar_cache(caminho=None):
+    """(DataFrame bruto, datetime da coleta) do cache, ou (None, None)
+    se não houver cache legível."""
+    caminho = caminho or caminho_cache()
+    try:
+        df = pd.read_csv(caminho, parse_dates=["data"])
+        coletado_em = pd.to_datetime(df["coletado_em"].iloc[0])
+        df = df.set_index("data")[["admissoes", "desligamentos", "ibovespa"]]
+        if df.empty:
+            return None, None
+        return df, coletado_em.to_pydatetime()
+    except Exception:
+        return None, None
+
+
 # -------------------------------------------------------------- manipulação
 def _validar_inteiro(valor, nome, minimo, maximo):
     """Garante mês inteiro dentro da faixa; senão, ValueError claro."""
@@ -303,7 +350,8 @@ def mm_otima_para_defasagem(df, defasagem=DEFASAGEM_PADRAO,
     return mm_otima, resultados[mm_otima], resultados
 
 
-def analisar(defasagem=DEFASAGEM_PADRAO, timeout=60, dados_brutos=None):
+def analisar(defasagem=DEFASAGEM_PADRAO, timeout=60, dados_brutos=None,
+             forcar_coleta=False, caminho_do_cache=None):
     """
     Pipeline completo: coleta (ou usa `dados_brutos`, o DataFrame de
     coletar_dados(), para não recoletar ao trocar a defasagem),
@@ -320,13 +368,35 @@ def analisar(defasagem=DEFASAGEM_PADRAO, timeout=60, dados_brutos=None):
                         Ibovespa, negativa; a UI inverte o sinal
                         ao plotar a razão invertida)
       'correlacoes_mm'  dict {mm: r} da varredura completa
-    Levanta ErroColetaDados se a coleta falhar e ValueError se a
-    defasagem não for um inteiro na faixa aceita.
+    Sem `dados_brutos`, tenta coletar; conseguindo, salva no cache
+    local (CSV invisível). Se a coleta falhar (ex.: PC offline) e
+    houver cache, usa o cache e devolve 'fonte_dados'='cache' com
+    'aviso' explicando que os dados podem estar desatualizados —
+    só levanta ErroColetaDados se não houver cache nenhum.
+    `forcar_coleta=True` (botão Atualizar) ignora `dados_brutos`.
+    Levanta ValueError se a defasagem não for um inteiro na faixa.
     """
     defasagem = _validar_inteiro(
         defasagem, "defasagem", -DEFASAGEM_MAXIMA, DEFASAGEM_MAXIMA)
-    if dados_brutos is None:
-        dados_brutos = coletar_dados(timeout=timeout)
+    fonte_dados, coletado_em, aviso = "memoria", None, None
+    if dados_brutos is None or forcar_coleta:
+        try:
+            dados_brutos = coletar_dados(timeout=timeout)
+            coletado_em = datetime.datetime.now()
+            salvar_cache(dados_brutos, caminho=caminho_do_cache,
+                         coletado_em=coletado_em)
+            fonte_dados = "online"
+        except ErroColetaDados as erro:
+            dados_cache, coletado_em = carregar_cache(caminho_do_cache)
+            if dados_cache is None:
+                raise
+            dados_brutos = dados_cache
+            fonte_dados = "cache"
+            aviso = ("Sem conexão com o Ipeadata (%s). Mostrando os "
+                     "dados da última coleta (%s), que podem estar "
+                     "desatualizados — use 'Atualizar dados' quando "
+                     "a internet voltar."
+                     % (erro, coletado_em.strftime("%d/%m/%Y %H:%M")))
     mm_otima, r_otimo, correlacoes_mm = mm_otima_para_defasagem(
         dados_brutos, defasagem=defasagem)
     df = preparar_curvas(dados_brutos, janela_mm=mm_otima)
@@ -340,6 +410,9 @@ def analisar(defasagem=DEFASAGEM_PADRAO, timeout=60, dados_brutos=None):
         "mm_otima": mm_otima,
         "r_otimo": r_otimo,
         "correlacoes_mm": correlacoes_mm,
+        "fonte_dados": fonte_dados,
+        "coletado_em": coletado_em,
+        "aviso": aviso,
     }
 
 
