@@ -1130,8 +1130,13 @@ class HMI_Events:
                     Conversao = float(self.HMI.TextBox_Conversao.text())
                     Obs = self.HMI.TextBox_Obs.text()
                     Item = len(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.data_40_1)-self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes[self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.item]-1
+                    Corretora = self.HMI.ComboBox_Corretoras.currentText().replace(" ","_")
 
-                    if self.HMI.DBManager.AlterOperacao_Cripto(Item, Data, Tipo, ParEsquerdo, ParDireito, Qqt, Preco, Taxa, MoedaDaTaxa, Conversao, Obs):
+                    if self.HMI.DBManager.AlterOperacao_Cripto(self.HMI.BolsaOuCripto, Corretora, Item, Data, Tipo, ParEsquerdo, ParDireito, Qqt, Preco, Taxa, MoedaDaTaxa, Conversao, Obs):
+                        # self.CalcularTributacao() # Via thread
+                        self.HMI.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                        self.UpdatePatrimonioRendimento()
+                        self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
                         if self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.item+1 >= len(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes):
                             self.HMI.CreatePage(PAGE_BY_NAME['RegistrosCripto'].page_id) # Última alteração da lista
                         else: self.HMI.CreatePage(PAGE_BY_NAME['AlterarOperacaoCripto'].page_id) # Ir pra próxima alteração
@@ -1160,7 +1165,18 @@ class HMI_Events:
 
         elif ButtonPressed == 'Deletar Ativos da Pagina 44':
             if not self.HMI.DBManager.CalcularTributacao_is_running:
-                self.HMI.DBManager.DeleteOperacao(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes)
+                Corretora = self.HMI.ComboBox_Corretoras.currentText().replace(" ","_")
+                table_data = self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.data_40_1
+                _, need_CalcularTributacao = self.HMI.DBManager.DeleteOperacao(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes,
+                                                                                table_data,
+                                                                                Corretora,
+                                                                                self.HMI.BolsaOuCripto,
+                                                                                )
+                if need_CalcularTributacao:
+                    self.HMI.UpdatePatrimonioRendimento()
+                    # self.CalcularTributacao() # Via thread
+                    self.HMI.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
+                self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
                 self.HMI.CreatePage(PAGE_BY_NAME['RegistrosCripto'].page_id)
             else:
                 MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')

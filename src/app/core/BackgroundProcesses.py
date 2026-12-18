@@ -34,12 +34,18 @@ class BackgroundProcess(Thread):
                 self.Thread_AtualizarCotacoes()
             elif self.ThreadName == 'Thread_GetCotacao':
                 Cotacao = float(self.HMI.YahooFinance.GetCotacao(self.ativo, self.currency))
-                if Cotacao > 0: self.HMI.DBManager.UpdateCotacao(self.ativo, Cotacao)
+                if Cotacao > 0: self.HMI.DBManager.UpdateCotacao(self.ativo, Cotacao, self.HMI.BolsaOuCripto)
             elif self.ThreadName == 'Thread_GetCotacaoCripto':
                 Cotacao, CotacaoDolar = self.HMI.YahooFinance.GetCotacaoCripto(self.ativo, self.currency)
                 if Cotacao > 0 and not self.ativo in ["USD", "BUSD", "USDT", "USDC", "USDP", "TUSD"]:
-                    self.HMI.DBManager.UpdateCotacao(self.ativo, Cotacao)
-                if CotacaoDolar > 0: self.HMI.DBManager.UpdateCotacao("USD", CotacaoDolar)
+                    self.HMI.DBManager.UpdateCotacao(self.ativo, Cotacao, self.HMI.BolsaOuCripto)
+                if CotacaoDolar > 0: self.HMI.DBManager.UpdateCotacao("USD", CotacaoDolar, self.HMI.BolsaOuCripto)
+            elif self.ThreadName == 'Thread_GetCotacao_Loading':
+                Cotacao = float(self.HMI.YahooFinance.GetCotacao(self.ativo, self.currency))
+                self.HMI.DBManager.SetQuoteFromFetch(self.ativo, Cotacao)
+            elif self.ThreadName == 'Thread_GetCotacaoCripto_Loading':
+                Cotacao, _ = self.HMI.YahooFinance.GetCotacaoCripto(self.ativo, self.currency)
+                self.HMI.DBManager.SetQuoteFromFetch(self.ativo, Cotacao)
             elif self.ThreadName == 'Thread_GetCotacaoCripto_FromExcelImportation':
                 def AtivoExisteNaTabelaDeCotacoes(ativo):
                     Table, cursor = self.HMI.DBManager.GetDataDB("SELECT * FROM Cotações")
@@ -78,13 +84,13 @@ class BackgroundProcess(Thread):
             except Exception as e:
                 print(e, traceback.format_exception(None, e, e.__traceback__))
             finally:
-                try: self.HMI.DBManager.AtualizarCotacoes_run()
+                try: self.HMI.AtualizarCotacoes_run()
                 except Exception as e:
                     print(e, traceback.format_exception(None, e, e.__traceback__))
         except Exception as e:
-            self.HMI.ThreadLock.acquire()
+            # self.HMI.ThreadLock.acquire()
             print(e)
-            self.HMI.ThreadLock.release()
+            # self.HMI.ThreadLock.release()
         finally:
             try:
                 self.HMI.Movie_AttCotacoes.stop()
@@ -111,7 +117,8 @@ class WorkerThread(QThread):
         if self.__id == 'Thread_CreateTable_11_2':
             self.Thread_CreateTable_11_2()
         elif self.__id == 'Thread_CalcularTributacao':
-            self.HMI.DBManager.LW.show()
+            if self.HMI.QuoteRequest is not None:
+                self.HMI.QuoteRequest.loading_show.emit()
             self.Thread_CalcularTributacao()
         elif self.__id == 'Thread_EsmaecerMsgSucesso':
             self.Thread_EsmaecerMsgSucesso()
@@ -141,10 +148,12 @@ class WorkerThread(QThread):
 
     def Thread_CalcularTributacao(self):
         try:
-            self.HMI.DBManager.LW.show()
+            if self.HMI.QuoteRequest is not None:
+                self.HMI.QuoteRequest.loading_show.emit()
             time.sleep(0.5)
             self.HMI.HMI_Tributacao.CalcularTributacao()
-            self.HMI.DBManager.LW.close()
+            if self.HMI.QuoteRequest is not None:
+                self.HMI.QuoteRequest.loading_close.emit()
             self.HMI.DBManager.CalcularTributacao_is_running = False
         except Exception as e:
             print(e, traceback.format_exception(None, e, e.__traceback__))
@@ -161,6 +170,7 @@ class WorkerThread(QThread):
             if len(Setores) > 0:
                 Atualizou = self.HMI.DBManager.AlterSetores(Setores)
                 if Atualizou:
+                    self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
                     self.HMI.UpdatePage()
             self.HMI.unsetCursor()
         except Exception as e:
@@ -171,10 +181,10 @@ class WorkerThread(QThread):
             ContaCorrente = 0
             corretoras = self.HMI.DBManager.GetCorretoras("Bolsa")
             for corretora in corretoras:
-                ContaCorrente += float(self.HMI.DBManager.GetValorEmContaCorrente(corretora, "Bolsa"))
+                ContaCorrente += float(self.HMI.DBManager.GetValorEmContaCorrente("Bolsa", corretora))
             corretoras = self.HMI.DBManager.GetCorretoras("Cripto")
             for corretora in corretoras:
-                ContaCorrente += float(self.HMI.DBManager.GetValorEmContaCorrente(corretora, "Cripto"))
+                ContaCorrente += float(self.HMI.DBManager.GetValorEmContaCorrente("Cripto", corretora))
             self.HMI.SumContasCorrentes = ContaCorrente
             self.HMI.HMI_ARCA.MontanteEmAplicacao = round(self.HMI.DBManager.GetMontanteNasCorretoras() - ContaCorrente, 2)
             if self.HMI.PageID == PAGE_BY_NAME['ARCA'].page_id and self.HMI.PageIDAux == '':

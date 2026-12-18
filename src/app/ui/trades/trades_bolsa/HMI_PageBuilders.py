@@ -72,7 +72,7 @@ class HMI_PageBuilders:
         self.HMI.ComboBox_Corretoras.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.ComboBox_Corretoras.setStyleSheet("background-color: rgb(10, 10, 10) ; color: rgb(255, 255, 255);")
         self.HMI.ComboBox_Corretoras.activated[str].connect(lambda pct: self.HMI.UpdatePage())
-        corretoras = self.HMI.DBManager.GetCorretoras()
+        corretoras = self.HMI.DBManager.GetCorretoras(self.HMI.BolsaOuCripto)
         for idx, corretora in enumerate(corretoras):
             self.HMI.ComboBox_Corretoras.addItem(corretora)
             try:
@@ -82,7 +82,7 @@ class HMI_PageBuilders:
         if self.HMI.idxCorretora < len(corretoras):
             self.HMI.ComboBox_Corretoras.setCurrentIndex(self.HMI.idxCorretora)
 
-        CorretoraCoin = self.HMI.DBManager.GetCorretoraCoinCurrency()
+        CorretoraCoin = self.HMI.DBManager.GetCorretoraCoinCurrency(self.HMI.BolsaOuCripto, self.HMI.ComboBox_Corretoras.currentText())
 
         self.HMI.Button_RenameCorretora = QPushButton()
         self.HMI.Button_RenameCorretora.setToolTip("Renomear corretora")
@@ -120,7 +120,9 @@ class HMI_PageBuilders:
         self.HMI.TextBox_Msg2.setFont(self.HMI.font16)
         self.HMI.TextBox_Msg2.setEnabled(False)
         self.HMI.TextBox_Msg2.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.HMI.TextBox_Msg2.setText(CorretoraCoin+' ~'+str(self.HMI.DBManager.GetPatrimonioTotalCorretora()))
+        self.HMI.TextBox_Msg2.setText(CorretoraCoin+' ~'+str(self.HMI.DBManager.GetPatrimonioTotalCorretora(self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                                            self.HMI.BolsaOuCripto,
+                                                                                                            )))
         if self.HMI.ShowValues:
             self.HMI.TextBox_Msg2.setEchoMode(QLineEdit.Normal)
         else:
@@ -155,7 +157,9 @@ class HMI_PageBuilders:
         self.HMI.TextBox_Msg3.setFont(self.HMI.font16)
         self.HMI.TextBox_Msg3.setEnabled(False)
         self.HMI.TextBox_Msg3.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.HMI.TextBox_Msg3.setText(CorretoraCoin+' '+str(self.HMI.DBManager.GetValorEmContaCorrente(self.HMI.ComboBox_Corretoras.currentText())))
+        self.HMI.TextBox_Msg3.setText(CorretoraCoin+' '+str(self.HMI.DBManager.GetValorEmContaCorrente(self.HMI.BolsaOuCripto,
+                                                                                                       self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                                       )))
         if self.HMI.ShowValues:
             self.HMI.TextBox_Msg3.setEchoMode(QLineEdit.Normal)
         else:
@@ -171,7 +175,9 @@ class HMI_PageBuilders:
         self.HMI.TextBox_Msg4.setStyleSheet('color: green')
         self.HMI.TextBox_Msg4.setFont(self.HMI.font16)
         self.HMI.TextBox_Msg4.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.HMI.TextBox_Msg4.setText(self.HMI.DBManager.GetDataUltimaOPRegistrada(self.HMI.ComboBox_Corretoras.currentText()))
+        self.HMI.TextBox_Msg4.setText(self.HMI.DBManager.GetDataUltimaOPRegistrada(self.HMI.BolsaOuCripto,
+                                                                                   self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                   ))
 
         self.HMI.Label_Msg5 = QLabel()
         self.HMI.Label_Msg5.setText("Último depósito/saque:")
@@ -183,7 +189,7 @@ class HMI_PageBuilders:
         self.HMI.TextBox_Msg5.setFont(self.HMI.font16)
         self.HMI.TextBox_Msg5.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.HMI.TextBox_Msg5.setEnabled(False)
-        valor = round(self.HMI.DBManager.GetUltimoDepositoOuSaqueRegistrado(self.HMI.ComboBox_Corretoras.currentText()),2)
+        valor = round(self.HMI.DBManager.GetUltimoDepositoOuSaqueRegistrado(self.HMI.BolsaOuCripto, self.HMI.ComboBox_Corretoras.currentText()),2)
         self.HMI.TextBox_Msg5.setText(CorretoraCoin+" "+str(valor))
         if valor >= 0: self.HMI.TextBox_Msg5.setStyleSheet('QLineEdit {background-color: black; color: green;}')
         else: self.HMI.TextBox_Msg5.setStyleSheet('QLineEdit {background-color: black; color: orange;}')
@@ -392,7 +398,9 @@ class HMI_PageBuilders:
 
         returnValue = MessageBox_Msg1.exec()
         if returnValue == QMessageBox.Yes:
-            self.HMI.DBManager.DeleteCorretora()
+            self.HMI.DBManager.DeleteCorretora(self.HMI.BolsaOuCripto, self.HMI.ComboBox_Corretoras.currentText())
+            self.HMI.UpdatePatrimonioRendimento()
+            self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
             self.HMI.CreatePage(PAGE_BY_NAME['EdicaoNegociacoesBolsa'].page_id)
 
     def CreatePage22(self): # Renomear corretora da bolsa
@@ -473,7 +481,9 @@ class HMI_PageBuilders:
         self.HMI.ComboBox_Ativos.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.ComboBox_Ativos.setStyleSheet("background-color: rgb(10, 10, 10) ; color: rgb(255, 255, 255);")
         self.HMI.ComboBox_Ativos.activated[str].connect(lambda pct: self.HMI.UpdatePage())
-        ativos = self.HMI.DBManager.GetAtivos()
+        ativos = self.HMI.DBManager.GetAtivos(self.ComboBox_Corretoras.currentText(),
+                                              self.BolsaOuCripto
+                                              )
         for idx, ativo in enumerate(ativos):
             self.HMI.ComboBox_Ativos.addItem(ativo)
         if self.HMI.idxAtivo < len(ativos):
@@ -494,7 +504,10 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg2.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         self.HMI.TextBox_Msg2 = QLineEdit()
-        self.HMI.TextBox_Msg2.setText(str(self.HMI.DBManager.GetEstoque()))
+        self.HMI.TextBox_Msg2.setText(str(self.HMI.DBManager.GetEstoque(self.HMI.BolsaOuCripto,
+                                                                        self.HMI.ComboBox_Corretoras.currentText(),
+                                                                        self.HMI.ComboBox_Ativos.currentText(),
+                                                                        )))
         if self.HMI.ShowValues:
             self.HMI.TextBox_Msg2.setEchoMode(QLineEdit.Normal)
         else:
@@ -623,7 +636,7 @@ class HMI_PageBuilders:
         self.HMI.Button_Saque.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
         self.HMI.Label_Msg2 = QLabel()
-        self.HMI.Label_Msg2.setText(' no valor de '+self.HMI.DBManager.GetCorretoraCoinCurrency())
+        self.HMI.Label_Msg2.setText(' no valor de '+self.HMI.DBManager.GetCorretoraCoinCurrency(self.HMI.BolsaOuCripto, self.HMI.ComboBox_Corretoras.currentText()))
         self.HMI.Label_Msg2.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.HMI.Label_Msg2.setStyleSheet('color: white')
         self.HMI.Label_Msg2.setFont(self.HMI.font16)
@@ -720,7 +733,7 @@ class HMI_PageBuilders:
         self.HMI.TextBox_Valor.setFocus()
 
     def CreatePage25(self): # Saldo em conta-corrente
-        CorretoraCoin = self.HMI.DBManager.GetCorretoraCoinCurrency()
+        CorretoraCoin = self.HMI.DBManager.GetCorretoraCoinCurrency(self.HMI.BolsaOuCripto, self.HMI.ComboBox_Corretoras.currentText())
         black = 'rgb(0, 0, 0)'
         Background_1 = QLabel()
         Background_1.setStyleSheet("background-color: "+black)
@@ -740,7 +753,9 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg1.setFont(self.HMI.font16)
 
         self.HMI.TextBox_Msg2 = QLineEdit()
-        self.HMI.TextBox_Msg2.setText(CorretoraCoin+' '+str(self.HMI.DBManager.GetValorEmContaCorrente(self.HMI.ComboBox_Corretoras.currentText())))
+        self.HMI.TextBox_Msg2.setText(CorretoraCoin+' '+str(self.HMI.DBManager.GetValorEmContaCorrente(self.HMI.BolsaOuCripto,
+                                                                                                       self.HMI.ComboBox_Corretoras.currentText(),
+                                                                                                       )))
         if self.HMI.ShowValues:
             self.HMI.TextBox_Msg2.setEchoMode(QLineEdit.Normal)
         else:
@@ -861,12 +876,12 @@ class HMI_PageBuilders:
         self.HMI.ComboBox_SubtipoDeAtivo.setFont(self.HMI.font16)
         self.HMI.ComboBox_SubtipoDeAtivo.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.ComboBox_SubtipoDeAtivo.setStyleSheet("background-color: rgb(10, 10, 10); color: rgb(255, 255, 255); border: none")
-        for idx, SubTipo in enumerate(self.HMI.DBManager.GetSubtiposDeAtivo()):
+        for idx, SubTipo in enumerate(self.HMI.DBManager.GetSubtiposDeAtivo(self.HMI.ComboBox_TipoDeAtivo.currentText())):
             self.HMI.ComboBox_SubtipoDeAtivo.addItem(SubTipo)
             try:
                 if SubTipo == self.HMI.TextBox_SubTipoAtivo.text(): self.HMI.idxSubtipoDeAtivo = idx
             except:pass
-        if self.HMI.idxSubtipoDeAtivo < len(self.HMI.DBManager.GetSubtiposDeAtivo()):
+        if self.HMI.idxSubtipoDeAtivo < len(self.HMI.DBManager.GetSubtiposDeAtivo(self.HMI.ComboBox_TipoDeAtivo.currentText())):
             self.HMI.ComboBox_SubtipoDeAtivo.setCurrentIndex(self.HMI.idxSubtipoDeAtivo)
         line_edit = self.HMI.ComboBox_SubtipoDeAtivo.lineEdit()
         line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1006,13 +1021,13 @@ class HMI_PageBuilders:
         self.HMI.ComboBox_SubtipoDeAtivo.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.ComboBox_SubtipoDeAtivo.setStyleSheet("background-color: rgb(10, 10, 10) ; color: rgb(255, 255, 255); border: none")
         subtipodeativo = self.HMI.DBManager.GetSubtipoDeAtivoDeAtivo(self.HMI.ComboBox_Ativos.currentText())
-        for idx, SubTipo in enumerate(self.HMI.DBManager.GetSubtiposDeAtivo()):
+        for idx, SubTipo in enumerate(self.HMI.DBManager.GetSubtiposDeAtivo(self.HMI.ComboBox_TipoDeAtivo.currentText())):
             self.HMI.ComboBox_SubtipoDeAtivo.addItem(SubTipo)
             try:
                 if SubTipo == subtipodeativo: self.HMI.idxSubtipoDeAtivo = idx
             except Exception as e:
                 print(e, traceback.format_exception(None, e, e.__traceback__))
-        if self.HMI.idxSubtipoDeAtivo < len(self.HMI.DBManager.GetSubtiposDeAtivo()):
+        if self.HMI.idxSubtipoDeAtivo < len(self.HMI.DBManager.GetSubtiposDeAtivo(self.HMI.ComboBox_TipoDeAtivo.currentText())):
             self.HMI.ComboBox_SubtipoDeAtivo.setCurrentIndex(self.HMI.idxSubtipoDeAtivo)
         line_edit = self.HMI.ComboBox_SubtipoDeAtivo.lineEdit()
         line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1106,7 +1121,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg9.setFont(self.HMI.font14)
         self.HMI.Label_Msg9.setAlignment(Qt.AlignmentFlag.AlignRight)
 
-        Modo = self.HMI.DBManager.GetModoCotacao()
+        Modo = self.HMI.DBManager.GetModoCotacao(self.HMI.ComboBox_Ativos.currentText())
         self.HMI.TextBox_Modo = QLineEdit(Modo)
         self.HMI.TextBox_Modo.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
         self.HMI.TextBox_Modo.setStyleSheet("background-color: black; color: "+FontColorLineEdit+";")
@@ -1413,7 +1428,7 @@ class HMI_PageBuilders:
             self.HMI.Label_Msg9.setFont(self.HMI.font14)
             self.HMI.Label_Msg9.setAlignment(Qt.AlignmentFlag.AlignRight)
 
-            Modo = self.HMI.DBManager.GetModoCotacao()
+            Modo = self.HMI.DBManager.GetModoCotacao(self.HMI.ComboBox_Ativos.currentText())
             self.HMI.TextBox_Modo = QLineEdit(Modo)
             self.HMI.TextBox_Modo.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
             self.HMI.TextBox_Modo.setStyleSheet("background-color: black; color: "+FontColorLineEdit+";")

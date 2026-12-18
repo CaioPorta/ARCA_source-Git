@@ -3,6 +3,8 @@ Created on Sun Sep  5 01:44:04 2021
 
 @author: Caio Moreira Porta
 """
+from src.app.core.logger_setup import logger
+
 import os
 import traceback
 import sys
@@ -14,35 +16,46 @@ from PyQt5.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QLineEdit,
                              QMessageBox, QPushButton)
 from PyQt5.QtCore import QCoreApplication, QSize, Qt
 from ui.popup.LoadingWindow import LoadingWindow
+from core.BackgroundProcesses import BackgroundProcess as BP
 from ui.pages import PAGE_BY_NAME
 
 
 class HMI_Presentation:
     def UpdatePage(self):
         if self.PageID== PAGE_BY_NAME['EdicaoNegociacoesBolsa'].page_id:
-            UserCoin = self.DBManager.GetCorretoraCoinCurrency()
+            UserCoin = self.DBManager.GetCorretoraCoinCurrency(self.BolsaOuCripto,
+                                                               self.ComboBox_Corretoras.currentText())
             corretora = self.ComboBox_Corretoras.currentText()
             self.idxCorretora = self.ComboBox_Corretoras.currentIndex()
             self.Label_Title2.setText(corretora)
-            self.TextBox_Msg2.setText(UserCoin+' ~'+str(self.DBManager.GetPatrimonioTotalCorretora()))
+            self.TextBox_Msg2.setText(UserCoin+' ~'+str(self.DBManager.GetPatrimonioTotalCorretora(self.ComboBox_Corretoras.currentText(),
+                                                                                                   self.BolsaOuCripto,
+                                                                                                   )))
             Investido = round(self.DBManager.GetTotalInvestidoEmCorretora(corretora, "Bolsa"), 2)
             self.TextBox_Msg6.setText(UserCoin+' ~'+str(Investido))
-            self.TextBox_Msg3.setText(UserCoin+' '+str(self.DBManager.GetValorEmContaCorrente()))
-            self.TextBox_Msg4.setText(self.DBManager.GetDataUltimaOPRegistrada())
-            valor = round(self.DBManager.GetUltimoDepositoOuSaqueRegistrado(corretora),2)
+            self.TextBox_Msg3.setText(UserCoin+' '+str(self.DBManager.GetValorEmContaCorrente(self.BolsaOuCripto,
+                                                                                              self.ComboBox_Corretoras.currentText(),
+                                                                                              )))
+            self.TextBox_Msg4.setText(self.DBManager.GetDataUltimaOPRegistrada(self.BolsaOuCripto, self.ComboBox_Corretoras.currentText()))
+            valor = round(self.DBManager.GetUltimoDepositoOuSaqueRegistrado(self.BolsaOuCripto, corretora),2)
             self.TextBox_Msg5.setText(UserCoin+' '+str(valor))
             if valor >= 0: self.TextBox_Msg5.setStyleSheet('QLineEdit {background-color: black; color: green;}')
             else: self.TextBox_Msg5.setStyleSheet('QLineEdit {background-color: black; color: orange;}')
         elif self.PageID== PAGE_BY_NAME['EdicaoNegociacoesCripto'].page_id:
-            UserCoin = self.DBManager.GetCorretoraCoinCurrency()
+            UserCoin = self.DBManager.GetCorretoraCoinCurrency(self.BolsaOuCripto,
+                                                               self.ComboBox_Corretoras.currentText())
             corretora = self.ComboBox_Corretoras.currentText()
             self.Label_Title2.setText(corretora)
-            self.TextBox_Msg2.setText(UserCoin+' ~'+str(self.DBManager.GetPatrimonioTotalCorretora()))
+            self.TextBox_Msg2.setText(UserCoin+' ~'+str(self.DBManager.GetPatrimonioTotalCorretora(self.ComboBox_Corretoras.currentText(),
+                                                                                                   self.BolsaOuCripto,
+                                                                                                   )))
             Investido = round(self.DBManager.GetTotalInvestidoEmCorretora(corretora, "Cripto"), 2)
             self.TextBox_Msg6.setText(UserCoin+' ~'+str(Investido))
-            self.TextBox_Msg3.setText(UserCoin+' '+str(self.DBManager.GetValorEmContaCorrente()))
-            self.TextBox_Msg4.setText(self.DBManager.GetDataUltimaOPRegistrada())
-            valor = self.DBManager.GetUltimoDepositoOuSaqueRegistrado()
+            self.TextBox_Msg3.setText(UserCoin+' '+str(self.DBManager.GetValorEmContaCorrente(self.BolsaOuCripto,
+                                                                                              self.ComboBox_Corretoras.currentText(),
+                                                                                              )))
+            self.TextBox_Msg4.setText(self.DBManager.GetDataUltimaOPRegistrada(self.BolsaOuCripto, self.ComboBox_Corretoras.currentText()))
+            valor = self.DBManager.GetUltimoDepositoOuSaqueRegistrado(self.BolsaOuCripto, corretora)
             self.TextBox_Msg5.setText(UserCoin+' '+str(valor))
             if valor >= 0: self.TextBox_Msg5.setStyleSheet('QLineEdit {background-color: black; color: green;}')
             else: self.TextBox_Msg5.setStyleSheet('QLineEdit {background-color: black; color: orange;}')
@@ -56,20 +69,24 @@ class HMI_Presentation:
             self.HMI_Trades.HMI_Trades_Bolsa.CreateTable_23_1() # Table_Operacoes_Realizadas_com_AtivoHeader
             self.HMI_Trades.HMI_Trades_Bolsa.CreateTable_23_2() # Table_Operacoes_Realizadas_com_Ativo (Criada com uma thread)
             self.idxAtivo = self.ComboBox_Ativos.currentIndex()
-            self.TextBox_Msg2.setText(str(self.DBManager.GetEstoque()))
+
+            self.TextBox_Msg2.setText(str(self.DBManager.GetEstoque(self.BolsaOuCripto,
+                                                                    corretora = self.ComboBox_Corretoras.currentText(),
+                                                                    ativo = self.ComboBox_Ativos.currentText().replace(" ","_"),
+                                                                    )))
         elif self.PageID== PAGE_BY_NAME['InformarDepositosSaqBolsa'].page_id:
             self.ComboBox_Dia.clear()
             for idx, dia in enumerate(range(1,monthrange(int(self.ComboBox_Ano.currentText()),int(self.ComboBox_Mes.currentText()))[1]+1)):
                 self.ComboBox_Dia.addItem(str(dia))
         elif self.PageID== PAGE_BY_NAME['AdicionarNovoAtivo'].page_id:
             self.ComboBox_SubtipoDeAtivo.clear()
-            for idx, Subtipo in enumerate(self.DBManager.GetSubtiposDeAtivo()):
+            for idx, Subtipo in enumerate(self.DBManager.GetSubtiposDeAtivo(self.ComboBox_TipoDeAtivo.currentText())):
                 self.ComboBox_SubtipoDeAtivo.addItem(Subtipo)
                 try:
                     if Subtipo == self.TextBox_SubtipoDeAtivo.text(): self.idxSubtipoDeAtivo = idx
                 except Exception as e:
                     print(e, traceback.format_exception(None, e, e.__traceback__))
-            if self.idxSubtipoDeAtivo < len(self.DBManager.GetSubtiposDeAtivo()):
+            if self.idxSubtipoDeAtivo < len(self.DBManager.GetSubtiposDeAtivo(self.ComboBox_TipoDeAtivo.currentText())):
                 self.ComboBox_SubtipoDeAtivo.setCurrentIndex(self.idxSubtipoDeAtivo)
             self.ComboBox_SetorAtivo.clear()
             for idx, Setor in enumerate(self.DBManager.GetSetoresDeAtivo()):
@@ -84,13 +101,13 @@ class HMI_Presentation:
                 self.ComboBox_SetorAtivo.setCurrentIndex(self.ComboBox_SetorAtivo.count()-1)
         elif self.PageID== PAGE_BY_NAME['RenomearAtivo'].page_id:
             self.ComboBox_SubtipoDeAtivo.clear()
-            for idx, Subtipo in enumerate(self.DBManager.GetSubtiposDeAtivo()):
+            for idx, Subtipo in enumerate(self.DBManager.GetSubtiposDeAtivo(self.ComboBox_TipoDeAtivo.currentText())):
                 self.ComboBox_SubtipoDeAtivo.addItem(Subtipo)
                 try:
                     if Subtipo == self.TextBox_SubtipoDeAtivo.text(): self.idxSubtipoDeAtivo = idx
                 except Exception as e:
                     print(e, traceback.format_exception(None, e, e.__traceback__))
-            if self.idxSubtipoDeAtivo < len(self.DBManager.GetSubtiposDeAtivo()):
+            if self.idxSubtipoDeAtivo < len(self.DBManager.GetSubtiposDeAtivo(self.ComboBox_TipoDeAtivo.currentText())):
                 self.ComboBox_SubtipoDeAtivo.setCurrentIndex(self.idxSubtipoDeAtivo)
             self.ComboBox_SetorAtivo.clear()
             for idx, Setor in enumerate(self.DBManager.GetSetoresDeAtivo()):
@@ -113,7 +130,7 @@ class HMI_Presentation:
                 self.ComboBox_Dia.addItem(str(dia))
 
         elif self.PageID== PAGE_BY_NAME['AcoesNegocios'].page_id:
-            UserCoin = self.DBManager.GetUserCoinCurrency()
+            UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
             self.GraphWidget_MainGraph.deleteLater()
             if self.HMI_ARCA.MainGraphIsShowing == "Visão Geral":
                 self.GraphWidget_MainGraph = self.HMI_ARCA.CreateGraph_Page46_MainGraph_VisaoGeral()
@@ -154,7 +171,7 @@ class HMI_Presentation:
             self.F_GLayout[self.GCount-1].addWidget(self.GraphWidget_Subtipos, 7, 0, 3, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignBottom)
 
         elif self.PageID== PAGE_BY_NAME['RealEstate'].page_id:
-            UserCoin = self.DBManager.GetUserCoinCurrency()
+            UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
             self.GraphWidget_MainGraph.deleteLater()
             if self.HMI_ARCA.MainGraphIsShowing == "Visão Geral":
                 self.GraphWidget_MainGraph = self.HMI_ARCA.CreateGraph_Page47_MainGraph_VisaoGeral()
@@ -195,7 +212,7 @@ class HMI_Presentation:
             self.F_GLayout[self.GCount-1].addWidget(self.GraphWidget_Subtipos, 7, 0, 3, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignBottom)
 
         elif self.PageID== PAGE_BY_NAME['Caixa'].page_id:
-            UserCoin = self.DBManager.GetUserCoinCurrency()
+            UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
             self.GraphWidget_MainGraph.deleteLater()
             if self.HMI_ARCA.MainGraphIsShowing == "Visão Geral":
                 self.GraphWidget_MainGraph = self.HMI_ARCA.CreateGraph_Page48_MainGraph_VisaoGeral()
@@ -236,7 +253,7 @@ class HMI_Presentation:
             self.F_GLayout[self.GCount-1].addWidget(self.GraphWidget_Subtipos, 7, 0, 3, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignBottom)
 
         elif self.PageID== PAGE_BY_NAME['AtivosInternacionais'].page_id:
-            UserCoin = self.DBManager.GetUserCoinCurrency()
+            UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
             self.GraphWidget_MainGraph.deleteLater()
             if self.HMI_ARCA.MainGraphIsShowing == "Visão Geral":
                 self.GraphWidget_MainGraph = self.HMI_ARCA.CreateGraph_Page49_MainGraph_VisaoGeral()
@@ -281,7 +298,7 @@ class HMI_Presentation:
             self.F_GLayout[self.GCount-1].addWidget(self.GraphWidget_Subtipos, 7, 0, 3, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignBottom)
 
         elif self.PageID== PAGE_BY_NAME['CriptoARCA'].page_id:
-            UserCoin = self.DBManager.GetUserCoinCurrency()
+            UserCoin = self.DBManager.GetUserCoinCurrency(self.LoggedIn)
             self.GraphWidget_MainGraph.deleteLater()
             if self.HMI_ARCA.MainGraphIsShowing == "Visão Geral":
                 self.GraphWidget_MainGraph = self.HMI_ARCA.CreateGraph_Page50_MainGraph_VisaoGeral()
@@ -318,6 +335,44 @@ class HMI_Presentation:
             self.GraphWidget_Distribuicao = self.HMI_ARCA.CreateGraph_Page50_Distribuicao()
             self.F_GLayout[self.GCount-1].addWidget(self.GraphWidget_Distribuicao, 7, 0, 3, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignBottom)
 
+    def UpdatePatrimonioRendimento(self):
+        Background_Header = 'rgb(20, 20, 40)'
+        try:
+            PatrimonioAux = self.Calcular.Patrimonio()
+            if PatrimonioAux >= 0:
+                currency = self.DBManager.GetUserCoinCurrency()
+                self.TextBox_Patrimonio.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: green; border: 1px solid '+Background_Header+'}')
+                self.Patrimonio = PatrimonioAux
+                self.TextBox_Patrimonio.setText(currency+str(self.Patrimonio))
+                Rendimento = self.Calcular.Rendimento()
+                if isinstance(Rendimento, float):
+                    self.Rendimento = Rendimento
+                    self.TextBox_Rendimento.setText(str(self.Rendimento)+'%')
+                    if self.Rendimento >= 0: self.TextBox_Rendimento.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: green; border: 1px solid '+Background_Header+'}')
+                    else: self.TextBox_Rendimento.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: red; border: 1px solid '+Background_Header+'}')
+                else:
+                    self.Rendimento = 0
+                    self.TextBox_Rendimento.setText('...')
+                    self.TextBox_Rendimento.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: yellow; border: 1px solid '+Background_Header+'}')
+            elif PatrimonioAux == -1: # Problema desconhecido, talvez conexão com a internet ou talvez um bug qualquer que na próxima atualização resolve
+                self.Patrimonio = 0
+                self.TextBox_Patrimonio.setText("...")
+                self.TextBox_Patrimonio.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: yellow; border: 1px solid '+Background_Header+'}')
+                self.Rendimento = 0
+                self.TextBox_Rendimento.setText('...')
+                self.TextBox_Rendimento.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: yellow; border: 1px solid '+Background_Header+'}')
+            elif PatrimonioAux == -2: # Tabela de cotações tem algum valor igual a zero
+                self.Patrimonio = 0
+                self.TextBox_Patrimonio.setText("Att. cot. (C)")
+                self.TextBox_Patrimonio.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: orange; border: 1px solid '+Background_Header+'}')
+                self.Rendimento = 0
+                self.TextBox_Rendimento.setText('Att. cot. (C)')
+                self.TextBox_Rendimento.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: orange; border: 1px solid '+Background_Header+'}')
+            return True
+        except Exception as e:
+            logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
+            return False
+    
     def EnableAllButtons(self, condition = True):
         """Ferramentas"""
         if self.PageID== PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id:
@@ -828,11 +883,20 @@ class HMI_Presentation:
         self.GCount += 1
         self.GLayout.addLayout(self.F_GLayout[self.GCount-1], row, column, panRow, panColumn)
 
-    def AtualizarCotacoes(self, whatever): 
-        """
-            Header
-        """
-        self.DBManager.AtualizarCotacoes()
+    def AtualizarCotacoes(self):
+        if not self.AtualizarCotacoes_is_running: # Impede mais de um requerimento na atualização de cotações
+            self.Movie_AttCotacoes.start()
+            # self.Thread_AtualizarCotacoes = WorkerThread('Thread_AtualizarCotacoes', self.HMI)
+            self.Thread_AtualizarCotacoes = BP(ThreadName='Thread_AtualizarCotações', HMI=self)
+            self.Thread_AtualizarCotacoes.start()
+
+    def AtualizarCotacoes_run(self): # Thread
+        # Atualizar tabela de cotações, depois atualizar os valores no HMI
+        self.UpdatePatrimonioRendimento()
+        currency = self.DBManager.GetUserCoinCurrency()
+        self.DBManager.AtualizarCotacoes_run(currency, self.YahooFinance, self.BolsaOuCripto)
+        self.UpdatePatrimonioRendimento()
+        if self.PageID in ["18", "19"]: self.UpdatePage()
 
     def PutHeader(self):
         self.Background_Header = QLabel()
@@ -947,7 +1011,7 @@ class HMI_Presentation:
                 self.Button_Perfil.setIcon(QIcon("./images/ProfilePhoto.jpg"))
         except: self.Button_Perfil.setIcon(QIcon("./images/ProfilePhoto.jpg"))
 
-        self.Button_Currency = QPushButton('Moeda corrente: '+self.DBManager.GetUserCoinCurrency())
+        self.Button_Currency = QPushButton('Moeda corrente: '+self.DBManager.GetUserCoinCurrency(self.LoggedIn))
         self.Button_Currency.pressed.connect(lambda: self.CreatePage(PAGE_BY_NAME['EscolhaMoeda'].page_id))
         self.Button_Currency.setFixedHeight(40)
         self.Button_Currency.setIconSize(QSize(35, 35))
