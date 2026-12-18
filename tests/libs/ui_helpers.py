@@ -344,3 +344,39 @@ def go_previous_page(window, qtbot, for_visual_check, expected_page: str):
     visual_sleep(for_visual_check)
     assert observed_page == expected_page, f"Expected {expected_page} page, but got {observed_page} page."
     logger.info(f"[OK] Navigated to {expected_page}.")
+
+
+def go_ModeloCabrero_page(window, qtbot, for_visual_check,
+                          expected_page='AnaliseMercadoCaio'):
+    """
+    Navigate to the Modelo Cabrero page from Análise do Mercado.
+
+    Pre-requisite: be on the Análise do Mercado page, where the
+    'Modelo Cabrero' button (Button_Mercado3) lives.
+    """
+    observed_page = PAGE_BY_ID[window.PageID].name
+    visual_sleep(for_visual_check)
+    assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
+
+    assert getattr(window, 'Button_Mercado3', None) is not None, \
+        "'Modelo Cabrero' button not found; expected to be on the Análise do Mercado page."
+    _show_click(window.Button_Mercado3)
+    qtbot.mouseClick(window.Button_Mercado3, Qt.LeftButton)
+
+    observed_page = PAGE_BY_ID[window.PageID].name
+    visual_sleep(for_visual_check)
+    assert observed_page == expected_page, f"Expected {expected_page} page, but got {observed_page} page."
+    logger.info(f"[OK] Navigated to {expected_page}.")
+
+
+def recalcular_modelo_cabrero(window, qtbot, defasagem):
+    """Mudar a defasagem desejada e clicar 'Recalcular' no Modelo Cabrero."""
+    window.SpinBox_Defasagem_Mercado53.setValue(defasagem)
+    _show_click(window.Button_Recalcular_Mercado53)
+    qtbot.mouseClick(window.Button_Recalcular_Mercado53, Qt.LeftButton)
+
+
+def atualizar_dados_modelo_cabrero(window, qtbot):
+    """Clicar 'Atualizar dados' no Modelo Cabrero."""
+    _show_click(window.Button_Atualizar_Mercado53)
+    qtbot.mouseClick(window.Button_Atualizar_Mercado53, Qt.LeftButton)
