@@ -294,13 +294,12 @@ class HMI_PageBuilders:
 
         # Gif de loading sobre o gráfico enquanto a coleta/análise
         # roda na thread, mesmo padrão do botão de atualizar cotações
-        # do cabeçalho (QMovie em ./images/Updating.gif). Começa
+        # do cabeçalho (QMovie em ./images/Loading4.gif). Começa
         # escondido; Recalcular_Mercado53 mostra e dá play, e o
         # fim (gráfico, cache ou erro) para e esconde.
         self.HMI.Gif_Loading_Mercado53 = QLabel()
-        self.HMI.Movie_Loading_Mercado53 = QMovie("./images/Updating.gif")
-        self.HMI.Movie_Loading_Mercado53.setScaledSize(QSize(50, 50))
-        self.HMI.Gif_Loading_Mercado53.setFixedSize(50, 50)
+        self.HMI.Movie_Loading_Mercado53 = QMovie("./images/Loading4.gif")
+        self.HMI.Movie_Loading_Mercado53.setScaledSize(QSize().scaled(int(self.HMI.frameGeometry().width()),int(self.HMI.frameGeometry().height()/5*.95), Qt.KeepAspectRatio))
         self.HMI.Gif_Loading_Mercado53.setMovie(
             self.HMI.Movie_Loading_Mercado53)
         self.HMI.Movie_Loading_Mercado53.jumpToFrame(0)
