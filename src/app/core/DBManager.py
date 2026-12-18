@@ -156,25 +156,25 @@ class DBManager:
     def CheckIfEmailExists(self, EmailToCheck):
         Exists = False
         EmailToCheck = EmailToCheck.lower()
+        conn = None
         try:
             currdir = os.getcwd() # Get current directory
             conn = sqlite3.connect(currdir+'\\Users.db')
-            retorno = list(conn.execute("SELECT Email FROM Usuários WHERE Email = (?)",[(EmailToCheck)]))
-            for row in retorno:
-                retorno = list(conn.execute("SELECT Path FROM Usuários WHERE Usuário = (?)",[(UserToCheck)]))
-                UserPath = retorno[0][0]
-                file_exists = exists(UserPath+"\\"+UserToCheck+".db")
-                if file_exists:
+            retorno = list(conn.execute("SELECT Usuário, Path FROM Usuários WHERE Email = (?)",[(EmailToCheck)]))
+            for user, UserPath in retorno:
+                if exists(UserPath+"\\"+user+".db"):
                     Exists = True
                 else:
                     Exists = "Arquivo não encontrado"
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
-        finally:conn.close()
+        finally:
+            if conn is not None: conn.close()
         return Exists
 
     def CheckIfUserExists(self, UserToCheck):
         Exists = False
+        conn = None
         try:
             currdir = os.getcwd() # Get current directory
             conn = sqlite3.connect(currdir+'\\Users.db')
@@ -191,7 +191,8 @@ class DBManager:
                     Exists = "Arquivo não encontrado"
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
-        finally:conn.close()
+        finally:
+            if conn is not None: conn.close()
         return Exists
 
     def ChangePassword(self, NewPassword):
@@ -223,13 +224,17 @@ class DBManager:
             return False
 
     def DeleteUserDB(self):
+        # Fecha os dois slots: Disconnect() só fecha o ativo, e se o
+        # Users.db estiver ativo o banco do usuário continua aberto no
+        # outro slot, bloqueando o os.remove no Windows (WinError 32).
+        self.Disconnect()
         self.Disconnect()
         os.remove(self.UserPath+"\\"+self.User+".db")
         currdir = os.getcwd()
         self.ConnectToDB(currdir+'\\Users.db')
         self.ModifyDB("DELETE FROM Usuários WHERE Usuário = (?)",[self.User])
         self.Disconnect()
-        return False
+        return True
 
     def ConnectTo(self, user, senha):
         # Se senha correta, connect
@@ -4168,21 +4173,28 @@ class DBManager:
     #%% Interface DB
 
     def GetDataDB(self, command, params=''):
+        data, description = [], None
+        if self.conn is None:
+            logger.error("GetDataDB sem conexão ativa: %s", command)
+            return data, description
         try:
             self.ThreadLock.acquire()
             cursor = self.conn.cursor()
-            data = []
             if params=='': data = list(cursor.execute(command))
             else: data = list(cursor.execute(command, params))
+            description = cursor.description
         except Exception as e:
             pass
             # if not "no such column: EstoqueDe" in str(e): # Awaited error, uncomment only for specific debug, otherwise trades_bolsa may crash
             #     logger.error("Erro GetDataDB: ",str(e),"\nO comando solicitado foi:\n", command,"\nparâmetros:",params)
             #     logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: self.ThreadLock.release()
-        return data, cursor.description
+        return data, description
 
     def ModifyDB(self, command, params=''):
+        if self.conn is None:
+            logger.error("ModifyDB sem conexão ativa: %s", command)
+            return False
         try:
             self.ThreadLock.acquire()
             cursor = self.conn.cursor()
@@ -4190,7 +4202,9 @@ class DBManager:
             if params=='': cursor.execute(command)
             else: cursor.execute(command, params)
             self.conn.commit()
+            return True
         except Exception as e:
             logger.error("Erro ModifyDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", str(e), command, params)
             logger.error("%s\n%s", e, traceback.format_exception(None, e, e.__traceback__))
+            return False
         finally: self.ThreadLock.release()
