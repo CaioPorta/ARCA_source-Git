@@ -369,3 +369,65 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         message = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::error title=Testes falhando ({len(lines)})::{message}")
 
+
+# --- Diagnostico CI incremental (falhas nomeadas na hora) ---
+# Se um clique derrubar o processo Qt, o terminal_summary nunca
+# roda; por isso cada falha vira annotation imediatamente, fora
+# da captura fd do pytest, com niveis alternados (limite de 10
+# annotations por nivel/step) e conteudo sanitizado ASCII.
+import re as _re
+
+_diag_config = [None]
+_diag_contador = [0]
+_diag_niveis = ("error", "warning", "notice")
+
+
+def _diag_sanitize(texto):
+    texto = str(texto).encode("ascii", "replace").decode("ascii")
+    texto = _re.sub(r"[^\x20-\x7e]", " ", texto)
+    return texto.replace("::", ": :")
+
+
+def _diag_emit(message):
+    nivel = _diag_niveis[_diag_contador[0] % len(_diag_niveis)]
+    _diag_contador[0] += 1
+    escaped = (message.replace("%", "%25")
+                      .replace("\r", "%0D").replace("\n", "%0A"))
+    dados = f"::{nivel} title=Testes falhando::{escaped}\n".encode(
+        "ascii", "replace")
+    capture = None
+    if _diag_config[0] is not None:
+        capture = _diag_config[0].pluginmanager.get_plugin(
+            "capturemanager")
+    if capture is not None:
+        with capture.global_and_fixture_disabled():
+            os.write(1, dados)
+    else:
+        os.write(1, dados)
+    resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+    if resumo:
+        with open(resumo, "a", encoding="utf-8") as fh:
+            fh.write(f"- {message}\n")
+
+
+def pytest_collection_modifyitems(session, config, items):
+    _diag_config[0] = config
+
+
+def pytest_runtest_logreport(report):
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    if report.outcome != "failed":
+        return
+    try:
+        crash = getattr(getattr(report, "longrepr", None),
+                        "reprcrash", None)
+        detail = ""
+        if crash is not None:
+            bruto = str(getattr(crash, "message", "") or "").strip()
+            if bruto:
+                detail = bruto.splitlines()[0][:140]
+        _diag_emit(_diag_sanitize(
+            f"{report.when} {report.nodeid} :: {detail}"))
+    except Exception as exc:
+        _diag_emit(_diag_sanitize(f"diagnostico falhou: {exc!r}"))
