@@ -7,7 +7,7 @@ __pycache__/
 
 # Test
 *.html
-*.toml
+tests\login_official.toml
 
 # Test logs
 tests/test_output/
