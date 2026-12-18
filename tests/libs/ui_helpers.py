@@ -3,7 +3,7 @@ import os
 
 from PyQt5.QtCore import Qt, QTimer, QEventLoop
 from PyQt5.QtGui import QCursor
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtWidgets import QApplication, QLineEdit
 
 from ui.HMI import IHMmain
 from ui.pages import PAGE_BY_ID
@@ -368,6 +368,57 @@ def go_ModeloCabrero_page(window, qtbot, for_visual_check,
     assert observed_page == expected_page, f"Expected {expected_page} page, but got {observed_page} page."
     logger.info(f"[OK] Navigated to {expected_page}.")
 
+
+def recomendacoes_textos(window, fonte):
+    """Textos da lista Top 10 da fonte no painel de recomendações."""
+    lista = window.HMI_Mercado.Listas_Recomendacoes53[fonte]
+    return [lista.item(i).text() for i in range(lista.count())]
+
+
+def interagir_popup_lista_completa(window, qtbot, acao):
+    """
+    Clicar 'Ver lista completa' e interagir com o popup real (modal).
+
+    `acao(popup)` roda com o popup aberto e devolve o que o teste quer
+    conferir; o popup é fechado em seguida. Sem asserts aqui: quem
+    confere o resultado é o teste.
+    """
+    resultado = {}
+
+    def _interagir():
+        popup = QApplication.activeModalWidget()
+        if popup is not None:
+            resultado['valor'] = acao(popup)
+            popup.close()
+
+    QTimer.singleShot(500, _interagir)
+    _show_click(window.Button_ListaCompleta53)
+    qtbot.mouseClick(window.Button_ListaCompleta53, Qt.LeftButton)
+    return resultado.get('valor')
+
+
+def interagir_dialogo_token_brapi(window, qtbot, token):
+    """
+    Clicar 'Token brapi' e confirmar o diálogo real com `token`.
+
+    Devolve o echo mode do campo (teste confere que é Password).
+    Sem asserts aqui: quem confere o resultado é o teste.
+    """
+    resultado = {}
+
+    def _interagir():
+        dialogo = QApplication.activeModalWidget()
+        if dialogo is not None:
+            campo = dialogo.findChild(QLineEdit)
+            resultado['echo'] = campo.echoMode()
+            resultado['preenchido'] = campo.text()
+            campo.setText(token)
+            dialogo.accept()
+
+    QTimer.singleShot(500, _interagir)
+    _show_click(window.Button_TokenBrapi53)
+    qtbot.mouseClick(window.Button_TokenBrapi53, Qt.LeftButton)
+    return resultado
 
 def recalcular_modelo_cabrero(window, qtbot, defasagem):
     """Mudar a defasagem desejada e clicar 'Recalcular' no Modelo Cabrero."""

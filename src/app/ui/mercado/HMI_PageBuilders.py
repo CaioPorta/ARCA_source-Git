@@ -3,8 +3,11 @@
 Mercado behaviour split into a single concern.
 HMI_PageBuilders - pagebuilders helpers (inherited by the composition root).
 """
-from PyQt5.QtGui import (QCursor, QMovie)
-from PyQt5.QtWidgets import (QLabel, QPushButton, QSpinBox, QToolTip)
+from PyQt5.QtGui import (QBrush, QColor, QCursor, QFont, QMovie)
+from PyQt5.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QListWidget,
+                             QListWidgetItem, QPushButton, QSpinBox,
+                             QInputDialog, QLineEdit, QMessageBox, QTabWidget, QToolTip,
+                             QVBoxLayout, QWidget)
 from PyQt5.QtCore import (QSize, Qt, QThread, pyqtSignal)
 
 from matplotlib.figure import Figure
@@ -15,6 +18,8 @@ import pandas as pd
 
 from ui.pages import (PAGE_BY_NAME)
 import core.AnaliseMercadoCaio as AnaliseMercadoCaio
+from ui.popup.RecomendacoesWindow import RecomendacoesWindow
+import core.RecomendacoesMercado as Recomendacoes
 
 
 class Thread_AnaliseMercadoCaio(QThread):
@@ -41,6 +46,24 @@ class Thread_AnaliseMercadoCaio(QThread):
         except Exception as erro:  # não deixar a página travada em "carregando"
             self.erro_ocorrido.emit("Erro inesperado na análise: %s" % erro)
 
+
+
+class Thread_Recomendacoes(QThread):
+    """Coleta as recomendações das fontes fora da thread da interface.
+
+    Cada fonte falha isolada (ver Recomendacoes.coletar_todas), então o
+    resultado sempre chega: registros e/ou erro por fonte.
+    """
+    resultado_pronto = pyqtSignal(object)
+
+    def run(self):
+        try:
+            resultado = Recomendacoes.coletar_todas()
+        except Exception as erro:  # nunca deixar o painel em "carregando"
+            resultado = {fonte: {'registros': [],
+                                 'erro': 'erro inesperado: %s' % erro}
+                         for fonte in Recomendacoes.FONTES}
+        self.resultado_pronto.emit(resultado)
 
 
 class HMI_PageBuilders:
@@ -164,34 +187,69 @@ class HMI_PageBuilders:
     def CreatePage52(self):pass
 
 
+    # ------------------------------------------------------------------
+    # Página 53 — Modelo Cabrero (desempenho/análise do Caio)
+    #
+    # Arquitetura pensada para crescer: cada feature é um PAINEL
+    # independente, construído por um método ``_Painel<Nome>_Mercado53``
+    # que retorna o widget pronto (e dispara sua própria coleta em
+    # QThread, se precisar). O layout é só o registro PAINEIS abaixo:
+    # (método construtor, linha, coluna, rowspan, colspan) na grade 5x3.
+    #
+    # Para adicionar uma feature nova:
+    #   1. lógica/dados em src/app/core/<NovoModulo>.py (sem GUI);
+    #   2. método _Painel<NovaFeature>_Mercado53(self) -> QWidget;
+    #   3. uma linha no registro PAINEIS_MERCADO53 ajustando a grade.
+    # Nenhum painel conhece os outros; o título (linha 0) é da
+    # página, e a explicação/status do gráfico mora dentro do
+    # painel do gráfico, alinhada à coluna dele (não à página).
+    # ------------------------------------------------------------------
     def CreatePage53(self):
         # Análise do Mercado — Modelo Cabrero (Caio):
         # derivada da razão de emprego formal (CAGED) x Ibovespa,
         # curvas normalizadas (z ponderado). O usuário escolhe a
         # defasagem (meses inteiros, padrão -1) e o programa encontra
-        # a janela da média móvel (MM) ótima para ela.
+        # a janela da média móvel (MM) ótima para ela. Painel lateral
+        # com recomendações Compra/Venda por fonte (horizonte > 6 meses).
         self.Background_1 = QLabel()
         self.Background_1.setStyleSheet("background-color: rgb(0, 0, 0)")
 
-        self.HMI.Label_Titulo = QLabel('Análise do Mercado — Modelo Cabrero')
+        self.HMI.Label_Titulo = QLabel('Análise do Mercado — Modelo Cabrero (longo prazo)')
         self.HMI.Label_Titulo.setStyleSheet('color: white')
         self.HMI.Label_Titulo.setFont(self.HMI.font30)
         self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.HMI.Label_Status_Mercado53 = QLabel(
-            'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
-        self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
-        self.HMI.Label_Status_Mercado53.setFont(self.HMI.font14)
-        self.HMI.Label_Status_Mercado53.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.HMI.Label_Status_Mercado53.setWordWrap(True)
+        # Registro de painéis da página (ver arquitetura acima).
+        paineis = [
+            (self._PainelGrafico_Mercado53,        1, 0, 4, 2),
+            (self._PainelRecomendacoes_Mercado53,  1, 2, 4, 1),
+            # Próximas features entram aqui, ex.:
+            # (self._Painel<NovaFeature>_Mercado53, linha, coluna, rowspan, colspan),
+        ]
+        grade = self.HMI.F_GLayout[self.HMI.GCount-1]
+        grade.addWidget(self.Background_1, 0, 0, 5, 3)
+        grade.addWidget(self.HMI.Label_Titulo, 0, 0, 1, 3,
+                        Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
+        for construir, linha, coluna, rowspan, colspan in paineis:
+            grade.addWidget(construir(), linha, coluna, rowspan, colspan)
+
+    def _PainelGrafico_Mercado53(self):
+        """Painel: emprego formal (CAGED) x Ibovespa, defasagem escolhida
+        pelo usuário e MM ótima por varredura (ver core)."""
+        self.HMI.Painel_Grafico53 = QWidget()
+        self.HMI.Painel_Grafico53.setStyleSheet(
+            'background-color: black; color: white')
+        layout_painel = QVBoxLayout(self.HMI.Painel_Grafico53)
 
         # Entrada da defasagem desejada (meses inteiros) + recalcular.
+        layout_defasagem = QHBoxLayout()
         self.HMI.Label_Defasagem_Mercado53 = QLabel(
             'Defasagem desejada (meses, negativo = bolsa antes):')
         self.HMI.Label_Defasagem_Mercado53.setStyleSheet('color: white')
         self.HMI.Label_Defasagem_Mercado53.setFont(self.HMI.font14)
         self.HMI.Label_Defasagem_Mercado53.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        layout_defasagem.addWidget(self.HMI.Label_Defasagem_Mercado53)
 
         self.HMI.SpinBox_Defasagem_Mercado53 = QSpinBox()
         self.HMI.SpinBox_Defasagem_Mercado53.setRange(
@@ -204,6 +262,7 @@ class HMI_PageBuilders:
         self.HMI.SpinBox_Defasagem_Mercado53.setToolTip(
             'Defasagem em meses inteiros. O programa procura a média '
             'móvel (MM) ótima para essa defasagem.')
+        layout_defasagem.addWidget(self.HMI.SpinBox_Defasagem_Mercado53)
 
         self.HMI.Button_Recalcular_Mercado53 = QPushButton(
             'Recalcular (achar MM ótima)')
@@ -212,6 +271,8 @@ class HMI_PageBuilders:
             QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.Button_Recalcular_Mercado53.pressed.connect(
             self.Recalcular_Mercado53)
+        layout_defasagem.addWidget(self.HMI.Button_Recalcular_Mercado53)
+        layout_painel.addLayout(layout_defasagem)
 
         # Atualizar: tenta coletar de novo na API (ignora o cache em
         # memória e o CSV local; conseguindo, atualiza gráfico e cache).
@@ -224,6 +285,7 @@ class HMI_PageBuilders:
             'e a cópia local usada quando o PC está offline.')
         self.HMI.Button_Atualizar_Mercado53.pressed.connect(
             self.Atualizar_Mercado53)
+        layout_defasagem.addWidget(self.HMI.Button_Atualizar_Mercado53)
 
         # Canvas vazio enquanto os dados não chegam.
         self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
@@ -232,7 +294,7 @@ class HMI_PageBuilders:
 
         # Gif de loading sobre o gráfico enquanto a coleta/análise
         # roda na thread, mesmo padrão do botão de atualizar cotações
-        # do cabeçalho (QMovie em ./images/Updating.gif). Começa
+        # do cabeçalho (QMovie em ./images/Loading4.gif). Começa
         # escondido; Recalcular_Mercado53 mostra e dá play, e o
         # fim (gráfico, cache ou erro) para e esconde.
         self.HMI.Gif_Loading_Mercado53 = QLabel()
@@ -243,17 +305,190 @@ class HMI_PageBuilders:
         self.HMI.Movie_Loading_Mercado53.jumpToFrame(0)
         self.HMI.Gif_Loading_Mercado53.hide()
 
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.Background_1, 0, 0, 6, 4)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Titulo, 0, 0, 1, 4, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignTop)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Defasagem_Mercado53, 1, 0, 1, 1)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.SpinBox_Defasagem_Mercado53, 1, 1, 1, 1)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Recalcular_Mercado53, 1, 2, 1, 1)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Button_Atualizar_Mercado53, 1, 3, 1, 1)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.GraphWidget_Mercado53, 2, 0, 3, 4)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Gif_Loading_Mercado53, 2, 0, 3, 4, Qt.AlignmentFlag.AlignCenter)
-        self.HMI.F_GLayout[self.HMI.GCount-1].addWidget(self.HMI.Label_Status_Mercado53, 5, 0, 1, 4, Qt.AlignmentFlag.AlignCenter)
+        # Grade 1x1: gif sobreposto ao centro do canvas.
+        grade_grafico = QGridLayout()
+        grade_grafico.setContentsMargins(0, 0, 0, 0)
+        grade_grafico.addWidget(self.HMI.GraphWidget_Mercado53, 0, 0)
+        grade_grafico.addWidget(self.HMI.Gif_Loading_Mercado53, 0, 0,
+                                Qt.AlignmentFlag.AlignCenter)
+        layout_painel.addLayout(grade_grafico)
+
+        # Explicação/status do gráfico dentro do painel, para ficar
+        # alinhada à coluna do gráfico (2/3 da página) e não
+        # centralizada na página inteira, sob as recomendações.
+        self.HMI.Label_Status_Mercado53 = QLabel(
+            'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
+        self.HMI.Label_Status_Mercado53.setStyleSheet('color: orange')
+        self.HMI.Label_Status_Mercado53.setFont(self.HMI.font14)
+        self.HMI.Label_Status_Mercado53.setAlignment(
+            Qt.AlignmentFlag.AlignCenter)
+        self.HMI.Label_Status_Mercado53.setWordWrap(True)
+        layout_painel.addWidget(self.HMI.Label_Status_Mercado53)
 
         self.Recalcular_Mercado53()
+        return self.HMI.Painel_Grafico53
+
+    def _PainelRecomendacoes_Mercado53(self):
+        """Painel: Top 10 Compra / Top 10 Venda por fonte + lista completa."""
+        self.HMI.Painel_Recomendacoes53 = QWidget()
+        self.HMI.Painel_Recomendacoes53.setStyleSheet(
+            'background-color: black; color: white')
+        layout_painel = QVBoxLayout(self.HMI.Painel_Recomendacoes53)
+        self.HMI.Label_Recomendacoes53 = QLabel(
+            'Recomendações (sinal mensal, horizonte para além de 6 meses)\nCarregando fontes...')
+        self.HMI.Label_Recomendacoes53.setFont(self.HMI.font14)
+        self.HMI.Label_Recomendacoes53.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.HMI.Label_Recomendacoes53.setWordWrap(True)
+        layout_painel.addWidget(self.HMI.Label_Recomendacoes53)
+        self.HMI.Abas_Recomendacoes53 = QTabWidget()
+        self.HMI.Abas_Recomendacoes53.setStyleSheet(
+            'QTabWidget::pane {border: 1px solid rgb(60,60,60)} '
+            'QTabBar::tab {background-color: rgb(30,30,30); color: white; '
+            'padding: 4px} QTabBar::tab:selected '
+            '{background-color: rgb(60,60,60)}')
+        self.Listas_Recomendacoes53 = {}
+        for fonte in Recomendacoes.FONTES:
+            aba = QWidget()
+            layout_aba = QVBoxLayout(aba)
+            lista = QListWidget()
+            lista.setStyleSheet('background-color: black; color: white; '
+                                'border: none')
+            lista.setFont(self.HMI.font12)
+            layout_aba.addWidget(lista)
+            self.Listas_Recomendacoes53[fonte] = lista
+            self.HMI.Abas_Recomendacoes53.addTab(aba, fonte)
+        layout_painel.addWidget(self.HMI.Abas_Recomendacoes53)
+        self.HMI.Button_ListaCompleta53 = QPushButton(
+            'Ver lista completa (com filtros)')
+        self.HMI.Button_ListaCompleta53.setFont(self.HMI.font14)
+        self.HMI.Button_ListaCompleta53.setStyleSheet(
+            'QPushButton {background-color: rgb(30,30,30); color: white; '
+            'border: 1px solid rgb(60,60,60); padding: 6px}')
+        self.HMI.Button_ListaCompleta53.setCursor(
+            QCursor(Qt.CursorShape.PointingHandCursor))
+        self.HMI.Button_ListaCompleta53.setEnabled(False)
+        self.HMI.Button_ListaCompleta53.pressed.connect(
+            self.AbrirListaCompleta_Mercado53)
+        layout_painel.addWidget(self.HMI.Button_ListaCompleta53)
+        self.HMI.Button_TokenBrapi53 = QPushButton()
+        self.HMI.Button_TokenBrapi53.setFont(self.HMI.font14)
+        self.HMI.Button_TokenBrapi53.setStyleSheet(
+            'QPushButton {background-color: rgb(30,30,30); color: white; '
+            'border: 1px solid rgb(60,60,60); padding: 6px}')
+        self.HMI.Button_TokenBrapi53.setCursor(
+            QCursor(Qt.CursorShape.PointingHandCursor))
+        self.HMI.Button_TokenBrapi53.pressed.connect(
+            self.ConfigurarTokenBrapi_Mercado53)
+        layout_painel.addWidget(self.HMI.Button_TokenBrapi53)
+        self._AtualizarBotaoTokenBrapi53()
+        self.Recomendacoes_PorFonte53 = None
+        self.Recomendacoes_Convergentes53 = {}
+
+        self._ColetarRecomendacoes53()
+        return self.HMI.Painel_Recomendacoes53
+
+    def _AtualizarBotaoTokenBrapi53(self):
+        configurado = Recomendacoes.carregar_token_brapi() is not None
+        self.HMI.Button_TokenBrapi53.setText(
+            'Token brapi: configurado (trocar/remover)' if configurado
+            else 'Token brapi: não configurado (inserir)')
+
+    def _ColetarRecomendacoes53(self):
+        self.Thread_Recomendacoes53 = Thread_Recomendacoes()
+        self.Thread_Recomendacoes53.resultado_pronto.connect(
+            self.PreencherRecomendacoes_Mercado53)
+        self.Thread_Recomendacoes53.start()
+
+    def ConfigurarTokenBrapi_Mercado53(self):
+        # Token entra só pela GUI (nunca variável de ambiente) e fica
+        # guardado localmente; o campo abre vazio, sem mostrar o atual.
+        configurado = Recomendacoes.carregar_token_brapi() is not None
+        texto, aceito = QInputDialog.getText(
+            self.HMI, 'Token brapi',
+            'Cole o token gratuito de https://brapi.dev/dashboard '
+            '(fica guardado só neste computador).'
+            + ('\nDeixe vazio e confirme para remover o atual.'
+               if configurado else ''),
+            QLineEdit.Password)
+        if not aceito:
+            return
+        if not texto.strip():
+            if configurado:
+                Recomendacoes.remover_token_brapi()
+        else:
+            try:
+                Recomendacoes.salvar_token_brapi(texto)
+            except ValueError as erro:
+                QMessageBox.warning(self.HMI, 'Token brapi', str(erro))
+                return
+        self._AtualizarBotaoTokenBrapi53()
+        if not self.Thread_Recomendacoes53.isRunning():
+            self._ColetarRecomendacoes53()
+
+    def PreencherRecomendacoes_Mercado53(self, por_fonte):
+        if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
+            return
+        self.Recomendacoes_PorFonte53 = por_fonte
+        convergentes = Recomendacoes.convergencias(por_fonte)
+        self.Recomendacoes_Convergentes53 = convergentes
+        for fonte, lista in self.Listas_Recomendacoes53.items():
+            lista.clear()
+            dados = por_fonte.get(fonte, {'registros': [], 'erro': 'sem dados'})
+            if dados['erro']:
+                item = QListWidgetItem('Indisponível: %s' % dados['erro'])
+                item.setForeground(QBrush(QColor(255, 180, 80)))
+                lista.addItem(item)
+                continue
+            for titulo, registros, cor in (
+                    ('— Top 10 Compra —',
+                     Recomendacoes.top_compra(dados['registros']),
+                     QColor(120, 255, 150)),
+                    ('— Top 10 Venda —',
+                     Recomendacoes.top_venda(dados['registros']),
+                     QColor(255, 130, 130))):
+                cabecalho = QListWidgetItem(titulo)
+                cabecalho.setForeground(QBrush(cor))
+                fonte_negrito = QFont()
+                fonte_negrito.setBold(True)
+                cabecalho.setFont(fonte_negrito)
+                lista.addItem(cabecalho)
+                for registro in registros:
+                    convergente = registro['ticker'] in convergentes
+                    texto = '%s%s  %+.2f' % (
+                        '★ ' if convergente else '', registro['ticker'],
+                        registro['score'])
+                    item = QListWidgetItem(texto)
+                    item.setForeground(QBrush(cor))
+                    if convergente:
+                        item.setBackground(QBrush(QColor(90, 70, 0)))
+                        item.setFont(fonte_negrito)
+                        item.setToolTip('Convergente: %s concordam em %s' % (
+                            ' + '.join(
+                                convergentes[registro['ticker']]['fontes']),
+                            convergentes[registro['ticker']]['recomendacao']))
+                    lista.addItem(item)
+        # Coerência offline: sem nenhum registro (ex.: sem internet),
+        # o botão da lista completa fica desabilitado e o rótulo diz
+        # que as fontes estão indisponíveis, em vez de fingir sucesso.
+        tem_registros = any(dados.get('registros')
+                            for dados in por_fonte.values())
+        if tem_registros:
+            self.HMI.Label_Recomendacoes53.setText(
+                'Recomendações (sinal mensal, horizonte para além de 6 meses)\n'
+                '★ = convergente (2 fontes ou mais concordam)')
+        else:
+            self.HMI.Label_Recomendacoes53.setText(
+                'Recomendações indisponíveis\n'
+                'Verifique a conexão e abra a página novamente.')
+        self.HMI.Button_ListaCompleta53.setEnabled(tem_registros)
+
+    def AbrirListaCompleta_Mercado53(self):
+        if not self.Recomendacoes_PorFonte53:
+            return
+        janela = RecomendacoesWindow(
+            self.HMI, self.Recomendacoes_PorFonte53,
+            self.Recomendacoes_Convergentes53, parent=self.HMI)
+        janela.exec_()
 
     def _MostrarLoading_Mercado53(self):
         self.HMI.Gif_Loading_Mercado53.show()

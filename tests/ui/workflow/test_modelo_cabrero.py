@@ -84,6 +84,13 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     qtbot.waitUntil(
         lambda: window.Button_Recalcular_Mercado53.isEnabled(), timeout=10000)
     assert "MM8" in window.Label_Status_Mercado53.text()
+    # A explicação do gráfico fica dentro da coluna do gráfico
+    # (painel esquerdo), não centralizada na página inteira.
+    painel = window.Painel_Grafico53
+    explicacao = window.Label_Status_Mercado53
+    assert explicacao.parentWidget() is painel
+    assert explicacao.geometry().right() <= painel.width()
+    assert explicacao.geometry().center().x() < painel.width()
     # Logado, a barra de navegação é a completa (não só o Return).
     assert window.Button_Home in ui.header_widgets(window)
     assert window.Button_Perfil in ui.header_widgets(window)
