@@ -210,7 +210,7 @@ class HMI_PageBuilders:
         self.Background_1 = QLabel()
         self.Background_1.setStyleSheet("background-color: rgb(0, 0, 0)")
 
-        self.HMI.Label_Titulo = QLabel('Análise do Mercado — Modelo Cabrero')
+        self.HMI.Label_Titulo = QLabel('Análise do Mercado — Modelo Cabrero (longo prazo)')
         self.HMI.Label_Titulo.setStyleSheet('color: white')
         self.HMI.Label_Titulo.setFont(self.HMI.font30)
         self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
