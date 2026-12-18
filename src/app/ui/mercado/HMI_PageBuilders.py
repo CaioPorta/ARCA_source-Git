@@ -336,7 +336,7 @@ class HMI_PageBuilders:
             'background-color: black; color: white')
         layout_painel = QVBoxLayout(self.HMI.Painel_Recomendacoes53)
         self.HMI.Label_Recomendacoes53 = QLabel(
-            'Recomendações (sinal mensal, horizonte > 6 meses)\nCarregando fontes...')
+            'Recomendações (sinal mensal, horizonte para além de 6 meses)\nCarregando fontes...')
         self.HMI.Label_Recomendacoes53.setFont(self.HMI.font14)
         self.HMI.Label_Recomendacoes53.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.HMI.Label_Recomendacoes53.setWordWrap(True)
@@ -475,8 +475,8 @@ class HMI_PageBuilders:
                             for dados in por_fonte.values())
         if tem_registros:
             self.HMI.Label_Recomendacoes53.setText(
-                'Recomendações (sinal mensal, horizonte > 6 meses)\n'
-                '★ = convergente (≥2 fontes concordam)')
+                'Recomendações (sinal mensal, horizonte para além de 6 meses)\n'
+                '★ = convergente (2 fontes ou mais concordam)')
         else:
             self.HMI.Label_Recomendacoes53.setText(
                 'Recomendações indisponíveis\n'
