@@ -28,7 +28,7 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
                             terminalreporter.stats.items())]
     for start in range(0, len(lines), 5):
         chunk = lines[start:start + 5]
-        message = "\n".join(chunk).replace("%", "%25") \
+        message = "\n".join(chunk).replace("::", ": :").replace("%", "%25") \
             .replace("\r", "%0D").replace("\n", "%0A")
         os.write(1, f"::error title=UI nav falhas::{message}\n"
                  .encode("utf-8", "replace"))
