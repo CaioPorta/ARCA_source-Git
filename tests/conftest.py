@@ -433,10 +433,3 @@ def pytest_runtest_logreport(report):
         _diag_emit(_diag_sanitize(f"diagnostico falhou: {exc!r}"))
 
 
-def pytest_runtest_setup(item):
-    # Nomeia cada teste de navegacao iniciado: se o processo Qt
-    # cair no meio, a ultima annotation diz onde parou.
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        return
-    if "test_nav_" in item.nodeid:
-        _diag_emit(_diag_sanitize(f"iniciado {item.nodeid}"))
