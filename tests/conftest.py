@@ -1,6 +1,9 @@
+# -*- coding: utf-8 -*-
 from os.path import exists
 from tests.libs.logger_setup import logger
+import gc
 import os
+import time
 import sys
 import types
 import pytest
@@ -32,7 +35,7 @@ _stub_module("playsound", playsound=lambda *args, **kwargs: None)
 _stub_module("yahoo_fin")
 _stub_module("yahoo_fin.stock_info")
 sys.modules["yahoo_fin"].stock_info = sys.modules["yahoo_fin.stock_info"]
-from PyQt5.QtCore import QEventLoop, QTimer, Qt, qInstallMessageHandler
+from PyQt5.QtCore import QEvent, QEventLoop, QTimer, Qt, qInstallMessageHandler
 from PyQt5.QtWidgets import QApplication
 
 from ui.HMI import IHMmain
@@ -88,6 +91,11 @@ def window(qtbot, request: pytest.FixtureRequest) -> IHMmain:
     Fixture to launch the application.
     """
     QApplication.setStyle("fusion")  # ARCA.py sets self.app.setStyle("fusion") before building widgets.
+    # pytest-qt closes the previous test's window and calls deleteLater() on it, but
+    # processEvents() does not deliver DeferredDelete events, so closed IHMmain
+    # leftovers (kept alive e.g. by a failed test's traceback) would still show up
+    # in QApplication.topLevelWidgets() and pollute this test. Drain them first.
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     window = IHMmain()
     window.initialize(check_version=False)  # initialize() shows the window maximized (HMI.py:113).
     QApplication.instance().processEvents()  # let showMaximized() and the maximized layout fully apply (real app runs app.exec_()).
@@ -166,8 +174,22 @@ def delete_account(window) -> None:
     """
     Helper function to delete the tester account from the database.
     Shall be executed only if Users.db exists.
+
+    No Windows, apagar tester.db falha com WinError 32 se alguma conexão
+    sqlite ainda estiver aberta (ex.: cursor preso num ciclo de traceback de
+    exceção engolida, ou a thread de cotações usando o banco). gc.collect()
+    libera esses ciclos; o retry cobre uma thread terminando de usar o arquivo.
     """
-    assert not window.DBManager.DeleteUserDB()
+    last_error = None
+    for _ in range(5):
+        gc.collect()
+        try:
+            assert window.DBManager.DeleteUserDB() is True
+            return
+        except PermissionError as e:
+            last_error = e
+            time.sleep(0.5)
+    raise last_error
 
 @pytest.fixture(scope="function", autouse=False)
 def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> None:
