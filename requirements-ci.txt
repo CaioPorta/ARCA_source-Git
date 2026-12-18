@@ -1,0 +1,47 @@
+# Dependências mínimas para rodar os testes no GitHub Actions (windows-latest, Python 3.11).
+#
+# Por que não o requirements.txt da raiz?
+# - Pins antigos sem wheels para Python atual (pandas==1.2.3, numpy==1.20.1, matplotlib==3.3.4).
+# - Linhas inválidas para o pip ("--use-feature=2020-resolver html5lib", "--user gitdir").
+# - Pacotes que os testes não precisam (pyinstaller, spyder-kernels, plotly, pyqtgraph...).
+#
+# Versões pinadas em faixas compatíveis com Python 3.11 e com o código do app
+# (que usa APIs de pandas/numpy da época 1.x/2.x). Sem pin, o pip resolve para
+# pandas 3.x/numpy 2.x e a resolução/instalação quebra ou muda comportamento.
+#
+# winshell, playsound e yahoo-fin NÃO entram aqui: são pacotes antigos, só com
+# sdist ou com dependências frágeis (requests-html/pyppeteer), e a instalação
+# deles falhou na primeira execução da CI. Os testes não exercitam essas
+# funções (desktop do atualizador, som, cotações yahoo_fin); tests/conftest.py
+# registra stubs mínimos para os imports do app não quebrarem.
+
+# Framework de teste
+pytest>=7,<9
+pytest-qt>=4,<5
+pytest-html>=4,<5
+toml
+
+# GUI
+PyQt5==5.15.11
+
+# Dados / gráficos importados pelo app
+pandas>=2.0,<2.3
+numpy>=1.26,<2
+matplotlib>=3.7,<3.10
+requests
+beautifulsoup4
+python-dateutil
+Pillow
+openpyxl
+xlsxwriter
+
+# Fontes de dados importadas pelo app
+# yfinance pinado: versões novas removeram yf.pdr_override(), usado em
+# src/app/core/YahooFinance.py na importação (quebra a coleta dos testes).
+yfinance==0.2.40
+pandas-datareader>=0.10,<0.12
+python-binance>=1.0,<2
+selenium>=4,<5
+
+# Exclusivo do Windows (importado pela UI: win32com)
+pywin32

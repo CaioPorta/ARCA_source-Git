@@ -2,14 +2,47 @@ from os.path import exists
 from tests.libs.logger_setup import logger
 import os
 import sys
+import types
 import pytest
 import toml
+
+
+def _stub_module(name, **attrs):
+    """Registra um stub mínimo se o pacote real não estiver instalado.
+
+    winshell/playsound/yahoo-fin são pacotes antigos e frágeis de instalar
+    (só sdist ou dependências quebradas) e não são exercitados pelos testes:
+    winshell.desktop() só é usado pelo atualizador, playsound só toca um som
+    e yahoo_fin só busca cotações. Na máquina de desenvolvimento, com os
+    pacotes reais instalados, nenhum stub é registrado.
+    """
+    try:
+        __import__(name)
+        return
+    except ImportError:
+        pass
+    module = types.ModuleType(name)
+    for key, value in attrs.items():
+        setattr(module, key, value)
+    sys.modules[name] = module
+
+
+_stub_module("winshell", desktop=lambda: os.path.expanduser("~/Desktop"))
+_stub_module("playsound", playsound=lambda *args, **kwargs: None)
+_stub_module("yahoo_fin")
+_stub_module("yahoo_fin.stock_info")
+sys.modules["yahoo_fin"].stock_info = sys.modules["yahoo_fin.stock_info"]
 from PyQt5.QtCore import QEventLoop, QTimer, Qt, qInstallMessageHandler
 from PyQt5.QtWidgets import QApplication
 
 from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
 from ui.pages import PAGE_BY_ID
+from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
+    pytest_html_results_table_header,
+    pytest_html_results_table_row,
+    pytest_runtest_makereport,
+)
 
 def _suppress_font_database_warning():
     # Headless (offscreen) Qt has no font directory, so it prints a spurious QFontDatabase warning.
@@ -199,3 +232,31 @@ def user_info(window, request: pytest.FixtureRequest) -> tuple[str, str, str, st
         userpath = os.getcwd()
     logger.info(f"Using user {NomeDeUsuario}")
     return NomeDeUsuario, Senha, Email, Currency, userpath
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    """No GitHub Actions, resume as falhas numa annotation legível via API.
+
+    Os logs completos do runner não são acessíveis pela integração do
+    Muse; annotations do check-run são. Assim dá pra identificar os
+    testes que falham sem ninguém precisar colar o log manualmente.
+    Fora do CI, nada muda. (Markers defect nos testes: ainda não —
+    decisão do Caio, cedo demais pra classificar as falhas.)
+    """
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    reports = terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", [])
+    if not reports:
+        return
+    lines = []
+    for report in reports:
+        detail = ""
+        crash = getattr(getattr(report, "longrepr", None), "reprcrash", None)
+        if crash is not None and getattr(crash, "message", ""):
+            detail = crash.message.strip().splitlines()[0]
+        lines.append(f"{report.nodeid} :: {detail}" if detail else report.nodeid)
+    # Workflow commands: escapar %, CR e LF (nessa ordem).
+    for start in range(0, len(lines), 20):
+        chunk = lines[start:start + 20]
+        message = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error title=Testes falhando ({len(lines)})::{message}")
