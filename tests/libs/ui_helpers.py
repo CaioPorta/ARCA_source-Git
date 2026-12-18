@@ -419,3 +419,21 @@ def interagir_dialogo_token_brapi(window, qtbot, token):
     _show_click(window.Button_TokenBrapi53)
     qtbot.mouseClick(window.Button_TokenBrapi53, Qt.LeftButton)
     return resultado
+
+def recalcular_modelo_cabrero(window, qtbot, defasagem):
+    """Mudar a defasagem desejada e clicar 'Recalcular' no Modelo Cabrero."""
+    window.SpinBox_Defasagem_Mercado53.setValue(defasagem)
+    _show_click(window.Button_Recalcular_Mercado53)
+    qtbot.mouseClick(window.Button_Recalcular_Mercado53, Qt.LeftButton)
+
+
+def atualizar_dados_modelo_cabrero(window, qtbot):
+    """Clicar 'Atualizar dados' no Modelo Cabrero."""
+    _show_click(window.Button_Atualizar_Mercado53)
+    qtbot.mouseClick(window.Button_Atualizar_Mercado53, Qt.LeftButton)
+
+
+def header_widgets(window):
+    """Widgets currently in the navigation header layout, in order."""
+    layout = window.HBoxLayout_Header
+    return [layout.itemAt(i).widget() for i in range(layout.count())]

@@ -4,7 +4,7 @@ Mercado behaviour split into a single concern.
 HMI_PageBuilders - pagebuilders helpers (inherited by the composition root).
 """
 from PyQt5.QtGui import (QBrush, QColor, QCursor, QFont, QMovie)
-from PyQt5.QtWidgets import (QHBoxLayout, QLabel, QListWidget,
+from PyQt5.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QListWidget,
                              QListWidgetItem, QPushButton, QSpinBox,
                              QInputDialog, QLineEdit, QMessageBox, QTabWidget, QToolTip,
                              QVBoxLayout, QWidget)
@@ -299,7 +299,28 @@ class HMI_PageBuilders:
         self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
         self.HMI.Figura_Mercado53.patch.set_facecolor('black')
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
-        layout_painel.addWidget(self.HMI.GraphWidget_Mercado53)
+
+        # Gif de loading sobre o gráfico enquanto a coleta/análise
+        # roda na thread, mesmo padrão do botão de atualizar cotações
+        # do cabeçalho (QMovie em ./images/Updating.gif). Começa
+        # escondido; Recalcular_Mercado53 mostra e dá play, e o
+        # fim (gráfico, cache ou erro) para e esconde.
+        self.HMI.Gif_Loading_Mercado53 = QLabel()
+        self.HMI.Movie_Loading_Mercado53 = QMovie("./images/Updating.gif")
+        self.HMI.Movie_Loading_Mercado53.setScaledSize(QSize(50, 50))
+        self.HMI.Gif_Loading_Mercado53.setFixedSize(50, 50)
+        self.HMI.Gif_Loading_Mercado53.setMovie(
+            self.HMI.Movie_Loading_Mercado53)
+        self.HMI.Movie_Loading_Mercado53.jumpToFrame(0)
+        self.HMI.Gif_Loading_Mercado53.hide()
+
+        # Grade 1x1: gif sobreposto ao centro do canvas.
+        grade_grafico = QGridLayout()
+        grade_grafico.setContentsMargins(0, 0, 0, 0)
+        grade_grafico.addWidget(self.HMI.GraphWidget_Mercado53, 0, 0)
+        grade_grafico.addWidget(self.HMI.Gif_Loading_Mercado53, 0, 0,
+                                Qt.AlignmentFlag.AlignCenter)
+        layout_painel.addLayout(grade_grafico)
 
         self.Recalcular_Mercado53()
         return self.HMI.Painel_Grafico53
@@ -466,6 +487,20 @@ class HMI_PageBuilders:
             self.Recomendacoes_Convergentes53, parent=self.HMI)
         janela.exec_()
 
+    def _MostrarLoading_Mercado53(self):
+        self.HMI.Gif_Loading_Mercado53.show()
+        self.HMI.Movie_Loading_Mercado53.start()
+
+    def _EsconderLoading_Mercado53(self):
+        # getattr: a thread pode terminar depois de o usuário sair
+        # da página e os widgets serem recriados/apagados.
+        movie = getattr(self.HMI, 'Movie_Loading_Mercado53', None)
+        if movie is not None:
+            movie.stop()
+        gif = getattr(self.HMI, 'Gif_Loading_Mercado53', None)
+        if gif is not None:
+            gif.hide()
+
     def Atualizar_Mercado53(self):
         # Botão Atualizar: recoletar na API mesmo já tendo dados.
         self.Recalcular_Mercado53(forcar_coleta=True)
@@ -485,6 +520,7 @@ class HMI_PageBuilders:
             'Carregando dados do Ipeadata (CAGED e Ibovespa)...')
         self.HMI.Button_Recalcular_Mercado53.setEnabled(False)
         self.HMI.Button_Atualizar_Mercado53.setEnabled(False)
+        self._MostrarLoading_Mercado53()
         self.HMI.setCursor(QCursor(Qt.CursorShape.WaitCursor))
         self.Thread_Mercado53 = Thread_AnaliseMercadoCaio(
             defasagem=defasagem,
@@ -495,6 +531,7 @@ class HMI_PageBuilders:
         self.Thread_Mercado53.start()
 
     def PlotarGrafico_Mercado53(self, resultado):
+        self._EsconderLoading_Mercado53()
         self.HMI.unsetCursor()
         # Se o usuário já saiu da página, não desenha por cima de outra tela.
         if self.HMI.PageID != PAGE_BY_NAME['AnaliseMercadoCaio'].page_id:
@@ -645,6 +682,7 @@ class HMI_PageBuilders:
             'Suavização infla a correlação e correlação não é causalidade.')
 
     def MostrarErro_Mercado53(self, mensagem):
+        self._EsconderLoading_Mercado53()
         self.HMI.unsetCursor()
         self.HMI.Button_Recalcular_Mercado53.setEnabled(True)
         self.HMI.Button_Atualizar_Mercado53.setEnabled(True)
