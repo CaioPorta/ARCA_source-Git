@@ -1252,6 +1252,29 @@ class HMI_Presentation:
             self.HBoxLayout_Header.addWidget(self.Button_Perfil, Qt.AlignmentFlag.AlignRight)
             self.GLayout.addLayout(self.HBoxLayout_Header, 0, 0, 1, 20)
 
+        elif self.PageID in [PAGE_BY_NAME['AnaliseMercadoCaio'].page_id]:
+            self.Button_Return.pressed.connect(lambda: self.CreatePage(PAGE_BY_NAME['AnaliseMercado'].page_id))
+            self.GLayout.addWidget(self.Background_Header, 0, 0, 1, 20)
+
+            if not self.LoggedIn:
+                # Sem login (via Análise do Mercado da tela inicial) a
+                # barra é a mesma das outras páginas deslogadas: só o
+                # botão de voltar, sem atalhos de conta/patrimônio.
+                self.HBoxLayout_Header.addWidget(self.Button_Return, Qt.AlignmentFlag.AlignLeft)
+                self.GLayout.addLayout(self.HBoxLayout_Header, 0, 0, 1, 20, Qt.AlignmentFlag.AlignLeft)
+            else:
+                self.HBoxLayout_Header.addWidget(self.Button_Return, Qt.AlignmentFlag.AlignLeft)
+                self.HBoxLayout_Header.addWidget(self.Button_AttCotacoes, Qt.AlignmentFlag.AlignLeft)
+                self.HBoxLayout_Header.addWidget(self.Button_Home, Qt.AlignmentFlag.AlignLeft)
+                self.HBoxLayout_Header.addWidget(self.Button_ShowHideValues, Qt.AlignmentFlag.AlignLeft)
+                self.HBoxLayout_Header.addWidget(self.Label_Patrimonio)
+                self.HBoxLayout_Header.addWidget(self.TextBox_Patrimonio, Qt.AlignmentFlag.AlignLeft)
+                self.HBoxLayout_Header.addWidget(self.Label_Rendimento)
+                self.HBoxLayout_Header.addWidget(self.TextBox_Rendimento, Qt.AlignmentFlag.AlignLeft)
+                self.HBoxLayout_Header.addWidget(self.Button_AttCotacoesManuais, Qt.AlignmentFlag.AlignRight)
+                self.HBoxLayout_Header.addWidget(self.Button_Perfil, Qt.AlignmentFlag.AlignRight)
+                self.GLayout.addLayout(self.HBoxLayout_Header, 0, 0, 1, 20)
+
         elif self.PageID in [PAGE_BY_NAME['EdicaoNegociacoes'].page_id, PAGE_BY_NAME['AnaliseMercadoDup'].page_id, PAGE_BY_NAME['Tributacao'].page_id]:
             self.Button_Return.pressed.connect(lambda: self.CreatePage(PAGE_BY_NAME['Home'].page_id))
             self.GLayout.addWidget(self.Background_Header, 0, 0, 1, 20)

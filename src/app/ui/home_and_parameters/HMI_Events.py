@@ -1096,6 +1096,8 @@ class HMI_Events:
                 self.CreatePage(PAGE_BY_NAME['AuxilioSenha'].page_id)
             elif self.PageID in [PAGE_BY_NAME['ConfirmacaoEmailCriar'].page_id]:
                 self.CreatePage(PAGE_BY_NAME['CriarUsuario'].page_id)
+            elif self.PageID in [PAGE_BY_NAME['AnaliseMercadoCaio'].page_id]:
+                self.CreatePage(PAGE_BY_NAME['AnaliseMercado'].page_id)
             elif self.PageID in [PAGE_BY_NAME['EdicaoNegociacoes'].page_id, PAGE_BY_NAME['ARCA'].page_id, PAGE_BY_NAME['AnaliseMercadoDup'].page_id, PAGE_BY_NAME['Desempenho'].page_id, PAGE_BY_NAME['Tributacao'].page_id]:
                 self.CreatePage(PAGE_BY_NAME['Home'].page_id)
             elif self.PageID in [PAGE_BY_NAME['AcoesNegocios'].page_id, PAGE_BY_NAME['RealEstate'].page_id, PAGE_BY_NAME['Caixa'].page_id, PAGE_BY_NAME['AtivosInternacionais'].page_id, PAGE_BY_NAME['CriptoARCA'].page_id]:
