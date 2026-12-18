@@ -81,6 +81,9 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     qtbot.waitUntil(
         lambda: window.Button_Recalcular_Mercado53.isEnabled(), timeout=10000)
     assert "MM8" in window.Label_Status_Mercado53.text()
+    # Logado, a barra de navegação é a completa (não só o Return).
+    assert window.Button_Home in ui.header_widgets(window)
+    assert window.Button_Perfil in ui.header_widgets(window)
 
     # <Action> Mudar defasagem para 0 e clicar Recalcular <Action>
     # <Result> Status reflete a nova defasagem <Result>
@@ -185,3 +188,42 @@ def test_modelo_cabrero_offline_sem_cache(harness, assure_account_exists,
     assert "Atualizar dados" in window.Label_Status_Mercado53.text()
     assert window.Button_Recalcular_Mercado53.isEnabled()
     logger.info("[OK] Modelo Cabrero offline sem cache: erro coerente.")
+
+
+def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
+    """
+    Objetivo: sem login, a barra de navegação do Modelo Cabrero tem
+    apenas o botão de voltar (como nas outras páginas deslogadas);
+    o voltar retorna ao menu Análise do Mercado e depois ao Login.
+
+    Main test steps:
+    1. Login -> Análise do Mercado -> Modelo Cabrero, sem logar.
+    2. Barra de navegação só com o botão Return.
+    3. Voltar ao menu Análise do Mercado e depois ao Login.
+    """
+    monkeypatch.setattr(AnaliseMercadoCaio, "analisar", _resultado_minimo)
+    window, qtbot = harness.window, harness.qtbot
+    ui.visual_sleep(harness.for_visual_check)
+
+    # <Action> Login -> Análise do Mercado -> Modelo Cabrero (sem
+    # logar) <Action>
+    # <Result> Página AnaliseMercadoCaio aberta deslogado, barra de
+    # navegação apenas com o botão Return <Result>
+    assert not window.LoggedIn
+    ui.go_Analise_without_login_page(window, qtbot,
+                                     harness.for_visual_check)
+    ui.go_ModeloCabrero_page(window, qtbot, harness.for_visual_check)
+    qtbot.waitUntil(
+        lambda: window.Button_Recalcular_Mercado53.isEnabled(),
+        timeout=10000)
+    assert ui.header_widgets(window) == [window.Button_Return]
+    logger.info("[OK] Modelo Cabrero sem login: só botão Return.")
+
+    # <Action> Voltar <Action>
+    # <Result> Menu Análise do Mercado <Result>
+    ui.go_previous_page(window, qtbot, harness.for_visual_check,
+                        "AnaliseMercado")
+
+    # <Action> Voltar de novo <Action>
+    # <Result> Tela de Login <Result>
+    ui.go_previous_page(window, qtbot, harness.for_visual_check, "Login")

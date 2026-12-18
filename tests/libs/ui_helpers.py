@@ -380,3 +380,9 @@ def atualizar_dados_modelo_cabrero(window, qtbot):
     """Clicar 'Atualizar dados' no Modelo Cabrero."""
     _show_click(window.Button_Atualizar_Mercado53)
     qtbot.mouseClick(window.Button_Atualizar_Mercado53, Qt.LeftButton)
+
+
+def header_widgets(window):
+    """Widgets currently in the navigation header layout, in order."""
+    layout = window.HBoxLayout_Header
+    return [layout.itemAt(i).widget() for i in range(layout.count())]
