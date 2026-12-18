@@ -54,9 +54,12 @@ def _abrir_modelo_cabrero(harness, monkeypatch):
 
 
 def _esperar_coleta(window, qtbot):
-    # <Result> Coleta termina sem travar a interface </Result>
+    # Esperar o painel preenchido, nao so a thread terminar: o sinal
+    # resultado_pronto e enfileirado pra thread da interface, e um
+    # waitUntil ja verdadeiro retorna sem processar esse evento.
     qtbot.waitUntil(
-        lambda: not window.HMI_Mercado.Thread_Recomendacoes53.isRunning(),
+        lambda: 'Carregando fontes' not in
+        window.Label_Recomendacoes53.text(),
         timeout=10000)
 
 
@@ -79,6 +82,8 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
 
     # <Result> Enquanto carrega, botão da lista completa desabilitado </Result>
     assert not window.Button_ListaCompleta53.isEnabled()
+
+    # <Action> Esperar a coleta terminar </Action>
     _esperar_coleta(window, qtbot)
 
     # <Result> Cada aba mostra "Indisponível: ...", o rótulo não finge
