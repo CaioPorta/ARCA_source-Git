@@ -54,6 +54,7 @@ class DBManager:
         self.SumContasCorrentes = 0
 
         self.conn = None
+        self._connected_db = None
         self.User = None
         self.UserPath = None
         self.Email = None
@@ -240,24 +241,35 @@ class DBManager:
         return False
 
     def ConnectToDB(self, DB):
-        # Fecha a conexão anterior antes de trocar de banco. Sem isso ela fica
-        # aberta até o GC coletar os ciclos de traceback das exceções engolidas
-        # em GetDataDB/ModifyDB, e no Windows o arquivo .db não pode ser
+        # Não permitir múltiplas conexões com a mesma instância de DBManager:
+        # se já está conectado neste banco, mantém a conexão atual.
+        # Trocar de banco (Users.db <-> <user>.db) continua permitido: a
+        # conexão anterior é fechada antes, senão ela fica aberta até o GC
+        # coletar os ciclos de traceback das exceções engolidas em
+        # GetDataDB/ModifyDB, e no Windows o arquivo .db não pode ser
         # apagado enquanto isso (PermissionError WinError 32 no teardown).
+        db_path = os.path.normcase(os.path.abspath(DB))
         if self.conn is not None:
+            if getattr(self, "_connected_db", None) == db_path:
+                return False
             try:
                 self.conn.close()
             except Exception:
                 pass
             self.conn = None
+            self._connected_db = None
         self.conn = sqlite3.connect(DB, check_same_thread=False)
+        self._connected_db = db_path
         # self.PersistenceDB() # ideia abandonada
+        return True
 
     def Disconnect(self): # Só será desconectada se a CalcularTributacao_is_running estiver em FALSE, condição imposta lá na thread principal
         # Close connection
         try:
             if self.conn is not None:
                 self.conn.close()
+                self.conn = None
+                self._connected_db = None
 
             currdir = os.getcwd() # Bug Fix
             if self.UserPath is not None and self.User is not None and self.UserPath.replace("/","\\") != currdir and exists(currdir+"\\"+self.User+".db"):
