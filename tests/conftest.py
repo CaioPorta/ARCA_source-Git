@@ -1,6 +1,9 @@
+# -*- coding: utf-8 -*-
 from os.path import exists
 from tests.libs.logger_setup import logger
+import gc
 import os
+import time
 import sys
 import types
 import pytest
@@ -32,8 +35,8 @@ _stub_module("playsound", playsound=lambda *args, **kwargs: None)
 _stub_module("yahoo_fin")
 _stub_module("yahoo_fin.stock_info")
 sys.modules["yahoo_fin"].stock_info = sys.modules["yahoo_fin.stock_info"]
-from PyQt5.QtCore import QEventLoop, QTimer, Qt, qInstallMessageHandler
-from PyQt5.QtWidgets import QApplication
+from PyQt5.QtCore import QEvent, QEventLoop, QTimer, Qt, qInstallMessageHandler
+from PyQt5.QtWidgets import QApplication, QMessageBox
 
 from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
@@ -56,6 +59,21 @@ def _suppress_font_database_warning():
     qInstallMessageHandler(_handler)
 
 def pytest_configure(config):
+    # Na CI, DEBUG (cada SQL) no console vira centenas de milhares de linhas
+    # no log do step e a suíte não termina no timeout do job. Só os handlers
+    # de console sobem pra WARNING; o arquivo em tests/test_output/logs/
+    # continua DEBUG completo, pra ir no artefato junto dos relatórios.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        import logging
+
+        for _nome in ("APP", "Test"):
+            _logger = logging.getLogger(_nome)
+            _logger.setLevel(logging.DEBUG)
+            for _handler in _logger.handlers:
+                # Só o console: FileHandler e o forwarder APP->arquivo de
+                # teste continuam DEBUG.
+                if type(_handler) is logging.StreamHandler:
+                    _handler.setLevel(logging.WARNING)
     # Hide the GUI during normal test runs; reveal it on screen only when --visual-check is passed.
     if not config.getoption("--visual-check", default=False):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # Run Qt headless unless visually checking.
@@ -83,19 +101,95 @@ def _wait_until_window_closed(window):
 
 
 @pytest.fixture(scope="function", autouse=True)
+def _sem_dialogo_modal_bloqueante(qtbot, monkeypatch, request):
+    """Diálogos informativos modais travam a CI para sempre (offscreen, ninguém clica).
+
+    Ex.: DBManager emite message_requested ("nova moeda") -> QMessageBox.about.
+    Na máquina do dev o banco já tem a moeda e o popup nem aparece; no runner,
+    com banco fresco, ele aparece e o teste fica esperando clique até o
+    timeout de 30 min do job. Aqui os diálogos informativos viram no-op
+    logado, e um watchdog fecha qualquer modal de instância (exec()) que
+    aparecer durante o teste. Com --visual-check, nada é interceptado.
+    """
+    if request.config.getoption("--visual-check", default=False):
+        yield
+        return
+    for nome in ("about", "information", "warning", "critical", "question"):
+        def _noop(parent, title, text, *args, _nome=nome, **kwargs):
+            logger.warning(f"QMessageBox.{_nome} suprimido em teste: {title} - {text}")
+            return QMessageBox.Ok
+        monkeypatch.setattr(QMessageBox, nome, staticmethod(_noop))
+    watchdog = QTimer()
+    watchdog.setInterval(2000)
+    def _fechar_modal():
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            logger.warning(f"Fechando diálogo modal aberto durante teste: {modal.windowTitle()!r}")
+            modal.accept() if hasattr(modal, "accept") else modal.close()
+    watchdog.timeout.connect(_fechar_modal)
+    watchdog.start()
+    yield
+    watchdog.stop()
+
+
+@pytest.fixture(scope="function", autouse=True)
+def _sem_cotacao_ao_vivo(monkeypatch, request):
+    """Nenhum teste busca cotação na rede de verdade.
+
+    Com banco fresco (runner da CI), login/AddAtivo disparam fetch online
+    (Yahoo/Google/Binance, vários sem timeout) a cada teste: a suíte que
+    leva ~30s na máquina do dev (banco populado, moeda já conhecida)
+    estoura o timeout do job no runner. Nenhum teste assertiva cotação
+    ao vivo, então o fetch vira 0 (mesmo retorno de "sem internet").
+    Com --visual-check, nada é interceptado.
+    """
+    if request.config.getoption("--visual-check", default=False):
+        yield
+        return
+    import core.YahooFinance as _yf
+
+    monkeypatch.setattr(_yf.YahooFinance, "GetCotacao", lambda self, ativo, currency: 0.)
+    monkeypatch.setattr(
+        _yf.YahooFinance, "GetCotacaoCripto",
+        lambda self, coin, currency, date='': (0., 0.),
+    )
+    monkeypatch.setattr(
+        _yf.YahooFinance, "isShare",
+        lambda self, share: (False, 0),
+    )
+    monkeypatch.setattr(_yf.YahooFinance, "GetAllTickers", lambda self: None)
+    monkeypatch.setattr(
+        _yf.YahooFinance, "SetoresExistentes",
+        lambda self: self.GetSetoresBasicos(),
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
 def window(qtbot, request: pytest.FixtureRequest) -> IHMmain:
     """
     Fixture to launch the application.
+
+    Não é autouse: lançar o app inteiro em teste core/DB que não declara
+    window/harness só custa tempo (no runner, a suíte estourava o timeout
+    do job antes de chegar nos testes de UI).
     """
     QApplication.setStyle("fusion")  # ARCA.py sets self.app.setStyle("fusion") before building widgets.
+    # pytest-qt closes the previous test's window and calls deleteLater() on it, but
+    # processEvents() does not deliver DeferredDelete events, so closed IHMmain
+    # leftovers (kept alive e.g. by a failed test's traceback) would still show up
+    # in QApplication.topLevelWidgets() and pollute this test. Drain them first.
+    QApplication.sendPostedEvents(None, QEvent.DeferredDelete)
     window = IHMmain()
     window.initialize(check_version=False)  # initialize() shows the window maximized (HMI.py:113).
     QApplication.instance().processEvents()  # let showMaximized() and the maximized layout fully apply (real app runs app.exec_()).
     if not request.config.getoption("--no-teardown", default=False):
         qtbot.addWidget(window)  # Track the window so pytest-qt closes it at end of test. Skipped with --no-teardown.
+    else:
+        request.addfinalizer(lambda: _wait_until_window_closed(window))
     return window
 
-@pytest.fixture(scope="function", autouse=True)
+@pytest.fixture(scope="function")
 def teardown(window, qtbot, request) -> None:
     """
     Teardown function to clean up after tests: reset the window to the home page.
@@ -130,7 +224,7 @@ def harness(window, qtbot, for_visual_check) -> _UIHarness:
     """Single fixture exposing the app window, pytest-qt qtbot helper and visual-check flag.
 
     Tests declare only this fixture and access its members (harness.window, harness.qtbot,
-    harness.for_visual_check). window/for_visual_check remain autouse so their setup still runs."""
+    harness.for_visual_check)."""
     yield _UIHarness(window=window, qtbot=qtbot, for_visual_check=for_visual_check)
 
 @pytest.fixture(scope="function", autouse=False)
@@ -166,8 +260,22 @@ def delete_account(window) -> None:
     """
     Helper function to delete the tester account from the database.
     Shall be executed only if Users.db exists.
+
+    No Windows, apagar tester.db falha com WinError 32 se alguma conexão
+    sqlite ainda estiver aberta (ex.: cursor preso num ciclo de traceback de
+    exceção engolida, ou a thread de cotações usando o banco). gc.collect()
+    libera esses ciclos; o retry cobre uma thread terminando de usar o arquivo.
     """
-    assert not window.DBManager.DeleteUserDB()
+    last_error = None
+    for _ in range(5):
+        gc.collect()
+        try:
+            assert window.DBManager.DeleteUserDB() is True
+            return
+        except PermissionError as e:
+            last_error = e
+            time.sleep(0.5)
+    raise last_error
 
 @pytest.fixture(scope="function", autouse=False)
 def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> None:
@@ -260,3 +368,4 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         chunk = lines[start:start + 20]
         message = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::error title=Testes falhando ({len(lines)})::{message}")
+
