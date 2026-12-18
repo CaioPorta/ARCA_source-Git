@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from tests.libs.logger_setup import logger
 import os
 
@@ -21,8 +22,14 @@ def _show_click(widget):
 
 def _count_main_windows():
     # topLevelWidgets() also returns orphaned home-page controls (parent=None), so count only the
-    # real application main window(s) by class.
-    return sum(1 for w in QApplication.topLevelWidgets() if isinstance(w, IHMmain))
+    # real application main window(s) by class. Only visible ones: a previous test's window is
+    # closed by pytest-qt but may not be destroyed yet (deleteLater() is only delivered when an
+    # event loop runs), and such a closed leftover is not an "opened" window.
+    return sum(
+        1
+        for w in QApplication.topLevelWidgets()
+        if isinstance(w, IHMmain) and w.isVisible()
+    )
 
 
 def visual_sleep(for_visual_check=True, seconds=TIME_TO_VISUAL_CHECK):
