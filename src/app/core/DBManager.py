@@ -14,8 +14,7 @@ import pandas as pd
 import sqlite3
 import traceback
 
-from threading import Lock, RLock, Thread
-from core.BackgroundProcesses import BackgroundProcess as BP
+from threading import RLock, Thread
 
 from PyQt5.QtGui import *
 from PyQt5.QtCore import *
@@ -27,7 +26,7 @@ class DBManager:
         self.QuoteRequest = QuoteRequest
 
         # Create a ThreadLock to avoid multiple threads accessing DB at the same time, risking double writting or reading dynamic data. 
-        self.ThreadLock = RLock()  # reentrante: SetAllTickers chama ModifyDB com o lock adquirido
+        self.ThreadLock = RLock()
 
         self.series_BasicInfo_TiposDeAtivos = pd.Series(['Ações e Negócios',
                                                          'Real Estate',
