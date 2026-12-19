@@ -34,6 +34,8 @@ import shutil
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
 
 import requests
 import json
@@ -390,7 +392,7 @@ class YahooFinance(object):
             options.add_argument("--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36")
             options.add_argument('--window-size=1280,1024')
             options.add_argument("--incognito")
-            browser = webdriver.Chrome(chrome_options=options, executable_path = os.getcwd()+'\\src\\chromedriver.exe')
+            browser = webdriver.Chrome(options=options, service=Service(os.getcwd()+'\\src\\chromedriver.exe'))
             browser.set_window_size(1280, 1024)
             DownloadsPath = str(Path.home() / "Downloads")
             browser.command_executor._commands["send_command"] = ("POST", '/session/$sessionId/chromium/send_command')
@@ -405,12 +407,12 @@ class YahooFinance(object):
             self.HMI.LW.Label_Titulo.setText("Atualizando lista de Setores\nPor favor aguarde...\nRecuperando informações online.\nConectando ao servidor")
             self.HMI.LW.pbar.setValue(40)
             time.sleep(espera) # Depende do server e da velocidade da internet
-            browser.find_element_by_id("segment").send_keys("Setor de Atuação")
+            browser.find_element(By.ID, "segment").send_keys("Setor de Atuação")
             # print("Selecionou Setor de Atuação") # Debug
             self.HMI.LW.Label_Titulo.setText("Atualizando lista de Setores\nPor favor aguarde...\nRecuperando informações online.\nConectando ao servidor")
             self.HMI.LW.pbar.setValue(50)
             time.sleep(2) # Depende do server
-            browser.find_element_by_link_text("Download").click()
+            browser.find_element(By.LINK_TEXT, "Download").click()
             # print("Baixando csv...") # Debug
             self.HMI.LW.Label_Titulo.setText("Atualizando lista de Setores\nPor favor aguarde...\nRecuperando informações online.\nBaixando csv...")
             self.HMI.LW.pbar.setValue(70)
