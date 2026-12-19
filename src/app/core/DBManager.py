@@ -1561,9 +1561,11 @@ class DBManager:
             except: PM = 0.
         return PM
 
-    def GetAllOperacoes(self, BolsaOuCripto: str, corretora: str, ativo: str, DTeST: str):
-        corretora = corretora.replace(" ","_")
-        ativo = ativo.replace(" ","_")
+    def GetAllOperacoes(self, BolsaOuCripto: str, corretora: str | None, ativo: str | None, DTeST: str):
+        # ativo=None e o chamador cripto (operacoes por corretora,
+        # sem ativo); corretora=None equivale a nenhuma corretora.
+        corretora = (corretora or "").replace(" ","_")
+        ativo = (ativo or "").replace(" ","_")
         if BolsaOuCripto == "Bolsa":
             try:
                 if len(ativo)>0:
