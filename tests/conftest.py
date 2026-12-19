@@ -345,6 +345,9 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
                 # O proprio teste pode ter encerrado a conta.
                 if not exists(account_db_path):
                     return
+                # Mock de instancia do teste nao pode vazar pro
+                # finalizer (ex.: DeleteUserDB mockado p/ False).
+                vars(window.DBManager).pop("DeleteUserDB", None)
                 window.DBManager.User = user
                 window.DBManager.UserPath = userpath
                 delete_account(window)

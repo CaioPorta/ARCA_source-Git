@@ -569,7 +569,8 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     # </Result>
     assert nav.is_clickable(window, "Button_ExportDBToExcel"), \
         "Button_ExportDBToExcel não clicável no Perfil"
-    nav.click(window, qtbot, "Button_ExportDBToExcel")
+    with _cwd_unificado():
+        nav.click(window, qtbot, "Button_ExportDBToExcel")
     exportados = sorted(pasta_saida.glob("*.xlsx"))
     assert len(exportados) == 1, \
         "ExportToExcel deveria criar exatamente um .xlsx na pasta"
