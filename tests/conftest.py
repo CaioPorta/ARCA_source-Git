@@ -346,12 +346,12 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
 @pytest.fixture(scope="function", autouse=False)
 def user_info(window, request: pytest.FixtureRequest) -> tuple[str, str, str, str]:
     """
-    A fixture to get from tests/login_tester.toml or from tests/login_official.toml the user, password and email.
+    A fixture to get from tests/assets/login_tester.toml or from tests/assets/login_official.toml the user, password and email.
     Depends on --use-official-db.
     """
     if request.config.getoption("--use-official-db", default=False):
-        # Load official user info from tests/login_official.toml.
-        login_file = os.path.join(os.path.dirname(__file__), "login_official.toml")
+        # Load official user info from tests/assets/login_official.toml.
+        login_file = os.path.join(os.path.dirname(__file__), "assets", "login_official.toml")
         with open(login_file, "r") as f:
             login_data = toml.load(f)
         NomeDeUsuario = login_data["USER"]
@@ -360,8 +360,8 @@ def user_info(window, request: pytest.FixtureRequest) -> tuple[str, str, str, st
         Currency = window.DBManager.GetUserCoinCurrency()
         userpath = window.DBManager.GetUserPathByUserName(NomeDeUsuario)
     else:
-        # Load tester user info from tests/login_tester.toml.
-        login_file = os.path.join(os.path.dirname(__file__), "login_tester.toml")
+        # Load tester user info from tests/assets/login_tester.toml.
+        login_file = os.path.join(os.path.dirname(__file__), "assets", "login_tester.toml")
         with open(login_file, "r") as f:
             login_data = toml.load(f)
         NomeDeUsuario = login_data["USER"]

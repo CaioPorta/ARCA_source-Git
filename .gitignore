@@ -8,6 +8,7 @@ __pycache__/
 # Test
 *.html
 tests\login_official.toml
+tests/assets/login_official.toml
 
 # Test logs
 tests/test_output/
