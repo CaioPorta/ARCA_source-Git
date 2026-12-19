@@ -8,10 +8,10 @@ standalone HTML page with:
     many distinct issues were hit, each toggleable to a detailed list.
   * a list of passing tests whose marked defects were not observed.
 
-Tests carrying a ``defect`` or ``flaky`` marker are reported by the framework as
-skips (see ``libs/test_framework/custom_status/custom_skip.py``); they are
-recovered here from the report's "Result detail" column and counted as their own
-status instead of being lumped in with genuine skips.
+Tests carrying a ``defect`` marker do not execute (skip behaviour, see
+``tests/libs/custom_status.py``), but Defect is its own report category: they are
+recovered here from the report's "Result detail" column and counted as Defect,
+never lumped in with genuine Skipped tests.
 
 No third-party dependencies: parsing is stdlib, charts are inline SVG.
 
@@ -34,10 +34,10 @@ from typing import Any
 
 # pytest-html embeds every phase (setup/call/teardown) separately; the test's
 # real outcome is the most severe phase result.
-# Defect/Flaky are failures that custom_skip.py downgrades to skips, so they rank
+# Defect tests do not execute; they rank
 # below real failures but above a genuine skip.
 SEVERITY = ["Error", "Failed", "Defect", "Flaky", "XPassed", "XFailed", "Rerun", "Skipped", "Passed"]
-# Values of the "Result detail" column added by custom_skip.pytest_html_results_table_row.
+# Values of the "Result detail" column added by custom_status.pytest_html_results_table_row.
 CUSTOM_STATUSES = {"Defect", "Flaky"}
 ISSUE_STATUSES = ["Failed", "Error", "Defect", "Flaky"]
 
