@@ -75,16 +75,27 @@ def separate_defect_stats(terminalreporter):
 
     Chamado no início do ``pytest_terminal_summary`` do conftest, antes
     de o pytest imprimir a linha final de contagens: o resumo passa a
-    mostrar ``N defect`` separado de ``M skipped``, sem dupla contagem
-    (o total de reports não muda). Retorna quantos foram movidos.
+    mostrar ``N defect`` separado de ``M skipped``, sem dupla contagem.
+    Um mesmo teste pode gerar mais de um report Defect (falha no corpo
+    e erro no teardown, por exemplo); a categoria conta testes
+    distintos, como o dashboard, então só o primeiro report de cada
+    nodeid entra em ``defect``. Retorna quantos testes foram movidos.
     """
     stats = terminalreporter.stats
     skipped = stats.get("skipped", [])
-    defect = [report for report in skipped if is_defect_report(report)]
-    if not defect:
+    defect_reports = [report for report in skipped if is_defect_report(report)]
+    if not defect_reports:
         stats.setdefault("defect", [])
         return 0
-    stats["skipped"] = [report for report in skipped if report not in defect]
+    stats["skipped"] = [
+        report for report in skipped if report not in defect_reports
+    ]
+    seen = {report.nodeid for report in stats.get("defect", [])}
+    defect = []
+    for report in defect_reports:
+        if report.nodeid not in seen:
+            seen.add(report.nodeid)
+            defect.append(report)
     stats["defect"] = stats.get("defect", []) + defect
     return len(defect)
 
