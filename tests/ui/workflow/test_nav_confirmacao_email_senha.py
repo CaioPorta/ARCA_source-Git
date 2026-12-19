@@ -147,10 +147,10 @@ def test_recuperacao_email_por_email_case_1(harness,
     window, qtbot = harness.window, harness.qtbot
     nome_de_usuario, _senha, email, _moeda, _path = user_info
 
-    # <Action> Abrir Esqueci a senha e informar o email da conta
-    # </Action>
+    # <ACTION> Abrir Esqueci a senha e informar o email da conta
+    # </ACTION>
     # <Result> Página RecuperacaoEmail abre e um email é registrado
-    # para o email e o usuário da conta </Result>
+    # para o email e o usuário da conta </RESULT>
     ui.go_Esqueci_senha_without_login_page(window, qtbot,
                                            harness.for_visual_check)
     window.TextBox_EmailOuUsuario.setText(email)
@@ -162,9 +162,9 @@ def test_recuperacao_email_por_email_case_1(harness,
     assert enviados[-1][0] == email.lower()
     assert enviados[-1][1] == nome_de_usuario
 
-    # <Action> Confirmar com o código errado </Action>
+    # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em RecuperacaoEmail e o erro de código
-    # aparece </Result>
+    # aparece </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(
         codigo_errado(enviados[-1][2]))
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -173,9 +173,9 @@ def test_recuperacao_email_por_email_case_1(harness,
     assert nav.page_name(window) == "RecuperacaoEmail"
     assert window.Label_Erro1.text() == "Código não confere."
 
-    # <Action> Clicar em Reenviar email </Action>
+    # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para a conta e
-    # continua em RecuperacaoEmail </Result>
+    # continua em RecuperacaoEmail </RESULT>
     assert nav.is_clickable(window, "Button_ResendEmail"), \
         "Button_ResendEmail não clicável em RecuperacaoEmail"
     nav.click(window, qtbot, "Button_ResendEmail")
@@ -183,14 +183,14 @@ def test_recuperacao_email_por_email_case_1(harness,
     assert nav.page_name(window) == "RecuperacaoEmail"
     assert enviados[-1][0] == email.lower()
 
-    # <Action> Confirmar com o código do reenvio </Action>
-    # <Result> Página AlteracaoSenha abre </Result>
+    # <ACTION> Confirmar com o código do reenvio </ACTION>
+    # <Result> Página AlteracaoSenha abre </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(enviados[-1][2])
     nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
     assert nav.page_name(window) == "AlteracaoSenha"
 
-    # <Action> Clicar em voltar em AlteracaoSenha </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em AlteracaoSenha </ACTION>
+    # <Result> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Recuperação por email sem crash.")
@@ -214,10 +214,10 @@ def test_recuperacao_email_por_usuario_case_2(harness,
     window, qtbot = harness.window, harness.qtbot
     nome_de_usuario, _senha, email, _moeda, _path = user_info
 
-    # <Action> Abrir Esqueci a senha e informar o nome de usuário
-    # </Action>
+    # <ACTION> Abrir Esqueci a senha e informar o nome de usuário
+    # </ACTION>
     # <Result> Página RecuperacaoEmail abre e um email é registrado
-    # para o email e o usuário da conta </Result>
+    # para o email e o usuário da conta </RESULT>
     ui.go_Esqueci_senha_without_login_page(window, qtbot,
                                            harness.for_visual_check)
     window.TextBox_EmailOuUsuario.setText(nome_de_usuario)
@@ -229,13 +229,13 @@ def test_recuperacao_email_por_usuario_case_2(harness,
     assert enviados[-1][0] == email.lower()
     assert enviados[-1][1] == nome_de_usuario
 
-    # <Action> Clicar em voltar em RecuperacaoEmail </Action>
-    # <Result> Página AuxilioSenha abre </Result>
+    # <ACTION> Clicar em voltar em RecuperacaoEmail </ACTION>
+    # <Result> Página AuxilioSenha abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "AuxilioSenha"
 
-    # <Action> Clicar em voltar em AuxilioSenha </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em AuxilioSenha </ACTION>
+    # <Result> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Recuperação por usuário sem crash.")
@@ -255,10 +255,10 @@ def test_recuperacao_email_inexistente_case_1(harness, monkeypatch):
     window, qtbot = harness.window, harness.qtbot
     _nome_de_usuario, email = usuario_unico()
 
-    # <Action> Abrir Esqueci a senha e informar um email sem conta
-    # </Action>
+    # <ACTION> Abrir Esqueci a senha e informar um email sem conta
+    # </ACTION>
     # <Result> Continua em AuxilioSenha, o erro de email aparece e
-    # nenhum envio é registrado </Result>
+    # nenhum envio é registrado </RESULT>
     ui.go_Esqueci_senha_without_login_page(window, qtbot,
                                            harness.for_visual_check)
     window.TextBox_EmailOuUsuario.setText(email)
@@ -285,10 +285,10 @@ def test_recuperacao_usuario_inexistente_case_2(harness, monkeypatch):
     window, qtbot = harness.window, harness.qtbot
     nome_de_usuario, _email = usuario_unico()
 
-    # <Action> Abrir Esqueci a senha e informar um nome de usuário
-    # sem conta </Action>
+    # <ACTION> Abrir Esqueci a senha e informar um nome de usuário
+    # sem conta </ACTION>
     # <Result> Continua em AuxilioSenha, o erro de usuário aparece
-    # e nenhum envio é registrado </Result>
+    # e nenhum envio é registrado </RESULT>
     ui.go_Esqueci_senha_without_login_page(window, qtbot,
                                            harness.for_visual_check)
     window.TextBox_EmailOuUsuario.setText(nome_de_usuario)
@@ -317,16 +317,16 @@ def test_alteracao_senha_senhas_diferentes_case_1(
     enviados = mock_email(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Chegar à página AlteracaoSenha pelo código certo
-    # </Action>
-    # <Result> Página AlteracaoSenha abre </Result>
+    # <ACTION> Chegar à página AlteracaoSenha pelo código certo
+    # </ACTION>
+    # <Result> Página AlteracaoSenha abre </RESULT>
     chegar_alteracao_senha(harness, enviados, user_info)
     assert nav.page_name(window) == "AlteracaoSenha"
 
-    # <Action> Informar duas senhas novas diferentes e clicar em
-    # Recuperar </Action>
+    # <ACTION> Informar duas senhas novas diferentes e clicar em
+    # Recuperar </ACTION>
     # <Result> Continua em AlteracaoSenha e o erro de senhas
-    # diferentes aparece </Result>
+    # diferentes aparece </RESULT>
     window.TextBox_NovaSenha1.setText("NovaSenha123")
     window.TextBox_NovaSenha2.setText("OutraSenha456")
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -354,16 +354,16 @@ def test_alteracao_senha_senha_curta_case_2(
     enviados = mock_email(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Chegar à página AlteracaoSenha pelo código certo
-    # </Action>
-    # <Result> Página AlteracaoSenha abre </Result>
+    # <ACTION> Chegar à página AlteracaoSenha pelo código certo
+    # </ACTION>
+    # <Result> Página AlteracaoSenha abre </RESULT>
     chegar_alteracao_senha(harness, enviados, user_info)
     assert nav.page_name(window) == "AlteracaoSenha"
 
-    # <Action> Informar a mesma senha curta nos dois campos e
-    # clicar em Recuperar </Action>
+    # <ACTION> Informar a mesma senha curta nos dois campos e
+    # clicar em Recuperar </ACTION>
     # <Result> Continua em AlteracaoSenha e o erro de senha curta
-    # aparece </Result>
+    # aparece </RESULT>
     window.TextBox_NovaSenha1.setText("ab1")
     window.TextBox_NovaSenha2.setText("ab1")
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -404,16 +404,16 @@ def test_alteracao_senha_valida_case_3(
     window, qtbot = harness.window, harness.qtbot
     nome_de_usuario, senha_original = user_info[0], user_info[1]
 
-    # <Action> Chegar à página AlteracaoSenha pelo código certo
-    # </Action>
-    # <Result> Página AlteracaoSenha abre </Result>
+    # <ACTION> Chegar à página AlteracaoSenha pelo código certo
+    # </ACTION>
+    # <Result> Página AlteracaoSenha abre </RESULT>
     chegar_alteracao_senha(harness, enviados, user_info)
     assert nav.page_name(window) == "AlteracaoSenha"
 
-    # <Action> Informar a mesma senha nova válida nos dois campos
-    # e clicar em Recuperar </Action>
+    # <ACTION> Informar a mesma senha nova válida nos dois campos
+    # e clicar em Recuperar </ACTION>
     # <Result> Página Home abre, a conta está logada e a senha
-    # gravada é a senha nova </Result>
+    # gravada é a senha nova </RESULT>
     window.TextBox_NovaSenha1.setText("NovaSenha123")
     window.TextBox_NovaSenha2.setText("NovaSenha123")
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -424,10 +424,10 @@ def test_alteracao_senha_valida_case_3(
     assert window.DBManager.GetPasswdByUser(nome_de_usuario) == \
         "NovaSenha123"
 
-    # <Action> Restaurar a senha original da conta de teste
-    # </Action>
+    # <ACTION> Restaurar a senha original da conta de teste
+    # </ACTION>
     # <Result> A senha gravada volta a ser a senha original
-    # </Result>
+    # </RESULT>
     window.DBManager.ChangePassword(senha_original)
     assert window.DBManager.GetPasswdByUser(nome_de_usuario) == \
         senha_original
@@ -455,19 +455,19 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     enviados = mock_email(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Preencher Criar usuário com dados novos e confirmar
-    # </Action>
+    # <ACTION> Preencher Criar usuário com dados novos e confirmar
+    # </ACTION>
     # <Result> Página ConfirmacaoEmailCriar abre e um email é
-    # registrado para o email novo </Result>
+    # registrado para o email novo </RESULT>
     nome_de_usuario, email = chegar_confirmacao_criar(harness,
                                                        enviados)
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
     assert enviados[-1][0] == email
     assert enviados[-1][1] == nome_de_usuario
 
-    # <Action> Confirmar com o código errado </Action>
+    # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoEmailCriar e o erro de
-    # código aparece </Result>
+    # código aparece </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(
         codigo_errado(enviados[-1][2]))
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -477,9 +477,9 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
     assert window.Label_Erro1.text() == "O código não confere."
 
-    # <Action> Clicar em Reenviar email </Action>
+    # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email novo e
-    # continua em ConfirmacaoEmailCriar </Result>
+    # continua em ConfirmacaoEmailCriar </RESULT>
     assert nav.is_clickable(window, "Button_ResendEmail"), \
         "Button_ResendEmail não clicável em ConfirmacaoEmailCriar"
     nav.click(window, qtbot, "Button_ResendEmail")
@@ -487,17 +487,17 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
     assert enviados[-1][0] == email
 
-    # <Action> Confirmar com o código do reenvio </Action>
+    # <ACTION> Confirmar com o código do reenvio </ACTION>
     # <Result> Página Home abre e a conta nova está logada
-    # </Result>
+    # </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(enviados[-1][2])
     nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
     assert nav.page_name(window) == "Home"
     assert window.LoggedIn
     assert window.User == nome_de_usuario
 
-    # <Action> Apagar a conta nova criada pelo teste </Action>
-    # <Result> A conta nova é apagada </Result>
+    # <ACTION> Apagar a conta nova criada pelo teste </ACTION>
+    # <Result> A conta nova é apagada </RESULT>
     assert window.DBManager.DeleteUserDB() is True
     logger.info("[OK] Criação confirmada por email sem crash.")
 
@@ -516,19 +516,19 @@ def test_confirmacao_email_criar_voltar_case_2(harness, monkeypatch):
     enviados = mock_email(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Preencher Criar usuário com dados novos e confirmar
-    # </Action>
-    # <Result> Página ConfirmacaoEmailCriar abre </Result>
+    # <ACTION> Preencher Criar usuário com dados novos e confirmar
+    # </ACTION>
+    # <Result> Página ConfirmacaoEmailCriar abre </RESULT>
     chegar_confirmacao_criar(harness, enviados)
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
 
-    # <Action> Clicar em voltar em ConfirmacaoEmailCriar </Action>
-    # <Result> Página CriarUsuario abre </Result>
+    # <ACTION> Clicar em voltar em ConfirmacaoEmailCriar </ACTION>
+    # <Result> Página CriarUsuario abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "CriarUsuario"
 
-    # <Action> Clicar em voltar em CriarUsuario </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em CriarUsuario </ACTION>
+    # <Result> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Voltar da página 8 sem crash.")
@@ -556,19 +556,19 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     window, qtbot = harness.window, harness.qtbot
     importacoes = []
 
-    # <Action> Preencher Importação de usuário com dados novos e
-    # confirmar </Action>
+    # <ACTION> Preencher Importação de usuário com dados novos e
+    # confirmar </ACTION>
     # <Result> Página ConfirmacaoEmailImportar abre e um email é
-    # registrado para o email novo </Result>
+    # registrado para o email novo </RESULT>
     nome_de_usuario, email = chegar_confirmacao_importar(harness,
                                                           enviados)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     assert enviados[-1][0] == email
     assert enviados[-1][1] == nome_de_usuario
 
-    # <Action> Confirmar com o código errado </Action>
+    # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoEmailImportar e o erro de
-    # código aparece </Result>
+    # código aparece </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(
         codigo_errado(enviados[-1][2]))
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -578,9 +578,9 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     assert window.Label_Erro1.text() == "O código não confere."
 
-    # <Action> Clicar em Reenviar email </Action>
+    # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email novo e
-    # continua em ConfirmacaoEmailImportar </Result>
+    # continua em ConfirmacaoEmailImportar </RESULT>
     assert nav.is_clickable(window, "Button_ResendEmail"), \
         "Button_ResendEmail não clicável em " \
         "ConfirmacaoEmailImportar"
@@ -589,10 +589,10 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     assert enviados[-1][0] == email
 
-    # <Action> Mockar a abertura do arquivo Excel e confirmar com
-    # o código do reenvio </Action>
+    # <ACTION> Mockar a abertura do arquivo Excel e confirmar com
+    # o código do reenvio </ACTION>
     # <Result> A importação do arquivo Excel é disparada e
-    # continua em ConfirmacaoEmailImportar </Result>
+    # continua em ConfirmacaoEmailImportar </RESULT>
     monkeypatch.setattr(window, "OnButtonPressed",
                         lambda acao: importacoes.append(acao))
     window.TextBox_CodigoDeConfirmacao.setText(enviados[-1][2])
@@ -620,27 +620,27 @@ def test_confirmacao_email_importar_voltar_case_2(harness,
     enviados = mock_email(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Preencher Importação de usuário com dados novos e
-    # confirmar </Action>
-    # <Result> Página ConfirmacaoEmailImportar abre </Result>
+    # <ACTION> Preencher Importação de usuário com dados novos e
+    # confirmar </ACTION>
+    # <Result> Página ConfirmacaoEmailImportar abre </RESULT>
     chegar_confirmacao_importar(harness, enviados)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
 
-    # <Action> Clicar em voltar em ConfirmacaoEmailImportar
-    # </Action>
-    # <Result> Página ImportacaoUsuario abre </Result>
+    # <ACTION> Clicar em voltar em ConfirmacaoEmailImportar
+    # </ACTION>
+    # <Result> Página ImportacaoUsuario abre </RESULT>
     assert nav.is_clickable(window, "Button_Return"), \
         "Button_Return não clicável em ConfirmacaoEmailImportar"
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "ImportacaoUsuario"
 
-    # <Action> Clicar em voltar em ImportacaoUsuario </Action>
-    # <Result> Página ImportarUsuario abre </Result>
+    # <ACTION> Clicar em voltar em ImportacaoUsuario </ACTION>
+    # <Result> Página ImportarUsuario abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "ImportarUsuario"
 
-    # <Action> Clicar em voltar em ImportarUsuario </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em ImportarUsuario </ACTION>
+    # <Result> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Voltar da página 8b sem crash.")
@@ -672,19 +672,19 @@ def test_confirmacao_email_pos_mudanca_case_1(
     email_original = user_info[2]
     _nome_de_usuario, email_novo = usuario_unico()
 
-    # <Action> Informar um email novo em Mudar o email e confirmar
-    # </Action>
+    # <ACTION> Informar um email novo em Mudar o email e confirmar
+    # </ACTION>
     # <Result> Página auxiliar ConfirmacaoEmailPosMudanca abre e
-    # um email é registrado para o email novo </Result>
+    # um email é registrado para o email novo </RESULT>
     chegar_confirmacao_pos_mudanca(harness, enviados, email_novo)
     assert nav.aux_page_name(window) == \
         "ConfirmacaoEmailPosMudanca"
     assert enviados[-1][0] == email_novo
     assert enviados[-1][1] == user_info[0]
 
-    # <Action> Confirmar com o código errado </Action>
+    # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoEmailPosMudanca e o erro de
-    # código aparece </Result>
+    # código aparece </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(
         codigo_errado(enviados[-1][2]))
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -695,9 +695,9 @@ def test_confirmacao_email_pos_mudanca_case_1(
         "ConfirmacaoEmailPosMudanca"
     assert window.Label_Erro1.text() == "O código não confere."
 
-    # <Action> Clicar em Reenviar email </Action>
+    # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email novo e
-    # continua em ConfirmacaoEmailPosMudanca </Result>
+    # continua em ConfirmacaoEmailPosMudanca </RESULT>
     assert nav.is_clickable(window, "Button_ResendEmail"), \
         "Button_ResendEmail não clicável em " \
         "ConfirmacaoEmailPosMudanca"
@@ -707,18 +707,18 @@ def test_confirmacao_email_pos_mudanca_case_1(
         "ConfirmacaoEmailPosMudanca"
     assert enviados[-1][0] == email_novo
 
-    # <Action> Confirmar com o código do reenvio </Action>
+    # <ACTION> Confirmar com o código do reenvio </ACTION>
     # <Result> Página auxiliar Perfil abre e o email da conta é o
-    # email novo </Result>
+    # email novo </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(enviados[-1][2])
     nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
     assert nav.aux_page_name(window) == "Perfil"
     assert window.Email == email_novo
 
-    # <Action> Restaurar o email original da conta de teste
-    # </Action>
+    # <ACTION> Restaurar o email original da conta de teste
+    # </ACTION>
     # <Result> O email da conta volta a ser o email original
-    # </Result>
+    # </RESULT>
     window.Email = window.DBManager.UpdateEmail(email_original)
     assert window.Email == email_original.lower()
     logger.info("[OK] Mudança de email confirmada sem crash.")
@@ -740,17 +740,17 @@ def test_confirmacao_email_pos_mudanca_voltar_case_2(
     window, qtbot = harness.window, harness.qtbot
     _nome_de_usuario, email_novo = usuario_unico()
 
-    # <Action> Informar um email novo em Mudar o email e confirmar
-    # </Action>
+    # <ACTION> Informar um email novo em Mudar o email e confirmar
+    # </ACTION>
     # <Result> Página auxiliar ConfirmacaoEmailPosMudanca abre
-    # </Result>
+    # </RESULT>
     chegar_confirmacao_pos_mudanca(harness, enviados, email_novo)
     assert nav.aux_page_name(window) == \
         "ConfirmacaoEmailPosMudanca"
 
-    # <Action> Clicar em voltar em ConfirmacaoEmailPosMudanca
-    # </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Clicar em voltar em ConfirmacaoEmailPosMudanca
+    # </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.aux_page_name(window) == "Perfil"
     logger.info("[OK] Voltar da página 17a sem crash.")
@@ -778,18 +778,18 @@ def test_confirmacao_encerrar_conta_case_1(
     enviados = mock_email(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Clicar em Encerrar a conta e confirmar o diálogo
-    # </Action>
+    # <ACTION> Clicar em Encerrar a conta e confirmar o diálogo
+    # </ACTION>
     # <Result> Página auxiliar ConfirmacaoLogout abre e um email é
-    # registrado para o email da conta </Result>
+    # registrado para o email da conta </RESULT>
     chegar_confirmacao_encerrar(harness, enviados, monkeypatch)
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
     assert enviados[-1][0] == user_info[2].lower()
     assert enviados[-1][1] == user_info[0]
 
-    # <Action> Confirmar com o código errado </Action>
+    # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoLogout e o erro de código
-    # aparece </Result>
+    # aparece </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(
         codigo_errado(enviados[-1][2]))
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
@@ -799,9 +799,9 @@ def test_confirmacao_encerrar_conta_case_1(
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
     assert window.Label_Erro1.text() == "O código não confere."
 
-    # <Action> Clicar em Reenviar email </Action>
+    # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email da conta
-    # e continua em ConfirmacaoLogout </Result>
+    # e continua em ConfirmacaoLogout </RESULT>
     assert nav.is_clickable(window, "Button_ResendEmail"), \
         "Button_ResendEmail não clicável em ConfirmacaoLogout"
     nav.click(window, qtbot, "Button_ResendEmail")
@@ -809,9 +809,9 @@ def test_confirmacao_encerrar_conta_case_1(
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
     assert enviados[-1][0] == user_info[2].lower()
 
-    # <Action> Clicar em voltar em ConfirmacaoLogout </Action>
+    # <ACTION> Clicar em voltar em ConfirmacaoLogout </ACTION>
     # <Result> Página auxiliar Perfil abre e a conta segue logada
-    # </Result>
+    # </RESULT>
     nav.click_return(window, qtbot)
     assert nav.aux_page_name(window) == "Perfil"
     assert window.LoggedIn
@@ -837,16 +837,16 @@ def test_confirmacao_encerrar_conta_codigo_certo_case_2(
     monkeypatch.setattr(window.DBManager, "DeleteUserDB",
                         lambda: exclusoes.append(True) or False)
 
-    # <Action> Clicar em Encerrar a conta e confirmar o diálogo
-    # </Action>
-    # <Result> Página auxiliar ConfirmacaoLogout abre </Result>
+    # <ACTION> Clicar em Encerrar a conta e confirmar o diálogo
+    # </ACTION>
+    # <Result> Página auxiliar ConfirmacaoLogout abre </RESULT>
     chegar_confirmacao_encerrar(harness, enviados, monkeypatch)
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
 
-    # <Action> Confirmar com o código certo e a exclusão da conta
-    # mockada para falhar </Action>
+    # <ACTION> Confirmar com o código certo e a exclusão da conta
+    # mockada para falhar </ACTION>
     # <Result> A exclusão é chamada uma vez, continua em
-    # ConfirmacaoLogout e a conta segue logada </Result>
+    # ConfirmacaoLogout e a conta segue logada </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(enviados[-1][2])
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável em " \
