@@ -5,6 +5,7 @@ Created on Fri Sep 17 00:16:18 2021
 @author: Caio Moreira Porta
 """
 from core.BackgroundProcesses import BackgroundProcess as BP
+from core.logger_setup import logger
 
 import yfinance as yf # To evitando de usar essa
 from yahoo_fin.stock_info import * # Dar preferencia pra usar essa. Da menos BUG
@@ -112,9 +113,10 @@ class YahooFinance(object):
 
     def Thread_GetAllTickers(self):
         try:
-            self.Thread_GetAllTickers = BP(ThreadName="GetAllTickers", HMI=self.HMI)
-            self.Thread_GetAllTickers.start()
-        except:pass
+            self._thread_get_all_tickers = BP(ThreadName="GetAllTickers", HMI=self.HMI)
+            self._thread_get_all_tickers.start()
+        except Exception:
+            logger.exception("Erro ao iniciar a thread GetAllTickers")
 
     def GetAllTickers(self): # Thread
         df1 = pd.DataFrame(tickers_dow())
