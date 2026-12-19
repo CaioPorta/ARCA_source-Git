@@ -541,6 +541,12 @@ Esta é a distinção mais importante do processo.
   furar o limite de annotations lê como Warning/Error numa run verde —
   remover ou baixar para notice quando a run estiver saudável; nível `error`
   é só para falha de verdade.
+- **Versões das actions:** usar majors que declaram Node 24
+  (`actions/checkout@v7`, `actions/setup-python@v7`,
+  `actions/upload-artifact@v7`). Majors antigos (checkout v4,
+  setup-python v5, upload-artifact v4) declaram Node 20, já removido dos
+  runners, e geram o warning de depreciação a cada run. Ao atualizar,
+  conferir se os inputs usados mudaram entre majors.
 - **Arquivos de workflow** (`.github/workflows/`) podem não ser pusháveis pela
   integração (permissão `workflows` é definida pelo desenvolvedor do app, o
   dono da conta não adiciona o que o app não pede). Nesse caso, fazer todo o
