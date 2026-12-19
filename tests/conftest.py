@@ -119,13 +119,44 @@ def _sem_dialogo_modal_bloqueante(qtbot, monkeypatch, request):
             logger.warning(f"QMessageBox.{_nome} suprimido em teste: {title} - {text}")
             return QMessageBox.Ok
         monkeypatch.setattr(QMessageBox, nome, staticmethod(_noop))
+    # QMessageBox de instancia (exec()) tambem nao pode abrir de verdade:
+    # o loop modal aninhado processa DeferredDelete e o clique real
+    # (pressed) que abriu o dialogo volta para widgets ja destruidos,
+    # matando o processo Qt no meio da suite (test_perfil_subpaginas /
+    # Button_EndAccount). Cancelar e o caminho seguro (nada destrutivo).
+    def _exec_cancelado(self_dialog):
+        logger.warning(
+            f"QMessageBox.exec suprimido em teste: "
+            f"{self_dialog.windowTitle()!r} - {self_dialog.text()!r}")
+        botoes = self_dialog.standardButtons()
+        if botoes & QMessageBox.Cancel:
+            return QMessageBox.Cancel
+        if botoes & QMessageBox.No:
+            return QMessageBox.No
+        return QMessageBox.Ok
+    monkeypatch.setattr(QMessageBox, "exec", _exec_cancelado)
     watchdog = QTimer()
     watchdog.setInterval(2000)
+    # Periodo de graca: so fecha modal aberto ha >= 4 s. Sem isso, o
+    # tick de 2 s (fase arbitraria em relacao ao clique) fechava
+    # dialogos legitimos que o teste ia interagir (QInputDialog do
+    # token brapi) antes do helper agir, conforme os testes
+    # anteriores deslocavam a fase. Modal esquecido continua
+    # fechando, so um pouco depois.
+    _modal_visto = {}
     def _fechar_modal():
         modal = QApplication.activeModalWidget()
-        if modal is not None:
+        if modal is None:
+            _modal_visto.clear()
+            return
+        agora = time.monotonic()
+        if _modal_visto.get("id") != id(modal):
+            _modal_visto.update(id=id(modal), desde=agora)
+            return
+        if agora - _modal_visto["desde"] >= 4:
             logger.warning(f"Fechando diálogo modal aberto durante teste: {modal.windowTitle()!r}")
-            modal.accept() if hasattr(modal, "accept") else modal.close()
+            _modal_visto.clear()
+            modal.close()
     watchdog.timeout.connect(_fechar_modal)
     watchdog.start()
     yield
@@ -353,6 +384,15 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     """
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
+    # Contagens exatas numa annotation propria (passed/failed/error/
+    # skipped nao sao legiveis pela API de annotations sem isso).
+    stats = terminalreporter.stats
+    contagens = " ".join(
+        f"{chave}={len(stats.get(chave, []))}"
+        for chave in ("passed", "failed", "error", "skipped",
+                      "xfailed", "xpassed", "deselected"))
+    os.write(1, f"::notice title=Resumo testes::{contagens}\n".encode(
+        "ascii", "replace"))
     reports = terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", [])
     if not reports:
         return
@@ -368,4 +408,68 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         chunk = lines[start:start + 20]
         message = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::error title=Testes falhando ({len(lines)})::{message}")
+
+
+# --- Diagnostico CI incremental (falhas nomeadas na hora) ---
+# Se um clique derrubar o processo Qt, o terminal_summary nunca
+# roda; por isso cada falha vira annotation imediatamente, fora
+# da captura fd do pytest, com niveis alternados (limite de 10
+# annotations por nivel/step) e conteudo sanitizado ASCII.
+import re as _re
+
+_diag_config = [None]
+_diag_contador = [0]
+_diag_niveis = ("error", "warning", "notice")
+
+
+def _diag_sanitize(texto):
+    texto = str(texto).encode("ascii", "replace").decode("ascii")
+    texto = _re.sub(r"[^\x20-\x7e]", " ", texto)
+    return texto.replace("::", ": :")
+
+
+def _diag_emit(message):
+    nivel = _diag_niveis[_diag_contador[0] % len(_diag_niveis)]
+    _diag_contador[0] += 1
+    escaped = (message.replace("%", "%25")
+                      .replace("\r", "%0D").replace("\n", "%0A"))
+    dados = f"::{nivel} title=Testes falhando::{escaped}\n".encode(
+        "ascii", "replace")
+    capture = None
+    if _diag_config[0] is not None:
+        capture = _diag_config[0].pluginmanager.get_plugin(
+            "capturemanager")
+    if capture is not None:
+        with capture.global_and_fixture_disabled():
+            os.write(1, dados)
+    else:
+        os.write(1, dados)
+    resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+    if resumo:
+        with open(resumo, "a", encoding="utf-8") as fh:
+            fh.write(f"- {message}\n")
+
+
+def pytest_collection_modifyitems(session, config, items):
+    _diag_config[0] = config
+
+
+def pytest_runtest_logreport(report):
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    if report.outcome != "failed":
+        return
+    try:
+        crash = getattr(getattr(report, "longrepr", None),
+                        "reprcrash", None)
+        detail = ""
+        if crash is not None:
+            bruto = str(getattr(crash, "message", "") or "").strip()
+            if bruto:
+                detail = bruto.splitlines()[0][:140]
+        _diag_emit(_diag_sanitize(
+            f"{report.when} {report.nodeid} :: {detail}"))
+    except Exception as exc:
+        _diag_emit(_diag_sanitize(f"diagnostico falhou: {exc!r}"))
+
 
