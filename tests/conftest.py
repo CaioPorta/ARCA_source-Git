@@ -60,6 +60,12 @@ def _suppress_font_database_warning():
     qInstallMessageHandler(_handler)
 
 def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "cotacao_sem_stub: teste exercita GetCotacao/GetAllTickers de verdade "
+        "(fontes simuladas no próprio teste); a fixture _sem_cotacao_ao_vivo "
+        "não substitui os métodos nesses testes",
+    )
     # Na CI, DEBUG (cada SQL) no console vira centenas de milhares de linhas
     # no log do step e a suíte não termina no timeout do job. Só os handlers
     # de console sobem pra WARNING; o arquivo em tests/test_output/logs/
@@ -173,8 +179,15 @@ def _sem_cotacao_ao_vivo(monkeypatch, request):
     leva ~30s na máquina do dev (banco populado, moeda já conhecida)
     estoura o timeout do job no runner. Nenhum teste assertiva cotação
     ao vivo, então o fetch vira 0 (mesmo retorno de "sem internet").
-    Com --visual-check, nada é interceptado.
+    Com --visual-check, nada é interceptado. Testes marcados com
+    cotacao_sem_stub exercitam os métodos de verdade (com as fontes
+    simuladas no próprio teste), então também não são interceptados:
+    sem isso, o stub desta fixture substituía justamente o método sob
+    teste e o mock do teste nunca era chamado.
     """
+    if request.node.get_closest_marker("cotacao_sem_stub"):
+        yield
+        return
     if request.config.getoption("--visual-check", default=False):
         yield
         return

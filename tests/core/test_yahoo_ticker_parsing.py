@@ -5,9 +5,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 
+import pytest
+
 import core.YahooFinance as YF
 
 
+@pytest.mark.cotacao_sem_stub
 def test_get_all_tickers_preserva_primeiro_ticker(monkeypatch):
     """
     O primeiro ticker válido não é descartado no parsing.

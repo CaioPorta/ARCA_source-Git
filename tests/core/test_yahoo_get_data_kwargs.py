@@ -5,9 +5,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 
+import pytest
+
 import core.YahooFinance as YF
 
 
+@pytest.mark.cotacao_sem_stub
 def test_get_cotacao_usa_start_date_do_yahoo_fin(monkeypatch):
     """
     GetCotacao chama get_data com o kwarg start_date do yahoo_fin.
