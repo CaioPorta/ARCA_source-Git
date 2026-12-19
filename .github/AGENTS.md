@@ -453,11 +453,12 @@ Esta é a distinção mais importante do processo.
   - volume de log DEBUG inundando o passo da CI.
 - **Marker `defect`:** depois da review pelo Caio, um achado confirmado pode ser
   marcado com `@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")` (ou
-  descrição do defeito). Na execução, o marker `defect` se comporta como
-  skip — teste marcado que falha não deixa a CI vermelha —, mas no report
-  ele é **Defect, categoria própria: não é skipped**. Skipped é só o skip
-  de desenvolvimento (Test Plan/Test Case, seção 2.6) e outros skips
-  explícitos. Se o teste marcado passar, não deve ter marker defect.
+  descrição do defeito). O teste marcado **executa normalmente**: se
+  falhar, no report ele é **Defect, categoria própria — não é failed
+  nem skipped** — e não deixa a CI vermelha; se passar, é reportado
+  como **passed** e o marker ficou obsoleto. Skipped é só o skip de
+  desenvolvimento (Test Plan/Test Case, seção 2.6) e outros skips
+  explícitos em testes sem marker `defect`.
   Marker não é atalho para esconder falha não investigada — ele
   registra um defeito já revisado e aguardando investigação/correção.
 - O assert que falha, deve mencionar o defect conhecido, por exemplo:
@@ -580,9 +581,10 @@ Esta é a distinção mais importante do processo.
   `S skipped` e `T defects` são categorias **diferentes** e não se
   misturam: skipped é skip de desenvolvimento (Test Plan/Test Case) e
   outros skips explícitos; defects são os testes marcados com `defect`
-  que falharam. O marker `defect` se comporta como skip na execução (não
-  deixa a CI vermelha), mas o report é específico de defect — um defect
-  nunca é contado dentro de skipped, e vice-versa. O diff compara com a baseline
+  que falharam. O teste marcado executa normalmente e, ao falhar, o
+  report é específico de defect (não deixa a CI vermelha) — um defect
+  nunca é contado dentro de failed nem de skipped, e vice-versa. Teste
+  marcado que passa é contado como passed. O diff compara com a baseline
   da base (develop/main) no mesmo formato: sinal positivo é piora em
   failed/error, e em passed o sinal é o da variação bruta.
 

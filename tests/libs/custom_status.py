@@ -6,25 +6,25 @@ Uso:
         ...
 
 Semântica:
-- Teste com marker ``defect`` se comporta como skip na execução: o corpo
-  não roda (nem fixtures), então um defeito conhecido não deixa a CI
-  vermelha nem derruba o processo.
-- No report, Defect é uma categoria própria, separada de Skipped:
-  o resumo do pytest mostra ``N defect`` fora de ``M skipped``, a
-  annotation de contagens da CI traz ``defect=`` separado de
-  ``skipped=`` (sem dupla contagem) e o dashboard
-  (scripts/report_charts.py) conta o status "Defect" à parte, com a
-  coluna "Result detail" = "Defect" no pytest-html.
-- Skip genuíno (``@pytest.mark.skip`` e afins) continua Skipped.
-- Como o teste não executa, não há detecção de "defeito não observado":
-  ao corrigir o defeito, remover o marker e rodar o teste de novo.
+- Teste com marker ``defect`` EXECUTA normalmente, incluindo fixtures.
+- Se o teste falhar ou der erro, ele é reportado na categoria
+  ``Defect``, separada de ``Failed`` e de ``Skipped``: o resumo do
+  pytest mostra ``N defect`` fora de ``M skipped``, a annotation de
+  contagens da CI traz ``defect=`` separado de ``skipped=`` (sem
+  dupla contagem), o pytest-html marca "Result detail" = "Defect" e
+  o dashboard (scripts/report_charts.py) conta Defect à parte. Um
+  defeito conhecido e documentado não deixa a CI vermelha.
+- Se o teste passar, ele é reportado como ``Passed``; as razões são
+  registradas na célula ``col-defect-reasons`` e o dashboard lista o
+  caso em "Defects not observed" (marker candidato a remoção).
+- Skip genuíno em teste sem marker ``defect`` continua ``Skipped``.
 - Vários markers ``defect`` no mesmo teste acumulam as razões.
 - O número do defeito é definido pelo Caio; até lá usa-se
   ``DEFECT-TODO``. O mesmo número só se repete para defeitos idênticos.
 
-Os hooks são ligados em tests/conftest.py (coleta e resumo terminal
-chamam as funções daqui, para não colidir com os hooks de mesmo nome
-do conftest). O marker em si é declarado em pytest.ini.
+Os hooks são ligados em tests/conftest.py (o resumo terminal chama
+``separate_defect_stats`` daqui, para não colidir com o hook de mesmo
+nome do conftest). O marker em si é declarado em pytest.ini.
 """
 
 import html
@@ -37,7 +37,7 @@ _REGISTRY = {}  # nodeid -> {"reasons": [...], "observed": bool}
 RESULT_DETAIL_HEADER = "<th>Result detail</th>"
 DEFECT_REASONS_HEADER = '<th class="col-defect-reasons">Defect reasons</th>'
 
-KNOWN_DEFECT_PREFIX = "Known defect"
+KNOWN_DEFECT_PREFIX = "Known defect observed"
 
 
 def defect_reasons(item):
@@ -51,33 +51,23 @@ def defect_reasons(item):
     return reasons
 
 
-def apply_defect_skip(items):
-    """Marca itens ``defect`` como skip de execução, com a razão no motivo.
-
-    Chamado pelo ``pytest_collection_modifyitems`` do conftest. O motivo
-    "Known defect (<razões>)" é reconhecido pelo report_charts.py para
-    agrupar por issue conhecida.
-    """
-    for item in items:
-        reasons = defect_reasons(item)
-        if not reasons:
-            continue
-        _REGISTRY[item.nodeid] = {"reasons": reasons, "observed": True}
-        item.add_marker(
-            pytest.mark.skip(
-                reason="%s (%s)" % (KNOWN_DEFECT_PREFIX, "; ".join(reasons))
-            )
-        )
-
 
 def is_defect_report(report):
-    """True se o report é de um teste com marker ``defect``."""
+    """True se o report deve ser contado como Defect, não Skipped.
+
+    Só reports skipped entram: a falha de um teste ``defect`` é
+    convertida para skipped em ``pytest_runtest_makereport`` e um skip
+    genuíno dentro de um teste ``defect`` também é Defect. Report
+    passed de teste ``defect`` continua Passed.
+    """
+    if not getattr(report, "skipped", False):
+        return False
     if getattr(report, "defect_reasons", None):
         return True
     info = _REGISTRY.get(getattr(report, "nodeid", ""), {})
-    if info.get("reasons") and getattr(report, "skipped", False):
-        return KNOWN_DEFECT_PREFIX in str(getattr(report, "longrepr", ""))
-    return False
+    return bool(info.get("reasons")) and KNOWN_DEFECT_PREFIX in str(
+        getattr(report, "longrepr", "")
+    )
 
 
 def separate_defect_stats(terminalreporter):
@@ -106,11 +96,12 @@ def pytest_runtest_makereport(item, call):
     reasons = defect_reasons(item)
     if not reasons:
         return
-    _REGISTRY[item.nodeid] = {"reasons": reasons, "observed": True}
+    observed = _REGISTRY.get(item.nodeid, {}).get("observed", False)
+    _REGISTRY[item.nodeid] = {"reasons": reasons, "observed": observed}
     report.defect_reasons = reasons
     if report.failed:
-        # Rede de segurança: o skip de coleta já impede a execução, mas
-        # se alguma fase falhar mesmo assim, vira Defect, não Failed.
+        _REGISTRY[item.nodeid]["observed"] = True
+        # O teste executou e falhou: vira Defect, não Failed nem Skipped.
         original = ""
         if report.longrepr is not None:
             original = str(report.longrepr).strip().splitlines()[-1] if str(report.longrepr).strip() else ""
@@ -131,13 +122,19 @@ def pytest_html_results_table_row(report, cells):
     # scripts/report_charts.py a identifica como a única <td> sem atributos.
     info = _REGISTRY.get(report.nodeid, {})
     reasons = getattr(report, "defect_reasons", None) or info.get("reasons", [])
+    observed = info.get("observed", False)
+    # observed pode ainda não estar marcado quando o pytest-html monta a
+    # linha; o longrepr da falha convertida é a fonte confiável.
+    if reasons and report.skipped and KNOWN_DEFECT_PREFIX in str(report.longrepr):
+        observed = True
     is_defect = bool(reasons) and report.skipped and (
-        KNOWN_DEFECT_PREFIX in str(report.longrepr)
-        or getattr(report, "defect_reasons", None)
+        observed or getattr(report, "defect_reasons", None)
     )
     detail = "Defect" if is_defect else ""
     cells.append("<td>%s</td>" % detail)
-    shown = reasons if is_defect else []
+    # Razões só para teste que passou (defeito não observado); no caso
+    # Defect a razão já está no longrepr, para não duplicar.
+    shown = reasons if (reasons and not observed and report.passed) else []
     cells.append(
         '<td class="col-defect-reasons" data-reasons="%s">%s</td>'
         % (

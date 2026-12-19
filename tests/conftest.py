@@ -42,7 +42,6 @@ from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
 from ui.pages import PAGE_BY_ID
 from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
-    apply_defect_skip,
     pytest_html_results_table_header,
     pytest_html_results_table_row,
     pytest_runtest_makereport,
@@ -455,9 +454,9 @@ def _diag_emit(message):
 
 def pytest_collection_modifyitems(session, config, items):
     _diag_config[0] = config
-    # Defect se comporta como skip na execução; a categoria no report
-    # é Defect, separada de Skipped (tests/libs/custom_status.py).
-    apply_defect_skip(items)
+    # Teste com marker defect executa normalmente; se falhar, o report
+    # é Defect, separado de Failed e de Skipped
+    # (tests/libs/custom_status.py).
 
 
 def pytest_runtest_logreport(report):
