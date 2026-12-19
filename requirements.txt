@@ -7,10 +7,9 @@ PyQt5==5.15.11
 xlrd==1.2.0
 pyinstaller==4.2
 mplcursors
-datetime
 pyqtwebengine
 plotly==5.1.0
---use-feature=2020-resolver html5lib
+html5lib
 BeautifulSoup4
 selenium
 pandas_datareader
@@ -25,7 +24,6 @@ mplfinance
 dateparser
 winshell
 python-binance
---user gitdir
 
 # Testes (pytest.ini usa timeout/timeout_method do pytest-timeout;
 # sem ele, rodar local gera PytestConfigWarning de opção desconhecida)
