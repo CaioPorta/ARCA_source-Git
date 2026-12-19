@@ -538,7 +538,7 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
 
 def test_exportar_excel_sucesso(harness, assure_account_exists, login,
                                 monkeypatch, dialogos, pasta_saida,
-                                banco_residual_exportacao):
+                                banco_residual_exportacao, capsys):
     """
     Objetivo: exportar o banco do usuário logado para Excel gera o
     .xlsx datado na pasta escolhida, ajusta as colunas pelo Excel
@@ -580,7 +580,7 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     planilha.close()
     assert len(folhas) >= 1
     assert ("EnsureDispatch", "Excel.Application") in \
-        dialogos["excel_com"]
+        dialogos["excel_com"], capsys.readouterr().out[-500:]
     assert ("Open", str(pasta_saida) + "/" + exportados[0].name) in \
         dialogos["excel_com"]
     assert "AutoFit" in dialogos["excel_com"]
