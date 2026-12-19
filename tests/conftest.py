@@ -474,12 +474,3 @@ def pytest_runtest_logreport(report):
 
 
 
-
-def pytest_runtest_logstart(nodeid, location):
-    # TEMPORARIO: localizar morte do processo na PR20; remover apos diagnostico.
-    if os.environ.get("GITHUB_ACTIONS") != "true":
-        return
-    if any(nome in nodeid for nome in (
-            "test_nav_atalhos_header", "test_nav_confirmacao",
-            "test_nav_import_export", "test_get_all_operacoes")):
-        _diag_emit(_diag_sanitize(f"INICIADO {nodeid}"))
