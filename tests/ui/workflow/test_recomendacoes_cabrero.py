@@ -8,7 +8,7 @@ test_modelo_cabrero.py.
 
 Padrão do repo: cada teste tem docstring com o objetivo e os
 principais passos, e comentários com balizas
-# <Action> </Action> / # <Result> </Result> no corpo. Interações de
+# <ACTION> </ACTION> / # </RESULT> </RESULT> no corpo. Interações de
 UI ficam em tests/libs/ui_helpers.py (.github/AGENTS.md).
 """
 import pandas as pd
@@ -47,7 +47,7 @@ def _abrir_modelo_cabrero(harness, monkeypatch):
     window, qtbot = harness.window, harness.qtbot
     ui.visual_sleep(harness.for_visual_check)
 
-    # <Action> Home -> Análise do Mercado -> Modelo Cabrero </Action>
+    # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero </ACTION>
     ui.go_MercadoDup_page(window, qtbot, harness.for_visual_check)
     ui.go_ModeloCabrero_page(window, qtbot, harness.for_visual_check)
     return window, qtbot
@@ -72,7 +72,7 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
     2 - Esperar a coleta terminar.
     3 - Conferir "Indisponível" nas abas, rótulo honesto e botão desabilitado.
     """
-    # <Action> Fontes offline e abrir a página do Modelo Cabrero </Action>
+    # <ACTION> Fontes offline e abrir a página do Modelo Cabrero </ACTION>
     def offline():
         raise Rec.ErroFonte('falha de rede/dados: sem internet')
 
@@ -80,14 +80,14 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
         monkeypatch.setitem(Rec.COLETORES, fonte, offline)
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
 
-    # <Result> Enquanto carrega, botão da lista completa desabilitado </Result>
+    # <RESULT> Enquanto carrega, botão da lista completa desabilitado </RESULT>
     assert not window.Button_ListaCompleta53.isEnabled()
 
-    # <Action> Esperar a coleta terminar </Action>
+    # <ACTION> Esperar a coleta terminar </ACTION>
     _esperar_coleta(window, qtbot)
 
-    # <Result> Cada aba mostra "Indisponível: ...", o rótulo não finge
-    # sucesso e o botão continua desabilitado (nada pra listar) </Result>
+    # <RESULT> Cada aba mostra "Indisponível: ...", o rótulo não finge
+    # sucesso e o botão continua desabilitado (nada pra listar) </RESULT>
     for fonte in Rec.FONTES:
         textos = ui.recomendacoes_textos(window, fonte)
         assert textos and textos[0].startswith('Indisponível:')
@@ -105,7 +105,7 @@ def test_painel_com_dados_e_botao_lista_completa(
     2 - Esperar a coleta e conferir Top 10, ★ e botão habilitado.
     3 - Clicar "Ver lista completa" e conferir o popup real e seus filtros.
     """
-    # <Action> Fontes com dados e abrir a página do Modelo Cabrero </Action>
+    # <ACTION> Fontes com dados e abrir a página do Modelo Cabrero </ACTION>
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
         lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6),
@@ -116,13 +116,13 @@ def test_painel_com_dados_e_botao_lista_completa(
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
     _esperar_coleta(window, qtbot)
 
-    # <Result> Top 10 com ★ no convergente e botão habilitado </Result>
+    # <RESULT> Top 10 com ★ no convergente e botão habilitado </RESULT>
     textos = ui.recomendacoes_textos(window, Rec.FONTE_TRADINGVIEW)
     assert any('Top 10 Compra' in t for t in textos)
     assert any(t.startswith('★ PETR4') for t in textos)
     assert window.Button_ListaCompleta53.isEnabled()
 
-    # <Action> Clicar "Ver lista completa" e filtrar no popup </Action>
+    # <ACTION> Clicar "Ver lista completa" e filtrar no popup </ACTION>
     def filtrar(popup):
         total = popup.Tabela.rowCount()
         popup.Busca_Ticker.setText('petr')
@@ -137,7 +137,7 @@ def test_painel_com_dados_e_botao_lista_completa(
     total, filtrado, venda = ui.interagir_popup_lista_completa(
         window, qtbot, filtrar)
 
-    # <Result> Popup lista tudo; busca e filtro de recomendação funcionam </Result>
+    # <RESULT> Popup lista tudo; busca e filtro de recomendação funcionam </RESULT>
     assert total == 3
     assert filtrado[0] == 2 and 'PETR4' in filtrado[1]
     assert venda[0] == 1 and 'VALE3' in venda[1]
@@ -154,7 +154,7 @@ def test_token_brapi_inserido_pela_gui(
     3 - Conferir salvo local, botão "configurado" e recoletar.
     4 - Remover deixando o campo vazio e conferir.
     """
-    # <Action> Token isolado em tmp, fontes simuladas, abrir a página </Action>
+    # <ACTION> Token isolado em tmp, fontes simuladas, abrir a página </ACTION>
     caminho = str(tmp_path / 'brapi_token')
     monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
     monkeypatch.setitem(
@@ -166,16 +166,16 @@ def test_token_brapi_inserido_pela_gui(
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
     _esperar_coleta(window, qtbot)
 
-    # <Result> Botão indica token não configurado </Result>
+    # <RESULT> Botão indica token não configurado </RESULT>
     assert 'não configurado' in window.Button_TokenBrapi53.text()
     assert Rec.carregar_token_brapi() is None
 
-    # <Action> Inserir o token pelo diálogo da GUI </Action>
+    # <ACTION> Inserir o token pelo diálogo da GUI </ACTION>
     dialogo = ui.interagir_dialogo_token_brapi(
         window, qtbot, 'token-de-teste')
     _esperar_coleta(window, qtbot)
 
-    # <Result> Campo password e vazio; token salvo; botão configurado </Result>
+    # <RESULT> Campo password e vazio; token salvo; botão configurado </RESULT>
     from PyQt5.QtWidgets import QLineEdit
     assert dialogo['echo'] == QLineEdit.Password
     assert dialogo['preenchido'] == ''
@@ -183,11 +183,11 @@ def test_token_brapi_inserido_pela_gui(
     assert 'configurado' in window.Button_TokenBrapi53.text()
     assert 'não configurado' not in window.Button_TokenBrapi53.text()
 
-    # <Action> Remover deixando o campo vazio </Action>
+    # <ACTION> Remover deixando o campo vazio </ACTION>
     ui.interagir_dialogo_token_brapi(window, qtbot, '')
     _esperar_coleta(window, qtbot)
 
-    # <Result> Token removido e botão volta a não configurado </Result>
+    # <RESULT> Token removido e botão volta a não configurado </RESULT>
     assert Rec.carregar_token_brapi() is None
     assert 'não configurado' in window.Button_TokenBrapi53.text()
     logger.info("[OK] Token brapi pela GUI: inserir, persistir, remover.")
