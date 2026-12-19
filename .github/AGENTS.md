@@ -46,6 +46,7 @@ escrito — mesmo que ele "passe".
   passo silenciosamente. O correto é `assert is_clickable(botao)` **nomeando o
   elemento**, depois clicar e verificar o destino. Elemento que deveria ser
   clicável e não é, é um achado — não um motivo para passar em silêncio.
+- `pytest.mark.parametrize` é aceitável quando cada parâmetro é um caso nomeado e determinístico (ex.: uma página por caso, com `id` legível); não é aceitável para esconder branch dentro do corpo. Na dúvida, testes `_case_N` separados.
 - Estados exatos em vez de branch: se a página sem corretora tem o combo vazio
   e 5 botões desabilitados, o teste afirma exatamente isso; o estado com
   corretora é outro teste.
@@ -100,14 +101,16 @@ escrito — mesmo que ele "passe".
 
 ### 2.6 Template de Test Plan
 O Test Plan é a primeira coisa a se fazer quando devemos começar a testar uma nova feature.
-O Test Plan é a ideia do teste, ele apresenta o que deve ser testado é a ideia geral do teste. é a parte mais facil para revisar (pois tudo é escrito em linguagem natural, nao ha ainda a implementacao de python) e a mais importante pois evita erros em cascada.
-O Test Plan detalha a açao do usuario e o que ele quer fazer, também detalha no objetivo o que se espera do teste globalmente. Alto nivel de abstraçao.
-Toda PR deve ter pelo menos um commit contendo apenas o Test Plan e nao deve ir pra proxima etapa (Test Case) antes de receber pelo menos uma revisao.
-O Test Plan é a fase onde o testador decide a estrategia de teste sobre uma feature e decide como organisar os arquivos de teste.
+O Test Plan é a ideia do teste, ele apresenta o que deve ser testado é a ideia geral do teste. é a parte mais facil para revisar (pois tudo é escrito em linguagem natural, não ha ainda a implementação de python) e a mais importante pois evita erros em cascada.
+O Test Plan detalha a ação do usuario e o que ele quer fazer, também detalha no objetivo o que se espera do teste globalmente. Alto nivel de abstração.
+Toda PR que cria testes de uma feature nova deve ter pelo menos um commit contendo apenas o Test Plan e não deve ir para a próxima etapa (Test Case) antes de receber pelo menos uma revisão. Correção de teste existente, de harness ou de documentação não precisa passar pelas três etapas; se o escopo mudar no meio, volta-se ao Test Plan.
+
+Enquanto está em Test Plan ou Test Case, o teste fica com `@pytest.mark.skip(...)` e corpo `pass`: ele conta como skipped na CI, não como passed, e não deve ser confundido com defeito do app (seção 5).
+O Test Plan é a fase onde o testador decide a estrategia de teste sobre uma feature e decide como organizar os arquivos de teste.
 O Test Plan deve conter na ultima linha um "pass".
 O Test Plan é escrito na docstring de cada teste. Segue o exemplo:
 """
-@pytest.mark.skip("Test under development: only Test Plan writen")
+@pytest.mark.skip("Test under development: only Test Plan written")
 def test_perfil_subpaginas():
     """
     Objetivo: cada subpágina do Perfil abre na página auxiliar
@@ -140,7 +143,7 @@ def test_perfil_subpaginas():
 ### 2.7 Template de Test Case
 O Test Case é a segunda etapa dos testes. Uma vez que o Test Plan foi aceito, podemos continuar escrevendo o corpo do teste.
 Aqui, comentarios apenas, nada de python.
-O objetivo é deixar explicito em linguagem natural o que cada Test Step procura fazer. Ainda alto nivel de abstraçao, mas mais baixo nivel que no Test Plan.
+O objetivo é deixar explicito em linguagem natural o que cada Test Step procura fazer. Ainda alto nivel de abstração, mas mais baixo nivel que no Test Plan.
 Cada Test Step deve ter o seguinte formato:
 """
 # <ACTION> Detailed user action </ACTION>
@@ -150,7 +153,7 @@ Cada Test Step deve ter o seguinte formato:
 O Test Case vai detalhar o Test Plan em passos mais precisos. Para um mesmo step no Test Plan, pode haver varios Steps no Test Case.
 O Test Case deve conter na ultima linha um "pass". Segue o exemplo:
 """
-@pytest.mark.skip("Test under development: only Test Case writen")
+@pytest.mark.skip("Test under development: only Test Case written")
 def test_perfil_subpaginas():
     """
     Objetivo: cada subpágina do Perfil abre na página auxiliar
@@ -225,7 +228,7 @@ def test_perfil_subpaginas():
 ### 2.8 Template de Python Test
 Aqui é a etapa final do desenvolvimento do teste. Depois que o Test Plan e o Test Case foram revisados, podemos passar para essa etapa.
 O Python Test acontece em paralelo ao desenvolvimento dos helpers e bibliotecas.
-Nesse nivel, a abstraçao é media, nao devemos mais alterar o Test Plan nem o Test Case, apenas implementar o que foi previsto pelas etapas anteriores.
+Nesse nivel, a abstração é media, não devemos mais alterar o Test Plan nem o Test Case, apenas implementar o que foi previsto pelas etapas anteriores.
 Se houver alguma incoerencia no Test Case ou Test Plan que for visto nessa etapa, podemos modifica-los, mas devem ser casos raros.
 Dar preferencia para usar ferramentas ou fixtures ja existentes.
 Dar preferencia para seguir o estilo de desenvolvimento ja presente nos outros testes.
@@ -234,12 +237,12 @@ O que sempre deve ser feito no processo:
 1 - Implementar o teste
 2 - Remover o "@pytest.mark.skip"
 3 - Executar o teste se possivel:
-  3.1 - Se "Pass", Revisar código (item ###7).
-  3.2 - Se "Fail", investigar se o defeito vem de alguma fixture ou ferramenta (item ###5: achado do app × regressão do harness).
-    3.2.1 - Se o defeito vier de alguma fixture ou ferramenta, executar todos os testes que usem essa fixture ou ferramenta, corrigir a fixture ou a ferramenta e executar todos os testes que usem essa fixture ou ferramenta novamente. Comparar o resultado do antes e depois. O depois nao pode ser pior que antes, se for o caso, houve uma regressao, é necessario uma investigaçao mais detalhada.
-    3.2.2 - Se o defeito vier se algum assert, verificar que a implementaçao python està coerente com o previsto no Test Case e Test Plan.
+  3.1 - Se "Pass", Revisar código (seção 7).
+  3.2 - Se "Fail", investigar se o defeito vem de alguma fixture ou ferramenta (seção 5: achado do app × regressão do harness).
+    3.2.1 - Se o defeito vier de alguma fixture ou ferramenta, executar todos os testes que usem essa fixture ou ferramenta, corrigir a fixture ou a ferramenta e executar todos os testes que usem essa fixture ou ferramenta novamente. Comparar o resultado do antes e depois. O depois não pode ser pior que antes, se for o caso, houve uma regressao, é necessario uma investigação mais detalhada.
+    3.2.2 - Se o defeito vier se algum assert, verificar que a implementação python està coerente com o previsto no Test Case e Test Plan.
       3.2.2.1 - Se estiver coerente, marcar o teste com "@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")
-      3.2.2.2 - Se nao estiver coerente, alterar o Python Test para ficar coerente, e reexecutar o teste (voltando assim à etapa 3).
+      3.2.2.2 - Se não estiver coerente, alterar o Python Test para ficar coerente, e reexecutar o teste (voltando assim à etapa 3).
 """
 def test_perfil_subpaginas(harness, assure_account_exists, login,
                            monkeypatch):
@@ -382,6 +385,15 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
   não responde, página que abre com exceção: são achados para review (ver
   seção 5), não coisas para contornar no teste.
 
+### Atalhos de teclado e header
+
+- Atalho de teclado é elemento de navegação como um botão: cada atalho tem
+  teste próprio (ou caso parametrizado nomeado) verificando a página ou o
+  popup de destino, no estado em que o atalho está habilitado.
+- O header aparece em todas as páginas: verificar presença e destino dos
+  elementos do header página a página, incluindo o estado deslogado (só os
+  elementos permitidos sem login aparecem).
+
 ## 4. Isolamento: rede, banco e estado
 
 - **Sem rede ao vivo nos testes.** Cotações, coletores e e-mail são mockados.
@@ -396,8 +408,25 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
   falhas falsas. Só lança o app inteiro quem declara `window`/harness —
   fixture `window` não é autouse.
 - Arquivos gerados por teste (export, foto, etc.) são apagados no teardown do
-  próprio teste. Arquivos de entrada de teste ficam em `tests/assets/`.
-  Arquivo local pessoal (ex.: `login_official.toml`) **não é commitado**.
+  próprio teste — via fixture/finalizer, para apagar mesmo se o teste falhar
+  no meio. Um teste por cenário de arquivo: exportar, importar, trocar foto
+  e mudar path são casos separados, não um teste só com vários verbos.
+- Arquivos de entrada de teste ficam em `tests/assets/`. Arquivo local
+  pessoal (ex.: `tests/assets/login_official.toml`) **não é commitado**:
+  fica no `.gitignore`, e quem roda localmente move a sua cópia para
+  `tests/assets/`. Nunca commitar credencial, token ou banco pessoal como
+  asset; asset commitado é dado de teste descartável (ex.: `login_tester.toml`).
+- **Diálogos de arquivo** (`QFileDialog` etc.) são mockados na fronteira:
+  o teste define o caminho retornado (ou o cancelamento) e verifica o
+  resultado no app. Aceitar e cancelar são casos separados (`_case_N`).
+- **E-mail é mockado**: nenhum teste envia e-mail de verdade. O mock captura
+  destinatário, assunto e código/link de confirmação, e o teste usa esse
+  valor capturado para completar o fluxo de confirmação de e-mail/senha.
+  Código certo e código errado são casos separados.
+- Cuidado com **cwd × path do usuário**: código que mistura `os.getcwd()`
+  com o `UserPath` da conta quebra quando os dois diferem (import/export,
+  foto, recuperação de senha). Teste de arquivo deve rodar com os dois
+  diferentes, ou o defeito fica invisível.
 
 ## 5. Falhas: achado do app × regressão do harness
 
@@ -425,13 +454,19 @@ Esta é a distinção mais importante do processo.
 - **Marker `defect`:** depois da review pelo Caio, um achado confirmado pode ser
   marcado com `@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")` (ou
   descrição do defeito). Teste marcado que falha é reportado como Defect
-  (skip) sem deixar a CI vermelha; se passar, nao deve ter marker defect.
+  (skip) sem deixar a CI vermelha; se passar, não deve ter marker defect.
   Marker não é atalho para esconder falha não investigada — ele
   registra um defeito já revisado e aguardando investigação/correção.
 - O assert que falha, deve mencionar o defect conhecido, por exemplo:
   - assert nav.page_name(window) == "Login", "Known defect observed (DEFECT-0): The login page is not displayed when 'event'."
   - IMPORTANTE: Todo teste que tem @pytest.mark.defect deve ter um assert com "Known defect observed (DEFECT-X): "
   - IMPORTANTE: Todo teste que tem um assert com "Known defect observed (DEFECT-X): " deve ter @pytest.mark.defect
+- O número `DEFECT-X` é sequencial no repositório: antes de criar um novo,
+  procurar o maior `DEFECT-` existente nos testes e usar o próximo. Um
+  defeito, um número; se o mesmo defeito aparece em vários testes, todos
+  citam o mesmo número. Quando o defeito é corrigido, remover marker e
+  assert "Known defect" juntos — teste marcado que passa é sinal de que o
+  marker ficou obsoleto.
 - Reproduzir um achado suspeito com o **teste nomeado sozinho** antes de
   ampliar a mudança: o relatório deve apontar um caso exato.
 
@@ -518,7 +553,7 @@ Esta é a distinção mais importante do processo.
 - Dizer o que é novo e o que já existia na baseline; falha pré-existente que
   aparece na presença de testes novos é suspeita de regressão do harness
   (poluição de estado/ordem), não flaky, até provar o contrário.
-- Esse APP nao costumar ter defeitos Flaky.
+- Esse APP não costumar ter defeitos Flaky.
 - Para reportar o status dos testes, usar o seguinte formato:
   """
   Total: X passed | Y failed | Z error | S skipped | T defects
@@ -534,9 +569,13 @@ Esta é a distinção mais importante do processo.
   - [WinError 32] The process cannot access the file because it is being used by another process: 'D:\\a\\ARCA_source-Git\\ARCA_source-Git\\tests\\test_output\\tester.db' - test_login
   - ...
   """
-  Nao detalhar os PASSED.
-  Nao detalhar se diff 0.
-  Nao detalhar mais de 5 por sessao.
+  Não detalhar os PASSED. Não detalhar seção com diff 0. Não detalhar mais
+  de 5 por seção (indicar "+N outros" quando houver mais).
+  `T defects` é o número de testes marcados com `defect` que falharam e
+  foram reportados como Defect/skip — eles já estão dentro de `S skipped`
+  na contagem do pytest; não somar os dois. O diff compara com a baseline
+  da base (develop/main) no mesmo formato: sinal positivo é piora em
+  failed/error, e em passed o sinal é o da variação bruta.
 
 ## 10. Branches e PRs
 
@@ -574,4 +613,11 @@ Esta é a distinção mais importante do processo.
       regressão do harness corrigida, não marcada
 - [ ] Chamadores checados antes de mudar retorno/comportamento de função
 - [ ] Testes que passam auditados (vazio, duplicado, assert fraco)
+- [ ] Feature nova: Test Plan revisado antes do Test Case, Test Case antes
+      do Python Test (seções 2.6–2.8); skip de desenvolvimento removido
+- [ ] Todo `defect` tem assert "Known defect observed (DEFECT-X)" e vice-versa
+- [ ] Arquivo gerado apagado no teardown; asset em `tests/assets/`;
+      `login_official.toml` fora do commit
+- [ ] Diálogo de arquivo e e-mail mockados; aceitar/cancelar e código
+      certo/errado em casos separados
 - [ ] PR com base/head corretos, corpo atualizado, sem merge sem pedido
