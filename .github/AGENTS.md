@@ -58,15 +58,15 @@ escrito — mesmo que ele "passe".
 - Ou é adicionar, ou é alterar. Se os dois precisam ser testados, é um passo
   para cada um — ou um teste para cada um. Um passo por verbo e por elemento.
 - As únicas barras aceitáveis nos comentários são as das tags
-  `</Action>`/`</Result>`.
+  `</ACTION>`/`</RESULT>`.
 
 ### 2.3 Action → Result em alternância estrita
 
 - Antes de cada ação principal, comentar a ação e o resultado esperado:
 
   ```python
-  # <Action> Clicar em "Adicionar corretora". </Action>
-  # <Result> O popup de adicionar corretora abre. </Result>
+  # <ACTION> Clicar em "Adicionar corretora". </ACTION>
+  # <RESULT> O popup de adicionar corretora abre. </RESULT>
   ```
 
 - **Alternância estrita:** todo `Result` tem um `Action` imediatamente antes;
@@ -97,6 +97,274 @@ escrito — mesmo que ele "passe".
   `src/app/ui/pages.py`.
 - **Preferir `qtbot.mouseClick`. Não usar `pressed.emit()`** — clique real
   exercita o caminho real do usuário.
+
+### 2.6 Template de Test Plan
+O Test Plan é a primeira coisa a se fazer quando devemos começar a testar uma nova feature.
+O Test Plan é a ideia do teste, ele apresenta o que deve ser testado é a ideia geral do teste. é a parte mais facil para revisar (pois tudo é escrito em linguagem natural, nao ha ainda a implementacao de python) e a mais importante pois evita erros em cascada.
+O Test Plan detalha a açao do usuario e o que ele quer fazer, também detalha no objetivo o que se espera do teste globalmente. Alto nivel de abstraçao.
+Toda PR deve ter pelo menos um commit contendo apenas o Test Plan e nao deve ir pra proxima etapa (Test Case) antes de receber pelo menos uma revisao.
+O Test Plan é a fase onde o testador decide a estrategia de teste sobre uma feature e decide como organisar os arquivos de teste.
+O Test Plan deve conter na ultima linha um "pass".
+O Test Plan é escrito na docstring de cada teste. Segue o exemplo:
+"""
+@pytest.mark.skip("Test under development: only Test Plan writen")
+def test_perfil_subpaginas():
+    """
+    Objetivo: cada subpágina do Perfil abre na página auxiliar
+    certa e o botão voltar retorna ao Perfil, sem crashar e sem
+    destruir a conta.
+
+    Main test steps:
+    1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
+    2. Clicar em mudar e-mail: página auxiliar MudarEmail abre.
+    3. Voltar: página auxiliar Perfil.
+    4. Clicar em mudar senha: página auxiliar MudarSenha abre.
+    5. Clicar em alterar com os campos vazios: continua em
+       MudarSenha.
+    6. Voltar: página auxiliar Perfil.
+    7. Clicar em moeda corrente no header: página auxiliar
+       EscolhaMoeda abre.
+    8. Selecionar a segunda moeda do combo: seleção muda e
+       continua em EscolhaMoeda.
+    9. Voltar: página auxiliar Perfil.
+    10. Clicar em encerrar conta: diálogo de confirmação abre,
+        é cancelado, continua no Perfil e a conta segue logada.
+    11. Clicar na versão: popup de versão abre e continua no
+        Perfil.
+    12. Voltar: página Home.
+    13. Clicar em sair: página Login abre.
+    """
+    pass
+"""
+
+### 2.7 Template de Test Case
+O Test Case é a segunda etapa dos testes. Uma vez que o Test Plan foi aceito, podemos continuar escrevendo o corpo do teste.
+Aqui, comentarios apenas, nada de python.
+O objetivo é deixar explicito em linguagem natural o que cada Test Step procura fazer. Ainda alto nivel de abstraçao, mas mais baixo nivel que no Test Plan.
+Cada Test Step deve ter o seguinte formato:
+"""
+# <ACTION> Detailed user action </ACTION>
+# <RESULT> Detailed expected result </RESULT>
+
+"""
+O Test Case vai detalhar o Test Plan em passos mais precisos. Para um mesmo step no Test Plan, pode haver varios Steps no Test Case.
+O Test Case deve conter na ultima linha um "pass". Segue o exemplo:
+"""
+@pytest.mark.skip("Test under development: only Test Case writen")
+def test_perfil_subpaginas():
+    """
+    Objetivo: cada subpágina do Perfil abre na página auxiliar
+    certa e o botão voltar retorna ao Perfil, sem crashar e sem
+    destruir a conta.
+
+    Main test steps:
+    1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
+    2. Clicar em mudar e-mail: página auxiliar MudarEmail abre.
+    3. Voltar: página auxiliar Perfil.
+    4. Clicar em mudar senha: página auxiliar MudarSenha abre.
+    5. Clicar em alterar com os campos vazios: continua em
+       MudarSenha.
+    6. Voltar: página auxiliar Perfil.
+    7. Clicar em moeda corrente no header: página auxiliar
+       EscolhaMoeda abre.
+    8. Selecionar a segunda moeda do combo: seleção muda e
+       continua em EscolhaMoeda.
+    9. Voltar: página auxiliar Perfil.
+    10. Clicar em encerrar conta: diálogo de confirmação abre,
+        é cancelado, continua no Perfil e a conta segue logada.
+    11. Clicar na versão: popup de versão abre e continua no
+        Perfil.
+    12. Voltar: página Home.
+    13. Clicar em sair: página Login abre.
+    """
+
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+
+    # <ACTION> Clicar em mudar e-mail </ACTION>
+    # <RESULT> Página auxiliar MudarEmail abre </RESULT>
+
+    # <ACTION> Clicar em voltar em MudarEmail </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+
+    # <ACTION> Clicar em mudar senha </ACTION>
+    # <RESULT> Página auxiliar MudarSenha abre </RESULT>
+
+    # <ACTION> Clicar em alterar com os campos de senha vazios
+    # </ACTION>
+    # <RESULT> Continua em MudarSenha, sem crash </RESULT>
+
+    # <ACTION> Clicar em voltar em MudarSenha </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+
+    # <ACTION> Clicar em moeda corrente no header </ACTION>
+    # <RESULT> Página auxiliar EscolhaMoeda abre </RESULT>
+
+    # <ACTION> Selecionar a segunda moeda do combo </ACTION>
+    # <RESULT> Combo mostra a segunda moeda selecionada e continua
+    # em EscolhaMoeda </RESULT>
+
+    # <ACTION> Clicar em voltar em EscolhaMoeda </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+
+    # <ACTION> Clicar em encerrar conta </ACTION>
+    # <RESULT> Diálogo de confirmação abre e é cancelado, continua
+    # no Perfil e a conta segue logada </RESULT>
+
+    # <ACTION> Clicar no botão de versão do Perfil </ACTION>
+    # <RESULT> Popup de versão abre e continua no Perfil </RESULT>
+
+    # <ACTION> Clicar em voltar no Perfil </ACTION>
+    # <RESULT> Página Home abre </RESULT>
+
+    # <ACTION> Clicar em sair na Home </ACTION>
+    # <RESULT> Página Login abre </RESULT>
+    pass
+"""
+
+### 2.8 Template de Python Test
+Aqui é a etapa final do desenvolvimento do teste. Depois que o Test Plan e o Test Case foram revisados, podemos passar para essa etapa.
+O Python Test acontece em paralelo ao desenvolvimento dos helpers e bibliotecas.
+Nesse nivel, a abstraçao é media, nao devemos mais alterar o Test Plan nem o Test Case, apenas implementar o que foi previsto pelas etapas anteriores.
+Se houver alguma incoerencia no Test Case ou Test Plan que for visto nessa etapa, podemos modifica-los, mas devem ser casos raros.
+Dar preferencia para usar ferramentas ou fixtures ja existentes.
+Dar preferencia para seguir o estilo de desenvolvimento ja presente nos outros testes.
+Se alguma ferramenta ou fixture deve ser criada para o teste, comitar essa ferramenta ou fixture separadamente.
+O que sempre deve ser feito no processo:
+1 - Implementar o teste
+2 - Remover o "@pytest.mark.skip"
+3 - Executar o teste se possivel:
+  3.1 - Se "Pass", Revisar código (item ###7).
+  3.2 - Se "Fail", investigar se o defeito vem de alguma fixture ou ferramenta (item ###5: achado do app × regressão do harness).
+    3.2.1 - Se o defeito vier de alguma fixture ou ferramenta, executar todos os testes que usem essa fixture ou ferramenta, corrigir a fixture ou a ferramenta e executar todos os testes que usem essa fixture ou ferramenta novamente. Comparar o resultado do antes e depois. O depois nao pode ser pior que antes, se for o caso, houve uma regressao, é necessario uma investigaçao mais detalhada.
+    3.2.2 - Se o defeito vier se algum assert, verificar que a implementaçao python està coerente com o previsto no Test Case e Test Plan.
+      3.2.2.1 - Se estiver coerente, marcar o teste com "@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")
+      3.2.2.2 - Se nao estiver coerente, alterar o Python Test para ficar coerente, e reexecutar o teste (voltando assim à etapa 3).
+"""
+def test_perfil_subpaginas(harness, assure_account_exists, login,
+                           monkeypatch):
+    """
+    Objetivo: cada subpágina do Perfil abre na página auxiliar
+    certa e o botão voltar retorna ao Perfil, sem crashar e sem
+    destruir a conta.
+
+    Main test steps:
+    1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
+    2. Clicar em mudar e-mail: página auxiliar MudarEmail abre.
+    3. Voltar: página auxiliar Perfil.
+    4. Clicar em mudar senha: página auxiliar MudarSenha abre.
+    5. Clicar em alterar com os campos vazios: continua em
+       MudarSenha.
+    6. Voltar: página auxiliar Perfil.
+    7. Clicar em moeda corrente no header: página auxiliar
+       EscolhaMoeda abre.
+    8. Selecionar a segunda moeda do combo: seleção muda e
+       continua em EscolhaMoeda.
+    9. Voltar: página auxiliar Perfil.
+    10. Clicar em encerrar conta: diálogo de confirmação abre,
+        é cancelado, continua no Perfil e a conta segue logada.
+    11. Clicar na versão: popup de versão abre e continua no
+        Perfil.
+    12. Voltar: página Home.
+    13. Clicar em sair: página Login abre.
+    """
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+    ui.go_Perfil_page(window, qtbot, harness.for_visual_check)
+    assert nav.aux_page_name(window) == "Perfil"
+
+    # <ACTION> Clicar em mudar e-mail </ACTION>
+    # <RESULT> Página auxiliar MudarEmail abre </RESULT>
+    assert nav.is_clickable(window, "Button_MudarEmail"), \
+        "Button_MudarEmail não clicável no Perfil"
+    nav.click(window, qtbot, "Button_MudarEmail")
+    assert nav.aux_page_name(window) == "MudarEmail"
+
+    # <ACTION> Clicar em voltar em MudarEmail </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+    nav.click_return(window, qtbot)
+    assert nav.aux_page_name(window) == "Perfil"
+
+    # <ACTION> Clicar em mudar senha </ACTION>
+    # <RESULT> Página auxiliar MudarSenha abre </RESULT>
+    assert nav.is_clickable(window, "Button_MudarSenha"), \
+        "Button_MudarSenha não clicável no Perfil"
+    nav.click(window, qtbot, "Button_MudarSenha")
+    assert nav.aux_page_name(window) == "MudarSenha"
+
+    # <ACTION> Clicar em alterar com os campos de senha vazios </ACTION>
+    # <RESULT> Continua em MudarSenha, sem crash </RESULT>
+    assert nav.is_clickable(window, "Button_Alterar"), \
+        "Button_Alterar não clicável em MudarSenha"
+    nav.click(window, qtbot, "Button_Alterar")
+    assert nav.aux_page_name(window) == "MudarSenha"
+
+    # <ACTION> Clicar em voltar em MudarSenha </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+    nav.click_return(window, qtbot)
+    assert nav.aux_page_name(window) == "Perfil"
+
+    # <ACTION> Clicar em moeda corrente no header </ACTION>
+    # <RESULT> Página auxiliar EscolhaMoeda abre </RESULT>
+    assert nav.is_clickable(window, "Button_Currency"), \
+        "Button_Currency não clicável no Perfil"
+    nav.click(window, qtbot, "Button_Currency")
+    assert nav.aux_page_name(window) == "EscolhaMoeda"
+
+    # <ACTION> Selecionar a segunda moeda do combo </ACTION>
+    # <RESULT> Combo mostra a segunda moeda selecionada e continua em EscolhaMoeda </RESULT>
+    combo = nav.widget(window, "ComboBox_Currency")
+    assert combo is not None, \
+        "ComboBox_Currency ausente em EscolhaMoeda"
+    assert combo.count() > 1, \
+        "ComboBox_Currency deveria ter mais de uma moeda"
+    combo.setCurrentIndex(1)
+    assert combo.currentIndex() == 1
+    assert nav.aux_page_name(window) == "EscolhaMoeda"
+
+    # <ACTION> Clicar em voltar em EscolhaMoeda </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
+    nav.click_return(window, qtbot)
+    assert nav.aux_page_name(window) == "Perfil"
+
+    # <ACTION> Clicar em encerrar conta </ACTION>
+    # <RESULT> Diálogo de confirmação abre e é cancelado, continua
+    # no Perfil e a conta segue logada </RESULT>
+    assert nav.is_clickable(window, "Button_EndAccount"), \
+        "Button_EndAccount não clicável no Perfil"
+    antes = len(popups)
+    nav.click(window, qtbot, "Button_EndAccount")
+    assert len(popups) > antes, \
+        "Diálogo de encerrar conta não abriu"
+    assert nav.aux_page_name(window) == "Perfil"
+    assert window.LoggedIn
+
+    # <ACTION> Clicar no botão de versão do Perfil </ACTION>
+    # <RESULT> Popup de versão abre e continua no Perfil </RESULT>
+    assert nav.is_clickable(window, "Button_VersionInfo"), \
+        "Button_VersionInfo não clicável no Perfil"
+    antes = len(popups)
+    nav.click(window, qtbot, "Button_VersionInfo")
+    assert nav.aux_page_name(window) == "Perfil"
+    assert len(popups) > antes, "Popup de versão não abriu no Perfil"
+
+    # <ACTION> Clicar em voltar no Perfil </ACTION>
+    # <RESULT> Página Home abre </RESULT>
+    nav.click_return(window, qtbot)
+    assert nav.page_name(window) == "Home"
+
+    # <ACTION> Clicar em sair na Home </ACTION>
+    # <RESULT> Página Login abre </RESULT>
+    assert nav.is_clickable(window, "Button_Sair"), \
+        "Button_Sair não clicável na Home"
+    nav.click(window, qtbot, "Button_Sair")
+    assert nav.page_name(window) == "Login"
+    logger.info("[OK] Perfil e subpáginas sem crash.")
+    
+"""
 
 ## 3. Cobertura de navegação da UI
 
@@ -154,13 +422,16 @@ Esta é a distinção mais importante do processo.
   - fixtures vazando janelas/conexões entre testes;
   - rede/cotação ao vivo disparada por banco fresco;
   - volume de log DEBUG inundando o passo da CI.
-- **Marker `defect`:** depois da review manual, um achado confirmado pode ser
-  marcado com `@pytest.mark.defect("DEFECT-TODO: To be investigated")` (ou
+- **Marker `defect`:** depois da review pelo Caio, um achado confirmado pode ser
+  marcado com `@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")` (ou
   descrição do defeito). Teste marcado que falha é reportado como Defect
-  (skip) sem deixar a CI vermelha; se passar, entra em "Defects not
-  observed". Marker não é atalho para esconder falha não investigada — ele
+  (skip) sem deixar a CI vermelha; se passar, nao deve ter marker defect.
+  Marker não é atalho para esconder falha não investigada — ele
   registra um defeito já revisado e aguardando investigação/correção.
-  Marker `flaky` não é usado.
+- O assert que falha, deve mencionar o defect conhecido, por exemplo:
+  - assert nav.page_name(window) == "Login", "Known defect observed (DEFECT-0): The login page is not displayed when 'event'."
+  - IMPORTANTE: Todo teste que tem @pytest.mark.defect deve ter um assert com "Known defect observed (DEFECT-X): "
+  - IMPORTANTE: Todo teste que tem um assert com "Known defect observed (DEFECT-X): " deve ter @pytest.mark.defect
 - Reproduzir um achado suspeito com o **teste nomeado sozinho** antes de
   ampliar a mudança: o relatório deve apontar um caso exato.
 
@@ -244,11 +515,28 @@ Esta é a distinção mais importante do processo.
   Reportar também testes distintos (ex.: "62 passed, 8 failed, 7 error" =
   60 totalmente verdes, 9 não-verdes, quando os errors são teardown sobre
   testes que já falharam).
-- Nomear os testes que falham e o elemento/caso de cada um. "Alguns testes
-  falham" não é relatório.
 - Dizer o que é novo e o que já existia na baseline; falha pré-existente que
   aparece na presença de testes novos é suspeita de regressão do harness
-  (poluição de estado/ordem), não flaky, até prova em contrário.
+  (poluição de estado/ordem), não flaky, até provar o contrário.
+- Esse APP nao costumar ter defeitos Flaky.
+- Para reportar o status dos testes, usar o seguinte formato:
+  """
+  Total: X passed | Y failed | Z error | S skipped | T defects
+  Diff from base (develop or main): -A passed | +B failed | +C error | 0 skipped | 0 defects
+
+  Failed (+B):
+  - AssertionError: Expected 1 window opened, but got 5 - test_explore_parent_home_no_logging
+  - unable to open database file - test_read_db
+  - ...
+
+  Error (+C):
+  - fixture 'delete_account' not found - test_create_account
+  - [WinError 32] The process cannot access the file because it is being used by another process: 'D:\\a\\ARCA_source-Git\\ARCA_source-Git\\tests\\test_output\\tester.db' - test_login
+  - ...
+  """
+  Nao detalhar os PASSED.
+  Nao detalhar se diff 0.
+  Nao detalhar mais de 5 por sessao.
 
 ## 10. Branches e PRs
 

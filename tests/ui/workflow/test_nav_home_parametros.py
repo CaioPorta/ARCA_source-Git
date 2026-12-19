@@ -28,24 +28,24 @@ def test_login_elementos(harness, monkeypatch):
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Clicar no botão de versão </Action>
-    # <Result> Popup de versão abre e continua na página Login </Result>
+    # <ACTION> Clicar no botão de versão </ACTION>
+    # <RESULT> Popup de versão abre e continua na página Login </RESULT>
     assert nav.is_clickable(window, "Button_VersionInfo"), \
         "Button_VersionInfo não clicável no Login"
     nav.click(window, qtbot, "Button_VersionInfo")
     assert nav.page_name(window) == "Login"
     assert popups, "Popup de versão não abriu"
 
-    # <Action> Preencher usuário inválido e senha inválida </Action>
-    # <Result> Campos mostram o usuário e a senha digitados </Result>
+    # <ACTION> Preencher usuário inválido e senha inválida </ACTION>
+    # <RESULT> Campos mostram o usuário e a senha digitados </RESULT>
     window.TextBox_NomeDeUsuario.setText("usuario_inexistente_nav")
     window.TextBox_Senha.setText("senha_errada")
     assert window.TextBox_NomeDeUsuario.text() == \
         "usuario_inexistente_nav"
     assert window.TextBox_Senha.text() == "senha_errada"
 
-    # <Action> Clicar em entrar com as credenciais inválidas </Action>
-    # <Result> Continua na página Login, sem crash </Result>
+    # <ACTION> Clicar em entrar com as credenciais inválidas </ACTION>
+    # <RESULT> Continua na página Login, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_LogIn"), \
         "Button_LogIn não clicável no Login"
     nav.click(window, qtbot, "Button_LogIn")
@@ -71,57 +71,57 @@ def test_login_paginas_auxiliares(harness):
     """
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Abrir Esqueci a senha a partir do Login </Action>
-    # <Result> Página AuxilioSenha abre </Result>
+    # <ACTION> Abrir Esqueci a senha a partir do Login </ACTION>
+    # <RESULT> Página AuxilioSenha abre </RESULT>
     ui.go_Esqueci_senha_without_login_page(window, qtbot,
                                            harness.for_visual_check)
     assert nav.page_name(window) == "AuxilioSenha"
 
-    # <Action> Confirmar sem preencher o e-mail </Action>
-    # <Result> Continua em AuxilioSenha, sem crash </Result>
+    # <ACTION> Confirmar sem preencher o e-mail </ACTION>
+    # <RESULT> Continua em AuxilioSenha, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável em AuxilioSenha"
     nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
     assert nav.page_name(window) == "AuxilioSenha"
 
-    # <Action> Clicar em voltar em AuxilioSenha </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em AuxilioSenha </ACTION>
+    # <RESULT> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
 
-    # <Action> Abrir Criar usuário a partir do Login </Action>
-    # <Result> Página CriarUsuario abre </Result>
+    # <ACTION> Abrir Criar usuário a partir do Login </ACTION>
+    # <RESULT> Página CriarUsuario abre </RESULT>
     ui.go_Criar_usuario_without_login_page(window, qtbot,
                                            harness.for_visual_check)
     assert nav.page_name(window) == "CriarUsuario"
 
-    # <Action> Confirmar sem preencher o e-mail </Action>
-    # <Result> Continua em CriarUsuario, sem crash </Result>
+    # <ACTION> Confirmar sem preencher o e-mail </ACTION>
+    # <RESULT> Continua em CriarUsuario, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável em CriarUsuario"
     nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
     assert nav.page_name(window) == "CriarUsuario"
 
-    # <Action> Clicar em caminho padrão </Action>
-    # <Result> Continua em CriarUsuario, sem crash </Result>
+    # <ACTION> Clicar em caminho padrão </ACTION>
+    # <RESULT> Continua em CriarUsuario, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_PathPadrao"), \
         "Button_PathPadrao não clicável em CriarUsuario"
     nav.click(window, qtbot, "Button_PathPadrao")
     assert nav.page_name(window) == "CriarUsuario"
 
-    # <Action> Clicar em voltar em CriarUsuario </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em CriarUsuario </ACTION>
+    # <RESULT> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
 
-    # <Action> Abrir Importar usuário a partir do Login </Action>
-    # <Result> Página ImportarUsuario abre </Result>
+    # <ACTION> Abrir Importar usuário a partir do Login </ACTION>
+    # <RESULT> Página ImportarUsuario abre </RESULT>
     ui.go_Importar_usuario_without_login_page(window, qtbot,
                                               harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
 
-    # <Action> Clicar em voltar em ImportarUsuario </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em voltar em ImportarUsuario </ACTION>
+    # <RESULT> Página Login abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Páginas auxiliares do Login sem crash.")
@@ -146,25 +146,25 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     window, qtbot = harness.window, harness.qtbot
     assert nav.page_name(window) == "Home"
 
-    # <Action> Primeiro clique no botão de mostrar ou ocultar
-    # valores </Action>
-    # <Result> Continua na Home, sem crash </Result>
+    # <ACTION> Primeiro clique no botão de mostrar ou ocultar
+    # valores </ACTION>
+    # <RESULT> Continua na Home, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_ShowHideValues"), \
         "Button_ShowHideValues não clicável na Home"
     nav.click(window, qtbot, "Button_ShowHideValues")
     assert nav.page_name(window) == "Home"
 
-    # <Action> Segundo clique no botão de mostrar ou ocultar
-    # valores </Action>
-    # <Result> Continua na Home, sem crash </Result>
+    # <ACTION> Segundo clique no botão de mostrar ou ocultar
+    # valores </ACTION>
+    # <RESULT> Continua na Home, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_ShowHideValues"), \
         "Button_ShowHideValues não clicável na Home após o 1º clique"
     nav.click(window, qtbot, "Button_ShowHideValues")
     assert nav.page_name(window) == "Home"
 
-    # <Action> Clicar no rótulo de patrimônio </Action>
-    # <Result> Popup de informação do patrimônio abre e continua
-    # na Home </Result>
+    # <ACTION> Clicar no rótulo de patrimônio </ACTION>
+    # <RESULT> Popup de informação do patrimônio abre e continua
+    # na Home </RESULT>
     assert nav.is_clickable(window, "Label_Patrimonio"), \
         "Label_Patrimonio não clicável na Home"
     antes = len(popups)
@@ -173,9 +173,9 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     assert len(popups) > antes, \
         "Popup de informação de Label_Patrimonio não abriu"
 
-    # <Action> Clicar no rótulo de rendimento </Action>
-    # <Result> Popup de informação do rendimento abre e continua
-    # na Home </Result>
+    # <ACTION> Clicar no rótulo de rendimento </ACTION>
+    # <RESULT> Popup de informação do rendimento abre e continua
+    # na Home </RESULT>
     assert nav.is_clickable(window, "Label_Rendimento"), \
         "Label_Rendimento não clicável na Home"
     antes = len(popups)
@@ -217,53 +217,53 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
     ui.go_Perfil_page(window, qtbot, harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
 
-    # <Action> Clicar em mudar e-mail </Action>
-    # <Result> Página auxiliar MudarEmail abre </Result>
+    # <ACTION> Clicar em mudar e-mail </ACTION>
+    # <RESULT> Página auxiliar MudarEmail abre </RESULT>
     assert nav.is_clickable(window, "Button_MudarEmail"), \
         "Button_MudarEmail não clicável no Perfil"
     nav.click(window, qtbot, "Button_MudarEmail")
     assert nav.aux_page_name(window) == "MudarEmail"
 
-    # <Action> Clicar em voltar em MudarEmail </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Clicar em voltar em MudarEmail </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.aux_page_name(window) == "Perfil"
 
-    # <Action> Clicar em mudar senha </Action>
-    # <Result> Página auxiliar MudarSenha abre </Result>
+    # <ACTION> Clicar em mudar senha </ACTION>
+    # <RESULT> Página auxiliar MudarSenha abre </RESULT>
     assert nav.is_clickable(window, "Button_MudarSenha"), \
         "Button_MudarSenha não clicável no Perfil"
     nav.click(window, qtbot, "Button_MudarSenha")
     assert nav.aux_page_name(window) == "MudarSenha"
 
-    # <Action> Clicar em alterar com os campos de senha vazios
-    # </Action>
-    # <Result> Continua em MudarSenha, sem crash </Result>
+    # <ACTION> Clicar em alterar com os campos de senha vazios
+    # </ACTION>
+    # <RESULT> Continua em MudarSenha, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_Alterar"), \
         "Button_Alterar não clicável em MudarSenha"
     nav.click(window, qtbot, "Button_Alterar")
     assert nav.aux_page_name(window) == "MudarSenha"
 
-    # <Action> Clicar em voltar em MudarSenha </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Clicar em voltar em MudarSenha </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.aux_page_name(window) == "Perfil"
 
-    # <Action> Clicar em moeda corrente no header </Action>
-    # <Result> Página auxiliar EscolhaMoeda abre </Result>
+    # <ACTION> Clicar em moeda corrente no header </ACTION>
+    # <RESULT> Página auxiliar EscolhaMoeda abre </RESULT>
     assert nav.is_clickable(window, "Button_Currency"), \
         "Button_Currency não clicável no Perfil"
     nav.click(window, qtbot, "Button_Currency")
     assert nav.aux_page_name(window) == "EscolhaMoeda"
 
-    # <Action> Selecionar a segunda moeda do combo </Action>
-    # <Result> Combo mostra a segunda moeda selecionada e continua
-    # em EscolhaMoeda </Result>
+    # <ACTION> Selecionar a segunda moeda do combo </ACTION>
+    # <RESULT> Combo mostra a segunda moeda selecionada e continua
+    # em EscolhaMoeda </RESULT>
     combo = nav.widget(window, "ComboBox_Currency")
     assert combo is not None, \
         "ComboBox_Currency ausente em EscolhaMoeda"
@@ -273,14 +273,14 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     assert combo.currentIndex() == 1
     assert nav.aux_page_name(window) == "EscolhaMoeda"
 
-    # <Action> Clicar em voltar em EscolhaMoeda </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Clicar em voltar em EscolhaMoeda </ACTION>
+    # <RESULT> Página auxiliar Perfil abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.aux_page_name(window) == "Perfil"
 
-    # <Action> Clicar em encerrar conta </Action>
-    # <Result> Diálogo de confirmação abre e é cancelado, continua
-    # no Perfil e a conta segue logada </Result>
+    # <ACTION> Clicar em encerrar conta </ACTION>
+    # <RESULT> Diálogo de confirmação abre e é cancelado, continua
+    # no Perfil e a conta segue logada </RESULT>
     assert nav.is_clickable(window, "Button_EndAccount"), \
         "Button_EndAccount não clicável no Perfil"
     antes = len(popups)
@@ -290,8 +290,8 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     assert nav.aux_page_name(window) == "Perfil"
     assert window.LoggedIn
 
-    # <Action> Clicar no botão de versão do Perfil </Action>
-    # <Result> Popup de versão abre e continua no Perfil </Result>
+    # <ACTION> Clicar no botão de versão do Perfil </ACTION>
+    # <RESULT> Popup de versão abre e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_VersionInfo"), \
         "Button_VersionInfo não clicável no Perfil"
     antes = len(popups)
@@ -299,13 +299,13 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     assert nav.aux_page_name(window) == "Perfil"
     assert len(popups) > antes, "Popup de versão não abriu no Perfil"
 
-    # <Action> Clicar em voltar no Perfil </Action>
-    # <Result> Página Home abre </Result>
+    # <ACTION> Clicar em voltar no Perfil </ACTION>
+    # <RESULT> Página Home abre </RESULT>
     nav.click_return(window, qtbot)
     assert nav.page_name(window) == "Home"
 
-    # <Action> Clicar em sair na Home </Action>
-    # <Result> Página Login abre </Result>
+    # <ACTION> Clicar em sair na Home </ACTION>
+    # <RESULT> Página Login abre </RESULT>
     assert nav.is_clickable(window, "Button_Sair"), \
         "Button_Sair não clicável na Home"
     nav.click(window, qtbot, "Button_Sair")

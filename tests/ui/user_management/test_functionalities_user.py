@@ -10,8 +10,8 @@ def test_create_account(window, assure_account_exists, user_info):
     2 - Conferir o arquivo <user>.db e o registro via CheckIfUserExists.
     """
     user, password, email, moedacorrente, userpath = user_info
-    # <Action> Conferir arquivo e registro da conta tester </Action>
-    # <Result> Arquivo existe e usuário consta no Users.db </Result>
+    # <ACTION> Conferir arquivo e registro da conta tester </ACTION>
+    # <RESULT> Arquivo existe e usuário consta no Users.db </RESULT>
     assert os.path.exists(os.path.join(userpath, f"{user}.db"))
     assert window.DBManager.CheckIfUserExists(user) is True
     assert window.DBManager.CheckIfEmailExists(email) is True
@@ -27,12 +27,12 @@ def test_delete_account(window, assure_account_exists, user_info):
     """
     user, password, email, moedacorrente, userpath = user_info
     manager = window.DBManager
-    # <Action> Deletar a conta tester </Action>
-    # <Result> Arquivo e registro somem </Result>
+    # <ACTION> Deletar a conta tester </ACTION>
+    # <RESULT> Arquivo e registro somem </RESULT>
     assert manager.DeleteUserDB() is True
     assert not os.path.exists(os.path.join(userpath, f"{user}.db"))
     assert manager.CheckIfUserExists(user) is False
-    # <Action> Recriar a conta para o teardown da fixture </Action>
-    # <Result> Conta recriada </Result>
+    # <ACTION> Recriar a conta para o teardown da fixture </ACTION>
+    # <RESULT> Conta recriada </RESULT>
     assert manager.CriarNovoPerfil(user, password, email, moedacorrente,
                                    userpath) is True

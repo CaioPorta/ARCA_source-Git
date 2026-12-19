@@ -4,11 +4,11 @@ Reads the JSON blob embedded in a self-contained pytest-html report and emits a
 standalone HTML page with:
   * one pie per test (status distribution, in %), plus an overall pie,
     with per-status toggles that recompute percentages live;
-  * one pie per issue-bearing status (Failed / Error / Defect / Flaky) showing how
+  * one pie per issue-bearing status (Failed / Error / Defect) showing how
     many distinct issues were hit, each toggleable to a detailed list.
   * a list of passing tests whose marked defects were not observed.
 
-Tests carrying a ``defect`` or ``flaky`` marker are reported by the framework as
+Tests carrying a ``defect`` marker is reported by the framework as
 skips (see ``libs/test_framework/custom_status/custom_skip.py``); they are
 recovered here from the report's "Result detail" column and counted as their own
 status instead of being lumped in with genuine skips.
@@ -34,12 +34,12 @@ from typing import Any
 
 # pytest-html embeds every phase (setup/call/teardown) separately; the test's
 # real outcome is the most severe phase result.
-# Defect/Flaky are failures that custom_skip.py downgrades to skips, so they rank
+# Defect are failures that custom_skip.py downgrades to skips, so they rank
 # below real failures but above a genuine skip.
-SEVERITY = ["Error", "Failed", "Defect", "Flaky", "XPassed", "XFailed", "Rerun", "Skipped", "Passed"]
+SEVERITY = ["Error", "Failed", "Defect", "XPassed", "XFailed", "Rerun", "Skipped", "Passed"]
 # Values of the "Result detail" column added by custom_skip.pytest_html_results_table_row.
-CUSTOM_STATUSES = {"Defect", "Flaky"}
-ISSUE_STATUSES = ["Failed", "Error", "Defect", "Flaky"]
+CUSTOM_STATUSES = {"Defect"}
+ISSUE_STATUSES = ["Failed", "Error", "Defect"]
 
 _JSONBLOB_RE = re.compile(r'data-jsonblob="(.*?)"\s*>', re.S)
 _PARAM_RE = re.compile(r"\[[^\]]*\]")
@@ -86,7 +86,7 @@ def _worst(results: list[str]) -> str:
 
 
 def _phase_status(phase: dict[str, Any]) -> str:
-    """Return the phase outcome, un-hiding the defect/flaky markers reported as skips."""
+    """Return the phase outcome, un-hiding the defect marker reported as skips."""
     for cell in phase.get("resultsTableRow", []):
         m = _RESULT_DETAIL_RE.fullmatch(cell.strip())
         if m:
@@ -335,7 +335,7 @@ _PAGE = """<!DOCTYPE html>
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const STATUS_COLORS = {
     Passed: '#2e9e4f', Failed: '#d64545', Error: '#8e2424', Skipped: '#e59320',
-    Defect: '#a86b00', Flaky: '#c9a227',
+    Defect: '#a86b00',
     XFailed: '#9a8330', XPassed: '#b3541e', Rerun: '#8a6d3b', Unknown: '#888'
   };
   const PALETTE = ['#d64545', '#2f6fb5', '#e59320', '#7a4fb5', '#2e9e4f', '#b5652f',
