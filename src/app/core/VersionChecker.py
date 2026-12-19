@@ -11,8 +11,8 @@ from pathlib import Path
 import time
 import zipfile
 import shutil
-import winshell
 import win32com.client
+from win32com.shell import shell as win32_shell, shellcon
 import traceback
 
 from selenium import webdriver
@@ -192,7 +192,7 @@ class VersionChecker(object):
                 shutil.copyfile(source, destination)
                 self.Progress += passo
 
-                desktop = winshell.desktop()
+                desktop = win32_shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
                 try:
                     print("Tentando remover ARCA.exe do desktop pelo caminho: ", desktop + '/ARCA.exe')
                     os.remove(desktop + '/ARCA.exe')
