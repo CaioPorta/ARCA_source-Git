@@ -89,16 +89,16 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
     2. Chamar GetAllOperacoes com ativo=None. A operação de
        compra de BTC/USD é retornada.
     """
-    # <Action> Seed da corretora BinanceNone com uma operação de
-    # compra de BTC </Action>
+    # <ACTION> Seed da corretora BinanceNone com uma operação de
+    # compra de BTC </ACTION>
     # <Result> A corretora e a operação existem no banco
-    # </Result>
+    # </RESULT>
     _seed_cripto_com_operacao(window)
 
-    # <Action> Chamar GetAllOperacoes cripto com ativo=None
-    # </Action>
+    # <ACTION> Chamar GetAllOperacoes cripto com ativo=None
+    # </ACTION>
     # <Result> A operação de compra do par BTC/USD é retornada,
-    # sem exceção </Result>
+    # sem exceção </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Cripto", "BinanceNone", None, "Bruto")
     assert len(retorno) == 1
@@ -120,16 +120,16 @@ def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
     2. Chamar GetAllOperacoes com ativo="BTC". A operação de
        compra de BTC/USD é retornada.
     """
-    # <Action> Seed da corretora BinanceNone com uma operação de
-    # compra de BTC </Action>
+    # <ACTION> Seed da corretora BinanceNone com uma operação de
+    # compra de BTC </ACTION>
     # <Result> A corretora e a operação existem no banco
-    # </Result>
+    # </RESULT>
     _seed_cripto_com_operacao(window)
 
-    # <Action> Chamar GetAllOperacoes cripto com ativo em texto
-    # </Action>
+    # <ACTION> Chamar GetAllOperacoes cripto com ativo em texto
+    # </ACTION>
     # <Result> A operação de compra do par BTC/USD é retornada
-    # </Result>
+    # </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Cripto", "BinanceNone", "BTC", "Bruto")
     assert len(retorno) == 1
@@ -148,10 +148,10 @@ def test_get_all_operacoes_cripto_corretora_vazia_retorna_vazio(
     1. Chamar GetAllOperacoes cripto com corretora vazia e
        ativo=None. O sentinela VAZIO cripto é retornado.
     """
-    # <Action> Chamar GetAllOperacoes cripto com corretora vazia
-    # e ativo=None </Action>
+    # <ACTION> Chamar GetAllOperacoes cripto com corretora vazia
+    # e ativo=None </ACTION>
     # <Result> O sentinela VAZIO cripto é retornado, sem exceção
-    # </Result>
+    # </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Cripto", "", None, "Bruto")
     assert retorno == _VAZIO_CRIPTO
@@ -168,10 +168,10 @@ def test_get_all_operacoes_cripto_corretora_none_retorna_vazio(
     1. Chamar GetAllOperacoes cripto com corretora=None e
        ativo=None. O sentinela VAZIO cripto é retornado.
     """
-    # <Action> Chamar GetAllOperacoes cripto com corretora=None
-    # e ativo=None </Action>
+    # <ACTION> Chamar GetAllOperacoes cripto com corretora=None
+    # e ativo=None </ACTION>
     # <Result> O sentinela VAZIO cripto é retornado, sem exceção
-    # </Result>
+    # </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Cripto", None, None, "Bruto")
     assert retorno == _VAZIO_CRIPTO
@@ -188,10 +188,10 @@ def test_get_all_operacoes_bolsa_ativo_none_retorna_vazio(
     1. Chamar GetAllOperacoes bolsa com ativo=None. O sentinela
        VAZIO bolsa é retornado.
     """
-    # <Action> Chamar GetAllOperacoes bolsa com ativo=None
-    # </Action>
+    # <ACTION> Chamar GetAllOperacoes bolsa com ativo=None
+    # </ACTION>
     # <Result> O sentinela VAZIO bolsa é retornado, sem exceção
-    # </Result>
+    # </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Bolsa", "XPNone", None, "Bruto")
     assert retorno == _VAZIO_BOLSA
@@ -210,9 +210,9 @@ def test_get_all_operacoes_bolsa_ativo_vazio_retorna_vazio(
     1. Chamar GetAllOperacoes bolsa com ativo vazio. O
        sentinela VAZIO bolsa é retornado.
     """
-    # <Action> Chamar GetAllOperacoes bolsa com ativo vazio
-    # </Action>
-    # <Result> O sentinela VAZIO bolsa é retornado </Result>
+    # <ACTION> Chamar GetAllOperacoes bolsa com ativo vazio
+    # </ACTION>
+    # <Result> O sentinela VAZIO bolsa é retornado </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Bolsa", "XPNone", "", "Bruto")
     assert retorno == _VAZIO_BOLSA
@@ -231,10 +231,10 @@ def test_get_all_operacoes_bolsa_corretora_none_retorna_vazio(
     1. Chamar GetAllOperacoes bolsa com corretora=None e
        ativo="PETR4". O sentinela VAZIO bolsa é retornado.
     """
-    # <Action> Chamar GetAllOperacoes bolsa com corretora=None
-    # </Action>
+    # <ACTION> Chamar GetAllOperacoes bolsa com corretora=None
+    # </ACTION>
     # <Result> O sentinela VAZIO bolsa é retornado, sem exceção
-    # </Result>
+    # </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Bolsa", None, "PETR4", "Bruto")
     assert retorno == _VAZIO_BOLSA
@@ -255,16 +255,16 @@ def test_get_all_operacoes_bolsa_retorna_operacoes(
     2. Chamar GetAllOperacoes bolsa com ativo="PETR4". A
        operação de compra é retornada.
     """
-    # <Action> Seed da corretora XPNone, do ativo PETR4 e de uma
-    # operação de compra </Action>
+    # <ACTION> Seed da corretora XPNone, do ativo PETR4 e de uma
+    # operação de compra </ACTION>
     # <Result> A corretora, o ativo e a operação existem no
-    # banco </Result>
+    # banco </RESULT>
     _seed_bolsa_com_operacao(window)
 
-    # <Action> Chamar GetAllOperacoes bolsa com ativo em texto
-    # </Action>
+    # <ACTION> Chamar GetAllOperacoes bolsa com ativo em texto
+    # </ACTION>
     # <Result> A operação de compra de PETR4 é retornada
-    # </Result>
+    # </RESULT>
     retorno = window.DBManager.GetAllOperacoes(
         "Bolsa", "XPNone", "PETR4", "Bruto")
     assert retorno != _VAZIO_BOLSA

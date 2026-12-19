@@ -472,15 +472,15 @@ def test_exportar_db_sucesso(harness, assure_account_exists, login,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = str(pasta_saida)
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em exportar para .db e escolher a pasta
-    # temporária no diálogo </Action>
+    # <ACTION> Clicar em exportar para .db e escolher a pasta
+    # temporária no diálogo </ACTION>
     # <Result> Um arquivo .db datado do usuário é criado na pasta
     # com a tabela Perfil, o popup de sucesso abre e continua no
-    # Perfil </Result>
+    # Perfil </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToDB"), \
         "Button_ExportDBToDB não clicável no Perfil"
     nav.click(window, qtbot, "Button_ExportDBToDB")
@@ -515,14 +515,14 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = ""
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em exportar para .db e cancelar o diálogo de
-    # pasta </Action>
+    # <ACTION> Clicar em exportar para .db e cancelar o diálogo de
+    # pasta </ACTION>
     # <Result> Nenhum arquivo é criado, nenhum popup de exportação
-    # abre e continua no Perfil </Result>
+    # abre e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToDB"), \
         "Button_ExportDBToDB não clicável no Perfil"
     nav.click(window, qtbot, "Button_ExportDBToDB")
@@ -565,17 +565,17 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = str(pasta_saida)
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em exportar para Excel e escolher a pasta
-    # temporária no diálogo </Action>
+    # <ACTION> Clicar em exportar para Excel e escolher a pasta
+    # temporária no diálogo </ACTION>
     # <Result> O aviso de salvar as planilhas abertas abre, um
     # .xlsx datado com folhas é criado na pasta, o Excel COM
     # substituído abre, ajusta as colunas, salva e fecha, a
     # abertura do arquivo gerado é pedida e continua no Perfil
-    # </Result>
+    # </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToExcel"), \
         "Button_ExportDBToExcel não clicável no Perfil"
     with _cwd_unificado():
@@ -619,15 +619,15 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = ""
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em exportar para Excel e cancelar o diálogo
-    # de pasta </Action>
+    # <ACTION> Clicar em exportar para Excel e cancelar o diálogo
+    # de pasta </ACTION>
     # <Result> O aviso de salvar as planilhas abertas abre, nenhum
     # arquivo é criado, o Excel COM não é usado, nenhuma abertura
-    # é pedida e continua no Perfil </Result>
+    # é pedida e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToExcel"), \
         "Button_ExportDBToExcel não clicável no Perfil"
     nav.click(window, qtbot, "Button_ExportDBToExcel")
@@ -657,15 +657,15 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = str(foto_asset)
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar na foto de perfil e escolher a foto retangular
-    # 40x20 gerada para o teste no diálogo </Action>
+    # <ACTION> Clicar na foto de perfil e escolher a foto retangular
+    # 40x20 gerada para o teste no diálogo </ACTION>
     # <Result> A cópia da foto existe no destino do usuário, a foto
     # recortada mede 20x20 e a página Perfil é reconstruída
-    # </Result>
+    # </RESULT>
     assert nav.is_clickable(window, "Button_ProfilePhoto"), \
         "Button_ProfilePhoto não clicável no Perfil"
     with _cwd_unificado():
@@ -693,14 +693,14 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = ""
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar na foto de perfil e cancelar o diálogo de
-    # arquivo </Action>
+    # <ACTION> Clicar na foto de perfil e cancelar o diálogo de
+    # arquivo </ACTION>
     # <Result> Nenhuma foto é criada nos destinos e a página Perfil
-    # é reconstruída </Result>
+    # é reconstruída </RESULT>
     assert nav.is_clickable(window, "Button_ProfilePhoto"), \
         "Button_ProfilePhoto não clicável no Perfil"
     nav.click(window, qtbot, "Button_ProfilePhoto")
@@ -740,15 +740,15 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
     destino.mkdir()
     dialogos["retorno_pasta"] = str(destino)
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em mudar o caminho e escolher a pasta nova no
-    # diálogo </Action>
+    # <ACTION> Clicar em mudar o caminho e escolher a pasta nova no
+    # diálogo </ACTION>
     # <Result> O banco do usuário existe somente na pasta nova, o
     # Path do Users.db e o UserPath da HMI apontam para a pasta
-    # nova e continua no Perfil </Result>
+    # nova e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_MudarPath"), \
         "Button_MudarPath não clicável no Perfil"
     nav.click(window, qtbot, "Button_MudarPath")
@@ -776,15 +776,15 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = ""
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em mudar o caminho e cancelar o diálogo de
-    # pasta </Action>
+    # <ACTION> Clicar em mudar o caminho e cancelar o diálogo de
+    # pasta </ACTION>
     # <Result> O banco continua na pasta original, o UserPath e o
     # Path do Users.db continuam originais e continua no Perfil
-    # </Result>
+    # </RESULT>
     assert nav.is_clickable(window, "Button_MudarPath"), \
         "Button_MudarPath não clicável no Perfil"
     nav.click(window, qtbot, "Button_MudarPath")
@@ -812,15 +812,15 @@ def test_mudar_path_usuario_mesma_pasta(harness,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = path_original
 
-    # <Action> Abrir o Perfil a partir da Home </Action>
-    # <Result> Página auxiliar Perfil abre </Result>
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
 
-    # <Action> Clicar em mudar o caminho e escolher a pasta atual do
-    # banco no diálogo </Action>
+    # <ACTION> Clicar em mudar o caminho e escolher a pasta atual do
+    # banco no diálogo </ACTION>
     # <Result> O banco continua na pasta atual, o UserPath e o Path
     # do Users.db continuam os mesmos e continua no Perfil
-    # </Result>
+    # </RESULT>
     assert nav.is_clickable(window, "Button_MudarPath"), \
         "Button_MudarPath não clicável no Perfil"
     nav.click(window, qtbot, "Button_MudarPath")
@@ -848,17 +848,17 @@ def test_path_especifico_sucesso(harness, dialogos, pasta_saida):
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = str(pasta_saida)
 
-    # <Action> Abrir Criar usuário a partir do Login </Action>
-    # <Result> Página CriarUsuario abre </Result>
+    # <ACTION> Abrir Criar usuário a partir do Login </ACTION>
+    # <Result> Página CriarUsuario abre </RESULT>
     ui.go_Criar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "CriarUsuario"
 
-    # <Action> Clicar em caminho específico e escolher a pasta
-    # temporária no diálogo </Action>
+    # <ACTION> Clicar em caminho específico e escolher a pasta
+    # temporária no diálogo </ACTION>
     # <Result> O campo de caminho mostra a pasta escolhida, o botão
     # específico fica em caixa alta, o botão padrão fica em caixa
-    # baixa e continua em CriarUsuario </Result>
+    # baixa e continua em CriarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_PathEspecifico"), \
         "Button_PathEspecifico não clicável em CriarUsuario"
     nav.click(window, qtbot, "Button_PathEspecifico")
@@ -884,16 +884,16 @@ def test_path_especifico_cancelado(harness, dialogos):
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_pasta"] = ""
 
-    # <Action> Abrir Criar usuário a partir do Login </Action>
-    # <Result> Página CriarUsuario abre </Result>
+    # <ACTION> Abrir Criar usuário a partir do Login </ACTION>
+    # <Result> Página CriarUsuario abre </RESULT>
     ui.go_Criar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "CriarUsuario"
 
-    # <Action> Clicar em caminho específico e cancelar o diálogo de
-    # pasta </Action>
+    # <ACTION> Clicar em caminho específico e cancelar o diálogo de
+    # pasta </ACTION>
     # <Result> O campo de caminho continua vazio, o botão específico
-    # continua em caixa baixa e continua em CriarUsuario </Result>
+    # continua em caixa baixa e continua em CriarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_PathEspecifico"), \
         "Button_PathEspecifico não clicável em CriarUsuario"
     nav.click(window, qtbot, "Button_PathEspecifico")
@@ -923,17 +923,17 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = str(banco_importavel)
 
-    # <Action> Abrir Importar usuário a partir do Login </Action>
-    # <Result> Página ImportarUsuario abre </Result>
+    # <ACTION> Abrir Importar usuário a partir do Login </ACTION>
+    # <Result> Página ImportarUsuario abre </RESULT>
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
 
-    # <Action> Clicar em importar via .db e escolher o banco
-    # temporário montado de import_usuario_minimo.sql </Action>
+    # <ACTION> Clicar em importar via .db e escolher o banco
+    # temporário montado de import_usuario_minimo.sql </ACTION>
     # <Result> O Users.db ganha a linha do usuário importado com a
     # pasta do arquivo como Path, o popup de sucesso nomeia o
-    # usuário e a página Login abre </Result>
+    # usuário e a página Login abre </RESULT>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
@@ -964,16 +964,16 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = ""
 
-    # <Action> Abrir Importar usuário a partir do Login </Action>
-    # <Result> Página ImportarUsuario abre </Result>
+    # <ACTION> Abrir Importar usuário a partir do Login </ACTION>
+    # <Result> Página ImportarUsuario abre </RESULT>
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
 
-    # <Action> Clicar em importar via .db e cancelar o diálogo de
-    # arquivo </Action>
+    # <ACTION> Clicar em importar via .db e cancelar o diálogo de
+    # arquivo </ACTION>
     # <Result> Nenhum popup de importação abre e continua em
-    # ImportarUsuario </Result>
+    # ImportarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
@@ -1002,16 +1002,16 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = str(banco_invalido)
 
-    # <Action> Abrir Importar usuário a partir do Login </Action>
-    # <Result> Página ImportarUsuario abre </Result>
+    # <ACTION> Abrir Importar usuário a partir do Login </ACTION>
+    # <Result> Página ImportarUsuario abre </RESULT>
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
 
-    # <Action> Clicar em importar via .db e escolher o arquivo com
-    # bytes que não são um banco SQLite </Action>
+    # <ACTION> Clicar em importar via .db e escolher o arquivo com
+    # bytes que não são um banco SQLite </ACTION>
     # <Result> O popup de importação mal sucedida abre e continua
-    # em ImportarUsuario </Result>
+    # em ImportarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
@@ -1042,18 +1042,18 @@ def test_importar_db_usuario_existente_recusado(
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = str(usuario_db_existente)
 
-    # <Action> Abrir Importar usuário a partir do Login </Action>
-    # <Result> Página ImportarUsuario abre </Result>
+    # <ACTION> Abrir Importar usuário a partir do Login </ACTION>
+    # <Result> Página ImportarUsuario abre </RESULT>
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
 
-    # <Action> Clicar em importar via .db, escolher o banco do
+    # <ACTION> Clicar em importar via .db, escolher o banco do
     # usuário já cadastrado e cancelar a substituição no diálogo de
-    # escolha </Action>
+    # escolha </ACTION>
     # <Result> O popup de importação cancelada abre, a linha do
     # Users.db mantém o Path original e continua em
-    # ImportarUsuario </Result>
+    # ImportarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
@@ -1102,20 +1102,20 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = str(planilha_asset)
 
-    # <Action> Preencher o formulário de importação Excel com Path
-    # Específico temporário e confirmar o email </Action>
+    # <ACTION> Preencher o formulário de importação Excel com Path
+    # Específico temporário e confirmar o email </ACTION>
     # <Result> Página ConfirmacaoEmailImportar abre e o código de
-    # confirmação capturado é devolvido para digitação </Result>
+    # confirmação capturado é devolvido para digitação </RESULT>
     codigo = _abrir_confirmacao_email_importacao_excel(
         harness, dialogos, monkeypatch, tmp_path)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
 
-    # <Action> Digitar o código de confirmação, confirmar e escolher
-    # import_excel_minimo.xlsx no diálogo de arquivo </Action>
+    # <ACTION> Digitar o código de confirmação, confirmar e escolher
+    # import_excel_minimo.xlsx no diálogo de arquivo </ACTION>
     # <Result> O banco do usuário novo existe na pasta temporária
     # com a linha de Perfil, o Users.db ganha a linha do usuário
     # com a pasta temporária como Path, o popup de sucesso abre e
-    # a página Login abre </Result>
+    # a página Login abre </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(codigo)
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável na confirmação"
@@ -1162,19 +1162,19 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = ""
 
-    # <Action> Preencher o formulário de importação Excel com Path
-    # Específico temporário e confirmar o email </Action>
+    # <ACTION> Preencher o formulário de importação Excel com Path
+    # Específico temporário e confirmar o email </ACTION>
     # <Result> Página ConfirmacaoEmailImportar abre e o código de
-    # confirmação capturado é devolvido para digitação </Result>
+    # confirmação capturado é devolvido para digitação </RESULT>
     codigo = _abrir_confirmacao_email_importacao_excel(
         harness, dialogos, monkeypatch, tmp_path)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
 
-    # <Action> Digitar o código de confirmação, confirmar e cancelar
-    # o diálogo de arquivo </Action>
+    # <ACTION> Digitar o código de confirmação, confirmar e cancelar
+    # o diálogo de arquivo </ACTION>
     # <Result> Nenhum banco é criado na pasta temporária, nenhum
     # popup de importação abre e continua em
-    # ConfirmacaoEmailImportar </Result>
+    # ConfirmacaoEmailImportar </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(codigo)
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável na confirmação"
@@ -1209,20 +1209,20 @@ def test_importar_excel_arquivo_invalido(harness, monkeypatch,
     window, qtbot = harness.window, harness.qtbot
     dialogos["retorno_arquivo"] = str(planilha_invalida)
 
-    # <Action> Preencher o formulário de importação Excel com Path
-    # Específico temporário e confirmar o email </Action>
+    # <ACTION> Preencher o formulário de importação Excel com Path
+    # Específico temporário e confirmar o email </ACTION>
     # <Result> Página ConfirmacaoEmailImportar abre e o código de
-    # confirmação capturado é devolvido para digitação </Result>
+    # confirmação capturado é devolvido para digitação </RESULT>
     codigo = _abrir_confirmacao_email_importacao_excel(
         harness, dialogos, monkeypatch, tmp_path)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
 
-    # <Action> Digitar o código de confirmação, confirmar e escolher
+    # <ACTION> Digitar o código de confirmação, confirmar e escolher
     # a planilha sem as folhas exigidas no diálogo de arquivo
-    # </Action>
+    # </ACTION>
     # <Result> O popup de importação mal sucedida abre, a página
     # Login abre e o Users.db continua sem a linha do usuário
-    # </Result>
+    # </RESULT>
     window.TextBox_CodigoDeConfirmacao.setText(codigo)
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável na confirmação"
