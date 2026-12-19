@@ -9,6 +9,7 @@ funcional de remoção é assertado. O export do IR é cancelado no
 diálogo de ano.
 """
 from PyQt5.QtWidgets import QInputDialog
+import pytest
 
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
@@ -75,6 +76,7 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     logger.info("[OK] Cripto case 1 sem crash.")
 
 
+@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_cripto_subpaginas_case_2(harness, assure_account_exists,
                                   login, monkeypatch):
     """
@@ -299,6 +301,7 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     logger.info("[OK] Cripto case 2 sem crash.")
 
 
+@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_tributacao_elementos(harness, assure_account_exists, login,
                               monkeypatch):
     """

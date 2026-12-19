@@ -10,6 +10,8 @@ funcional de remoção é assertado. As páginas de submit são
 abertas e abandonadas pelo botão de retorno de cada página. Os
 diálogos destrutivos são cancelados.
 """
+import pytest
+
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
@@ -81,6 +83,7 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     logger.info("[OK] Bolsa sem corretora: estados corretos.")
 
 
+@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
                                         login, monkeypatch):
     """

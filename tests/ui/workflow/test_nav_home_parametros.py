@@ -7,6 +7,8 @@ casos funcionais de inserir dados, alterar dados ou remover dados
 (PR futura); o diálogo destrutivo de encerrar conta é aberto e
 cancelado, e os popups são capturados em vez de exibidos.
 """
+import pytest
+
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
@@ -184,6 +186,7 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     logger.info("[OK] Header da Home sem crash.")
 
 
+@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_perfil_subpaginas(harness, assure_account_exists, login,
                            monkeypatch):
     """
