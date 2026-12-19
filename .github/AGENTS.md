@@ -109,7 +109,7 @@ Enquanto está em Test Plan ou Test Case, o teste fica com `@pytest.mark.skip(..
 O Test Plan é a fase onde o testador decide a estrategia de teste sobre uma feature e decide como organizar os arquivos de teste.
 O Test Plan deve conter na ultima linha um "pass".
 O Test Plan é escrito na docstring de cada teste. Segue o exemplo:
-"""
+```python
 @pytest.mark.skip("Test under development: only Test Plan written")
 def test_perfil_subpaginas():
     """
@@ -138,21 +138,21 @@ def test_perfil_subpaginas():
     13. Clicar em sair: página Login abre.
     """
     pass
-"""
+```
 
 ### 2.7 Template de Test Case
 O Test Case é a segunda etapa dos testes. Uma vez que o Test Plan foi aceito, podemos continuar escrevendo o corpo do teste.
 Aqui, comentarios apenas, nada de python.
 O objetivo é deixar explicito em linguagem natural o que cada Test Step procura fazer. Ainda alto nivel de abstração, mas mais baixo nivel que no Test Plan.
 Cada Test Step deve ter o seguinte formato:
-"""
+```python
 # <ACTION> Detailed user action </ACTION>
 # <RESULT> Detailed expected result </RESULT>
 
-"""
+```
 O Test Case vai detalhar o Test Plan em passos mais precisos. Para um mesmo step no Test Plan, pode haver varios Steps no Test Case.
 O Test Case deve conter na ultima linha um "pass". Segue o exemplo:
-"""
+```python
 @pytest.mark.skip("Test under development: only Test Case written")
 def test_perfil_subpaginas():
     """
@@ -223,7 +223,7 @@ def test_perfil_subpaginas():
     # <ACTION> Clicar em sair na Home </ACTION>
     # <RESULT> Página Login abre </RESULT>
     pass
-"""
+```
 
 ### 2.8 Template de Python Test
 Aqui é a etapa final do desenvolvimento do teste. Depois que o Test Plan e o Test Case foram revisados, podemos passar para essa etapa.
@@ -243,7 +243,7 @@ O que sempre deve ser feito no processo:
     3.2.2 - Se o defeito vier se algum assert, verificar que a implementação python està coerente com o previsto no Test Case e Test Plan.
       3.2.2.1 - Se estiver coerente, marcar o teste com "@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")
       3.2.2.2 - Se não estiver coerente, alterar o Python Test para ficar coerente, e reexecutar o teste (voltando assim à etapa 3).
-"""
+```python
 def test_perfil_subpaginas(harness, assure_account_exists, login,
                            monkeypatch):
     """
@@ -367,7 +367,7 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Perfil e subpáginas sem crash.")
     
-"""
+```
 
 ## 3. Cobertura de navegação da UI
 
@@ -453,20 +453,26 @@ Esta é a distinção mais importante do processo.
   - volume de log DEBUG inundando o passo da CI.
 - **Marker `defect`:** depois da review pelo Caio, um achado confirmado pode ser
   marcado com `@pytest.mark.defect("DEFECT-TODO: To be investigated. Assert failing when Python Test is coherent to Test Case")` (ou
-  descrição do defeito). Teste marcado que falha é reportado como Defect
-  (skip) sem deixar a CI vermelha; se passar, não deve ter marker defect.
+  descrição do defeito). Na execução, o marker `defect` se comporta como
+  skip — teste marcado que falha não deixa a CI vermelha —, mas no report
+  ele é **Defect, categoria própria: não é skipped**. Skipped é só o skip
+  de desenvolvimento (Test Plan/Test Case, seção 2.6) e outros skips
+  explícitos. Se o teste marcado passar, não deve ter marker defect.
   Marker não é atalho para esconder falha não investigada — ele
   registra um defeito já revisado e aguardando investigação/correção.
 - O assert que falha, deve mencionar o defect conhecido, por exemplo:
   - assert nav.page_name(window) == "Login", "Known defect observed (DEFECT-0): The login page is not displayed when 'event'."
   - IMPORTANTE: Todo teste que tem @pytest.mark.defect deve ter um assert com "Known defect observed (DEFECT-X): "
   - IMPORTANTE: Todo teste que tem um assert com "Known defect observed (DEFECT-X): " deve ter @pytest.mark.defect
-- O número `DEFECT-X` é sequencial no repositório: antes de criar um novo,
-  procurar o maior `DEFECT-` existente nos testes e usar o próximo. Um
-  defeito, um número; se o mesmo defeito aparece em vários testes, todos
-  citam o mesmo número. Quando o defeito é corrigido, remover marker e
-  assert "Known defect" juntos — teste marcado que passa é sinal de que o
-  marker ficou obsoleto.
+- **Quem define o número do defeito é o Caio.** Quem escreve o teste deixa
+  `DEFECT-TODO` (no marker e no assert "Known defect observed
+  (DEFECT-TODO): ...") e não inventa número novo. A única exceção: se o
+  defeito for **idêntico** a um defeito já numerado pelo Caio, reutilizar
+  esse mesmo número — um defeito, um número; o mesmo defeito em vários
+  testes cita o mesmo número em todos. Defeito apenas parecido, mas não
+  idêntico, continua `DEFECT-TODO`. Quando o defeito é corrigido, remover
+  marker e assert "Known defect" juntos — teste marcado que passa é sinal
+  de que o marker ficou obsoleto.
 - Reproduzir um achado suspeito com o **teste nomeado sozinho** antes de
   ampliar a mudança: o relatório deve apontar um caso exato.
 
@@ -555,7 +561,7 @@ Esta é a distinção mais importante do processo.
   (poluição de estado/ordem), não flaky, até provar o contrário.
 - Esse APP não costumar ter defeitos Flaky.
 - Para reportar o status dos testes, usar o seguinte formato:
-  """
+  ```
   Total: X passed | Y failed | Z error | S skipped | T defects
   Diff from base (develop or main): -A passed | +B failed | +C error | 0 skipped | 0 defects
 
@@ -568,12 +574,15 @@ Esta é a distinção mais importante do processo.
   - fixture 'delete_account' not found - test_create_account
   - [WinError 32] The process cannot access the file because it is being used by another process: 'D:\\a\\ARCA_source-Git\\ARCA_source-Git\\tests\\test_output\\tester.db' - test_login
   - ...
-  """
+  ```
   Não detalhar os PASSED. Não detalhar seção com diff 0. Não detalhar mais
   de 5 por seção (indicar "+N outros" quando houver mais).
-  `T defects` é o número de testes marcados com `defect` que falharam e
-  foram reportados como Defect/skip — eles já estão dentro de `S skipped`
-  na contagem do pytest; não somar os dois. O diff compara com a baseline
+  `S skipped` e `T defects` são categorias **diferentes** e não se
+  misturam: skipped é skip de desenvolvimento (Test Plan/Test Case) e
+  outros skips explícitos; defects são os testes marcados com `defect`
+  que falharam. O marker `defect` se comporta como skip na execução (não
+  deixa a CI vermelha), mas o report é específico de defect — um defect
+  nunca é contado dentro de skipped, e vice-versa. O diff compara com a baseline
   da base (develop/main) no mesmo formato: sinal positivo é piora em
   failed/error, e em passed o sinal é o da variação bruta.
 
@@ -615,7 +624,9 @@ Esta é a distinção mais importante do processo.
 - [ ] Testes que passam auditados (vazio, duplicado, assert fraco)
 - [ ] Feature nova: Test Plan revisado antes do Test Case, Test Case antes
       do Python Test (seções 2.6–2.8); skip de desenvolvimento removido
-- [ ] Todo `defect` tem assert "Known defect observed (DEFECT-X)" e vice-versa
+- [ ] Todo `defect` tem assert "Known defect observed (DEFECT-X)" e vice-versa;
+      número só definido pelo Caio (`DEFECT-TODO` até lá; reutilizar número
+      existente só para defeito idêntico); defect reportado separado de skipped
 - [ ] Arquivo gerado apagado no teardown; asset em `tests/assets/`;
       `login_official.toml` fora do commit
 - [ ] Diálogo de arquivo e e-mail mockados; aceitar/cancelar e código
