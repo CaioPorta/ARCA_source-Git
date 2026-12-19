@@ -42,9 +42,11 @@ from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
 from ui.pages import PAGE_BY_ID
 from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
+    apply_defect_skip,
     pytest_html_results_table_header,
     pytest_html_results_table_row,
     pytest_runtest_makereport,
+    separate_defect_stats,
 )
 
 def _suppress_font_database_warning():
@@ -379,17 +381,18 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
     Os logs completos do runner não são acessíveis pela integração do
     Muse; annotations do check-run são. Assim dá pra identificar os
     testes que falham sem ninguém precisar colar o log manualmente.
-    Fora do CI, nada muda. (Markers defect nos testes: ainda não —
-    decisão do Caio, cedo demais pra classificar as falhas.)
+    Defect é categoria própria, separada de Skipped, no resumo local e
+    na annotation (sem dupla contagem).
     """
+    separate_defect_stats(terminalreporter)
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return
     # Contagens exatas numa annotation propria (passed/failed/error/
-    # skipped nao sao legiveis pela API de annotations sem isso).
+    # skipped/defect nao sao legiveis pela API de annotations sem isso).
     stats = terminalreporter.stats
     contagens = " ".join(
         f"{chave}={len(stats.get(chave, []))}"
-        for chave in ("passed", "failed", "error", "skipped",
+        for chave in ("passed", "failed", "error", "skipped", "defect",
                       "xfailed", "xpassed", "deselected"))
     os.write(1, f"::notice title=Resumo testes::{contagens}\n".encode(
         "ascii", "replace"))
@@ -452,6 +455,9 @@ def _diag_emit(message):
 
 def pytest_collection_modifyitems(session, config, items):
     _diag_config[0] = config
+    # Defect se comporta como skip na execução; a categoria no report
+    # é Defect, separada de Skipped (tests/libs/custom_status.py).
+    apply_defect_skip(items)
 
 
 def pytest_runtest_logreport(report):
