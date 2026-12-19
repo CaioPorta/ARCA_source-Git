@@ -137,8 +137,12 @@ class YahooFinance(object):
         df_AllTickers = df_AllTickers.append(df7)
         df_AllTickers = df_AllTickers.append(df8)
         df_AllTickers = df_AllTickers.append(df9)
-        List_AllTickers = sorted(list(set(ticker for ticker in df_AllTickers[0].values.tolist())))
-        del List_AllTickers[0]
+        # Só descarta entradas vazias ou não-texto (ex.: cabeçalho/NaN das
+        # fontes). O primeiro ticker válido nunca é removido.
+        List_AllTickers = sorted({
+            ticker.strip() for ticker in df_AllTickers[0].values.tolist()
+            if isinstance(ticker, str) and ticker.strip()
+        })
 
         try:self.HMI.DBManager.SetAllTickers(List_AllTickers)
         except:pass
