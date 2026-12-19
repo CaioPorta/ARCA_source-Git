@@ -342,6 +342,9 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
             # (User/UserPath None): religar a identidade criada
             # antes de apagar, senao DeleteUserDB quebra None+str.
             def _apagar_conta_criada():
+                # O proprio teste pode ter encerrado a conta.
+                if not exists(account_db_path):
+                    return
                 window.DBManager.User = user
                 window.DBManager.UserPath = userpath
                 delete_account(window)

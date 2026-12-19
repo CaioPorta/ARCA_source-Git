@@ -264,7 +264,10 @@ def banco_residual_exportacao(harness):
     imagens; o teardown apaga esse arquivo e restaura um arquivo
     anterior com o mesmo nome, byte a byte.
     """
-    residual = Path.cwd() / (harness.window.User + ".db")
+    # Path.cwd() e o getcwd mockado (test_output, banco real
+    # aberto); o residual nasce no cwd real, src/assets.
+    residual = (Path(__file__).resolve().parents[3] / "src"
+                / "assets" / (harness.window.User + ".db"))
     try:
         guardado = residual.read_bytes()
     except OSError:
