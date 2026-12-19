@@ -15,7 +15,9 @@ uma janela falsa escondida. A abertura do Excel exportado via COM
 para nenhum programa externo abrir durante o teste. Arquivos
 gerados ficam em tmp_path e são apagados no teardown das fixtures.
 """
+import gc
 import os
+import time
 from contextlib import contextmanager
 import shutil
 import sqlite3
@@ -48,6 +50,25 @@ def _cwd_unificado():
         yield
     finally:
         os.chdir(real)
+
+
+def _apagar_arquivo_temporario(caminho):
+    """Apagar arquivo temporário, com retry no Windows.
+
+    Um workbook aberto pelo app mantém o .xlsx em uso
+    (WinError 32) até o objeto ser coletado; gc.collect()
+    libera ciclos de traceback e o retry cobre a liberação.
+    """
+    ultimo_erro = None
+    for _ in range(5):
+        gc.collect()
+        try:
+            caminho.unlink(missing_ok=True)
+            return
+        except PermissionError as erro:
+            ultimo_erro = erro
+            time.sleep(0.5)
+    raise ultimo_erro
 
 
 USUARIO_IMPORTADO_DB = "importado_db_teste"
@@ -316,8 +337,9 @@ def planilha_asset(tmp_path):
     for nome, cabecalho in folhas.items():
         workbook.create_sheet(nome).append(cabecalho)
     workbook.save(str(caminho))
+    workbook.close()
     yield caminho
-    caminho.unlink(missing_ok=True)
+    _apagar_arquivo_temporario(caminho)
 
 
 @pytest.fixture(scope="function")
@@ -384,8 +406,9 @@ def planilha_invalida(tmp_path):
     workbook = Workbook()
     workbook.active.title = "FolhaUnica"
     workbook.save(str(caminho))
+    workbook.close()
     yield caminho
-    caminho.unlink(missing_ok=True)
+    _apagar_arquivo_temporario(caminho)
 
 
 @pytest.fixture(scope="function")

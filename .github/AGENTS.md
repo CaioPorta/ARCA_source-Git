@@ -517,6 +517,11 @@ Esta é a distinção mais importante do processo.
 - A CI roda em PRs para `main` e `develop` (e push nessas branches) — PR
   empilhada com base em outra branch de feature pode não rodar CI nenhuma até
   ser retargetada; ausência de run não é run bloqueada.
+- **Dependências de teste locais:** `pytest.ini` usa `timeout` e
+  `timeout_method`, opções do `pytest-timeout`. Sem o plugin instalado
+  localmente, o pytest emite `PytestConfigWarning: Unknown config
+  option` — instalar as dependências de teste do `requirements.txt`
+  (a CI usa `requirements-ci.txt`, que já traz o plugin).
 - **Concorrência e timeout no workflow:** `concurrency` com
   `cancel-in-progress: true` (push novo cancela a run anterior em vez de
   empilhar) e `timeout-minutes` curto no job (a suíte normal leva ~1 min;

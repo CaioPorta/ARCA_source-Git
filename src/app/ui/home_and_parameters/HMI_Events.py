@@ -583,6 +583,7 @@ class HMI_Events:
                 Excel_file_path = filedialog.askopenfilename(filetypes=[("Excel files", "*.xlsx")])
                 self.filedialogIsOpen = False
                 if len(Excel_file_path)>0:
+                    workbook = None
                     try:
                         # Abre excel
                         workbook = load_workbook(filename=Excel_file_path)
@@ -1057,6 +1058,12 @@ class HMI_Events:
                                 print("Problema ao cancelar o processo...\nArquivo de usuário pode ter sido criado, mas deve estar corrompido.")
                             MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Importação mal sucedida.\n(Arquivo fora do formato esperado)\n'+str(msg))
                     finally:
+                        # Fechar o workbook libera o arquivo no
+                        # Windows; sem isso ele fica em uso
+                        # (WinError 32) até o GC coletar o objeto,
+                        # mesmo quando a importação é recusada.
+                        if workbook is not None:
+                            workbook.close()
                         self.CreatePage("0")
 
         elif ButtonPressed == "Abrir Calendário":
