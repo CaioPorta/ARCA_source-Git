@@ -328,12 +328,12 @@ class DBManager:
     #     df_TabelasBrutoBolsa = pd.DataFrame({'nomes':[]})
     #     df_TabelasBrutoCripto = pd.DataFrame({'nomes':[]})
     #     for tabela in tabelas:
-    #         df_tabelas = df_tabelas.append({'nomes':tabela}, ignore_index=True)
+    #         df_tabelas = pd.concat([df_tabelas, pd.DataFrame([{'nomes':tabela}])], ignore_index=True)
     #         if "¨Bolsa¨Bruto" in tabela:
-    #             df_TabelasBrutoBolsa=df_TabelasBrutoBolsa.append({'nomes':tabela.replace("¨Bruto","¨ST")}, ignore_index=True)
-    #             df_TabelasBrutoBolsa=df_TabelasBrutoBolsa.append({'nomes':tabela.replace("¨Bruto","¨DT")}, ignore_index=True)
+    #             df_TabelasBrutoBolsa=pd.concat([df_TabelasBrutoBolsa, pd.DataFrame([{'nomes':tabela.replace("¨Bruto","¨ST")}])], ignore_index=True)
+    #             df_TabelasBrutoBolsa=pd.concat([df_TabelasBrutoBolsa, pd.DataFrame([{'nomes':tabela.replace("¨Bruto","¨DT")}])], ignore_index=True)
     #         elif "¨Cripto¨Bruto" in tabela:
-    #             df_TabelasBrutoCripto=df_TabelasBrutoCripto.append({'nomes':tabela.replace("¨Bruto","¨Refinado")}, ignore_index=True)
+    #             df_TabelasBrutoCripto=pd.concat([df_TabelasBrutoCripto, pd.DataFrame([{'nomes':tabela.replace("¨Bruto","¨Refinado")}])], ignore_index=True)
     #     # logger.debug("df_TabelasBrutoBolsa ", df_TabelasBrutoBolsa)
     #     # logger.debug("df_TabelasBrutoCripto ", df_TabelasBrutoCripto)
     #     logger.debug("df_tabelas ", df_tabelas)

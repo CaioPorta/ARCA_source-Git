@@ -133,15 +133,7 @@ class YahooFinance(object):
         df7 = pd.DataFrame(tickers_niftybank())
         df8 = pd.DataFrame(tickers_other())
         df9 = pd.DataFrame(tickers_sp500())
-        df_AllTickers = df1
-        df_AllTickers = df_AllTickers.append(df2)
-        df_AllTickers = df_AllTickers.append(df3)
-        df_AllTickers = df_AllTickers.append(df4)
-        df_AllTickers = df_AllTickers.append(df5)
-        df_AllTickers = df_AllTickers.append(df6)
-        df_AllTickers = df_AllTickers.append(df7)
-        df_AllTickers = df_AllTickers.append(df8)
-        df_AllTickers = df_AllTickers.append(df9)
+        df_AllTickers = pd.concat([df1, df2, df3, df4, df5, df6, df7, df8, df9])
         # Só descarta entradas vazias ou não-texto (ex.: cabeçalho/NaN das
         # fontes). O primeiro ticker válido nunca é removido.
         List_AllTickers = sorted({
