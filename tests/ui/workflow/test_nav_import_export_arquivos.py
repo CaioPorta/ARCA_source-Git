@@ -16,6 +16,7 @@ para nenhum programa externo abrir durante o teste. Arquivos
 gerados ficam em tmp_path e são apagados no teardown das fixtures.
 """
 import os
+from contextlib import contextmanager
 import shutil
 import sqlite3
 from pathlib import Path
@@ -30,6 +31,25 @@ from tests.libs.logger_setup import logger
 from ui.home_and_parameters import HMI_Events as eventos
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
+@contextmanager
+def _cwd_unificado():
+    """cwd real igual ao os.getcwd() mockado durante o clique.
+
+    O conftest roda com cwd real em src/assets (imagens) e
+    os.getcwd() em tests/test_output (Users.db). Handlers que
+    misturam os dois (ChangeProfilePhoto copia via getcwd e
+    recorta via ./images; ImportFromDB abre 'Users.db'
+    relativo) so funcionam com os dois no mesmo diretorio,
+    como em producao.
+    """
+    real = Path(__file__).resolve().parents[3] / "src" / "assets"
+    os.chdir(os.getcwd())
+    try:
+        yield
+    finally:
+        os.chdir(real)
+
+
 USUARIO_IMPORTADO_DB = "importado_db_teste"
 EMAIL_IMPORTADO_DB = "importado_db_teste@example.com"
 USUARIO_IMPORTADO_EXCEL = "importado_excel_teste"
@@ -635,7 +655,8 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     # </Result>
     assert nav.is_clickable(window, "Button_ProfilePhoto"), \
         "Button_ProfilePhoto não clicável no Perfil"
-    nav.click(window, qtbot, "Button_ProfilePhoto")
+    with _cwd_unificado():
+        nav.click(window, qtbot, "Button_ProfilePhoto")
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert foto_destino[0].exists(), \
         "ChangeProfilePhoto não copiou a foto para o destino"
@@ -677,6 +698,16 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     logger.info("[OK] ChangeProfilePhoto cancelado não criou foto.")
 
 
+# DEFECT-TODO (app, nao harness): Change UserPath chama
+# Disconnect() uma vez, mas Disconnect fecha so o slot ativo
+# (usuario ou Users.db); com o outro slot aberto, os.remove do
+# banco original falha (WinError 32), a excecao e engolida
+# (except: print) e o Path do Users.db ja foi atualizado antes
+# da copia: banco fica nas duas pastas e UserPath nao muda.
+@pytest.mark.defect(
+    "DEFECT-TODO: Change UserPath nao remove o banco original "
+    "(Disconnect fecha so o slot ativo; os.remove falha e a "
+    "excecao e engolida apos atualizar o Path no Users.db)")
 def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
                                     login, dialogos, pasta_saida,
                                     path_original):
@@ -892,7 +923,8 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
     # usuário e a página Login abre </Result>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
-    nav.click(window, qtbot, "Button_ImportDBToDB")
+    with _cwd_unificado():
+        nav.click(window, qtbot, "Button_ImportDBToDB")
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert _linha_users_db(USUARIO_IMPORTADO_DB) == (
         USUARIO_IMPORTADO_DB, EMAIL_IMPORTADO_DB,
@@ -931,7 +963,8 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
     # ImportarUsuario </Result>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
-    nav.click(window, qtbot, "Button_ImportDBToDB")
+    with _cwd_unificado():
+        nav.click(window, qtbot, "Button_ImportDBToDB")
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert _textos_dos_popups(popups) == []
     assert nav.page_name(window) == "ImportarUsuario"
@@ -968,7 +1001,8 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     # em ImportarUsuario </Result>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
-    nav.click(window, qtbot, "Button_ImportDBToDB")
+    with _cwd_unificado():
+        nav.click(window, qtbot, "Button_ImportDBToDB")
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert any("Importação mal sucedida." in texto
                for texto in _textos_dos_popups(popups))
@@ -1009,7 +1043,8 @@ def test_importar_db_usuario_existente_recusado(
     # ImportarUsuario </Result>
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
-    nav.click(window, qtbot, "Button_ImportDBToDB")
+    with _cwd_unificado():
+        nav.click(window, qtbot, "Button_ImportDBToDB")
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert any("Importação cancelada." in texto
                for texto in _textos_dos_popups(popups))
@@ -1020,6 +1055,17 @@ def test_importar_db_usuario_existente_recusado(
     logger.info("[OK] ImportFromDB recusou substituir o usuário.")
 
 
+# DEFECT-TODO (app, nao harness): ImportFromExcel sem as folhas
+# TiposDeAtivo/SubtiposDeAtivo/Setores cai nos fallbacks, que
+# leem DBManager.TiposDeAtivosBasicos/SubtiposDeAtivosBasicos/
+# SetoresBasicos (inexistentes; hoje series_BasicInfo_*) e
+# TiposDeAtivos != TiposDeAtivo no loop. O AttributeError vira
+# importacao mal sucedida e DeleteUserDB apaga o banco criado.
+@pytest.mark.defect(
+    "DEFECT-TODO: ImportFromExcel sem folhas "
+    "TiposDeAtivo/SubtiposDeAtivo/Setores quebra nos fallbacks "
+    "(atributos *Basicos renomeados p/ series_BasicInfo_*) e "
+    "DeleteUserDB apaga o banco criado")
 def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
                                 tmp_path, usuario_excel_importavel, planilha_asset):
     """

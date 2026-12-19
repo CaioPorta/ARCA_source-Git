@@ -10,6 +10,7 @@ real é enviado: EnviarEmailDeConfirmacao é substituído por um
 registrador, então nenhum teste toca a rede.
 """
 import uuid
+import pytest
 
 from PyQt5.QtWidgets import QMessageBox
 
@@ -374,6 +375,16 @@ def test_alteracao_senha_senha_curta_case_2(
     logger.info("[OK] Senha curta rejeitada na página 7.")
 
 
+# DEFECT-TODO (app, nao harness): alterar a senha pela
+# recuperacao nao loga nem grava a senha nova quando o Path da
+# conta difere do cwd. GetPasswdByUser abre "<usuario>.db"
+# relativo ao cwd ignorando o Path em Users.db, retorna "" e
+# ConnectTo falha; o ramo ignora o resultado, chama
+# ChangePassword sem conexao e abre a Home deslogada.
+@pytest.mark.defect(
+    "DEFECT-TODO: recuperacao de senha nao loga nem altera a "
+    "senha (GetPasswdByUser ignora o Path registrado e abre "
+    "<usuario>.db relativo ao cwd; Home abre deslogada)")
 def test_alteracao_senha_valida_case_3(
         harness, assure_account_exists, user_info, monkeypatch):
     """

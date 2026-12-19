@@ -338,7 +338,14 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
             test_result = window.DBManager.CriarNovoPerfil(user, password, email, moedacorrente, userpath)
             assert test_result == True, f"Expected True, but got {test_result}"
             # The account was created for this test; remove it once the test finishes.
-            request.addfinalizer(lambda: delete_account(window))
+            # Voltar ao Login troca window.DBManager por um novo
+            # (User/UserPath None): religar a identidade criada
+            # antes de apagar, senao DeleteUserDB quebra None+str.
+            def _apagar_conta_criada():
+                window.DBManager.User = user
+                window.DBManager.UserPath = userpath
+                delete_account(window)
+            request.addfinalizer(_apagar_conta_criada)
         else:
             logger.info(f"User {user} already exists; leaving it in place.")
         yield
@@ -471,6 +478,3 @@ def pytest_runtest_logreport(report):
             f"{report.when} {report.nodeid} :: {detail}"))
     except Exception as exc:
         _diag_emit(_diag_sanitize(f"diagnostico falhou: {exc!r}"))
-
-
-

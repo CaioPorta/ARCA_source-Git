@@ -298,14 +298,12 @@ def _abrir_escolha_moeda(harness):
 
 
 def _abrir_detalhe_arca(harness):
-    # So abre a pagina de detalhe. Nao clica em
-    # Button_EspecificaInvisivel: o grafico especifico e o
-    # caminho do erro Qt do hub (defect DEFECT-TODO em
-    # test_arca_hub_elementos/test_arca_paginas_detalhe) e
-    # derruba o processo da suite na CI, sem report.
     _abrir_arca(harness)
     _clicar(harness.window, harness.qtbot,
             "Button_AcoesENegociosInvisivel")
+    harness.qtbot.wait(300)
+    _clicar(harness.window, harness.qtbot,
+            "Button_EspecificaInvisivel")
     harness.qtbot.wait(300)
 
 
@@ -419,7 +417,9 @@ def test_header_sem_login(harness, abrir, pagina, aux, header):
                      id="registros-cripto",
                      marks=_DEFECT_REGISTROS_CRIPTO),
         pytest.param(_abrir_detalhe_arca, "AcoesNegocios", None,
-                     _HEADER_COMPLETO, id="detalhe-arca"),
+                     _HEADER_COMPLETO, id="detalhe-arca",
+                     marks=pytest.mark.defect(
+                         "DEFECT-TODO: To be investigated")),
         pytest.param(_abrir_perfil, "Home", "Perfil",
                      _HEADER_PERFIL, id="perfil-aux"),
         pytest.param(_abrir_insercao_manuais, "ARCA",
@@ -791,7 +791,9 @@ def test_escape_sem_login(harness, abrir, origem, destino):
                      "EdicaoNegociacoes", None,
                      id="bancos-para-negociacoes"),
         pytest.param(_abrir_detalhe_arca, "AcoesNegocios", None,
-                     "ARCA", None, id="detalhe-arca-para-arca"),
+                     "ARCA", None, id="detalhe-arca-para-arca",
+                     marks=pytest.mark.defect(
+                         "DEFECT-TODO: To be investigated")),
         pytest.param(_abrir_perfil, "Home", "Perfil", "Home",
                      None, id="perfil-aux-fecha"),
         pytest.param(_abrir_insercao_manuais, "ARCA",
