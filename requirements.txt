@@ -1,29 +1,35 @@
-spyder-kernels==2.1.*
-numpy==1.20.1
-pandas==1.2.3
-matplotlib==3.3.4
-xlsxwriter==1.3.7
+# Dependências do ARCA para Python 3.11 no Windows.
+# Faixas alinhadas ao requirements-ci.txt (pandas 2.x, numpy <2,
+# matplotlib <3.10, yfinance 0.2.40): versões com wheels cp311/win_amd64,
+# sem compilar nada do código-fonte.
+# Removidos: spyder-kernels (ferramenta de IDE, não é usada pelo app),
+# pypiwin32 (obsoleto, substituído por pywin32) e winshell (sem wheel e
+# com Requires-Python <3.11; o único uso, winshell.desktop(), virou
+# SHGetFolderPath do pywin32 em VersionChecker.py).
+numpy>=1.26,<2
+pandas>=2.0,<2.3
+matplotlib>=3.7,<3.10
+xlsxwriter>=3.2,<4
 PyQt5==5.15.11
-xlrd==1.2.0
-pyinstaller==4.2
-mplcursors
-pyqtwebengine
-plotly==5.1.0
+xlrd>=2.0,<3
+pyinstaller>=6,<7
+mplcursors>=0.6,<1
+PyQtWebEngine>=5.15,<5.16
+plotly>=5.18,<6
 html5lib
-BeautifulSoup4
-selenium
-pandas_datareader
+beautifulsoup4
+selenium>=4,<5
+pandas-datareader>=0.10,<0.12
 yahoo-fin
-pyqtgraph
-playsound==1.2.2
-openpyxl==3.0.9
-yfinance==0.1.36
-Pillow
-pypiwin32
-mplfinance
-dateparser
-winshell
-python-binance
+pyqtgraph>=0.13,<0.14
+playsound>=1.2.2,<2
+openpyxl>=3.1,<4
+yfinance==0.2.40
+Pillow>=10,<12
+pywin32>=306
+mplfinance>=0.12.10b0
+dateparser>=1.2,<2
+python-binance>=1.0,<2
 
 # Testes (pytest.ini usa timeout/timeout_method do pytest-timeout;
 # sem ele, rodar local gera PytestConfigWarning de opção desconhecida)
