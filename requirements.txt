@@ -26,3 +26,10 @@ dateparser
 winshell
 python-binance
 --user gitdir
+
+# Testes (pytest.ini usa timeout/timeout_method do pytest-timeout;
+# sem ele, rodar local gera PytestConfigWarning de opção desconhecida)
+pytest>=7,<9
+pytest-qt>=4,<5
+pytest-html>=4,<5
+pytest-timeout>=2,<3

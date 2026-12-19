@@ -302,7 +302,14 @@ def delete_account(window) -> None:
     for _ in range(5):
         gc.collect()
         try:
-            assert window.DBManager.DeleteUserDB() is True
+            # Método da classe, não o atributo de instância: um teste
+            # pode ter mockado DeleteUserDB na instância (ex.: para
+            # falhar), e o teardown do monkeypatch ainda vai remover
+            # esse atributo de instância depois deste finalizer.
+            # Remover o mock aqui (pop) faz o undo do monkeypatch
+            # levantar AttributeError no teardown.
+            assert type(window.DBManager).DeleteUserDB(
+                window.DBManager) is True
             return
         except PermissionError as e:
             last_error = e
@@ -346,9 +353,8 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
                 # O proprio teste pode ter encerrado a conta.
                 if not exists(account_db_path):
                     return
-                # Mock de instancia do teste nao pode vazar pro
-                # finalizer (ex.: DeleteUserDB mockado p/ False).
-                vars(window.DBManager).pop("DeleteUserDB", None)
+                # delete_account chama o método da classe, então um
+                # mock de instância do teste não vaza para cá.
                 window.DBManager.User = user
                 window.DBManager.UserPath = userpath
                 delete_account(window)
