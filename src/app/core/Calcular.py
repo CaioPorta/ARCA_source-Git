@@ -6,6 +6,8 @@ Created on Sat Sep 18 23:53:39 2021
 """
 import decimal
 
+from core.logger_setup import logger
+
 
 class Calcular(object):
     def __init__(self, HMI):
@@ -29,7 +31,8 @@ class Calcular(object):
             else:
                 Rendimento = 0.
             Rendimento = round(Rendimento, 2)
-        except:
+        except Exception:
+            logger.exception("Erro ao calcular o rendimento")
             return 'Erro'
         return Rendimento
 
@@ -57,7 +60,8 @@ class Calcular(object):
             Bancos = self.HMI.DBManager.GetBancos()
             for Banco in Bancos:
                 Patrimonio += self.HMI.DBManager.GetValorEmContaCorrente_Banco(Banco)
-        except:
+        except Exception:
+            logger.exception("Erro ao calcular o patrimonio")
             return -1
         return round(Patrimonio, 2)
 
