@@ -11,7 +11,7 @@ class Calcular(object):
     def __init__(self, HMI):
         self.HMI = HMI
         self.ctx = decimal.Context()
-        self.ctx.prec = 10
+        self.ctx.prec = 28
 
     def Rendimento(self):
         Rendimento = 0.
