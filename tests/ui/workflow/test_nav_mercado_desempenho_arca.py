@@ -128,7 +128,6 @@ def test_desempenho_combos(harness, assure_account_exists, login):
     logger.info("[OK] Desempenho: combos sem crash.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_arca_hub_elementos(harness, assure_account_exists, login,
                             monkeypatch):
     """
@@ -241,7 +240,6 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     logger.info("[OK] Hub ARCA sem crash.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
 @pytest.mark.parametrize(
     "grafico,detalhe",
     [

@@ -76,7 +76,6 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     logger.info("[OK] Cripto case 1 sem crash.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_cripto_subpaginas_case_2(harness, assure_account_exists,
                                   login, monkeypatch):
     """
