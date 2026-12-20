@@ -16,16 +16,11 @@ def test_create_user(request, login_tester):
     Test the user creation process.
 
     Condições iniciais:
-    - Sem HMI; credenciais descartáveis de
-      `tests/assets/login_tester.toml` e, na execução padrão (sem
-      `--use-official-db`), `Users.db` em `tests/test_output/`, não o
-      oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester ainda não existe no `Users.db` de teste (a criação
-      precisa retornar True); sem HMI, manager novo com
-      `QuoteRequest=None`.
+    - Conta de teste ainda não existe; internet não é necessária.
+    Aspectos técnicos:
+    - Sem interface; credenciais descartáveis de `login_tester.toml`,
+      banco de teste não oficial, cotações substituídas.
+    - Gerenciador novo com `QuoteRequest=None`.
 
     Main test steps:
     1 - Create a user with the given email and username.
@@ -54,16 +49,12 @@ def test_remove_user(request, login_tester):
     Mirrors the delete_account pattern in conftest, but without HMI.
 
     Condições iniciais:
-    - Sem HMI; credenciais descartáveis de
-      `tests/assets/login_tester.toml` e, na execução padrão (sem
-      `--use-official-db`), `Users.db` em `tests/test_output/`, não o
-      oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester ainda não existe no `Users.db` de teste (a criação
-      precisa retornar True antes da remoção); sem HMI, manager novo com
-      `QuoteRequest=None`.
+    - Conta de teste ainda não existe (é criada antes da remoção);
+      internet não é necessária.
+    Aspectos técnicos:
+    - Sem interface; credenciais descartáveis de `login_tester.toml`,
+      banco de teste não oficial, cotações substituídas.
+    - Gerenciador novo com `QuoteRequest=None`.
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
     # <ACTION> Create a tester account with the credentials from
@@ -89,16 +80,12 @@ def test_get_passwd_by_user_usa_path_registrado(
     sem criar um "<usuario>.db" vazio no cwd.
 
     Condições iniciais:
-    - Sem HMI; credenciais descartáveis de
-      `tests/assets/login_tester.toml` e, na execução padrão (sem
-      `--use-official-db`), `Users.db` em `tests/test_output/`, não o
-      oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Usuário único derivado do tester ainda não existe e `tmp_path`
-      está vazio: o banco dele é criado na pasta temporária, fora do
-      cwd; sem HMI.
+    - Usuário de teste novo ainda não existe; internet não é necessária.
+    Aspectos técnicos:
+    - Sem interface; credenciais descartáveis de `login_tester.toml`,
+      banco de teste não oficial, cotações substituídas.
+    - Banco criado em pasta temporária vazia (`tmp_path`), fora da pasta
+      atual.
 
     Main test steps:
     1 - Criar uma conta com as credenciais de
@@ -141,18 +128,13 @@ def test_check_if_email_exists(window, assure_account_exists, user_info):
     (sem diferenciar caixa) e não encontra e-mail desconhecido.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester existe com o e-mail de `user_info`; o e-mail
-      desconhecido buscado não tem conta.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - O e-mail da conta existe; o e-mail desconhecido buscado não tem
+      conta.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
 
     Main test steps:
     1 - Conta tester garantida pela fixture.
@@ -176,18 +158,13 @@ def test_check_if_user_exists(window, assure_account_exists, user_info):
     encontra usuário desconhecido.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester existe com o usuário de `user_info`; o usuário
-      desconhecido buscado não tem conta.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - O usuário da conta existe; o usuário desconhecido buscado não tem
+      conta.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
 
     Main test steps:
     1 - Conta tester garantida pela fixture.
@@ -209,18 +186,13 @@ def test_read_db(window, assure_account_exists, user_info):
     Read db, print in python dict.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - O banco da conta tester existe com a tabela Perfil e a linha do
-      usuário tester.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Os dados da conta existem, com o perfil do usuário de teste.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `Perfil` com a linha do usuário tester.
     """
     user, password, email, moedacorrente, userpath = user_info
 
@@ -252,18 +224,12 @@ def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
     table.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - O banco Bradesco ainda não está registrado no banco tester (a
-      chamada precisa retornar True).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - O banco Bradesco ainda não está registrado.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Add a new bank through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and the bank is stored </RESULT>
@@ -282,18 +248,12 @@ def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
     A bank that already exists is rejected (returns False).
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - O banco Bradesco ainda não está registrado no banco tester (a
-      primeira chamada precisa retornar True).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - O banco Bradesco ainda não está registrado.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Add the same bank twice through window.DBManager.AddBanco </ACTION>
     # <RESULT> The second call is rejected with False </RESULT>
@@ -309,18 +269,13 @@ def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exi
     table.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - O banco Itaú ainda não está registrado no banco tester (a chamada
-      com Modo precisa retornar True).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - O banco Itaú ainda não está registrado; o modo de cotação será
+      informado.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Add a bank with a quote mode through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and creates a Cotações-style table </RESULT>
@@ -349,19 +304,14 @@ def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_e
     date.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A corretora XP de Bolsa ainda não está registrada (a chamada
-      precisa retornar True) e a tabela DepSaq dela está vazia
-      (exatamente uma linha ao final).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem depósito nem saque (um
+      ao final).
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
     """
     # <ACTION> Register the broker and deposit through window.DBManager </ACTION>
     # <RESULT> Both calls return True and one row is written </RESULT>
@@ -383,18 +333,12 @@ def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
     False).
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A corretora XP de Bolsa ainda não está registrada e não há
-      movimento dela na data usada.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem movimento na data usada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Register a deposit and repeat it on the same date </ACTION>
     # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
@@ -411,18 +355,14 @@ def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists
     Rows in the DepSaq table are kept sorted by date ascending.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A corretora XP de Bolsa ainda não está registrada e a tabela
-      DepSaq dela está vazia (exatamente duas linhas ao final).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem depósito nem saque (dois
+      ao final).
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
     """
     # <ACTION> Register two deposits out of order through window.DBManager </ACTION>
     # <RESULT> Both movements succeed </RESULT>
@@ -453,18 +393,12 @@ def test_add_corretora(window, assure_account_exists):
     rejects duplicates.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A corretora XP de Bolsa ainda não está registrada no banco tester
-      (a primeira chamada precisa retornar True).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - A corretora XP de Bolsa ainda não está registrada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Register the same broker twice through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The first is stored and the duplicate is rejected </RESULT>
@@ -487,18 +421,12 @@ def test_add_corretora_crypto(window, assure_account_exists):
     Cripto suffix.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A corretora Binance de Cripto ainda não está registrada no banco
-      tester (a chamada precisa retornar True).
+    - Conta de teste existe, sem login; internet não é necessária.
+    - A corretora Binance de Cripto ainda não está registrada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Register a crypto broker through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The Binance/Cripto broker is stored </RESULT>
@@ -520,18 +448,13 @@ def test_add_ativo(window, assure_account_exists):
     AddAtivo registers the asset in the Bolsa table.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum seed prévio: o ativo PETR4 (cotação manual 0) é registrado
-      pelo próprio teste.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Nenhum cadastro prévio: o ativo PETR4 será registrado com cotação
+      manual 0.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Register an asset through window.DBManager.AddAtivo </ACTION>
     # <RESULT> The asset is stored in the Bolsa table </RESULT>
@@ -554,19 +477,13 @@ def test_add_operacao_bolsa(window, assure_account_exists):
     writes to the asset's Bruto table.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Seed do próprio teste: corretora XP de Bolsa e ativo PETR4
-      registrados antes da operação; nenhuma operação de compra de PETR4
-      na data usada.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora XP de Bolsa e ativo PETR4 registrados; nenhuma compra de
+      PETR4 na data usada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
     # <RESULT> The broker and asset are stored </RESULT>
@@ -603,19 +520,13 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
     (returns False).
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Seed do próprio teste: corretora XP de Bolsa e ativo PETR4
-      registrados antes das operações; nenhuma operação de compra de
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora XP de Bolsa e ativo PETR4 registrados; nenhuma compra de
       PETR4 na data usada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
     # <RESULT> The broker and asset are stored </RESULT>
@@ -662,21 +573,15 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
     writes to the broker's Bruto table.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - `QuoteRequest=None` no DBManager (fixture `no_live_quotes`):
-      escrita isolada, sem sinal de cotação ao vivo.
-    - Seed do próprio teste: corretora Binance de Cripto registrada
-      antes da operação; nenhuma operação de compra de BTC na data
-      usada.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora Binance de Cripto registrada; nenhuma compra de BTC na
+      data usada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
     """
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
     # <RESULT> The broker is stored </RESULT>
@@ -715,21 +620,15 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
     (returns False).
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - `QuoteRequest=None` no DBManager (fixture `no_live_quotes`):
-      escrita isolada, sem sinal de cotação ao vivo.
-    - Seed do próprio teste: corretora Binance de Cripto registrada
-      antes das operações; nenhuma operação de compra de BTC na data
-      usada.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Corretora Binance de Cripto registrada; nenhuma compra de BTC na
+      data usada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
     """
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
     # <RESULT> The broker is stored </RESULT>
@@ -780,13 +679,11 @@ def test_get_data_db_sem_conexao_nao_quebra():
     em vez de NameError (cursor indefinido) — caminho novo do review.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Sem HMI e sem banco: manager novo, sem conexão ativa e com
+    - App na página de Login, sem login; internet não é necessária.
+    - Nenhum banco conectado e nenhuma conta usada.
+    Aspectos técnicos:
+    - Banco de teste não oficial; cotações substituídas.
+    - Gerenciador novo sem interface, sem conexão ativa e
       `QuoteRequest=None`.
 
     Main test steps:
@@ -813,14 +710,12 @@ def test_get_user_coin_currency_sem_perfil_retorna_vazio(tmp_path):
     retorna moeda vazia em vez de IndexError.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - App na página de Login, sem login; internet não é necessária.
+    - Nenhum perfil nem dado cadastrado.
+    Aspectos técnicos:
+    - Banco de teste não oficial; cotações substituídas.
+    - Banco temporário vazio, sem tabelas; nenhum banco de usuário ou
+      oficial é tocado.
 
     Main test steps:
     1 - Conectar num banco vazio (sem tabela Perfil).
@@ -847,18 +742,13 @@ def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_i
     quebrar o finalizer da fixture.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester existe, com arquivo `<user>.db` e linha no
-      `Users.db` de teste.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - A conta de teste existe, com seus dados registrados.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Arquivo `<user>.db` e linha no `Users.db` de teste.
 
     Main test steps:
     1 - Conectar no Users.db (slot ativo = Users, usuário em paralelo).
@@ -887,18 +777,14 @@ def test_set_quote_from_fetch_so_atualiza_loading(window, assure_account_exists)
     só atualiza linhas em Modo='Loading', nunca sobrescreve Manual.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Seed do próprio teste: linha de cotação TESTE3 em Modo Loading e
-      linha MANU3 em Modo Manual inseridas em Cotações.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - Cotações registradas: TESTE3 aguardando atualização e MANU3
+      manual.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Linhas TESTE3 (Modo Loading) e MANU3 (Modo Manual) em Cotações.
 
     Main test steps:
     1 - Inserir cotação Loading e cotação Manual.
@@ -935,17 +821,13 @@ def test_modify_db_sql_invalido_funcional_loga_error_esperado(
     a escrita que falhou não é reportada como sucesso.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A tabela TabelaInexistente não existe no banco tester.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - A tabela buscada não existe nos dados da conta.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `TabelaInexistente` ausente no banco tester.
 
     Main test steps:
     1 - Conta tester logada na HMI.
@@ -971,18 +853,13 @@ def test_verificar_primeira_operacao_cripto_sem_operacoes_funcional(
     ERROR (corretora nova é estado normal).
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Usuário de teste logado, na Home; internet não é necessária.
     - A corretora cripto CorretoraSemOperacoes não tem nenhuma operação
       registrada.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
 
     Main test steps:
     1 - Conta tester logada na HMI.
@@ -1007,17 +884,13 @@ def test_get_data_db_tabela_ausente_funcional_loga_warning(
     causa e o comando — a falha de leitura não é silenciosa.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A tabela TabelaInexistente não existe no banco tester.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - A tabela buscada não existe nos dados da conta.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `TabelaInexistente` ausente no banco tester.
 
     Main test steps:
     1 - Conta tester logada na HMI.

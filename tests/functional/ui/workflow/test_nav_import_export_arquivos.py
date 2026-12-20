@@ -40,23 +40,16 @@ def test_exportar_db_sucesso(harness, assure_account_exists, login,
     popup de exportação bem sucedida.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Pasta de saída temporária vazia escolhida no diálogo substituído.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Usuário escolhe uma pasta de destino vazia.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -104,24 +97,16 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     arquivo nenhum e não abre popup de sucesso nem de falha.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Diálogo de pasta substituído por cancelamento; pasta de saída
-      temporária vazia.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Usuário cancela a escolha da pasta; pasta de destino vazia.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -164,24 +149,18 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     COM substituído e pede a abertura do arquivo gerado.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Pasta de saída temporária vazia; banco residual de exportação
-      removido pela fixture antes do teste.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Usuário escolhe pasta de destino vazia; nenhum banco residual de
+      exportação existe.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária; fixture remove banco residual
+      antes.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -242,24 +221,16 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
     cria .xlsx, não usa o Excel COM e não pede abertura de arquivo.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Diálogo de pasta substituído por cancelamento; pasta de saída
-      temporária vazia.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Usuário cancela a escolha da pasta; pasta de destino vazia.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -304,21 +275,17 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     quadrado, voltando para a página Perfil.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Foto retangular 40x20 gerada em `tmp_path` e destinos da foto de
-      perfil limpos pela fixture antes do teste.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Usuário escolhe foto retangular 40×20; destinos da foto de
+      perfil estão limpos.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; foto em `tmp_path`; fixture limpa destinos
+      antes.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -361,21 +328,16 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     destino do usuário e reconstrói a página Perfil.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Diálogo de arquivo substituído por cancelamento e destinos da foto
-      de perfil limpos pela fixture antes do teste.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Usuário cancela a escolha da foto; destinos da foto de perfil
+      estão limpos.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; fixture limpa destinos antes.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -414,21 +376,17 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
     a apontar a HMI para a pasta nova.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Banco do usuário tester na pasta original registrada no
-      `Users.db`; pasta de destino temporária nova e vazia.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Dados do usuário estão na pasta original registrada; pasta de
+      destino nova e vazia.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; destino temporário; registro em
+      `Users.db`.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -472,21 +430,16 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
     o banco na pasta original e o Path do Users.db inalterado.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Banco do usuário tester na pasta original registrada no
-      `Users.db`; diálogo de pasta substituído por cancelamento.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Dados do usuário estão na pasta original registrada; usuário
+      cancela a escolha da nova pasta.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; registro em `Users.db`.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -526,21 +479,16 @@ def test_mudar_path_usuario_mesma_pasta(harness,
     já está não move o banco nem altera o Path do Users.db.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Banco do usuário tester na pasta original registrada no
-      `Users.db`, que é a pasta escolhida no diálogo substituído.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Dados do usuário estão na pasta original registrada, que é a
+      pasta escolhida.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; registro em `Users.db`.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -579,17 +527,16 @@ def test_path_especifico_sucesso(harness, dialogos, pasta_saida):
     específico como selecionado.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Formulário de criar usuário com campo de caminho vazio; pasta
-      temporária escolhida no diálogo substituído.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Formulário de criar usuário com campo de caminho vazio; usuário
+      escolhe uma pasta.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; pasta temporária.
 
     Main test steps:
     1. Abrir Criar usuário a partir do Login: página CriarUsuario
@@ -630,17 +577,16 @@ def test_path_especifico_cancelado(harness, dialogos):
     de caminho vazio e o botão específico sem seleção.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Formulário de criar usuário com campo de caminho vazio; diálogo de
-      pasta substituído por cancelamento.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Formulário de criar usuário com campo de caminho vazio; usuário
+      cancela a escolha da pasta.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos.
 
     Main test steps:
     1. Abrir Criar usuário a partir do Login: página CriarUsuario
@@ -681,21 +627,18 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
     arquivo como Path e volta para o Login com popup de sucesso.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Banco mínimo montado em `tmp_path` a partir de
-      `tests/assets/import_usuario_minimo.sql`; o usuário dele ainda não
-      existe no `Users.db` de teste.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário escolhe arquivo de banco mínimo de usuário ainda não
+      cadastrado.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; banco em `tmp_path` de
+      `tests/assets/import_usuario_minimo.sql`.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -743,20 +686,17 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
     cadastra usuário nenhum e mantém a página ImportarUsuario.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Diálogo de arquivo substituído por cancelamento; nenhum usuário é
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário cancela a escolha do arquivo; nenhum usuário é
       importado.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -798,19 +738,17 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     ImportarUsuario, sem cadastrar usuário.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Arquivo `.db` em `tmp_path` com bytes que não são um banco SQLite.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário escolhe arquivo de banco inválido, que não é um banco
+      SQLite.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; arquivo em `tmp_path`.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -855,20 +793,17 @@ def test_importar_db_usuario_existente_recusado(
     a linha original e abre o popup de importação cancelada.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - O usuário do banco mínimo já existe no `Users.db` de teste, com
-      Path conhecido, e a substituição é recusada no diálogo.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário do arquivo já está cadastrado, com pasta conhecida;
+      substituição é recusada no diálogo.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; banco mínimo; registro em `Users.db` de teste.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -920,22 +855,19 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
     Login com popup de sucesso.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Planilha mínima gerada em `tmp_path`, só com cabeçalhos e nenhuma
-      corretora; usuário da importação ainda não existe no `Users.db` de
-      teste e o banco dele ainda não existe na pasta temporária; envio
-      de e-mail substituído por registrador.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário importa planilha mínima só com cabeçalhos, sem
+      corretora; usuário ainda não cadastrado e sem banco na pasta
+      escolhida.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; planilha em `tmp_path`; pasta temporária; e-mail
+      registrado sem SMTP.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
@@ -1003,21 +935,17 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
     Users.db e mantém a página de confirmação de email.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Usuário da importação ainda não existe no `Users.db` de teste;
-      diálogo de arquivo substituído por cancelamento depois do código;
-      envio de e-mail substituído por registrador.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário ainda não cadastrado; cancela a escolha do arquivo
+      depois do código.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; e-mail registrado sem SMTP.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
@@ -1070,21 +998,18 @@ def test_importar_excel_arquivo_invalido(harness, monkeypatch,
     sucedida, volta para o Login e não cadastra o usuário.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Diálogos de arquivo substituídos pela fixture `dialogos` (retorno
-      definido pelo teste; vazio reproduz cancelamento); Excel COM e
-      abertura externa também substituídos.
-    - Planilha em `tmp_path` sem nenhuma das folhas exigidas; usuário da
-      importação ainda não existe no `Users.db` de teste; envio de
-      e-mail substituído por registrador.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário escolhe planilha sem as folhas exigidas; usuário ainda
+      não cadastrado.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; planilha em `tmp_path`; e-mail registrado sem
+      SMTP.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path

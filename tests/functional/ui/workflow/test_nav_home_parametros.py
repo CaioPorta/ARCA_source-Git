@@ -20,16 +20,14 @@ def test_login_elementos(harness, monkeypatch):
     login inválido fica na página e a versão abre o popup certo.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - O usuário inválido digitado não tem conta no `Users.db` de teste.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Usuário inválido digitado não tem conta.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo.
 
     Main test steps:
     1. Clicar na versão: popup de versão abre, continua no Login.
@@ -73,14 +71,13 @@ def test_login_paginas_auxiliares(harness):
     o formulário vazio não avança e o botão voltar retorna ao Login.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Formulários das páginas auxiliares vazios no início de cada
-      abertura.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Formulários das páginas auxiliares começam vazios.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
 
     Main test steps:
     1. Abrir Esqueci a senha: página AuxilioSenha abre.
@@ -171,20 +168,14 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     patrimônio e o rótulo de rendimento.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Valores da Home no estado inicial da página ao logar.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Valores da Home estão no estado inicial de quando loga.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo.
 
     Main test steps:
     1. Primeiro clique no botão de mostrar ou ocultar valores:
@@ -251,21 +242,15 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     destruir a conta.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Conta tester logada e íntegra: encerrar conta é só aberto e
-      cancelado, nada é destruído.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Conta íntegra; encerrar conta só é aberto e cancelado, nada é
+      destruído.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.

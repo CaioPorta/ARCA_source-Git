@@ -17,8 +17,7 @@ def test_erro_logado_e_inesperado():
     Objetivo: ERROR logado pelo app é reportado como inesperado.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
+    - App registrou um erro. Sem internet necessária.
 
     Main test steps:
     1. <ACTION> Avaliar um ERROR capturado </ACTION>
@@ -37,8 +36,7 @@ def test_todos_os_erros_sao_inesperados():
     todos os capturados são reportados, na ordem em que ocorreram.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
+    - App registrou dois erros. Sem internet necessária.
 
     Main test steps:
     1. <ACTION> Avaliar dois ERROR capturados </ACTION>
@@ -61,8 +59,7 @@ def test_handler_so_captura_error_ou_acima():
     Objetivo: o handler da fixture ignora WARNING e captura ERROR.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
+    - App emite um aviso e um erro. Sem internet necessária.
 
     Main test steps:
     1. <ACTION> Emitir um WARNING e um ERROR no handler </ACTION>
@@ -90,8 +87,7 @@ def test_consumir_esperados_remove_so_o_trecho_declarado():
     qualquer outro ERROR continua inesperado no teardown.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
+    - App registrou dois erros, um deles esperado. Sem internet necessária.
 
     Main test steps:
     1. <ACTION> Consumir o trecho "Erro ModifyDB" de dois ERROR
@@ -119,8 +115,8 @@ def test_consumir_esperados_sem_ocorrencia_devolve_vazio():
     apenas tolerado).
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
+    - Erro esperado não ocorreu; há outro erro registrado. Sem
+      internet necessária.
 
     Main test steps:
     1. <ACTION> Consumir um trecho ausente dos registros </ACTION>

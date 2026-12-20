@@ -81,14 +81,13 @@ def test_header_sem_login(harness, abrir, pagina, aux, header):
     botão de perfil.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Cada caso parametrizado abre a sua página a partir do Login, sem
-      logar.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Cada caso abre sua página a partir do login, sem logar.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
 
     Main test steps:
     1. Abrir a página indicada pelo parâmetro abrir, a partir da
@@ -163,20 +162,15 @@ def test_header_com_login(harness, assure_account_exists, login,
     cotações manuais não tem o botão de atualizar cotações.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Cada caso parametrizado abre a sua página a partir da Home logada;
-      nos casos de Bancos, Registros Bolsa e Registros Cripto, o seed
-      mínimo (banco Bradesco, corretora XP com PETR4, corretora Binance)
-      é feito pela helper de abertura.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Cada caso parte da Home; Bancos/Registros têm banco Bradesco,
+      corretora XP com PETR4 e corretora Binance cadastrados.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Seed mínimo pela helper nesses casos.
 
     Main test steps:
     1. Abrir a página indicada pelo parâmetro abrir, a partir da
@@ -207,17 +201,13 @@ def test_atalho_h_mostra_e_oculta_valores(
     página Home, sem trocar de página.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Valores da Home mostrados no início.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Valores da Home estão visíveis no início.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar H na página Home, com os valores mostrados.
@@ -259,16 +249,12 @@ def test_atalho_p_abre_perfil(harness, assure_account_exists,
     da página Home.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar P na página Home. A página auxiliar Perfil é
@@ -293,16 +279,12 @@ def test_atalho_c_abre_insercao_cotacoes_manuais(
     cotações manuais a partir da página Home.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar C na página Home. A página auxiliar
@@ -328,16 +310,12 @@ def test_atalho_m_volta_para_home(harness, assure_account_exists,
     hub ARCA.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Abrir o hub ARCA a partir da página Home.
@@ -367,16 +345,12 @@ def test_atalho_n_abre_negociacoes(harness, assure_account_exists,
     a partir da página Home.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar N na página Home. A página EdicaoNegociacoes
@@ -401,16 +375,12 @@ def test_atalho_t_abre_tributacao(harness, assure_account_exists,
     página Home.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar T na página Home. A página Tributacao é
@@ -433,16 +403,12 @@ def test_atalho_a_abre_arca(harness, assure_account_exists, login):
     Objetivo: a tecla A abre o hub ARCA a partir da página Home.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar A na página Home. A página ARCA é exibida.
@@ -467,16 +433,12 @@ def test_atalho_d_abre_desempenho(harness, assure_account_exists,
     página Home.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
 
     Main test steps:
     1. Pressionar D na página Home. A página Desempenho é
@@ -501,13 +463,13 @@ def test_atalho_h_sem_login_alterna_valores(harness):
     não tem guarda de login no keyPressEvent.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Valores mostrados no início, na página Login.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Valores estão visíveis no início, na página de login.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
 
     Main test steps:
     1. Pressionar H na página Login, com os valores mostrados.
@@ -535,18 +497,15 @@ def test_letra_digitada_em_campo_nao_navega(
     digitada no campo e não abre a página auxiliar Perfil.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum seed: Adicionar corretora da Bolsa abre a partir da página
-      Bolsa logada.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Nenhum cadastro prévio é exigido para abrir Adicionar corretora
+      da Bolsa logado.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Sem seed.
 
     Main test steps:
     1. Abrir Adicionar corretora da Bolsa.
@@ -604,13 +563,13 @@ def test_escape_sem_login(harness, abrir, origem, destino):
     Login continua exibida.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Cada caso parametrizado abre a sua página de origem sem logar.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    - Cada caso abre sua página de origem sem logar.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
 
     Main test steps:
     1. Abrir a página de origem indicada pelo caso.
@@ -697,20 +656,15 @@ def test_escape_com_login(harness, assure_account_exists, login,
     página auxiliar Perfil.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Cada caso parametrizado abre a sua página a partir da Home logada;
-      nos casos de Bancos, Registros Bolsa e Registros Cripto, o seed
-      mínimo (banco Bradesco, corretora XP com PETR4, corretora Binance)
-      é feito pela helper de abertura.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Cada caso parte da Home; Bancos/Registros têm banco Bradesco,
+      corretora XP com PETR4 e corretora Binance cadastrados.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Seed mínimo pela helper nesses casos.
 
     Main test steps:
     1. Abrir a página de origem indicada pelo caso.
@@ -784,19 +738,15 @@ def test_escape_subpaginas(harness, assure_account_exists, login,
     listadas em NOTES.md.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Cada caso parametrizado faz o seed mínimo da sua subpágina pela
-      helper de abertura (corretora XP com PETR4, corretora Binance ou
-      banco Bradesco, conforme o caso).
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    - Cada caso tem cadastro mínimo conforme a subpágina: corretora XP
+      com PETR4, corretora Binance ou banco Bradesco.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Seed mínimo pela helper.
 
     Main test steps:
     1. Abrir a subpágina de origem indicada pelo caso, com o
@@ -831,15 +781,14 @@ def test_header_e_escape_cabrero_sem_login(
     AnaliseMercado.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Coletores de recomendação offline e análise substituída pelo
-      resultado mínimo (fixture `_coletores_offline_cabrero`); nenhuma
-      internet real.
+    - Sem login, na página de login; sem dados oficiais; internet
+      desnecessária.
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Coletores de recomendação offline; análise pelo resultado
+      mínimo.
 
     Main test steps:
     1. Abrir Análise do Mercado a partir da página Login e
@@ -878,19 +827,14 @@ def test_header_e_escape_cabrero_com_login(
     do Escape é a página AnaliseMercado.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Coletores de recomendação offline e análise substituída pelo
-      resultado mínimo (fixture `_coletores_offline_cabrero`); nenhuma
-      internet real.
+    - Logado na Home (conta de teste, sem dados oficiais); internet
+      desnecessária.
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Coletores de recomendação offline; análise pelo resultado
+      mínimo.
 
     Main test steps:
     1. Abrir Análise do Mercado a partir da página Home e abrir

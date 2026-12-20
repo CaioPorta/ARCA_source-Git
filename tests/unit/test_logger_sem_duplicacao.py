@@ -20,10 +20,10 @@ def test_um_unico_forwarder_app_para_test():
     encaminhamento APP -> arquivo de log do teste.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Estado de logging do processo de teste como importado pelos dois
-      nomes do módulo.
+    - App iniciado normalmente. Sem internet necessária.
+
+    Aspectos técnicos:
+    - Módulo de log importado pelos dois nomes.
 
     Main test steps:
     1. <ACTION> Contar os forwarders no logger APP </ACTION>
@@ -43,10 +43,10 @@ def test_stdout_nao_aninha_wrapper():
     o wrapper do app dentro do wrapper dos testes.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - `sys.stdout` do processo de teste como está ao importar os
-      loggers.
+    - App iniciado normalmente. Sem internet necessária.
+
+    Aspectos técnicos:
+    - Saída do console como após importar os loggers.
 
     Main test steps:
     1. <ACTION> Inspecionar sys.stdout </ACTION>

@@ -27,21 +27,10 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     corretora é cancelado sem sair de Criptomoedas.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Seed do próprio teste: corretora Binance de Cripto registrada, sem
-      operação.
+    - Logado na conta de teste, na Home; sem internet necessária.
+    - Corretora Binance de Cripto registrada, sem operação.
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
 
     Main test steps:
     1. Seed da corretora Binance.
@@ -116,21 +105,10 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     operação abre e volta e Deletar operação abre e é cancelado.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Seed do próprio teste: corretora Binance de Cripto registrada, sem
-      operação.
+    - Logado na conta de teste, na Home; sem internet necessária.
+    - Corretora Binance de Cripto registrada, sem operação.
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
 
     Main test steps:
     1. Seed da corretora Binance.
@@ -397,19 +375,9 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     conectado para retornar à página anterior.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhuma cotação manual semeada no banco tester; o diálogo de ano
-      do Exportar IR é substituído por cancelamento
-      (`QInputDialog.getItem` retornando não confirmado).
+    - Logado na conta de teste, na Home, sem cotações manuais registradas; sem internet necessária.
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); diálogo de ano do Exportar IR cancelado (`QInputDialog.getItem` não confirmado).
 
     Main test steps:
     1. Home, depois Tributação.

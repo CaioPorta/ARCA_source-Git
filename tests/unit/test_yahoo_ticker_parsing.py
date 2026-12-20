@@ -18,11 +18,11 @@ def test_get_all_tickers_preserva_primeiro_ticker(monkeypatch):
     O primeiro ticker válido não é descartado no parsing.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Fontes de tickers substituídas por listas sintéticas e DBManager
-      falso capturando a lista; marker `cotacao_sem_stub`. Nenhuma
-      internet real.
+    - Fontes de ativos trazem tickers repetidos e inválidos. Sem
+      internet necessária.
+
+    Aspectos técnicos:
+    - Fontes e destino simulados; marker `cotacao_sem_stub` ativo.
 
     Main test steps:
     1 - Simular as fontes com tickers, duplicado, vazio e não-texto.

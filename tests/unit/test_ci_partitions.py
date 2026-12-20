@@ -19,10 +19,11 @@ def test_particao_cobre_todos_os_arquivos_de_teste():
     da CI, e todo arquivo básico listado existe.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Lê apenas a árvore `tests/` do repositório e a lista de partições
-      da CI.
+    - Suíte completa do projeto, a conferir na divisão da CI. Sem
+      internet necessária.
+
+    Aspectos técnicos:
+    - Só lê arquivos do repositório.
 
     Main test steps:
     1. Listar os arquivos de teste do repositório.
@@ -51,10 +52,8 @@ def test_agregacao_de_relatorios_acusa_teste_duplicado():
     relatório final.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Dois relatórios sintéticos montados no teste, com o mesmo teste
-      nos dois.
+    - Dois relatórios simulados com o mesmo teste. Sem internet
+      necessária.
 
     Main test steps:
     1. Montar dois relatórios com o mesmo teste.
@@ -77,10 +76,11 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     rodava duplicado, quebrando o relatório agregado).
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Lê apenas a definição das partições da CI; nenhum teste é
-      executado.
+    - Divisão da CI definida, sem executar teste nenhum. Sem internet
+      necessária.
+
+    Aspectos técnicos:
+    - Só lê a definição das partições.
 
     Main test steps:
     1. Pedir os argumentos de coleta das três partições.

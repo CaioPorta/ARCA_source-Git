@@ -10,18 +10,13 @@ def test_create_account(window, assure_account_exists, user_info):
     Objetivo: a conta tester existe em disco e registrada no Users.db.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester existe em disco e registrada no `Users.db` de
-      teste.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - A conta de teste existe e está registrada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Conta em disco, registrada no `Users.db` de teste.
 
     Main test steps:
     1 - Conta garantida pela fixture assure_account_exists.
@@ -42,18 +37,13 @@ def test_delete_account(window, assure_account_exists, user_info):
     Objetivo: DeleteUserDB remove arquivo e registro da conta.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists`,
-      sem login feito pela fixture: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester existe, com arquivo e registro, para ser deletada e
-      recriada pelo teste.
+    - Conta de teste existe, sem login; internet não é necessária.
+    - A conta de teste existe, para ser deletada e recriada.
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Conta com arquivo e registro no banco de teste.
 
     Main test steps:
     1 - Deletar a conta tester explicitamente no teste.

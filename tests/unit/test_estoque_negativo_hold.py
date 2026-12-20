@@ -14,10 +14,11 @@ def test_estoque_negativo_hold_negativo_case_1():
     Hold negativo é detectado como estoque negativo.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com tabela refinada sintética: Hold de BTC negativo
-      e demais colunas zeradas.
+    - Usuário com quantidade negativa de BTC em cripto. Sem internet
+      necessária.
+
+    Aspectos técnicos:
+    - Demais saldos zerados na simulação.
 
     Main test steps:
     1 - Simular tabela refinada com Hold negativo e demais colunas zeradas.
@@ -36,10 +37,11 @@ def test_estoque_negativo_hold_positivo_case_2():
     Hold positivo não é detectado como estoque negativo.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com tabela refinada sintética: Hold de BTC positivo
-      e demais colunas zeradas.
+    - Usuário com quantidade positiva de BTC em cripto. Sem internet
+      necessária.
+
+    Aspectos técnicos:
+    - Demais saldos zerados na simulação.
 
     Main test steps:
     1 - Simular tabela refinada com Hold positivo e demais colunas zeradas.

@@ -27,19 +27,14 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
     Sem internet, o painel não trava e a tela é coerente.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Todas as fontes de recomendação simuladas offline (falha de rede)
-      e análise substituída pelo resultado mínimo; nenhuma internet
-      real.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - As fontes de recomendação estão sem internet.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Fontes simuladas offline (falha de rede); análise mínima
+      substituída.
 
     Main test steps:
     1 - Simular falha de rede em todas as fontes e abrir o Modelo Cabrero.
@@ -74,19 +69,15 @@ def test_painel_com_dados_e_botao_lista_completa(
     Com dados, Top 10/★ aparecem e o botão abre a lista completa.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Fontes simuladas com registros sintéticos (PETR4 nas duas fontes,
-      VALE3 no TradingView) e análise substituída pelo resultado mínimo;
-      nenhuma internet real.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - Recomendações disponíveis: PETR4 nas duas fontes e VALE3 no
+      TradingView.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Fontes simuladas com registros sintéticos; análise mínima
+      substituída.
 
     Main test steps:
     1 - Simular as fontes com PETR4 convergente e abrir o Modelo Cabrero.
@@ -130,19 +121,14 @@ def test_token_brapi_inserido_pela_gui(
     Token da brapi entra pela GUI, persiste e pode ser removido.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum token da brapi salvo: caminho do token isolado em
-      `tmp_path`, fontes simuladas com PETR4 e análise substituída pelo
-      resultado mínimo; token real de `~/.arca` não é tocado.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - Nenhum token da brapi salvo.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Token isolado em `tmp_path` (real de `~/.arca` intocado); fontes
+      simuladas com PETR4, análise mínima.
 
     Main test steps:
     1 - Abrir o Modelo Cabrero sem token salvo.

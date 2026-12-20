@@ -27,14 +27,10 @@ def test_mercado_modelos_sem_destino(harness):
     Mercado exibida e não causa crash.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhuma conta é usada: página Análise do Mercado acessível sem
-      login.
+    - Sem login, na página Login; nenhuma conta usada.
+    - Análise do Mercado acessível sem login; sem internet necessária.
+    Aspectos técnicos:
+    - Sem conta garantida por fixture; padrão sem `--use-official-db`, `Users.db` em `tests/test_output/`; cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
 
     Main test steps:
     1. Abrir a página Análise do Mercado a partir da página
@@ -90,18 +86,9 @@ def test_desempenho_combos(harness, assure_account_exists, login):
     exibida e não causa crash.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum seed: a página Desempenho abre com o banco tester como ele
-      estiver.
+    - Logado na conta de teste, na Home, com os dados como estiverem; sem internet necessária.
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
 
     Main test steps:
     1. Abrir a página Desempenho a partir da página Home. A
@@ -172,20 +159,9 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     carteira mantém o hub exibido.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Popups de mensagem capturados via `capture_message_boxes` (retorno
-      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
-      confirmado.
-    - Nenhum seed: o hub ARCA abre com o banco tester como ele estiver.
+    - Logado na conta de teste, na Home, com os dados como estiverem; sem internet necessária.
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
 
     Main test steps:
     1. Abrir o hub ARCA a partir da página Home. A página ARCA
@@ -318,19 +294,9 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     não está no layout da página de detalhe.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Conta tester sem ativos: o combo de ativos da página de detalhe
-      exibe Vazio (os quatro casos parametrizados são as quatro
-      categorias).
+    - Logado na conta de teste, na Home, sem ativos (combo exibe Vazio nas 4 categorias); sem internet necessária.
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
 
     Main test steps:
     1. Abrir o hub ARCA a partir da página Home. A página ARCA

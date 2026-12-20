@@ -15,10 +15,11 @@ def test_thread_get_all_tickers_duas_chamadas(monkeypatch):
     Chamar Thread_GetAllTickers duas vezes inicia duas threads.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Classe de thread de fundo substituída por falsa que só conta
-      partidas; nenhuma thread nem rede real.
+    - Usuário atualiza a lista de ativos duas vezes. Sem internet
+      necessária.
+
+    Aspectos técnicos:
+    - Thread de fundo simulada, só contando partidas.
 
     Main test steps:
     1 - Substituir a thread de fundo por uma falsa que conta partidas.

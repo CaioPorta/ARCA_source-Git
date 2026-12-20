@@ -20,9 +20,9 @@ def test_unit_get_data_db_sem_conexao_retorna_vazio_e_loga_warning(
     WARNING nomeando o comando, sem ERROR.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager novo, sem conexão ativa e com `QuoteRequest=None`.
+    - Banco de dados sem conexão ativa.
+    Aspectos técnicos:
+    - Manager novo, `QuoteRequest=None`; sem HMI/internet.
 
     Main test steps:
     1 - Manager novo, sem conectar.
@@ -44,9 +44,9 @@ def test_unit_modify_db_sem_conexao_retorna_false_e_loga_warning(
     nomeando o comando, sem ERROR e sem escrever nada.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager novo, sem conexão ativa e com `QuoteRequest=None`.
+    - Banco de dados sem conexão ativa.
+    Aspectos técnicos:
+    - Manager novo, `QuoteRequest=None`; sem HMI/internet.
 
     Main test steps:
     1 - Manager novo, sem conectar.
@@ -68,10 +68,9 @@ def test_unit_modify_db_sql_invalido_retorna_false_e_loga_error(
     de escrita não passa silenciosa nem como sucesso.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Banco conectado, vazio, sem nenhuma tabela.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -97,10 +96,9 @@ def test_unit_get_data_db_tabela_ausente_retorna_vazio_e_loga_warning(
     loga WARNING nomeando a causa e o comando, sem ERROR.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Banco conectado, vazio, sem nenhuma tabela.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -126,10 +124,9 @@ def test_unit_verificar_primeira_operacao_cripto_sem_operacoes(
     retorna False sem logar ERROR (estado normal de corretora nova).
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Corretora cripto nova, sem nenhuma operação, em banco vazio sem tabelas.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -153,10 +150,9 @@ def test_unit_verificar_primeira_operacao_bolsa_sem_operacoes(
     retorna False sem logar ERROR (estado normal de ativo novo).
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Ativo de bolsa novo, sem nenhuma operação, em banco vazio sem tabelas.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -180,10 +176,9 @@ def test_unit_verificar_estoque_negativo_cripto_tabela_ausente(
     operações retorna False sem logar ERROR.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Corretora cripto sem tabela de operações, em banco vazio.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -207,10 +202,9 @@ def test_unit_verificar_custo_negativo_cripto_tabela_ausente(
     operações retorna False sem logar ERROR.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Corretora cripto sem tabela de operações, em banco vazio.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -233,10 +227,9 @@ def test_unit_change_password_sem_tabela_perfil_retorna_false(
     False (propaga a falha do ModifyDB) em vez de fingir sucesso.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
-      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+    - Banco sem tabela de perfil, vazio e sem tabelas.
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -259,10 +252,9 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_zero():
     na tabela de operações vazia.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com ativo PETR4 sem operação (tabela de operações
-      vazia) e cotação 0.
+    - PETR4 sem operação, cotação 0.
+    Aspectos técnicos:
+    - Manager falso, tabela de operações vazia; sem HMI/internet.
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
@@ -284,10 +276,9 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_positiva():
     Top1 com volume zero, sem IndexError.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com ativo PETR4 sem operação (tabela de operações
-      vazia) e cotação positiva.
+    - PETR4 sem operação, cotação positiva.
+    Aspectos técnicos:
+    - Manager falso, tabela de operações vazia; sem HMI/internet.
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação positiva.
@@ -309,9 +300,9 @@ def test_unit_detalhe_acoes_sem_operacoes_cotacao_zero():
     chamador desempacota, incluindo os setores.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com ativo PETR4 sem operação e cotação 0.
+    - PETR4 sem operação, cotação 0.
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
@@ -332,9 +323,9 @@ def test_unit_detalhe_ativos_internacionais_cotacao_zero():
     chamador desempacota, incluindo os setores.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com ativo BDR sem operação e cotação 0.
+    - Ativo BDR sem operação, cotação 0.
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
 
     Main test steps:
     1 - Manager com ativo BDR sem operação e cotação zero.
@@ -355,9 +346,9 @@ def test_unit_detalhe_real_estate_cotacao_zero():
     chamador desempacota, incluindo os setores.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com terreno sem operação e cotação 0.
+    - Terreno sem operação, cotação 0.
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
 
     Main test steps:
     1 - Manager com terreno sem operação e cotação zero.
@@ -378,9 +369,9 @@ def test_unit_detalhe_caixa_cotacao_zero():
     desempacota, incluindo os setores.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com ativo de Renda Fixa sem operação e cotação 0.
+    - Ativo de Renda Fixa sem operação, cotação 0.
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
 
     Main test steps:
     1 - Manager com ativo de Renda Fixa sem operação e cotação
@@ -403,9 +394,9 @@ def test_unit_detalhe_fundos_internacionais_valor_no_fundo():
     Values_Fundos, sem IndexError ao ordenar os fundos.
 
     Condições iniciais:
-    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
-      montadas no próprio teste.
-    - Manager falso com fundo internacional com estoque 10 e cotação 2.
+    - Fundo internacional com estoque 10 e cotação 2.
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
 
     Main test steps:
     1 - Manager com fundo internacional com estoque 10 e

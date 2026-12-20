@@ -12,13 +12,10 @@ def test_explore_parent_home_no_logging(harness):
     Test that the app can be launched, go to the analysis page and go back to the main page.
 
     Condições iniciais:
-    - App aberto na página Login, sem login e sem conta garantida por
-      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
-      é o de `tests/test_output/`, não o oficial.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
+    - App na página de Login, sem login; internet não é necessária.
     - Nenhuma conta é usada: só páginas acessíveis sem login.
+    Aspectos técnicos:
+    - Banco de teste não oficial; cotações substituídas.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Login" page </RESULT>
@@ -88,18 +85,12 @@ def test_login(harness, assure_account_exists, login):
     Test that all pages are correctly loaded.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - A conta tester existe e as credenciais de `login_tester.toml` são
-      válidas para ela.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - A conta de teste existe e suas credenciais são válidas.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -113,17 +104,12 @@ def test_explore_parent_minha_carteira(harness, assure_account_exists, login):
     Test that all pages directly under Home are correctly loaded.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum seed: as páginas abrem com o banco tester como ele estiver.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - Nenhum dado garantido: páginas abrem com a conta como estiver.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -203,18 +189,13 @@ def test_trades_bolsa(harness, assure_account_exists, login):
     Test that the Trades -> Bolsa page is correctly loaded.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum seed: a página Bolsa abre com o banco tester como ele
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - Nenhum dado garantido: a página Bolsa abre com a conta como
       estiver.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -246,18 +227,13 @@ def test_trades_criptomoedas(harness, assure_account_exists, login):
     Test that the Trades -> Criptomoedas page is correctly loaded.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Nenhum seed: a página Criptomoedas abre com o banco tester como
-      ele estiver.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - Nenhum dado garantido: a página Criptomoedas abre com a conta como
+      estiver.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -299,18 +275,13 @@ def test_registros_bolsa_apos_arca_e_tributacao(
     criado no detalhe do ARCA já deletado.
 
     Condições iniciais:
-    - Conta tester não-oficial garantida por `assure_account_exists` e
-      logada por `login`, na Home: na execução padrão (sem
-      `--use-official-db`) as credenciais vêm de
-      `tests/assets/login_tester.toml` e o banco fica em
-      `tests/test_output/`. Banco tester preexistente é reutilizado como
-      está; se não existir, a fixture cria a conta mínima e apaga no
-      teardown.
-    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
-      substitui as cotações ao vivo (retorno 0) na execução padrão sem
-      `--visual-check`.
-    - Seed do próprio teste, depois de ARCA e Tributação: corretora XP
-      de Bolsa e ativo PETR4 registrados, sem operação.
+    - Usuário de teste logado, na Home; internet não é necessária.
+    - Após ARCA e Tributação: XP de Bolsa e PETR4 registrados, sem
+      operação.
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
 
     Main test steps:
     1. Abrir o hub ARCA e o detalhe de Ações e Negócios.
