@@ -336,6 +336,12 @@ class HMI_Presentation:
             self.F_GLayout[self.GCount-1].addWidget(self.GraphWidget_Distribuicao, 7, 0, 3, 3, Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignBottom)
 
     def UpdatePatrimonioRendimento(self):
+        # Deslogado não há banco do usuário: calcular patrimônio aqui
+        # só gera cascata de "sem conexão ativa" (Corretoras/Bancos/
+        # MoedaCorrente) e IndexError na moeda. Quem chama logado
+        # segue o caminho normal.
+        if not getattr(self, "LoggedIn", False):
+            return False
         Background_Header = 'rgb(20, 20, 40)'
         try:
             PatrimonioAux = self.Calcular.Patrimonio()
@@ -941,7 +947,7 @@ class HMI_Presentation:
         self.TextBox_Patrimonio.setEnabled(False)
         self.TextBox_Patrimonio.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         if isinstance(self.Patrimonio,float):
-            self.TextBox_Patrimonio.setText(self.DBManager.GetUserCoinCurrency()+str(self.Patrimonio))
+            self.TextBox_Patrimonio.setText(self.DBManager.GetUserCoinCurrency(self.LoggedIn)+str(self.Patrimonio))
             self.TextBox_Patrimonio.setStyleSheet('QLineEdit {background-color: '+Background_Header+'; color: green; border: 1px solid '+Background_Header+'}')
         else:
             self.TextBox_Patrimonio.setText(str(self.Patrimonio))
