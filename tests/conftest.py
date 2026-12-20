@@ -568,6 +568,19 @@ def pytest_collection_modifyitems(session, config, items):
             item.add_marker(pytest.mark.unit)
         elif "functional" in partes:
             item.add_marker(pytest.mark.functional)
+    # Com --use-official-db, teste marcado
+    # official_db_risks_to_be_modified é pulado automaticamente
+    # (skip, não defect): ele altera o banco oficial — dois deles
+    # apagam a conta oficial e a recriam vazia. O marker fica em
+    # cada teste individualmente (registrado no pytest.ini).
+    if config.getoption("--use-official-db", default=False):
+        for item in items:
+            if item.get_closest_marker(
+                    "official_db_risks_to_be_modified") is not None:
+                item.add_marker(pytest.mark.skip(
+                    reason="altera o banco oficial; pulado com "
+                           "--use-official-db para não "
+                           "modificar/apagar a conta oficial"))
     # Teste com marker defect executa normalmente; se falhar, o report
     # é Defect, separado de Failed e de Skipped
     # (tests/libs/custom_status.py).

@@ -140,6 +140,7 @@ def test_header_sem_login(harness, abrir, pagina, aux, header):
                      _HEADER_COMPLETO, id="mudar-email-aux"),
     ],
 )
+@pytest.mark.official_db_risks_to_be_modified
 def test_header_com_login(harness, assure_account_exists, login,
                           abrir, pagina, aux, header):
     """
@@ -525,6 +526,7 @@ def test_escape_sem_login(harness, abrir, origem, destino):
                      id="escolha-moeda-para-perfil"),
     ],
 )
+@pytest.mark.official_db_risks_to_be_modified
 def test_escape_com_login(harness, assure_account_exists, login,
                           abrir, origem, origem_aux, destino,
                           destino_aux):
@@ -599,6 +601,7 @@ def test_escape_com_login(harness, assure_account_exists, login,
                      id="nova-operacao-cripto-para-registros"),
     ],
 )
+@pytest.mark.official_db_risks_to_be_modified
 def test_escape_subpaginas(harness, assure_account_exists, login,
                            abrir, origem, destino):
     """

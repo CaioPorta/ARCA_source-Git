@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import pytest
 """GetAllOperacoes com ativo=None e com corretora=None.
 
 Objetivo: o chamador cripto da HMI passa ativo=None de
@@ -18,6 +19,7 @@ from tests.libs.db_helpers import (
 from tests.libs.logger_setup import logger
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
         window, assure_account_exists, no_live_quotes):
     """
@@ -50,6 +52,7 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
     logger.info("[OK] Cripto com ativo=None retorna operações.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
         window, assure_account_exists, no_live_quotes):
     """
@@ -185,6 +188,7 @@ def test_get_all_operacoes_bolsa_corretora_none_retorna_vazio(
     logger.info("[OK] Bolsa com corretora=None retorna VAZIO.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_get_all_operacoes_bolsa_retorna_operacoes(
         window, assure_account_exists):
     """

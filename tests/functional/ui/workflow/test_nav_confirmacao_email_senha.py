@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import pytest
 """Confirmação de email e alteração de senha: páginas 6, 7, 8, 8b,
 17a e 17b, sempre com o envio de email mockado.
 
@@ -290,6 +291,7 @@ def test_alteracao_senha_senha_curta_case_2(
     logger.info("[OK] Senha curta rejeitada na página 7.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_alteracao_senha_valida_case_3(
         harness, assure_account_exists, user_info, monkeypatch):
     """
@@ -342,6 +344,7 @@ def test_alteracao_senha_valida_case_3(
     logger.info("[OK] Senha alterada e restaurada na página 7.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     """
     Objetivo: criar um usuário novo abre a página 8, o código
@@ -575,6 +578,7 @@ def test_confirmacao_email_importar_voltar_case_2(harness,
     logger.info("[OK] Voltar da página 8b sem crash.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_confirmacao_email_pos_mudanca_case_1(
         harness, assure_account_exists, login, user_info,
         monkeypatch):

@@ -204,6 +204,7 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     logger.info("[OK] Header da Home sem crash.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_perfil_subpaginas(harness, assure_account_exists, login,
                            monkeypatch):
     """

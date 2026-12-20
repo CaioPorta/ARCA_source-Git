@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import pytest
 """Importação, exportação, foto de perfil e caminhos de armazenamento.
 
 Objetivo: cada cenário de arquivo da HMI real (ExportToExcel,
@@ -114,6 +115,7 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     logger.info("[OK] ExportToDB cancelado não criou arquivo.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_exportar_excel_sucesso(harness, assure_account_exists, login,
                                 monkeypatch, dialogos, pasta_saida,
                                 banco_residual_exportacao, capsys):
@@ -214,6 +216,7 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
     logger.info("[OK] ExportToExcel cancelado não criou arquivo.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
                                     login, dialogos, foto_destino, foto_asset):
     """
@@ -254,6 +257,7 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     logger.info("[OK] ChangeProfilePhoto copiou e recortou a foto.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
                                       login, dialogos, foto_destino):
     """
@@ -287,6 +291,7 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     logger.info("[OK] ChangeProfilePhoto cancelado não criou foto.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
                                     login, dialogos, pasta_saida,
                                     path_original):
@@ -329,6 +334,7 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
     logger.info("[OK] Change UserPath moveu o banco do usuário.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
                                       login, dialogos, path_original):
     """
@@ -364,6 +370,7 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
     logger.info("[OK] Change UserPath cancelado manteve o banco.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_mudar_path_usuario_mesma_pasta(harness,
                                         assure_account_exists, login,
                                         dialogos, path_original):
@@ -475,6 +482,7 @@ def test_path_especifico_cancelado(harness, dialogos):
     logger.info("[OK] Path Específico cancelado manteve o padrão.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
                                           dialogos, banco_importavel):
     """
@@ -600,6 +608,7 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     logger.info("[OK] ImportFromDB recusou o arquivo inválido.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_importar_db_usuario_existente_recusado(
         harness, monkeypatch, dialogos, usuario_db_existente):
     """
@@ -647,6 +656,7 @@ def test_importar_db_usuario_existente_recusado(
     logger.info("[OK] ImportFromDB recusou substituir o usuário.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
                                 tmp_path, usuario_excel_importavel, planilha_asset):
     """
@@ -711,6 +721,7 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
     logger.info("[OK] ImportFromExcel criou o usuário novo.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
                                   tmp_path,
                                   usuario_excel_importavel):
@@ -759,6 +770,7 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
     logger.info("[OK] ImportFromExcel cancelado não criou usuário.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_importar_excel_arquivo_invalido(harness, monkeypatch,
                                          dialogos, tmp_path,
                                          usuario_excel_importavel,
