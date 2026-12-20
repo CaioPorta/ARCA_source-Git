@@ -3,7 +3,7 @@
 
 Dados sintéticos, registros mínimos, fakes de rede (urlopen) e
 instalação de coletores offline usados pelos testes de
-tests/core/test_recomendacoes_mercado.py e pelos testes de UI do
+tests/unit/test_recomendacoes_mercado.py e pelos testes de UI do
 painel (test_modelo_cabrero.py, test_recomendacoes_cabrero.py,
 test_nav_atalhos_header.py). Antes cada arquivo definia a sua
 cópia; aqui fica uma só.

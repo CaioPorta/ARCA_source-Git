@@ -9,15 +9,21 @@ partição, e um job final agrega os três relatórios num dashboard só
   mergeia. Para adicionar um arquivo aos básicos no futuro, basta
   acrescentar o caminho em TESTES_BASICOS; ele sai automaticamente da
   partição onde estava (ui/db), sem rodar duas vezes.
-- ``ui``       ("Testes de UI completa"): tests/ui inteiro, menos os
-  básicos que estiverem dentro de tests/ui.
-- ``db``       ("Testes de DB completa"): tests/db_management e
-  tests/core (core não é UI nem DB; vai junto do DB por ser o restante
-  "backend" da suíte), menos os básicos que estiverem nessas pastas.
+- ``ui``       ("Testes de UI completa"): tests/functional/ui inteiro,
+  menos os básicos que estiverem dentro de tests/functional/ui.
+- ``db``       ("Testes de DB completa"): tests/functional/db e
+  tests/unit (unitário não é UI nem DB funcional; vai junto do DB por
+  ser o restante "backend" da suíte), menos os básicos que estiverem
+  nessas pastas.
+
+Organização da suíte: tests/unit/ é teste unitário (sem HMI, fontes
+simuladas); tests/functional/db/ e tests/functional/ui/ são testes
+funcionais (conta/banco reais e HMI verdadeira). O marker unit/
+functional é aplicado pela pasta (tests/conftest.py).
 
 Todo arquivo tests/**/test_*.py cai em exatamente uma partição —
-tests/core/test_ci_partitions.py trava isso: arquivo novo fora de
-ui/db_management/core, ou básico inexistente, quebra esse teste em vez
+tests/unit/test_ci_partitions.py trava isso: arquivo novo fora de
+unit/functional, ou básico inexistente, quebra esse teste em vez
 de sumir silenciosamente da CI.
 
 Uso (é o que cada job da CI chama):
@@ -37,14 +43,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Arquivos do run "Testes básicos" (check obrigatório). Caminhos
 # relativos à raiz do repositório, com barras normais.
 TESTES_BASICOS = [
-    "tests/ui/workflow/test_workflow.py",
+    "tests/functional/ui/workflow/test_workflow.py",
 ]
 
 # Pastas de cada partição completa. "basicos" não tem pasta: é a lista
 # explícita acima, e os arquivos dela são ignorados nas outras partições.
 PASTAS = {
-    "ui": ["tests/ui"],
-    "db": ["tests/db_management", "tests/core"],
+    "ui": ["tests/functional/ui"],
+    "db": ["tests/functional/db", "tests/unit"],
 }
 
 PARTICOES = ["basicos", "ui", "db"]

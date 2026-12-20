@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Helpers dos testes de tests/core/ (sem HMI).
+"""Helpers dos testes de tests/unit/ (sem HMI).
 
 Fakes, factories de manager e carregamento dos scripts da CI que
 antes moravam dentro dos arquivos test_*.py. Arquivo de teste só

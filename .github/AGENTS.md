@@ -23,6 +23,14 @@ escrito — mesmo que ele "passe".
 - **Modular.** Um arquivo de teste por conjunto de páginas/assunto (ex.:
   home/parâmetros, mercado/desempenho, trades bolsa/bancos, trades
   cripto/tributação). Arquivos grandes demais escondem onde está o problema.
+- **Unitário × funcional por pasta.** `tests/unit/` é teste unitário
+  (sem HMI, fontes/rede simuladas); `tests/functional/db/` e
+  `tests/functional/ui/` são testes funcionais (conta/banco reais,
+  HMI verdadeira). O marker `unit`/`functional` é aplicado pela pasta
+  (`tests/conftest.py`), então `-m unit` e `-m functional` selecionam
+  cada tipo sem decorar teste nenhum. Teste novo nasce na pasta do
+  seu tipo; as partições da CI (`scripts/ci_partitions.py`) derivam
+  dessas pastas.
 - **Escopo separado por PR.** Cobertura de navegação (clicar e verificar
   destino) é uma coisa; casos funcionais (inserir, alterar, remover dados das
   tabelas de trade) são outra, em PR própria. Não misturar os dois escopos na
@@ -116,8 +124,8 @@ escrito — mesmo que ele "passe".
   `recomendacoes_helpers`, `navegacao_helpers`,
   `confirmacao_email_helpers`, `import_export_helpers`,
   `cabrero_ui_helpers`), fixture vai para o `conftest.py` mais próximo
-  (`tests/conftest.py`, `tests/core/`, `tests/db_management/` ou
-  `tests/ui/workflow/`) e dado de entrada versionado vai para
+  (`tests/conftest.py`, `tests/unit/`, `tests/functional/db/` ou
+  `tests/functional/ui/workflow/`) e dado de entrada versionado vai para
   `tests/assets/`. Fixture que antes era `autouse` num arquivo só não
   vira `autouse` da pasta: o arquivo opta por ela com
   `pytestmark = pytest.mark.usefixtures(...)`. Dado que é o próprio
@@ -571,12 +579,13 @@ Esta é a distinção mais importante do processo.
   deixou a suíte lenta demais no runner).
 - **Três runs em paralelo + relatório final:** a suíte é dividida por
   `scripts/ci_partitions.py` em **Testes básicos** (só os arquivos de
-  `TESTES_BASICOS`, hoje `tests/ui/workflow/test_workflow.py`; é o check
+  `TESTES_BASICOS`, hoje `tests/functional/ui/workflow/test_workflow.py`; é o check
   obrigatório na branch protection — falhou, a PR não mergeia),
-  **Testes de UI completa** (`tests/ui` menos os básicos) e **Testes de
-  DB completa** (`tests/db_management` + `tests/core`, menos os básicos).
+  **Testes de UI completa** (`tests/functional/ui` menos os básicos) e
+  **Testes de DB completa** (`tests/functional/db` + `tests/unit`,
+  menos os básicos).
   Todo `tests/**/test_*.py` cai em exatamente uma partição
-  (`tests/core/test_ci_partitions.py` trava isso); para pôr um arquivo
+  (`tests/unit/test_ci_partitions.py` trava isso); para pôr um arquivo
   nos básicos, acrescentar em `TESTES_BASICOS` — ele sai da partição
   onde estava. Um job final (`Relatório final`) baixa os três relatórios
   e gera um dashboard só com `scripts/report_charts.py` (aceita vários

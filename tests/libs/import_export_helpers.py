@@ -4,7 +4,7 @@
 Fakes de tkinter/COM, usuários importados de teste, leitura/limpeza
 da linha do Users.db e abertura do Perfil/confirmação de email da
 importação Excel. As fixtures que usam estes helpers moram em
-tests/ui/workflow/conftest.py.
+tests/functional/ui/workflow/conftest.py.
 """
 import gc
 import os
