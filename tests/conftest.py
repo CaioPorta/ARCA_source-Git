@@ -243,7 +243,8 @@ def _sem_cotacao_ao_vivo(monkeypatch, request):
 
 
 @pytest.fixture(scope="function")
-def window(qtbot, request: pytest.FixtureRequest) -> IHMmain:
+def window(qtbot, for_visual_check,
+           request: pytest.FixtureRequest) -> IHMmain:
     """
     Fixture to launch the application.
 
@@ -260,6 +261,7 @@ def window(qtbot, request: pytest.FixtureRequest) -> IHMmain:
     window = IHMmain()
     window.initialize(check_version=False)  # initialize() shows the window maximized (HMI.py:113).
     QApplication.instance().processEvents()  # let showMaximized() and the maximized layout fully apply (real app runs app.exec_()).
+    ui.visual_sleep(for_visual_check)  # Hold the initial Login page with --visual-check.
     if not request.config.getoption("--no-teardown", default=False):
         qtbot.addWidget(window)  # Track the window so pytest-qt closes it at end of test. Skipped with --no-teardown.
     else:
@@ -324,6 +326,7 @@ def login(user_info, window, qtbot, for_visual_check) -> tuple[str, str]:
     window.TextBox_Senha.setText(Senha)
     ui.visual_sleep(for_visual_check)
     qtbot.mouseClick(window.Button_LogIn, Qt.LeftButton)
+    ui.visual_sleep(for_visual_check)  # Hold the Home page after login with --visual-check.
     yield NomeDeUsuario, Senha
 
 @pytest.fixture(scope="function", autouse=False)

@@ -458,7 +458,8 @@ def _abrir_confirmacao_email_importacao_excel(harness, dialogos,
     assert nav.page_name(window) == "ImportarUsuario"
     assert nav.is_clickable(window, "Button_ImportDBToExcel"), \
         "Button_ImportDBToExcel não clicável em ImportarUsuario"
-    nav.click(window, qtbot, "Button_ImportDBToExcel")
+    nav.click(window, qtbot, "Button_ImportDBToExcel",
+              harness.for_visual_check)
     assert nav.page_name(window) == "ImportacaoUsuario"
 
     window.TextBox_NomeDeUsuario.setText(USUARIO_IMPORTADO_EXCEL)
@@ -467,12 +468,13 @@ def _abrir_confirmacao_email_importacao_excel(harness, dialogos,
     window.TextBox_Senha2.setText("senha1")
     assert nav.is_clickable(window, "Button_PathEspecifico"), \
         "Button_PathEspecifico não clicável em ImportacaoUsuario"
-    nav.click(window, qtbot, "Button_PathEspecifico")
+    nav.click(window, qtbot, "Button_PathEspecifico", harness.for_visual_check)
     assert window.TextBox_Path.text() == str(pasta)
 
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável em ImportacaoUsuario"
-    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
+    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail",
+              harness.for_visual_check)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     qtbot.waitUntil(lambda: len(codigos) == 1, timeout=5000)
     return codigos[0]
@@ -506,7 +508,7 @@ def test_exportar_db_sucesso(harness, assure_account_exists, login,
     # Perfil </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToDB"), \
         "Button_ExportDBToDB não clicável no Perfil"
-    nav.click(window, qtbot, "Button_ExportDBToDB")
+    nav.click(window, qtbot, "Button_ExportDBToDB", harness.for_visual_check)
     exportados = sorted(pasta_saida.glob("*.db"))
     assert len(exportados) == 1, \
         "ExportToDB deveria criar exatamente um .db na pasta"
@@ -548,7 +550,7 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     # abre e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToDB"), \
         "Button_ExportDBToDB não clicável no Perfil"
-    nav.click(window, qtbot, "Button_ExportDBToDB")
+    nav.click(window, qtbot, "Button_ExportDBToDB", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert sorted(pasta_saida.iterdir()) == []
     assert "Exportação bem sucedida." not in \
@@ -593,7 +595,8 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     assert nav.is_clickable(window, "Button_ExportDBToExcel"), \
         "Button_ExportDBToExcel não clicável no Perfil"
     with _cwd_unificado():
-        nav.click(window, qtbot, "Button_ExportDBToExcel")
+        nav.click(window, qtbot, "Button_ExportDBToExcel",
+                  harness.for_visual_check)
     exportados = sorted(pasta_saida.glob("*.xlsx"))
     assert len(exportados) == 1, \
         "ExportToExcel deveria criar exatamente um .xlsx na pasta"
@@ -644,7 +647,8 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
     # é pedida e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_ExportDBToExcel"), \
         "Button_ExportDBToExcel não clicável no Perfil"
-    nav.click(window, qtbot, "Button_ExportDBToExcel")
+    nav.click(window, qtbot, "Button_ExportDBToExcel",
+              harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert sorted(pasta_saida.iterdir()) == []
     assert dialogos["excel_com"] == []
@@ -683,7 +687,8 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     assert nav.is_clickable(window, "Button_ProfilePhoto"), \
         "Button_ProfilePhoto não clicável no Perfil"
     with _cwd_unificado():
-        nav.click(window, qtbot, "Button_ProfilePhoto")
+        nav.click(window, qtbot, "Button_ProfilePhoto",
+                  harness.for_visual_check)
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert foto_destino[0].exists(), \
         "ChangeProfilePhoto não copiou a foto para o destino"
@@ -717,7 +722,7 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     # é reconstruída </RESULT>
     assert nav.is_clickable(window, "Button_ProfilePhoto"), \
         "Button_ProfilePhoto não clicável no Perfil"
-    nav.click(window, qtbot, "Button_ProfilePhoto")
+    nav.click(window, qtbot, "Button_ProfilePhoto", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert foto_destino[0].exists() is False
     assert foto_destino[1].exists() is False
@@ -755,7 +760,7 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
     # nova e continua no Perfil </RESULT>
     assert nav.is_clickable(window, "Button_MudarPath"), \
         "Button_MudarPath não clicável no Perfil"
-    nav.click(window, qtbot, "Button_MudarPath")
+    nav.click(window, qtbot, "Button_MudarPath", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert (destino / (window.User + ".db")).exists()
     assert (Path(path_original) / (window.User + ".db")).exists() \
@@ -791,7 +796,7 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
     # </RESULT>
     assert nav.is_clickable(window, "Button_MudarPath"), \
         "Button_MudarPath não clicável no Perfil"
-    nav.click(window, qtbot, "Button_MudarPath")
+    nav.click(window, qtbot, "Button_MudarPath", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert (Path(path_original) / (window.User + ".db")).exists()
     assert window.DBManager.UserPath == path_original
@@ -827,7 +832,7 @@ def test_mudar_path_usuario_mesma_pasta(harness,
     # </RESULT>
     assert nav.is_clickable(window, "Button_MudarPath"), \
         "Button_MudarPath não clicável no Perfil"
-    nav.click(window, qtbot, "Button_MudarPath")
+    nav.click(window, qtbot, "Button_MudarPath", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert (Path(path_original) / (window.User + ".db")).exists()
     assert window.DBManager.UserPath == path_original
@@ -865,7 +870,7 @@ def test_path_especifico_sucesso(harness, dialogos, pasta_saida):
     # baixa e continua em CriarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_PathEspecifico"), \
         "Button_PathEspecifico não clicável em CriarUsuario"
-    nav.click(window, qtbot, "Button_PathEspecifico")
+    nav.click(window, qtbot, "Button_PathEspecifico", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert window.TextBox_Path.text() == str(pasta_saida)
     assert window.Button_PathEspecifico.text() == "ESPECÍFICO"
@@ -900,7 +905,7 @@ def test_path_especifico_cancelado(harness, dialogos):
     # continua em caixa baixa e continua em CriarUsuario </RESULT>
     assert nav.is_clickable(window, "Button_PathEspecifico"), \
         "Button_PathEspecifico não clicável em CriarUsuario"
-    nav.click(window, qtbot, "Button_PathEspecifico")
+    nav.click(window, qtbot, "Button_PathEspecifico", harness.for_visual_check)
     assert dialogos["chamadas"] == ["askdirectory"]
     assert window.TextBox_Path.text() == ""
     assert window.Button_PathEspecifico.text() == "específico"
@@ -941,7 +946,8 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
-        nav.click(window, qtbot, "Button_ImportDBToDB")
+        nav.click(window, qtbot, "Button_ImportDBToDB",
+                  harness.for_visual_check)
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert _linha_users_db(USUARIO_IMPORTADO_DB) == (
         USUARIO_IMPORTADO_DB, EMAIL_IMPORTADO_DB,
@@ -981,7 +987,8 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
-        nav.click(window, qtbot, "Button_ImportDBToDB")
+        nav.click(window, qtbot, "Button_ImportDBToDB",
+                  harness.for_visual_check)
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert _textos_dos_popups(popups) == []
     assert nav.page_name(window) == "ImportarUsuario"
@@ -1019,7 +1026,8 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
-        nav.click(window, qtbot, "Button_ImportDBToDB")
+        nav.click(window, qtbot, "Button_ImportDBToDB",
+                  harness.for_visual_check)
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert any("Importação mal sucedida." in texto
                for texto in _textos_dos_popups(popups))
@@ -1061,7 +1069,8 @@ def test_importar_db_usuario_existente_recusado(
     assert nav.is_clickable(window, "Button_ImportDBToDB"), \
         "Button_ImportDBToDB não clicável em ImportarUsuario"
     with _cwd_unificado():
-        nav.click(window, qtbot, "Button_ImportDBToDB")
+        nav.click(window, qtbot, "Button_ImportDBToDB",
+                  harness.for_visual_check)
     assert dialogos["chamadas"] == ["askopenfilename"]
     assert any("Importação cancelada." in texto
                for texto in _textos_dos_popups(popups))
@@ -1112,7 +1121,8 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
     window.TextBox_CodigoDeConfirmacao.setText(codigo)
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável na confirmação"
-    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
+    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail",
+              harness.for_visual_check)
     banco_criado = tmp_path / (USUARIO_IMPORTADO_EXCEL + ".db")
     assert banco_criado.exists(), \
         "ImportFromExcel não criou o banco do usuário novo"
@@ -1171,7 +1181,8 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
     window.TextBox_CodigoDeConfirmacao.setText(codigo)
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável na confirmação"
-    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
+    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail",
+              harness.for_visual_check)
     assert (tmp_path / (USUARIO_IMPORTADO_EXCEL + ".db")).exists() \
         is False
     assert _linha_users_db(USUARIO_IMPORTADO_EXCEL) is None
@@ -1219,7 +1230,8 @@ def test_importar_excel_arquivo_invalido(harness, monkeypatch,
     window.TextBox_CodigoDeConfirmacao.setText(codigo)
     assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
         "Button_ConfirmacaoDeEmail não clicável na confirmação"
-    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail")
+    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail",
+              harness.for_visual_check)
     assert any("Importação mal sucedida." in texto
                for texto in _textos_dos_popups(popups))
     assert _linha_users_db(USUARIO_IMPORTADO_EXCEL) is None

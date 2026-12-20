@@ -73,12 +73,13 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
 
     # <ACTION> Abrir Adicionar corretora </ACTION>
     # <RESULT> Página AdicionarCorretoraBolsa </RESULT>
-    nav.click(window, qtbot, "Button_AddCorretora")
+    nav.click(window, qtbot, "Button_AddCorretora", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarCorretoraBolsa"
 
     # <ACTION> Voltar sem gravar </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
     logger.info("[OK] Bolsa sem corretora: estados corretos.")
 
@@ -134,63 +135,68 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     # <ACTION> Abrir Renomear corretora </ACTION>
     # <RESULT> Página RenomearCorretoraBolsa </RESULT>
     assert nav.is_clickable(window, "Button_RenameCorretora"), "Button_RenameCorretora"
-    nav.click(window, qtbot, "Button_RenameCorretora")
+    nav.click(window, qtbot, "Button_RenameCorretora",
+              harness.for_visual_check)
     assert nav.page_name(window) == "RenomearCorretoraBolsa"
 
     # <ACTION> Voltar de Renomear corretora </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
 
     # <ACTION> Clicar Deletar corretora com o diálogo cancelado
     # </ACTION>
     # <RESULT> Continua na Bolsa, corretora intacta </RESULT>
     assert nav.is_clickable(window, "Button_DeleteCorretora"), "Button_DeleteCorretora"
-    nav.click(window, qtbot, "Button_DeleteCorretora")
+    nav.click(window, qtbot, "Button_DeleteCorretora",
+              harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
 
     # <ACTION> Abrir Registros </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
     assert nav.is_clickable(window, "Button_AlterarOPBolsa"), "Button_AlterarOPBolsa"
-    nav.click(window, qtbot, "Button_AlterarOPBolsa")
+    nav.click(window, qtbot, "Button_AlterarOPBolsa", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Clicar Button_DTeST quatro vezes </ACTION>
     # <RESULT> Continua em RegistrosBolsa, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_DTeST"), "Button_DTeST"
-    nav.click(window, qtbot, "Button_DTeST")
+    nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
-    nav.click(window, qtbot, "Button_DTeST")
-    nav.click(window, qtbot, "Button_DTeST")
-    nav.click(window, qtbot, "Button_DTeST")
+    nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
+    nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
+    nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Abrir Adicionar ativo </ACTION>
     # <RESULT> Página AdicionarNovoAtivo </RESULT>
     assert nav.is_clickable(window, "Button_AddAtivo"), "Button_AddAtivo"
-    nav.click(window, qtbot, "Button_AddAtivo")
+    nav.click(window, qtbot, "Button_AddAtivo", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarNovoAtivo"
 
     # <ACTION> Voltar de Adicionar ativo </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Abrir Renomear ativo </ACTION>
     # <RESULT> Página RenomearAtivo </RESULT>
     assert nav.is_clickable(window, "Button_RenameAtivo"), "Button_RenameAtivo"
-    nav.click(window, qtbot, "Button_RenameAtivo")
+    nav.click(window, qtbot, "Button_RenameAtivo", harness.for_visual_check)
     assert nav.page_name(window) == "RenomearAtivo"
 
     # <ACTION> Voltar de Renomear ativo </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Abrir Nova operação </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa </RESULT>
     assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
-    nav.click(window, qtbot, "Button_AddOperacao")
+    nav.click(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
 
     # <ACTION> Clicar Compra, Venda, Desdobramento, Grupamento,
@@ -201,7 +207,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
                  "Button_Desdobramento", "Button_Grupamento",
                  "Button_Bonificacao", "Button_LimparCampos"):
         assert nav.is_clickable(window, attr), attr
-        nav.click(window, qtbot, attr)
+        nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "InformarNovaOperacaoBolsa", attr
 
     # <ACTION> Clicar Info2, Info3, Info4, Info5, Info6, Info7 e
@@ -212,97 +218,106 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
                  "Button_Info8"):
         assert nav.is_clickable(window, attr), attr
         antes = len(popups)
-        nav.click(window, qtbot, attr)
+        nav.click(window, qtbot, attr, harness.for_visual_check)
         assert len(popups) > antes, f"Popup {attr} não abriu"
 
     # <ACTION> Abrir o calendário e cancelar o popup </ACTION>
     # <RESULT> Popup do calendário abre e fecha </RESULT>
     assert nav.is_clickable(window, "Button_Calendario"), "Button_Calendario"
-    nav.click(window, qtbot, "Button_Calendario")
+    nav.click(window, qtbot, "Button_Calendario", harness.for_visual_check)
     qtbot.wait(300)
     popup = nav.open_popup(window)
     assert popup is not None, "Popup de Button_Calendario não abriu"
-    nav.close_popup_button(popup, qtbot)
+    nav.close_popup_button(popup, qtbot,
+                           harness.for_visual_check)
     qtbot.wait(300)
 
     # <ACTION> Abrir o relógio e cancelar o popup </ACTION>
     # <RESULT> Popup do relógio abre e fecha </RESULT>
     assert nav.is_clickable(window, "Button_Relogio"), "Button_Relogio"
-    nav.click(window, qtbot, "Button_Relogio")
+    nav.click(window, qtbot, "Button_Relogio", harness.for_visual_check)
     qtbot.wait(300)
     popup = nav.open_popup(window)
     assert popup is not None, "Popup de Button_Relogio não abriu"
-    nav.close_popup_button(popup, qtbot)
+    nav.close_popup_button(popup, qtbot,
+                           harness.for_visual_check)
     qtbot.wait(300)
 
     # <ACTION> Voltar de Nova operação </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Abrir Alterar operação </ACTION>
     # <RESULT> Página AlterarOperacoesBolsa </RESULT>
     assert nav.is_clickable(window, "Button_AlterarOperacao"), "Button_AlterarOperacao"
-    nav.click(window, qtbot, "Button_AlterarOperacao")
+    nav.click(window, qtbot, "Button_AlterarOperacao",
+              harness.for_visual_check)
     assert nav.page_name(window) == "AlterarOperacoesBolsa"
 
     # <ACTION> Voltar de Alterar operação </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Abrir Deletar operação </ACTION>
     # <RESULT> Página DeletarOperacoesBolsa </RESULT>
     assert nav.is_clickable(window, "Button_DeletarOperacao"), "Button_DeletarOperacao"
-    nav.click(window, qtbot, "Button_DeletarOperacao")
+    nav.click(window, qtbot, "Button_DeletarOperacao",
+              harness.for_visual_check)
     assert nav.page_name(window) == "DeletarOperacoesBolsa"
 
     # <ACTION> Cancelar Deletar operação </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
     assert nav.is_clickable(window, "Button_Cancelar"), "Button_Cancelar"
-    nav.click(window, qtbot, "Button_Cancelar")
+    nav.click(window, qtbot, "Button_Cancelar", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
 
     # <ACTION> Voltar de Registros </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
 
     # <ACTION> Abrir Depósitos e Saques </ACTION>
     # <RESULT> Página InformarDepositosSaqBolsa </RESULT>
     assert nav.is_clickable(window, "Button_DepositosESaquesBolsa"), "Button_DepositosESaquesBolsa"
-    nav.click(window, qtbot, "Button_DepositosESaquesBolsa")
+    nav.click(window, qtbot, "Button_DepositosESaquesBolsa",
+              harness.for_visual_check)
     assert nav.page_name(window) == "InformarDepositosSaqBolsa"
 
     # <ACTION> Clicar Depósito </ACTION>
     # <RESULT> Continua em InformarDepositosSaqBolsa </RESULT>
     assert nav.is_clickable(window, "Button_Deposito"), "Button_Deposito"
-    nav.click(window, qtbot, "Button_Deposito")
+    nav.click(window, qtbot, "Button_Deposito", harness.for_visual_check)
     assert nav.page_name(window) == "InformarDepositosSaqBolsa"
 
     # <ACTION> Clicar Saque </ACTION>
     # <RESULT> Continua em InformarDepositosSaqBolsa </RESULT>
     assert nav.is_clickable(window, "Button_Saque"), "Button_Saque"
-    nav.click(window, qtbot, "Button_Saque")
+    nav.click(window, qtbot, "Button_Saque", harness.for_visual_check)
     assert nav.page_name(window) == "InformarDepositosSaqBolsa"
 
     # <ACTION> Clicar Button_Voltar, com o rótulo Voltar </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
     assert nav.is_clickable(window, "Button_Voltar"), "Button_Voltar"
-    nav.click(window, qtbot, "Button_Voltar")
+    nav.click(window, qtbot, "Button_Voltar", harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
 
     # <ACTION> Abrir Saldo em conta-corrente </ACTION>
     # <RESULT> Página SaldoContaCorrenteBolsa </RESULT>
     assert nav.is_clickable(window, "Button_ContaCorrenteBolsa"), "Button_ContaCorrenteBolsa"
-    nav.click(window, qtbot, "Button_ContaCorrenteBolsa")
+    nav.click(window, qtbot, "Button_ContaCorrenteBolsa",
+              harness.for_visual_check)
     assert nav.page_name(window) == "SaldoContaCorrenteBolsa"
 
     # <ACTION> Clicar Button_Voltar, com o rótulo Deixar como está
     # </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
     assert nav.is_clickable(window, "Button_Voltar"), "Button_Voltar"
-    nav.click(window, qtbot, "Button_Voltar")
+    nav.click(window, qtbot, "Button_Voltar", harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
     logger.info("[OK] Subpáginas Bolsa sem crash.")
 
@@ -331,35 +346,37 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
     # <RESULT> Página EditacaoContasCorrentesBancos </RESULT>
     ui.go_Trades_page(window, qtbot, harness.for_visual_check)
     assert nav.is_clickable(window, "Button_Bancos"), "Button_Bancos"
-    nav.click(window, qtbot, "Button_Bancos")
+    nav.click(window, qtbot, "Button_Bancos", harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
 
     # <ACTION> Abrir Adicionar banco </ACTION>
     # <RESULT> Página AdicionarNovoBanco </RESULT>
     assert nav.is_clickable(window, "Button_AddBanco"), "Button_AddBanco"
-    nav.click(window, qtbot, "Button_AddBanco")
+    nav.click(window, qtbot, "Button_AddBanco", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarNovoBanco"
 
     # <ACTION> Voltar de Adicionar banco </ACTION>
     # <RESULT> Página EditacaoContasCorrentesBancos </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
 
     # <ACTION> Abrir Renomear banco </ACTION>
     # <RESULT> Página RenomearBanco </RESULT>
     assert nav.is_clickable(window, "Button_RenameBanco"), "Button_RenameBanco"
-    nav.click(window, qtbot, "Button_RenameBanco")
+    nav.click(window, qtbot, "Button_RenameBanco", harness.for_visual_check)
     assert nav.page_name(window) == "RenomearBanco"
 
     # <ACTION> Voltar de Renomear banco </ACTION>
     # <RESULT> Página EditacaoContasCorrentesBancos </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
 
     # <ACTION> Clicar Deletar banco com o diálogo cancelado
     # </ACTION>
     # <RESULT> Continua em Bancos, banco intacto </RESULT>
     assert nav.is_clickable(window, "Button_DeleteBanco"), "Button_DeleteBanco"
-    nav.click(window, qtbot, "Button_DeleteBanco")
+    nav.click(window, qtbot, "Button_DeleteBanco", harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
     logger.info("[OK] Bancos e subpáginas sem crash.")

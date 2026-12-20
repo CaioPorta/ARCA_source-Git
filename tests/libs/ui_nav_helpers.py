@@ -8,6 +8,7 @@ pressed.emit(), para exercitar enabled/visibilidade de verdade.
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QMessageBox
 
+from tests.libs.ui_helpers import visual_sleep
 from ui.pages import PAGE_BY_ID
 
 
@@ -37,16 +38,24 @@ def is_clickable(window, attr):
             and w.width() > 0 and w.height() > 0)
 
 
-def click(window, qtbot, attr):
-    """Clicar de verdade no elemento e processar a fila de eventos."""
+def click(window, qtbot, attr, for_visual_check):
+    """Clicar de verdade no elemento e processar a fila de eventos.
+
+    Depois do clique, visual_sleep segura a página resultante na
+    tela com --visual-check (sem a flag, é no-op): toda transição
+    feita por esta helper fica visível para conferir, como nos
+    go_*_page de ui_helpers. O parâmetro é obrigatório para nenhum
+    clique novo esquecer a pausa.
+    """
     w = widget(window, attr)
     qtbot.mouseClick(w, Qt.LeftButton)
     QApplication.instance().processEvents()
+    visual_sleep(for_visual_check)
     return w
 
 
-def click_return(window, qtbot):
-    return click(window, qtbot, "Button_Return")
+def click_return(window, qtbot, for_visual_check):
+    return click(window, qtbot, "Button_Return", for_visual_check)
 
 
 def capture_message_boxes(monkeypatch):
@@ -79,9 +88,11 @@ def open_popup(window):
     return None
 
 
-def close_popup_button(popup, qtbot, attr="Button_Cancelar"):
+def close_popup_button(popup, qtbot, for_visual_check,
+                       attr="Button_Cancelar"):
     botao = getattr(popup, attr, None)
     if botao is not None:
         qtbot.mouseClick(botao, Qt.LeftButton)
         QApplication.instance().processEvents()
+        visual_sleep(for_visual_check)
     return botao

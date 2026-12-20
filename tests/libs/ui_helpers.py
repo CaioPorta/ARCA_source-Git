@@ -58,6 +58,7 @@ def go_home(window, qtbot, for_visual_check, assure=False):
             qtbot.mouseClick(logout, Qt.LeftButton)
             window.Button_Sair.pressed.emit()
             logger.info("Pressed Button_Sair")
+            visual_sleep(for_visual_check)
         else:
             qtbot.keyClick(window, Qt.Key_Escape)
             observed_page = PAGE_BY_ID[window.PageID].name
@@ -76,7 +77,6 @@ def go_ARCA_page(window, qtbot, for_visual_check, expected_page='ARCA'):
     Pre-requisite: be on the Home page, where the 'ARCA' button lives.
     """
     observed_page = PAGE_BY_ID[window.PageID].name
-    visual_sleep(for_visual_check)
     assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
 
     assert getattr(window, 'Button_ARCA', None) is not None, \
@@ -96,7 +96,6 @@ def go_Desempenho_page(window, qtbot, for_visual_check, expected_page='Desempenh
     Pre-requisite: be on the Home page, where the 'Desempenho' button lives.
     """
     observed_page = PAGE_BY_ID[window.PageID].name
-    visual_sleep(for_visual_check)
     assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
     
     assert getattr(window, 'Button_Desempenho', None) is not None, \
@@ -116,7 +115,6 @@ def go_Mercado_page(window, qtbot, for_visual_check, expected_page='AnaliseMerca
     Pre-requisite: be on the Home page, where the 'Análise do Mercado' button lives.
     """
     observed_page = PAGE_BY_ID[window.PageID].name
-    visual_sleep(for_visual_check)
     assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
     
     assert getattr(window, 'Button_Mercado', None) is not None, \
@@ -136,7 +134,6 @@ def go_MercadoDup_page(window, qtbot, for_visual_check, expected_page='AnaliseMe
     Pre-requisite: be on the Home page, where the 'Análise do Mercado' button lives.
     """
     observed_page = PAGE_BY_ID[window.PageID].name
-    visual_sleep(for_visual_check)
     assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
     
     assert getattr(window, 'Button_Mercado', None) is not None, \
@@ -362,7 +359,6 @@ def go_ModeloCabrero_page(window, qtbot, for_visual_check,
     'Modelo Cabrero' button (Button_Mercado3) lives.
     """
     observed_page = PAGE_BY_ID[window.PageID].name
-    visual_sleep(for_visual_check)
     assert observed_page != expected_page, f"Expected {expected_page} page, but got {observed_page} page."
 
     assert getattr(window, 'Button_Mercado3', None) is not None, \
@@ -410,7 +406,8 @@ def _agendar_interacao_modal(interagir, tentativas=100):
     return timer
 
 
-def interagir_popup_lista_completa(window, qtbot, acao):
+def interagir_popup_lista_completa(window, qtbot, acao,
+                                   for_visual_check):
     """
     Clicar 'Ver lista completa' e interagir com o popup real (modal).
 
@@ -422,16 +419,19 @@ def interagir_popup_lista_completa(window, qtbot, acao):
 
     def _interagir(popup):
         resultado['valor'] = acao(popup)
+        visual_sleep(for_visual_check)
         popup.close()
 
     timer = _agendar_interacao_modal(_interagir)
     _show_click(window.Button_ListaCompleta53)
     qtbot.mouseClick(window.Button_ListaCompleta53, Qt.LeftButton)
     timer.stop()
+    visual_sleep(for_visual_check)
     return resultado.get('valor')
 
 
-def interagir_dialogo_token_brapi(window, qtbot, token):
+def interagir_dialogo_token_brapi(window, qtbot, token,
+                                  for_visual_check):
     """
     Clicar 'Token brapi' e confirmar o diálogo real com `token`.
 
@@ -445,25 +445,30 @@ def interagir_dialogo_token_brapi(window, qtbot, token):
         resultado['echo'] = campo.echoMode()
         resultado['preenchido'] = campo.text()
         campo.setText(token)
+        visual_sleep(for_visual_check)
         dialogo.accept()
 
     timer = _agendar_interacao_modal(_interagir)
     _show_click(window.Button_TokenBrapi53)
     qtbot.mouseClick(window.Button_TokenBrapi53, Qt.LeftButton)
     timer.stop()
+    visual_sleep(for_visual_check)
     return resultado
 
-def recalcular_modelo_cabrero(window, qtbot, defasagem):
+def recalcular_modelo_cabrero(window, qtbot, defasagem,
+                              for_visual_check):
     """Mudar a defasagem desejada e clicar 'Recalcular' no Modelo Cabrero."""
     window.SpinBox_Defasagem_Mercado53.setValue(defasagem)
     _show_click(window.Button_Recalcular_Mercado53)
     qtbot.mouseClick(window.Button_Recalcular_Mercado53, Qt.LeftButton)
+    visual_sleep(for_visual_check)
 
 
-def atualizar_dados_modelo_cabrero(window, qtbot):
+def atualizar_dados_modelo_cabrero(window, qtbot, for_visual_check):
     """Clicar 'Atualizar dados' no Modelo Cabrero."""
     _show_click(window.Button_Atualizar_Mercado53)
     qtbot.mouseClick(window.Button_Atualizar_Mercado53, Qt.LeftButton)
+    visual_sleep(for_visual_check)
 
 
 def header_widgets(window):

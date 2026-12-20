@@ -49,29 +49,33 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     # <ACTION> Abrir Adicionar corretora </ACTION>
     # <RESULT> Página AdicionarCorretoraCripto </RESULT>
     assert nav.is_clickable(window, "Button_AddCorretora"), "Button_AddCorretora"
-    nav.click(window, qtbot, "Button_AddCorretora")
+    nav.click(window, qtbot, "Button_AddCorretora", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarCorretoraCripto"
 
     # <ACTION> Voltar de Adicionar corretora </ACTION>
     # <RESULT> Página EdicaoNegociacoesCripto </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesCripto"
 
     # <ACTION> Abrir Renomear corretora </ACTION>
     # <RESULT> Página RenomearCorretoraCripto </RESULT>
     assert nav.is_clickable(window, "Button_RenameCorretora"), "Button_RenameCorretora"
-    nav.click(window, qtbot, "Button_RenameCorretora")
+    nav.click(window, qtbot, "Button_RenameCorretora",
+              harness.for_visual_check)
     assert nav.page_name(window) == "RenomearCorretoraCripto"
 
     # <ACTION> Voltar de Renomear corretora </ACTION>
     # <RESULT> Página EdicaoNegociacoesCripto </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesCripto"
 
     # <ACTION> Clicar Deletar corretora com o diálogo cancelado </ACTION>
     # <RESULT> Continua na página EdicaoNegociacoesCripto </RESULT>
     assert nav.is_clickable(window, "Button_DeleteCorretora"), "Button_DeleteCorretora"
-    nav.click(window, qtbot, "Button_DeleteCorretora")
+    nav.click(window, qtbot, "Button_DeleteCorretora",
+              harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesCripto"
     logger.info("[OK] Cripto case 1 sem crash.")
 
@@ -132,170 +136,175 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     # <ACTION> Abrir Registros </ACTION>
     # <RESULT> Página RegistrosCripto </RESULT>
     assert nav.is_clickable(window, "Button_AlterarOPCriptomoedas"), "Button_AlterarOPCriptomoedas"
-    nav.click(window, qtbot, "Button_AlterarOPCriptomoedas")
+    nav.click(window, qtbot, "Button_AlterarOPCriptomoedas",
+              harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosCripto"
 
     # <ACTION> Abrir Nova operação </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
-    nav.click(window, qtbot, "Button_AddOperacao")
+    nav.click(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Compra na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
-    nav.click(window, qtbot, "Button_Compra")
+    nav.click(window, qtbot, "Button_Compra", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Venda na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Venda"), "Button_Venda"
-    nav.click(window, qtbot, "Button_Venda")
+    nav.click(window, qtbot, "Button_Venda", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Depósito na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Deposito"), "Button_Deposito"
-    nav.click(window, qtbot, "Button_Deposito")
+    nav.click(window, qtbot, "Button_Deposito", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Saque na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Saque"), "Button_Saque"
-    nav.click(window, qtbot, "Button_Saque")
+    nav.click(window, qtbot, "Button_Saque", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Drop na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Drop"), "Button_Drop"
-    nav.click(window, qtbot, "Button_Drop")
+    nav.click(window, qtbot, "Button_Drop", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Burn na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Burn"), "Button_Burn"
-    nav.click(window, qtbot, "Button_Burn")
+    nav.click(window, qtbot, "Button_Burn", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Stake na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Stake"), "Button_Stake"
-    nav.click(window, qtbot, "Button_Stake")
+    nav.click(window, qtbot, "Button_Stake", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Unstake na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Unstake"), "Button_Unstake"
-    nav.click(window, qtbot, "Button_Unstake")
+    nav.click(window, qtbot, "Button_Unstake", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Hold na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Hold"), "Button_Hold"
-    nav.click(window, qtbot, "Button_Hold")
+    nav.click(window, qtbot, "Button_Hold", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Unhold na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_Unhold"), "Button_Unhold"
-    nav.click(window, qtbot, "Button_Unhold")
+    nav.click(window, qtbot, "Button_Unhold", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Limpar campos na nova operação </ACTION>
     # <RESULT> Continua na página InformarNovaOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_LimparCampos"), "Button_LimparCampos"
-    nav.click(window, qtbot, "Button_LimparCampos")
+    nav.click(window, qtbot, "Button_LimparCampos", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
 
     # <ACTION> Clicar Button_Info3 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info3 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info3"), "Button_Info3"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info3")
+    nav.click(window, qtbot, "Button_Info3", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info3 não abriu"
 
     # <ACTION> Clicar Button_Info8 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info8 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info8"), "Button_Info8"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info8")
+    nav.click(window, qtbot, "Button_Info8", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info8 não abriu"
 
     # <ACTION> Clicar Button_Info9 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info9 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info9"), "Button_Info9"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info9")
+    nav.click(window, qtbot, "Button_Info9", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info9 não abriu"
 
     # <ACTION> Clicar Button_Info10 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info10 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info10"), "Button_Info10"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info10")
+    nav.click(window, qtbot, "Button_Info10", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info10 não abriu"
 
     # <ACTION> Clicar Button_Info11 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info11 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info11"), "Button_Info11"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info11")
+    nav.click(window, qtbot, "Button_Info11", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info11 não abriu"
 
     # <ACTION> Clicar Button_Info12 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info12 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info12"), "Button_Info12"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info12")
+    nav.click(window, qtbot, "Button_Info12", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info12 não abriu"
 
     # <ACTION> Clicar Button_Info13 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info13 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info13"), "Button_Info13"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info13")
+    nav.click(window, qtbot, "Button_Info13", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info13 não abriu"
 
     # <ACTION> Clicar Button_Info14 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info14 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info14"), "Button_Info14"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info14")
+    nav.click(window, qtbot, "Button_Info14", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info14 não abriu"
 
     # <ACTION> Clicar Button_Info15 na nova operação </ACTION>
     # <RESULT> Popup de Button_Info15 abre </RESULT>
     assert nav.is_clickable(window, "Button_Info15"), "Button_Info15"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_Info15")
+    nav.click(window, qtbot, "Button_Info15", harness.for_visual_check)
     assert len(popups) > antes, "Popup Button_Info15 não abriu"
 
     # <ACTION> Voltar de Nova operação </ACTION>
     # <RESULT> Página RegistrosCripto </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosCripto"
 
     # <ACTION> Abrir Alterar operação </ACTION>
     # <RESULT> Página AlterarOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_AlterarOperacao"), "Button_AlterarOperacao"
-    nav.click(window, qtbot, "Button_AlterarOperacao")
+    nav.click(window, qtbot, "Button_AlterarOperacao",
+              harness.for_visual_check)
     assert nav.page_name(window) == "AlterarOperacaoCripto"
 
     # <ACTION> Voltar de Alterar operação </ACTION>
     # <RESULT> Página RegistrosCripto </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosCripto"
 
     # <ACTION> Abrir Deletar operação </ACTION>
     # <RESULT> Página DeletarOperacaoCripto </RESULT>
     assert nav.is_clickable(window, "Button_DeletarOperacao"), "Button_DeletarOperacao"
-    nav.click(window, qtbot, "Button_DeletarOperacao")
+    nav.click(window, qtbot, "Button_DeletarOperacao",
+              harness.for_visual_check)
     assert nav.page_name(window) == "DeletarOperacaoCripto"
 
     # <ACTION> Cancelar Deletar operação </ACTION>
     # <RESULT> Página RegistrosCripto </RESULT>
     assert nav.is_clickable(window, "Button_Cancelar"), "Button_Cancelar"
-    nav.click(window, qtbot, "Button_Cancelar")
+    nav.click(window, qtbot, "Button_Cancelar", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosCripto"
     logger.info("[OK] Cripto case 2 sem crash.")
 
@@ -336,37 +345,40 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     # <RESULT> Cada clique continua na página Tributacao </RESULT>
     for _ in range(3):
         assert nav.is_clickable(window, "Button_DTeST"), "Button_DTeST"
-        nav.click(window, qtbot, "Button_DTeST")
+        nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
         assert nav.page_name(window) == "Tributacao"
 
     # <ACTION> Clicar o toggle Button_CriptoeB3 três vezes </ACTION>
     # <RESULT> Cada clique continua na página Tributacao </RESULT>
     for _ in range(3):
         assert nav.is_clickable(window, "Button_CriptoeB3"), "Button_CriptoeB3"
-        nav.click(window, qtbot, "Button_CriptoeB3")
+        nav.click(window, qtbot, "Button_CriptoeB3", harness.for_visual_check)
         assert nav.page_name(window) == "Tributacao"
 
     # <ACTION> Clicar Exportar IR e cancelar no ano </ACTION>
     # <RESULT> Continua na página Tributacao </RESULT>
     assert nav.is_clickable(window, "Button_RegistrarMudancas"), "Button_RegistrarMudancas"
-    nav.click(window, qtbot, "Button_RegistrarMudancas")
+    nav.click(window, qtbot, "Button_RegistrarMudancas",
+              harness.for_visual_check)
     assert nav.page_name(window) == "Tributacao"
 
     # <ACTION> Abrir cotações manuais pelo header </ACTION>
     # <RESULT> Página auxiliar InsercaoCotacoesManuais </RESULT>
     assert nav.is_clickable(window, "Button_AttCotacoesManuais"), "Button_AttCotacoesManuais"
-    nav.click(window, qtbot, "Button_AttCotacoesManuais")
+    nav.click(window, qtbot, "Button_AttCotacoesManuais",
+              harness.for_visual_check)
     assert nav.aux_page_name(window) == "InsercaoCotacoesManuais"
 
     # <ACTION> Clicar Button_Pronto nas cotações manuais </ACTION>
     # <RESULT> Página Tributacao </RESULT>
     assert nav.is_clickable(window, "Button_Pronto"), "Button_Pronto"
-    nav.click(window, qtbot, "Button_Pronto")
+    nav.click(window, qtbot, "Button_Pronto", harness.for_visual_check)
     assert nav.page_name(window) == "Tributacao"
 
     # <ACTION> Voltar de Tributação </ACTION>
     # <RESULT> Página Home </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "Home"
     logger.info("[OK] Tributação sem crash.")
 

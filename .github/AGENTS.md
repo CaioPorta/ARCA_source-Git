@@ -98,6 +98,16 @@ escrito — mesmo que ele "passe".
   `src/app/ui/pages.py`.
 - **Preferir `qtbot.mouseClick`. Não usar `pressed.emit()`** — clique real
   exercita o caminho real do usuário.
+- **Pausa visual depois de cada transição.** Com `--visual-check`, a
+  página resultante de cada clique/tecla fica na tela por
+  `ui.visual_sleep(for_visual_check)`. Isso é centralizado nas helpers:
+  `go_*_page`, `nav.click`/`nav.click_return`/`nav.close_popup_button`,
+  `interagir_*`, `recalcular_*`/`atualizar_*` recebem
+  `harness.for_visual_check` (parâmetro obrigatório) e dormem depois da
+  transição; a página inicial e a Home pós-login dormem nas fixtures
+  `window`/`login`. Clique ou tecla novo fora dessas helpers deve passar
+  por uma helper ou chamar `ui.visual_sleep(harness.for_visual_check)`
+  logo depois da transição. Sem `--visual-check`, a pausa é no-op.
 
 ### 2.6 Template de Test Plan
 O Test Plan é a primeira coisa a se fazer quando devemos começar a testar uma nova feature.
@@ -283,38 +293,38 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     # <RESULT> Página auxiliar MudarEmail abre </RESULT>
     assert nav.is_clickable(window, "Button_MudarEmail"), \
         "Button_MudarEmail não clicável no Perfil"
-    nav.click(window, qtbot, "Button_MudarEmail")
+    nav.click(window, qtbot, "Button_MudarEmail", harness.for_visual_check)
     assert nav.aux_page_name(window) == "MudarEmail"
 
     # <ACTION> Clicar em voltar em MudarEmail </ACTION>
     # <RESULT> Página auxiliar Perfil abre </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot, harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
 
     # <ACTION> Clicar em mudar senha </ACTION>
     # <RESULT> Página auxiliar MudarSenha abre </RESULT>
     assert nav.is_clickable(window, "Button_MudarSenha"), \
         "Button_MudarSenha não clicável no Perfil"
-    nav.click(window, qtbot, "Button_MudarSenha")
+    nav.click(window, qtbot, "Button_MudarSenha", harness.for_visual_check)
     assert nav.aux_page_name(window) == "MudarSenha"
 
     # <ACTION> Clicar em alterar com os campos de senha vazios </ACTION>
     # <RESULT> Continua em MudarSenha, sem crash </RESULT>
     assert nav.is_clickable(window, "Button_Alterar"), \
         "Button_Alterar não clicável em MudarSenha"
-    nav.click(window, qtbot, "Button_Alterar")
+    nav.click(window, qtbot, "Button_Alterar", harness.for_visual_check)
     assert nav.aux_page_name(window) == "MudarSenha"
 
     # <ACTION> Clicar em voltar em MudarSenha </ACTION>
     # <RESULT> Página auxiliar Perfil abre </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot, harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
 
     # <ACTION> Clicar em moeda corrente no header </ACTION>
     # <RESULT> Página auxiliar EscolhaMoeda abre </RESULT>
     assert nav.is_clickable(window, "Button_Currency"), \
         "Button_Currency não clicável no Perfil"
-    nav.click(window, qtbot, "Button_Currency")
+    nav.click(window, qtbot, "Button_Currency", harness.for_visual_check)
     assert nav.aux_page_name(window) == "EscolhaMoeda"
 
     # <ACTION> Selecionar a segunda moeda do combo </ACTION>
@@ -330,7 +340,7 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
 
     # <ACTION> Clicar em voltar em EscolhaMoeda </ACTION>
     # <RESULT> Página auxiliar Perfil abre </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot, harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
 
     # <ACTION> Clicar em encerrar conta </ACTION>
@@ -339,7 +349,7 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     assert nav.is_clickable(window, "Button_EndAccount"), \
         "Button_EndAccount não clicável no Perfil"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_EndAccount")
+    nav.click(window, qtbot, "Button_EndAccount", harness.for_visual_check)
     assert len(popups) > antes, \
         "Diálogo de encerrar conta não abriu"
     assert nav.aux_page_name(window) == "Perfil"
@@ -350,20 +360,20 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     assert nav.is_clickable(window, "Button_VersionInfo"), \
         "Button_VersionInfo não clicável no Perfil"
     antes = len(popups)
-    nav.click(window, qtbot, "Button_VersionInfo")
+    nav.click(window, qtbot, "Button_VersionInfo", harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
     assert len(popups) > antes, "Popup de versão não abriu no Perfil"
 
     # <ACTION> Clicar em voltar no Perfil </ACTION>
     # <RESULT> Página Home abre </RESULT>
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "Home"
 
     # <ACTION> Clicar em sair na Home </ACTION>
     # <RESULT> Página Login abre </RESULT>
     assert nav.is_clickable(window, "Button_Sair"), \
         "Button_Sair não clicável na Home"
-    nav.click(window, qtbot, "Button_Sair")
+    nav.click(window, qtbot, "Button_Sair", harness.for_visual_check)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Perfil e subpáginas sem crash.")
     
