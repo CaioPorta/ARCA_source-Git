@@ -9,6 +9,9 @@ from core.logger_setup import logger
 
 import yfinance as yf # To evitando de usar essa
 from yahoo_fin.stock_info import * # Dar preferencia pra usar essa. Da menos BUG
+# Atenção: get_data/tickers_* são do yahoo_fin (não do yfinance). A API do
+# yahoo_fin usa start_date=/end_date=/interval=; start=/end= é do
+# pandas_datareader (web.get_data_yahoo). Não trocar os kwargs.
 
 import pandas as pd
 import pandas_datareader.data as web
