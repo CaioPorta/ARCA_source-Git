@@ -559,15 +559,6 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     logger.info("[OK] ExportToDB cancelado não criou arquivo.")
 
 
-# DEFECT-TODO (app, nao harness): ExportToExcel trata o segundo
-# retorno de GetDataDB como cursor (cursor.description), mas
-# GetDataDB retorna (data, description): 'tuple' object has no
-# attribute 'description'. A excecao e engolida (except: print),
-# o .xlsx sai parcial e o Excel COM nunca e chamado.
-@pytest.mark.defect(
-    "DEFECT-TODO: ExportToExcel quebra com 'tuple' object has no "
-    "attribute 'description' (GetDataDB retorna description, "
-    "nao cursor); excecao engolida e COM nunca chamado")
 def test_exportar_excel_sucesso(harness, assure_account_exists, login,
                                 monkeypatch, dialogos, pasta_saida,
                                 banco_residual_exportacao, capsys):

@@ -395,14 +395,19 @@ class HMI_Events:
                         FileName = self.User+"_database_"+agora+'.xlsx'
                         workbook = xlsxwriter.Workbook(DB_Path+"/"+FileName)
                         conn = sqlite3.connect(self.User+'.db')
-                        tables, cursor = self.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
+                        tables, _description = self.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
                         tables = list(map(lambda x: x[0], tables))
                         for table in tables[1:]:
                             try: worksheet = workbook.add_worksheet(name=table[0:31])
                             except Exception as e:print(e)
 
-                            CONTENT, cursor = self.DBManager.GetDataDB('SELECT * FROM '+table)
-                            headers = list(map(lambda x: x[0], cursor.description))
+                            # GetDataDB retorna (data, description), nao um cursor:
+                            # description e a tupla de colunas do cursor sqlite3.
+                            # Nome da tabela entre aspas: tabelas OPs... tem
+                            # caracteres que quebram o SELECT sem aspas.
+                            CONTENT, description = self.DBManager.GetDataDB(
+                                'SELECT * FROM "'+table.replace('"', '""')+'"')
+                            headers = list(map(lambda x: x[0], description)) if description else []
                             row1 = []
                             if len(CONTENT)>0: row1 = CONTENT[0]
                             else: worksheet.write(0, 0, "Nada declarado aqui")
