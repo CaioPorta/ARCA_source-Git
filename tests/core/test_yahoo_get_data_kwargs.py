@@ -9,6 +9,8 @@ import pytest
 
 import core.YahooFinance as YF
 
+from tests.libs.core_helpers import criar_get_data_falso
+
 
 @pytest.mark.cotacao_sem_stub
 def test_get_cotacao_usa_start_date_do_yahoo_fin(monkeypatch):
@@ -21,13 +23,9 @@ def test_get_cotacao_usa_start_date_do_yahoo_fin(monkeypatch):
     """
     capturado = {}
 
-    def get_data_falso(ticker, **kwargs):
-        capturado['ticker'] = ticker
-        capturado['kwargs'] = kwargs
-        return {'close': [10.0, 12.345]}
-
     monkeypatch.setattr(YF.requests, 'get', lambda url, timeout: object())
-    monkeypatch.setattr(YF, 'get_data', get_data_falso, raising=False)
+    monkeypatch.setattr(YF, 'get_data',
+                        criar_get_data_falso(capturado), raising=False)
     yahoo = YF.YahooFinance.__new__(YF.YahooFinance)
     yahoo.HMI = None
     # <ACTION> Pedir a cotação de PETR4 </ACTION>

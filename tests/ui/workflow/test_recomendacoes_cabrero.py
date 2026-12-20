@@ -11,55 +11,14 @@ principais passos, e comentários com balizas
 # <ACTION> </ACTION> / # </RESULT> </RESULT> no corpo. Interações de
 UI ficam em tests/libs/ui_helpers.py (.github/AGENTS.md).
 """
-import pandas as pd
-
-import core.AnaliseMercadoCaio as AnaliseMercadoCaio
 import core.RecomendacoesMercado as Rec
+from tests.libs.cabrero_ui_helpers import (
+    _abrir_modelo_cabrero, _esperar_coleta,
+    filtrar_popup_lista_completa)
+from tests.libs.recomendacoes_helpers import (
+    instalar_coletores_offline, registro_recomendacao)
 import tests.libs.ui_helpers as ui
 from tests.libs.logger_setup import logger
-
-
-def _resultado_minimo(defasagem=-1, dados_brutos=None, **_kwargs):
-    indice = pd.date_range("2020-01-01", periods=24, freq="MS")
-    dados = pd.DataFrame(
-        {
-            "z_derivada": [0.1 * (i % 5 - 2) for i in range(24)],
-            "z_ibov": [0.1 * (2 - i % 5) for i in range(24)],
-        },
-        index=indice,
-    )
-    return {
-        "dados": dados,
-        "dados_brutos": dados_brutos if dados_brutos is not None else object(),
-        "defasagem": defasagem,
-        "mm_otima": 8,
-        "r_otimo": -0.5,
-    }
-
-
-def _reg(ticker, fonte, score):
-    return {'ticker': ticker, 'fonte': fonte, 'score': score,
-            'recomendacao': Rec.classificar(score), 'preco': 10.0}
-
-
-def _abrir_modelo_cabrero(harness, monkeypatch):
-    monkeypatch.setattr(AnaliseMercadoCaio, "analisar", _resultado_minimo)
-    window, qtbot = harness.window, harness.qtbot
-
-    # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero </ACTION>
-    ui.go_MercadoDup_page(window, qtbot, harness.for_visual_check)
-    ui.go_ModeloCabrero_page(window, qtbot, harness.for_visual_check)
-    return window, qtbot
-
-
-def _esperar_coleta(window, qtbot):
-    # Esperar o painel preenchido, nao so a thread terminar: o sinal
-    # resultado_pronto e enfileirado pra thread da interface, e um
-    # waitUntil ja verdadeiro retorna sem processar esse evento.
-    qtbot.waitUntil(
-        lambda: 'Carregando fontes' not in
-        window.Label_Recomendacoes53.text(),
-        timeout=10000)
 
 
 def test_painel_sem_internet_nao_trava_e_tela_coerente(
@@ -72,11 +31,8 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
     3 - Conferir "Indisponível" nas abas, rótulo honesto e botão desabilitado.
     """
     # <ACTION> Fontes offline e abrir a página do Modelo Cabrero </ACTION>
-    def offline():
-        raise Rec.ErroFonte('falha de rede/dados: sem internet')
-
-    for fonte in Rec.FONTES:
-        monkeypatch.setitem(Rec.COLETORES, fonte, offline)
+    instalar_coletores_offline(
+        monkeypatch, 'falha de rede/dados: sem internet')
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
 
     # <RESULT> Enquanto carrega, botão da lista completa desabilitado </RESULT>
@@ -107,11 +63,11 @@ def test_painel_com_dados_e_botao_lista_completa(
     # <ACTION> Fontes com dados e abrir a página do Modelo Cabrero </ACTION>
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
-        lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6),
-                 _reg('VALE3', Rec.FONTE_TRADINGVIEW, -0.6)])
+        lambda: [registro_recomendacao('PETR4', Rec.FONTE_TRADINGVIEW, 0.6, preco=10.0),
+                 registro_recomendacao('VALE3', Rec.FONTE_TRADINGVIEW, -0.6, preco=10.0)])
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_BRAPI,
-        lambda: [_reg('PETR4', Rec.FONTE_BRAPI, 0.4)])
+        lambda: [registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.4, preco=10.0)])
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
     _esperar_coleta(window, qtbot)
 
@@ -122,19 +78,10 @@ def test_painel_com_dados_e_botao_lista_completa(
     assert window.Button_ListaCompleta53.isEnabled()
 
     # <ACTION> Clicar "Ver lista completa" e filtrar no popup </ACTION>
-    def filtrar(popup):
-        total = popup.Tabela.rowCount()
-        popup.Busca_Ticker.setText('petr')
-        filtrado = (popup.Tabela.rowCount(),
-                    popup.Tabela.item(0, 0).text())
-        popup.Busca_Ticker.setText('')
-        popup.Combo_Recomendacao.setCurrentText(Rec.VENDA)
-        venda = (popup.Tabela.rowCount(),
-                 popup.Tabela.item(0, 0).text())
-        return total, filtrado, venda
 
     total, filtrado, venda = ui.interagir_popup_lista_completa(
-        window, qtbot, filtrar, harness.for_visual_check)
+        window, qtbot, filtrar_popup_lista_completa,
+        harness.for_visual_check)
 
     # <RESULT> Popup lista tudo; busca e filtro de recomendação funcionam </RESULT>
     assert total == 3
@@ -158,10 +105,10 @@ def test_token_brapi_inserido_pela_gui(
     monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
-        lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6)])
+        lambda: [registro_recomendacao('PETR4', Rec.FONTE_TRADINGVIEW, 0.6, preco=10.0)])
     monkeypatch.setitem(
         Rec.COLETORES, Rec.FONTE_BRAPI,
-        lambda: [_reg('PETR4', Rec.FONTE_BRAPI, 0.4)])
+        lambda: [registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.4, preco=10.0)])
     window, qtbot = _abrir_modelo_cabrero(harness, monkeypatch)
     _esperar_coleta(window, qtbot)
 

@@ -18,305 +18,38 @@ e-mail, cotação encontrada ou não encontrada, importação) não
 são exercitados aqui; a lista completa está no NOTES.md da
 proposta.
 """
-import pandas as pd
 import pytest
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QLineEdit
 
-import core.AnaliseMercadoCaio as AnaliseMercadoCaio
-import core.RecomendacoesMercado as Rec
+from tests.libs.navegacao_helpers import (
+    _HEADER_VAZIO, _HEADER_SO_RETURN,
+    _HEADER_HOME, _HEADER_COMPLETO, _HEADER_SEM_MANUAIS,
+    _HEADER_PERFIL, _HEADER_INSERCAO_MANUAIS, _header_attrs,
+    _pressionar, _abrir_login,
+    _abrir_auxilio_senha, _abrir_criar_usuario, _abrir_importar_usuario,
+    _abrir_analise_mercado, _abrir_home, _abrir_negociacoes,
+    _abrir_arca, _abrir_desempenho, _abrir_tributacao,
+    _abrir_mercado_dup, _abrir_bolsa, _abrir_cripto,
+    _abrir_bancos, _abrir_registros_bolsa, _abrir_registros_cripto,
+    _abrir_perfil, _abrir_insercao_manuais, _abrir_mudar_email,
+    _abrir_mudar_senha, _abrir_escolha_moeda, _abrir_detalhe_arca,
+    _abrir_adicionar_corretora_bolsa, _abrir_adicionar_novo_ativo, _abrir_nova_operacao_bolsa,
+    _abrir_adicionar_novo_banco, _abrir_adicionar_corretora_cripto, _abrir_nova_operacao_cripto,
+)
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
 
 
-# Todos os widgets que PutHeader cria, na ordem de criação. O
-# header de cada página é um subconjunto ordenado desta lista.
-_HEADER_ATTRS = (
-    "Button_Return",
-    "Button_Home",
-    "Button_ShowHideValues",
-    "Label_Patrimonio",
-    "TextBox_Patrimonio",
-    "Label_Rendimento",
-    "TextBox_Rendimento",
-    "Button_Sair",
-    "Button_AttCotacoesManuais",
-    "Button_AttCotacoes",
-    "Button_Perfil",
-    "Button_Currency",
-)
-
 # Composições exatas de header, na ordem do HBoxLayout_Header.
-_HEADER_VAZIO = ()
-_HEADER_SO_RETURN = ("Button_Return",)
-_HEADER_HOME = (
-    "Button_AttCotacoes",
-    "Button_ShowHideValues",
-    "Label_Patrimonio",
-    "TextBox_Patrimonio",
-    "Label_Rendimento",
-    "TextBox_Rendimento",
-    "Button_Sair",
-    "Button_Perfil",
-)
-_HEADER_COMPLETO = (
-    "Button_Return",
-    "Button_AttCotacoes",
-    "Button_Home",
-    "Button_ShowHideValues",
-    "Label_Patrimonio",
-    "TextBox_Patrimonio",
-    "Label_Rendimento",
-    "TextBox_Rendimento",
-    "Button_AttCotacoesManuais",
-    "Button_Perfil",
-)
-_HEADER_SEM_MANUAIS = (
-    "Button_Return",
-    "Button_AttCotacoes",
-    "Button_Home",
-    "Button_ShowHideValues",
-    "Label_Patrimonio",
-    "TextBox_Patrimonio",
-    "Label_Rendimento",
-    "TextBox_Rendimento",
-    "Button_Perfil",
-)
-_HEADER_PERFIL = (
-    "Button_Return",
-    "Button_AttCotacoes",
-    "Button_Home",
-    "Button_ShowHideValues",
-    "Label_Patrimonio",
-    "TextBox_Patrimonio",
-    "Label_Rendimento",
-    "TextBox_Rendimento",
-    "Button_AttCotacoesManuais",
-    "Button_Currency",
-)
-_HEADER_INSERCAO_MANUAIS = (
-    "Button_Return",
-    "Button_Home",
-    "Button_ShowHideValues",
-    "Label_Patrimonio",
-    "TextBox_Patrimonio",
-    "Label_Rendimento",
-    "TextBox_Rendimento",
-    "Button_AttCotacoesManuais",
-    "Button_Perfil",
-)
 
 
-def _header_attrs(window):
-    """Nomes dos atributos dos widgets do header, na ordem."""
-    nomes = {id(getattr(window, nome)): nome
-             for nome in _HEADER_ATTRS}
-    return tuple(nomes.get(id(widget), type(widget).__name__)
-                 for widget in ui.header_widgets(window))
-
-
-def _pressionar(window, qtbot, tecla, for_visual_check):
-    """Enviar a tecla para a janela principal, com o foco nela.
-
-    O foco vai para a janela antes da tecla: com o foco num campo
-    de texto, a letra é digitada no campo e não chega ao
-    keyPressEvent da janela, que é o comportamento verificado no
-    teste de digitação em campo.
-    """
-    window.setFocus()
-    qtbot.keyClick(window, tecla)
-    QApplication.instance().processEvents()
-    ui.visual_sleep(for_visual_check)
-
-
-def _seed_bolsa(window):
-    window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
-    window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios",
-                              "Ações Nacionais", "Financiamento", 0.0,
-                              "XP", "Bolsa")
-
-
-def _seed_cripto(window):
-    window.DBManager.AddCorretora("Cripto", "Binance", "USD")
-
-
-def _seed_banco(window):
-    window.DBManager.AddBanco("Bradesco", "BRL", None, None)
-
-
-def _clicar(window, qtbot, attr, for_visual_check):
-    assert nav.is_clickable(window, attr), attr
-    nav.click(window, qtbot, attr, for_visual_check)
-
-
-# --- Abertura de cada página, sem login ---
-
-def _abrir_login(harness):
-    pass
-
-
-def _abrir_auxilio_senha(harness):
-    ui.go_Esqueci_senha_without_login_page(
-        harness.window, harness.qtbot, harness.for_visual_check)
-
-
-def _abrir_criar_usuario(harness):
-    ui.go_Criar_usuario_without_login_page(
-        harness.window, harness.qtbot, harness.for_visual_check)
-
-
-def _abrir_importar_usuario(harness):
-    ui.go_Importar_usuario_without_login_page(
-        harness.window, harness.qtbot, harness.for_visual_check)
-
-
-def _abrir_analise_mercado(harness):
-    ui.go_Analise_without_login_page(
-        harness.window, harness.qtbot, harness.for_visual_check)
-
-
-# --- Abertura de cada página, com login (origem: Home) ---
-
-def _abrir_home(harness):
-    pass
-
-
-def _abrir_negociacoes(harness):
-    ui.go_Trades_page(harness.window, harness.qtbot,
-                      harness.for_visual_check)
-
-
-def _abrir_arca(harness):
-    ui.go_ARCA_page(harness.window, harness.qtbot,
-                    harness.for_visual_check)
-    harness.qtbot.wait(500)
-
-
-def _abrir_desempenho(harness):
-    ui.go_Desempenho_page(harness.window, harness.qtbot,
-                          harness.for_visual_check)
-
-
-def _abrir_tributacao(harness):
-    ui.go_Tributacao_page(harness.window, harness.qtbot,
-                          harness.for_visual_check)
-
-
-def _abrir_mercado_dup(harness):
-    ui.go_MercadoDup_page(harness.window, harness.qtbot,
-                          harness.for_visual_check)
-
-
-def _abrir_bolsa(harness):
-    _abrir_negociacoes(harness)
-    ui.go_Trades_Bolsa_page(harness.window, harness.qtbot,
-                            harness.for_visual_check)
-
-
-def _abrir_cripto(harness):
-    _abrir_negociacoes(harness)
-    ui.go_Trades_Criptomoedas_page(harness.window, harness.qtbot,
-                                   harness.for_visual_check)
-
-
-def _abrir_bancos(harness):
-    _seed_banco(harness.window)
-    _abrir_negociacoes(harness)
-    _clicar(harness.window, harness.qtbot, "Button_Bancos",
-            harness.for_visual_check)
-
-
-def _abrir_registros_bolsa(harness):
-    _seed_bolsa(harness.window)
-    _abrir_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AlterarOPBolsa",
-            harness.for_visual_check)
-
-
-def _abrir_registros_cripto(harness):
-    _seed_cripto(harness.window)
-    _abrir_cripto(harness)
-    _clicar(harness.window, harness.qtbot,
-            "Button_AlterarOPCriptomoedas", harness.for_visual_check)
-
-
-def _abrir_perfil(harness):
-    ui.go_Perfil_page(harness.window, harness.qtbot,
-                      harness.for_visual_check)
-
-
-def _abrir_insercao_manuais(harness):
-    _abrir_arca(harness)
-    _clicar(harness.window, harness.qtbot,
-            "Button_AttCotacoesManuais", harness.for_visual_check)
-
-
-def _abrir_mudar_email(harness):
-    _abrir_perfil(harness)
-    _clicar(harness.window, harness.qtbot, "Button_MudarEmail",
-            harness.for_visual_check)
-
-
-def _abrir_mudar_senha(harness):
-    _abrir_perfil(harness)
-    _clicar(harness.window, harness.qtbot, "Button_MudarSenha",
-            harness.for_visual_check)
-
-
-def _abrir_escolha_moeda(harness):
-    _abrir_perfil(harness)
-    _clicar(harness.window, harness.qtbot, "Button_Currency",
-            harness.for_visual_check)
-
-
-def _abrir_detalhe_arca(harness):
-    _abrir_arca(harness)
-    _clicar(harness.window, harness.qtbot,
-            "Button_AcoesENegociosInvisivel", harness.for_visual_check)
-    harness.qtbot.wait(300)
     # Nao clica em Button_EspecificaInvisivel: abrir o detalhe
     # pelo grafico especifico derruba o processo da suite na CI
     # neste contexto (sem report); o detalhe em si ja e coberto
     # com defect em test_arca_paginas_detalhe. Aqui fica a
     # pagina ARCA com o grafico especifico da categoria.
-
-
-def _abrir_adicionar_corretora_bolsa(harness):
-    _abrir_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddCorretora",
-            harness.for_visual_check)
-
-
-def _abrir_adicionar_novo_ativo(harness):
-    _abrir_registros_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddAtivo",
-            harness.for_visual_check)
-
-
-def _abrir_nova_operacao_bolsa(harness):
-    _abrir_registros_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddOperacao",
-            harness.for_visual_check)
-
-
-def _abrir_adicionar_novo_banco(harness):
-    _abrir_bancos(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddBanco",
-            harness.for_visual_check)
-
-
-def _abrir_adicionar_corretora_cripto(harness):
-    _seed_cripto(harness.window)
-    _abrir_cripto(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddCorretora",
-            harness.for_visual_check)
-
-
-def _abrir_nova_operacao_cripto(harness):
-    _abrir_registros_cripto(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddOperacao",
-            harness.for_visual_check)
 
 
 # --- Header em cada página ---
@@ -895,46 +628,8 @@ def test_escape_subpaginas(harness, assure_account_exists, login,
     logger.info(f"[OK] Escape subpágina: {origem} -> {destino}.")
 
 
-# --- Modelo Cabrero: o único header que depende de LoggedIn ---
-
-@pytest.fixture
-def _coletores_offline(monkeypatch):
-    """Sem rede de verdade ao abrir a página Modelo Cabrero.
-
-    Abrir a página dispara a coleta de recomendações em thread;
-    com os coletores offline e a análise substituída por um
-    resultado mínimo, o que se exercita é só o header e o
-    Escape, como em test_modelo_cabrero.py.
-    """
-    def offline():
-        raise Rec.ErroFonte("sem internet (teste)")
-
-    for fonte in Rec.FONTES:
-        monkeypatch.setitem(Rec.COLETORES, fonte, offline)
-    monkeypatch.setattr(AnaliseMercadoCaio, "analisar",
-                        _resultado_minimo)
-
-
-def _resultado_minimo(defasagem=-1, dados_brutos=None, **_kwargs):
-    indice = pd.date_range("2020-01-01", periods=24, freq="MS")
-    dados = pd.DataFrame(
-        {
-            "z_derivada": [0.1 * (i % 5 - 2) for i in range(24)],
-            "z_ibov": [0.1 * (2 - i % 5) for i in range(24)],
-        },
-        index=indice,
-    )
-    return {
-        "dados": dados,
-        "dados_brutos": dados_brutos,
-        "defasagem": defasagem,
-        "mm_otima": 8,
-        "r_otimo": -0.5,
-    }
-
-
 def test_header_e_escape_cabrero_sem_login(
-        harness, _coletores_offline):
+        harness, _coletores_offline_cabrero):
     """
     Objetivo: sem login, a página Modelo Cabrero exibe só o
     botão de retorno no header, e Escape volta para a página
@@ -967,7 +662,7 @@ def test_header_e_escape_cabrero_sem_login(
 
 
 def test_header_e_escape_cabrero_com_login(
-        harness, assure_account_exists, login, _coletores_offline):
+        harness, assure_account_exists, login, _coletores_offline_cabrero):
     """
     Objetivo: com login, a página Modelo Cabrero exibe o header
     completo, e Escape volta para a página AnaliseMercado, que

@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'a
 
 import core.YahooFinance as YF
 
+from tests.libs.core_helpers import criar_thread_falsa
+
 
 def test_thread_get_all_tickers_duas_chamadas(monkeypatch):
     """
@@ -18,14 +20,7 @@ def test_thread_get_all_tickers_duas_chamadas(monkeypatch):
     """
     partidas = []
 
-    class ThreadFalsa:
-        def __init__(self, ThreadName, HMI):
-            self.ThreadName = ThreadName
-
-        def start(self):
-            partidas.append(self.ThreadName)
-
-    monkeypatch.setattr(YF, 'BP', ThreadFalsa)
+    monkeypatch.setattr(YF, 'BP', criar_thread_falsa(partidas))
     yahoo = YF.YahooFinance.__new__(YF.YahooFinance)
     yahoo.HMI = None
     # <ACTION> Chamar Thread_GetAllTickers pela primeira vez </ACTION>

@@ -1,23 +1,20 @@
-"""
-Testes de core/ não abrem a interface gráfica do app.
+# -*- coding: utf-8 -*-
+"""Fixtures dos testes de tests/core/ (sem HMI).
 
-As fixtures autouse `window` e `teardown` de tests/conftest.py lançam o
-app inteiro; aqui elas são substituídas por versões vazias para os testes
-desta pasta (API de recomendações com rede simulada) rodarem sem abrir
-a janela principal. Os testes de GUI do painel usam a HMI verdadeira e
-moram em tests/ui/workflow/test_recomendacoes_cabrero.py.
-
-Na PR #8 este arquivo foi removido junto com os unit tests do gráfico;
-ele volta nesta PR porque os testes de recomendações moram em tests/core/.
+Só o isolamento do token da brapi. Não há override de window/
+teardown aqui: window não é autouse (tests/conftest.py), então
+teste core que não declara window/harness não lança o app.
+Quem precisa do token isolado pede a fixture ou usa
+pytestmark = pytest.mark.usefixtures("_token_isolado").
 """
 import pytest
 
-
-@pytest.fixture(scope="function")
-def window():
-    yield None
+import core.RecomendacoesMercado as Rec
 
 
-@pytest.fixture(scope="function")
-def teardown():
-    yield
+@pytest.fixture
+def _token_isolado(tmp_path, monkeypatch):
+    # Token da brapi isolado em tmp: teste nunca lê/grava o real (~/.arca).
+    caminho = str(tmp_path / 'brapi_token')
+    monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
+    return caminho

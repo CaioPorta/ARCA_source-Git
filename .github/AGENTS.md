@@ -109,6 +109,21 @@ escrito — mesmo que ele "passe".
   por uma helper ou chamar `ui.visual_sleep(harness.for_visual_check)`
   logo depois da transição. Sem `--visual-check`, a pausa é no-op.
 
+- **Arquivo de teste só define testes.** Nenhuma helper, fixture, classe
+  falsa ou constante de apoio é definida num `test_*.py` (nem aninhada
+  dentro do teste): helper/classe/constante vai para `tests/libs/`
+  (módulo temático: `core_helpers`, `db_helpers`,
+  `recomendacoes_helpers`, `navegacao_helpers`,
+  `confirmacao_email_helpers`, `import_export_helpers`,
+  `cabrero_ui_helpers`), fixture vai para o `conftest.py` mais próximo
+  (`tests/conftest.py`, `tests/core/`, `tests/db_management/` ou
+  `tests/ui/workflow/`) e dado de entrada versionado vai para
+  `tests/assets/`. Fixture que antes era `autouse` num arquivo só não
+  vira `autouse` da pasta: o arquivo opta por ela com
+  `pytestmark = pytest.mark.usefixtures(...)`. Dado que é o próprio
+  caso (parâmetro de `parametrize`, payload/assert do cenário) fica no
+  teste, inline ou no decorador.
+
 ### 2.6 Template de Test Plan
 O Test Plan é a primeira coisa a se fazer quando devemos começar a testar uma nova feature.
 O Test Plan é a ideia do teste, ele apresenta o que deve ser testado é a ideia geral do teste. é a parte mais facil para revisar (pois tudo é escrito em linguagem natural, não ha ainda a implementação de python) e a mais importante pois evita erros em cascada.

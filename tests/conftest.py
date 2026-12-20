@@ -308,24 +308,8 @@ def window(qtbot, for_visual_check,
         request.addfinalizer(lambda: _wait_until_window_closed(window))
     return window
 
-@pytest.fixture(scope="function")
-def teardown(window, qtbot, request) -> None:
-    """
-    Teardown function to clean up after tests: reset the window to the home page.
-    With --no-teardown (only allowed with --visual-check for a single test), keep the window open
-    on screen until it is closed manually instead of resetting it.
 
-    Both branches must yield so pytest runs this fixture's body during setup and the code below
-    during finalization (after the test). Without the yields pytest would run this body before the
-    test, blocking on page 0 before the test body ever executes.
-    """
-    if request.config.getoption("--no-teardown", default=False):
-        yield
-        _wait_until_window_closed(window)
-        return
-    yield
-
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def for_visual_check(request: pytest.FixtureRequest) -> bool:
     return request.config.getoption("--visual-check", default=False)
 
@@ -369,12 +353,6 @@ def login(user_info, window, qtbot, for_visual_check) -> tuple[str, str]:
     ui.visual_sleep(for_visual_check)  # Hold the Home page after login with --visual-check.
     yield NomeDeUsuario, Senha
 
-@pytest.fixture(scope="function", autouse=False)
-def delete_users_db() -> None:
-    """
-    Helper function to delete the users.db file.
-    """
-    pass
 
 def delete_account(window) -> None:
     """
