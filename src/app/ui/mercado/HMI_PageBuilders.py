@@ -23,6 +23,22 @@ from ui.popup.RecomendacoesWindow import RecomendacoesWindow
 import core.RecomendacoesMercado as Recomendacoes
 
 
+def criar_figura_mercado53():
+    """Figura do gráfico do Modelo Cabrero.
+
+    Layout `constrained` em vez de `tight_layout()`: o canvas fica
+    numa coluna estreita da página e, com título em duas linhas,
+    legenda longa e colorbar, o tight layout colapsava as margens
+    e emitia "UserWarning: Tight layout not applied" sem aplicar
+    layout nenhum. O constrained layout recalcula as margens a
+    cada desenho (inclusive ao redimensionar a janela) e sobrevive
+    ao `figura.clear()` entre um gráfico e outro.
+    """
+    figura = Figure(figsize=(13, 6), layout='constrained')
+    figura.patch.set_facecolor('black')
+    return figura
+
+
 class Thread_AnaliseMercadoCaio(QThread):
     """Analisa fora da thread da interface. Sem cache são ~15 s de
     rede (coleta); com `dados_brutos` em cache, trocar a defasagem
@@ -289,8 +305,7 @@ class HMI_PageBuilders:
         layout_defasagem.addWidget(self.HMI.Button_Atualizar_Mercado53)
 
         # Canvas vazio enquanto os dados não chegam.
-        self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
-        self.HMI.Figura_Mercado53.patch.set_facecolor('black')
+        self.HMI.Figura_Mercado53 = criar_figura_mercado53()
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
 
         # Gif de loading sobre o gráfico enquanto a coleta/análise
@@ -664,7 +679,8 @@ class HMI_PageBuilders:
         legenda.get_frame().set_facecolor('black')
         for texto in legenda.get_texts():
             texto.set_color('white')
-        figura.tight_layout()
+        # Sem tight_layout(): a figura usa constrained layout
+        # (ver criar_figura_mercado53), aplicado no draw().
         self.HMI.GraphWidget_Mercado53.draw()
 
         aviso = resultado.get('aviso')
