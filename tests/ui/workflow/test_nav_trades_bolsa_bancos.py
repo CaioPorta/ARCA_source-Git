@@ -83,7 +83,6 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     logger.info("[OK] Bolsa sem corretora: estados corretos.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
                                         login, monkeypatch):
     """
