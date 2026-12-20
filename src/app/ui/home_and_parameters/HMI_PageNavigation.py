@@ -177,7 +177,9 @@ class HMI_PageNavigation:
                                 self.UpdatePatrimonioRendimento()
                                 # self.DBManager.AtualizarCotacoes()
                             else:
-                                logger.error(
+                                # Falha esperada tratada na tela
+                                # (Label_Erro1): WARNING, não ERROR.
+                                logger.warning(
                                     "Recuperação de senha: login falhou "
                                     "para o usuário %s; senha não "
                                     "alterada", self.User)
@@ -231,7 +233,7 @@ class HMI_PageNavigation:
                             self.User = user
                             self.Email = email
                             if self.DBManager.CheckIfUserExists(self.User) == "Arquivo não encontrado":
-                                logger.error("""Arquivo não encontrado. Comentei esse trem aqui embaixo pq nao lembro porque ele existe. 
+                                logger.warning("""Arquivo não encontrado. Comentei esse trem aqui embaixo pq nao lembro porque ele existe. 
                                              Se der ruim, descomentar e procurar um jeito mais elegante de fazer isso.""")
                             #     def UpdateUserPath(UserName, PathNovo):
                             #         currdir = os.getcwd()
