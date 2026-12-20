@@ -204,6 +204,45 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     logger.info("[OK] Header da Home sem crash.")
 
 
+def test_gifs_da_pagina_anterior_param_ao_navegar(
+        harness, assure_account_exists, login):
+    """
+    Objetivo: ao sair de uma página, os GIFs dela param; ao
+    voltar, só os GIFs da página recriada rodam, sem acumular
+    movies antigos em labels escondidos.
+
+    Main test steps:
+    1. Contar os GIFs rodando na Home.
+    2. Abrir o Perfil: nenhum GIF da Home continua rodando.
+    3. Voltar à Home: a quantidade de GIFs rodando é a mesma
+       da primeira visita, não o dobro.
+    """
+    window, qtbot = harness.window, harness.qtbot
+    assert nav.page_name(window) == "Home"
+
+    # <ACTION> Contar os GIFs rodando na Home </ACTION>
+    # <RESULT> A Home tem GIFs rodando </RESULT>
+    gifs_home = len(nav.movies_rodando(window))
+    assert gifs_home > 0, "Home sem GIF rodando"
+    logger.info("[OK] A Home tem GIFs rodando.")
+
+    # <ACTION> Abrir o Perfil a partir da Home </ACTION>
+    # <RESULT> Nenhum GIF da Home continua rodando </RESULT>
+    ui.go_Perfil_page(window, qtbot, harness.for_visual_check)
+    assert nav.aux_page_name(window) == "Perfil"
+    assert nav.movies_rodando(window) == [], \
+        "GIF de página anterior continua rodando no Perfil"
+    logger.info("[OK] Nenhum GIF da Home continua rodando.")
+
+    # <ACTION> Voltar à Home </ACTION>
+    # <RESULT> GIFs rodando são só os da Home recriada </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "Home"
+    assert len(nav.movies_rodando(window)) == gifs_home, \
+        "GIFs acumularam ao recriar a Home"
+    logger.info("[OK] GIFs rodando são só os da Home recriada.")
+
+
 def test_perfil_subpaginas(harness, assure_account_exists, login,
                            monkeypatch):
     """

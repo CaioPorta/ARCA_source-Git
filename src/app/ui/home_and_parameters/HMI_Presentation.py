@@ -678,6 +678,17 @@ class HMI_Presentation:
             sys.exit()
             QCoreApplication.quit()
 
+        # Para os GIFs da página que sai: os QMovie não têm pai e
+        # nenhum era parado, então cada recriação de página deixava
+        # os movies antigos rodando em labels escondidos, decodificando
+        # frames para sempre. Acumulando, os GIFs visíveis ficam cada
+        # vez mais lentos. O header recria o Movie_AttCotacoes e o
+        # religa se a atualização de cotações estiver em andamento.
+        for label in self.findChildren(QLabel):
+            movie = label.movie()
+            if movie is not None:
+                movie.stop()
+
         try: # Cabeçalho
             self.Button_Return.deleteLater()
             self.Button_Home.deleteLater()
@@ -873,7 +884,11 @@ class HMI_Presentation:
                 item = self.F_GLayout[i].takeAt(0)
                 w = item.widget()
                 if w is not None:
+                    # deleteLater, não só close: widget apenas fechado
+                    # continua filho da janela, acumulando a cada
+                    # recriação de página.
                     w.close()
+                    w.deleteLater()
             self.GLayout.removeItem(self.F_GLayout[i]) # Delete each sub Layout
             self.GCount -= 1
 
@@ -882,6 +897,7 @@ class HMI_Presentation:
                 w = self.GLayout.itemAt(i).widget()
                 if w is not None:
                     w.close()
+                    w.deleteLater()
         except:pass
 
     def InsertGridLayout(self, row=1, column=0, panRow=1, panColumn=20): # Adiciona um sub-GridLayout no Grid Principal
