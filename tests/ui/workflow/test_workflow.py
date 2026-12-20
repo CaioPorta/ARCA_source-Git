@@ -8,7 +8,6 @@ def test_explore_parent_home_no_logging(harness):
     """
     Test that the app can be launched, go to the analysis page and go back to the main page.
     """
-    ui.visual_sleep(harness.for_visual_check)
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Login" page </RESULT>
     expected_page = 'Login'
@@ -68,7 +67,6 @@ def test_login(harness, assure_account_exists, login):
     """
     Test that all pages are correctly loaded.
     """
-    ui.visual_sleep(harness.for_visual_check)
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
     expected_page = 'Home'
@@ -80,7 +78,6 @@ def test_explore_parent_minha_carteira(harness, assure_account_exists, login):
     """
     Test that all pages directly under Home are correctly loaded.
     """
-    ui.visual_sleep(harness.for_visual_check)
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
     expected_page = 'Home'
@@ -146,7 +143,6 @@ def test_trades_bolsa(harness, assure_account_exists, login):
     """
     Test that the Trades -> Bolsa page is correctly loaded.
     """
-    ui.visual_sleep(harness.for_visual_check)
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
     expected_page = 'Home'
@@ -173,7 +169,6 @@ def test_trades_criptomoedas(harness, assure_account_exists, login):
     """
     Test that the Trades -> Criptomoedas page is correctly loaded.
     """
-    ui.visual_sleep(harness.for_visual_check)
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
     expected_page = 'Home'

@@ -45,7 +45,6 @@ def _reg(ticker, fonte, score):
 def _abrir_modelo_cabrero(harness, monkeypatch):
     monkeypatch.setattr(AnaliseMercadoCaio, "analisar", _resultado_minimo)
     window, qtbot = harness.window, harness.qtbot
-    ui.visual_sleep(harness.for_visual_check)
 
     # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero </ACTION>
     ui.go_MercadoDup_page(window, qtbot, harness.for_visual_check)
@@ -135,7 +134,7 @@ def test_painel_com_dados_e_botao_lista_completa(
         return total, filtrado, venda
 
     total, filtrado, venda = ui.interagir_popup_lista_completa(
-        window, qtbot, filtrar)
+        window, qtbot, filtrar, harness.for_visual_check)
 
     # <RESULT> Popup lista tudo; busca e filtro de recomendação funcionam </RESULT>
     assert total == 3
@@ -172,7 +171,7 @@ def test_token_brapi_inserido_pela_gui(
 
     # <ACTION> Inserir o token pelo diálogo da GUI </ACTION>
     dialogo = ui.interagir_dialogo_token_brapi(
-        window, qtbot, 'token-de-teste')
+        window, qtbot, 'token-de-teste', harness.for_visual_check)
     _esperar_coleta(window, qtbot)
 
     # <RESULT> Campo password e vazio; token salvo; botão configurado </RESULT>
@@ -184,7 +183,8 @@ def test_token_brapi_inserido_pela_gui(
     assert 'não configurado' not in window.Button_TokenBrapi53.text()
 
     # <ACTION> Remover deixando o campo vazio </ACTION>
-    ui.interagir_dialogo_token_brapi(window, qtbot, '')
+    ui.interagir_dialogo_token_brapi(
+        window, qtbot, '', harness.for_visual_check)
     _esperar_coleta(window, qtbot)
 
     # <RESULT> Token removido e botão volta a não configurado </RESULT>

@@ -116,7 +116,7 @@ def _header_attrs(window):
                  for widget in ui.header_widgets(window))
 
 
-def _pressionar(window, qtbot, tecla):
+def _pressionar(window, qtbot, tecla, for_visual_check):
     """Enviar a tecla para a janela principal, com o foco nela.
 
     O foco vai para a janela antes da tecla: com o foco num campo
@@ -127,6 +127,7 @@ def _pressionar(window, qtbot, tecla):
     window.setFocus()
     qtbot.keyClick(window, tecla)
     QApplication.instance().processEvents()
+    ui.visual_sleep(for_visual_check)
 
 
 def _seed_bolsa(window):
@@ -144,9 +145,9 @@ def _seed_banco(window):
     window.DBManager.AddBanco("Bradesco", "BRL", None, None)
 
 
-def _clicar(window, qtbot, attr):
+def _clicar(window, qtbot, attr, for_visual_check):
     assert nav.is_clickable(window, attr), attr
-    nav.click(window, qtbot, attr)
+    nav.click(window, qtbot, attr, for_visual_check)
 
 
 # --- Abertura de cada página, sem login ---
@@ -222,20 +223,22 @@ def _abrir_cripto(harness):
 def _abrir_bancos(harness):
     _seed_banco(harness.window)
     _abrir_negociacoes(harness)
-    _clicar(harness.window, harness.qtbot, "Button_Bancos")
+    _clicar(harness.window, harness.qtbot, "Button_Bancos",
+            harness.for_visual_check)
 
 
 def _abrir_registros_bolsa(harness):
     _seed_bolsa(harness.window)
     _abrir_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AlterarOPBolsa")
+    _clicar(harness.window, harness.qtbot, "Button_AlterarOPBolsa",
+            harness.for_visual_check)
 
 
 def _abrir_registros_cripto(harness):
     _seed_cripto(harness.window)
     _abrir_cripto(harness)
     _clicar(harness.window, harness.qtbot,
-            "Button_AlterarOPCriptomoedas")
+            "Button_AlterarOPCriptomoedas", harness.for_visual_check)
 
 
 def _abrir_perfil(harness):
@@ -246,28 +249,31 @@ def _abrir_perfil(harness):
 def _abrir_insercao_manuais(harness):
     _abrir_arca(harness)
     _clicar(harness.window, harness.qtbot,
-            "Button_AttCotacoesManuais")
+            "Button_AttCotacoesManuais", harness.for_visual_check)
 
 
 def _abrir_mudar_email(harness):
     _abrir_perfil(harness)
-    _clicar(harness.window, harness.qtbot, "Button_MudarEmail")
+    _clicar(harness.window, harness.qtbot, "Button_MudarEmail",
+            harness.for_visual_check)
 
 
 def _abrir_mudar_senha(harness):
     _abrir_perfil(harness)
-    _clicar(harness.window, harness.qtbot, "Button_MudarSenha")
+    _clicar(harness.window, harness.qtbot, "Button_MudarSenha",
+            harness.for_visual_check)
 
 
 def _abrir_escolha_moeda(harness):
     _abrir_perfil(harness)
-    _clicar(harness.window, harness.qtbot, "Button_Currency")
+    _clicar(harness.window, harness.qtbot, "Button_Currency",
+            harness.for_visual_check)
 
 
 def _abrir_detalhe_arca(harness):
     _abrir_arca(harness)
     _clicar(harness.window, harness.qtbot,
-            "Button_AcoesENegociosInvisivel")
+            "Button_AcoesENegociosInvisivel", harness.for_visual_check)
     harness.qtbot.wait(300)
     # Nao clica em Button_EspecificaInvisivel: abrir o detalhe
     # pelo grafico especifico derruba o processo da suite na CI
@@ -278,33 +284,39 @@ def _abrir_detalhe_arca(harness):
 
 def _abrir_adicionar_corretora_bolsa(harness):
     _abrir_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddCorretora")
+    _clicar(harness.window, harness.qtbot, "Button_AddCorretora",
+            harness.for_visual_check)
 
 
 def _abrir_adicionar_novo_ativo(harness):
     _abrir_registros_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddAtivo")
+    _clicar(harness.window, harness.qtbot, "Button_AddAtivo",
+            harness.for_visual_check)
 
 
 def _abrir_nova_operacao_bolsa(harness):
     _abrir_registros_bolsa(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddOperacao")
+    _clicar(harness.window, harness.qtbot, "Button_AddOperacao",
+            harness.for_visual_check)
 
 
 def _abrir_adicionar_novo_banco(harness):
     _abrir_bancos(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddBanco")
+    _clicar(harness.window, harness.qtbot, "Button_AddBanco",
+            harness.for_visual_check)
 
 
 def _abrir_adicionar_corretora_cripto(harness):
     _seed_cripto(harness.window)
     _abrir_cripto(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddCorretora")
+    _clicar(harness.window, harness.qtbot, "Button_AddCorretora",
+            harness.for_visual_check)
 
 
 def _abrir_nova_operacao_cripto(harness):
     _abrir_registros_cripto(harness)
-    _clicar(harness.window, harness.qtbot, "Button_AddOperacao")
+    _clicar(harness.window, harness.qtbot, "Button_AddOperacao",
+            harness.for_visual_check)
 
 
 # --- Header em cada página ---
@@ -449,7 +461,7 @@ def test_atalho_h_mostra_e_oculta_valores(
     # <Result> Os valores ficam ocultos, o campo de patrimônio
     # usa o modo de senha e a página Home continua exibida
     # </RESULT>
-    _pressionar(window, qtbot, Qt.Key_H)
+    _pressionar(window, qtbot, Qt.Key_H, harness.for_visual_check)
     assert window.ShowValues is False
     assert window.TextBox_Patrimonio.echoMode() == \
         QLineEdit.Password
@@ -459,7 +471,7 @@ def test_atalho_h_mostra_e_oculta_valores(
     # <Result> Os valores voltam a ficar mostrados, o campo de
     # patrimônio volta ao modo normal e a página Home continua
     # exibida </RESULT>
-    _pressionar(window, qtbot, Qt.Key_H)
+    _pressionar(window, qtbot, Qt.Key_H, harness.for_visual_check)
     assert window.ShowValues is True
     assert window.TextBox_Patrimonio.echoMode() == QLineEdit.Normal
     assert nav.page_name(window) == "Home"
@@ -482,7 +494,7 @@ def test_atalho_p_abre_perfil(harness, assure_account_exists,
     # <ACTION> Pressionar P na página Home </ACTION>
     # <Result> A página auxiliar Perfil é exibida e a página
     # principal continua sendo a página Home </RESULT>
-    _pressionar(window, qtbot, Qt.Key_P)
+    _pressionar(window, qtbot, Qt.Key_P, harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
     assert nav.page_name(window) == "Home"
     logger.info("[OK] Atalho P abre o Perfil.")
@@ -505,7 +517,7 @@ def test_atalho_c_abre_insercao_cotacoes_manuais(
     # <Result> A página auxiliar InsercaoCotacoesManuais é
     # exibida e a página principal continua sendo a página Home
     # </RESULT>
-    _pressionar(window, qtbot, Qt.Key_C)
+    _pressionar(window, qtbot, Qt.Key_C, harness.for_visual_check)
     assert nav.aux_page_name(window) == "InsercaoCotacoesManuais"
     assert nav.page_name(window) == "Home"
     logger.info("[OK] Atalho C abre as cotações manuais.")
@@ -531,7 +543,7 @@ def test_atalho_m_volta_para_home(harness, assure_account_exists,
     # <ACTION> Pressionar M no hub ARCA </ACTION>
     # <Result> A página Home é exibida, sem página auxiliar
     # </RESULT>
-    _pressionar(window, qtbot, Qt.Key_M)
+    _pressionar(window, qtbot, Qt.Key_M, harness.for_visual_check)
     assert nav.page_name(window) == "Home"
     assert nav.aux_page_name(window) is None
     logger.info("[OK] Atalho M volta para a Home.")
@@ -553,7 +565,7 @@ def test_atalho_n_abre_negociacoes(harness, assure_account_exists,
     # <ACTION> Pressionar N na página Home </ACTION>
     # <Result> A página EdicaoNegociacoes é exibida, sem página
     # auxiliar </RESULT>
-    _pressionar(window, qtbot, Qt.Key_N)
+    _pressionar(window, qtbot, Qt.Key_N, harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoes"
     assert nav.aux_page_name(window) is None
     logger.info("[OK] Atalho N abre Negociações.")
@@ -575,7 +587,7 @@ def test_atalho_t_abre_tributacao(harness, assure_account_exists,
     # <ACTION> Pressionar T na página Home </ACTION>
     # <Result> A página Tributacao é exibida, sem página
     # auxiliar </RESULT>
-    _pressionar(window, qtbot, Qt.Key_T)
+    _pressionar(window, qtbot, Qt.Key_T, harness.for_visual_check)
     assert nav.page_name(window) == "Tributacao"
     assert nav.aux_page_name(window) is None
     logger.info("[OK] Atalho T abre Tributação.")
@@ -594,7 +606,7 @@ def test_atalho_a_abre_arca(harness, assure_account_exists, login):
     # <ACTION> Pressionar A na página Home </ACTION>
     # <Result> A página ARCA é exibida, sem página auxiliar
     # </RESULT>
-    _pressionar(window, qtbot, Qt.Key_A)
+    _pressionar(window, qtbot, Qt.Key_A, harness.for_visual_check)
     qtbot.wait(500)
     assert nav.page_name(window) == "ARCA"
     assert nav.aux_page_name(window) is None
@@ -617,7 +629,7 @@ def test_atalho_d_abre_desempenho(harness, assure_account_exists,
     # <ACTION> Pressionar D na página Home </ACTION>
     # <Result> A página Desempenho é exibida, sem página
     # auxiliar </RESULT>
-    _pressionar(window, qtbot, Qt.Key_D)
+    _pressionar(window, qtbot, Qt.Key_D, harness.for_visual_check)
     assert nav.page_name(window) == "Desempenho"
     assert nav.aux_page_name(window) is None
     logger.info("[OK] Atalho D abre Desempenho.")
@@ -642,7 +654,7 @@ def test_atalho_h_sem_login_alterna_valores(harness):
     # <ACTION> Pressionar H na página Login </ACTION>
     # <Result> Os valores ficam ocultos e a página Login
     # continua exibida </RESULT>
-    _pressionar(window, qtbot, Qt.Key_H)
+    _pressionar(window, qtbot, Qt.Key_H, harness.for_visual_check)
     assert window.ShowValues is False
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Atalho H sem login alterna valores.")
@@ -677,6 +689,7 @@ def test_letra_digitada_em_campo_nao_navega(
     window.TextBox_NovaCorretora.setFocus()
     qtbot.keyClick(window.TextBox_NovaCorretora, Qt.Key_P)
     QApplication.instance().processEvents()
+    ui.visual_sleep(harness.for_visual_check)
     assert window.TextBox_NovaCorretora.text() == "p"
     assert nav.page_name(window) == "AdicionarCorretoraBolsa"
     assert nav.aux_page_name(window) is None
@@ -723,7 +736,7 @@ def test_escape_sem_login(harness, abrir, origem, destino):
     # <ACTION> Pressionar Escape na página de origem </ACTION>
     # <Result> A página indicada por destino é exibida, sem
     # página auxiliar </RESULT>
-    _pressionar(window, qtbot, Qt.Key_Escape)
+    _pressionar(window, qtbot, Qt.Key_Escape, harness.for_visual_check)
     assert nav.page_name(window) == destino
     assert nav.aux_page_name(window) is None
     logger.info(f"[OK] Escape sem login: {origem} -> {destino}.")
@@ -807,7 +820,7 @@ def test_escape_com_login(harness, assure_account_exists, login,
     # <ACTION> Pressionar Escape na página de origem </ACTION>
     # <Result> A página indicada por destino e a página auxiliar
     # indicada por destino_aux são exibidas </RESULT>
-    _pressionar(window, qtbot, Qt.Key_Escape)
+    _pressionar(window, qtbot, Qt.Key_Escape, harness.for_visual_check)
     assert nav.page_name(window) == destino
     assert nav.aux_page_name(window) == destino_aux
     logger.info(
@@ -876,7 +889,7 @@ def test_escape_subpaginas(harness, assure_account_exists, login,
     # </ACTION>
     # <Result> A página indicada por destino é exibida, sem
     # página auxiliar </RESULT>
-    _pressionar(window, qtbot, Qt.Key_Escape)
+    _pressionar(window, qtbot, Qt.Key_Escape, harness.for_visual_check)
     assert nav.page_name(window) == destino
     assert nav.aux_page_name(window) is None
     logger.info(f"[OK] Escape subpágina: {origem} -> {destino}.")
@@ -948,7 +961,7 @@ def test_header_e_escape_cabrero_sem_login(
 
     # <ACTION> Pressionar Escape no Modelo Cabrero </ACTION>
     # <Result> A página AnaliseMercado é exibida </RESULT>
-    _pressionar(window, qtbot, Qt.Key_Escape)
+    _pressionar(window, qtbot, Qt.Key_Escape, harness.for_visual_check)
     assert nav.page_name(window) == "AnaliseMercado"
     logger.info("[OK] Cabrero sem login: header e Escape.")
 
@@ -984,7 +997,7 @@ def test_header_e_escape_cabrero_com_login(
     # <ACTION> Pressionar Escape no Modelo Cabrero </ACTION>
     # <Result> A página AnaliseMercado é exibida e o header tem
     # só o botão de retorno, mesmo com login </RESULT>
-    _pressionar(window, qtbot, Qt.Key_Escape)
+    _pressionar(window, qtbot, Qt.Key_Escape, harness.for_visual_check)
     assert nav.page_name(window) == "AnaliseMercado"
     assert _header_attrs(window) == _HEADER_SO_RETURN
     logger.info("[OK] Cabrero com login: header e Escape.")

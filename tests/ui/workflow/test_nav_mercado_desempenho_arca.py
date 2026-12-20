@@ -55,14 +55,15 @@ def test_mercado_modelos_sem_destino(harness):
         # página AnaliseMercado continua exibida depois do
         # clique </RESULT>
         assert nav.is_clickable(window, attr), attr
-        nav.click(window, qtbot, attr)
+        nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "AnaliseMercado", attr
 
     # <ACTION> Clicar no botão de retorno </ACTION>
     # <RESULT> O botão de retorno está clicável antes do clique
     # e a página Login é exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_Return"), "Button_Return"
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "Login"
     logger.info("[OK] Modelo Firnas e Modelo Isa clicáveis sem crash.")
 
@@ -116,6 +117,7 @@ def test_desempenho_combos(harness, assure_account_exists, login):
             # <RESULT> O índice selecionado é indice e a página
             # Desempenho continua exibida </RESULT>
             combo.setCurrentIndex(indice)
+            ui.visual_sleep(harness.for_visual_check)
             assert combo.currentIndex() == indice, attr
             assert nav.page_name(window) == "Desempenho", attr
 
@@ -123,7 +125,8 @@ def test_desempenho_combos(harness, assure_account_exists, login):
     # <RESULT> O botão de retorno está clicável antes do clique
     # e a página Home é exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_Return"), "Button_Return"
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "Home"
     logger.info("[OK] Desempenho: combos sem crash.")
 
@@ -191,7 +194,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         # continua exibida </RESULT>
         assert nav.is_clickable(window, attr), attr
         antes = len(popups)
-        nav.click(window, qtbot, attr)
+        nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "ARCA", attr
         assert len(popups) == antes + 1, f"Popup de {attr} não abriu"
 
@@ -204,7 +207,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         # continua exibida </RESULT>
         assert nav.is_clickable(window, attr), attr
         antes = len(popups)
-        nav.click(window, qtbot, attr)
+        nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "ARCA", attr
         assert len(popups) == antes + 1, f"Popup de {attr} não abriu"
 
@@ -217,7 +220,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         # <RESULT> O botão está clicável antes do clique e a
         # página ARCA continua exibida depois do clique </RESULT>
         assert nav.is_clickable(window, attr), attr
-        nav.click(window, qtbot, attr)
+        nav.click(window, qtbot, attr, harness.for_visual_check)
         qtbot.wait(300)
         assert nav.page_name(window) == "ARCA", attr
 
@@ -227,7 +230,8 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     # ARCA continua exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_CarteiraInvisivel"), \
         "Button_CarteiraInvisivel"
-    nav.click(window, qtbot, "Button_CarteiraInvisivel")
+    nav.click(window, qtbot, "Button_CarteiraInvisivel",
+              harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == "ARCA", "Button_CarteiraInvisivel"
 
@@ -235,7 +239,8 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     # <RESULT> O botão de retorno está clicável antes do clique
     # e a página Home é exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_Return"), "Button_Return"
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "Home"
     logger.info("[OK] Hub ARCA sem crash.")
 
@@ -298,7 +303,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     # <RESULT> O botão está clicável antes do clique e a página
     # ARCA continua exibida depois do clique </RESULT>
     assert nav.is_clickable(window, grafico), grafico
-    nav.click(window, qtbot, grafico)
+    nav.click(window, qtbot, grafico, harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == "ARCA", grafico
 
@@ -309,7 +314,8 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     # depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_EspecificaInvisivel"), \
         "Button_EspecificaInvisivel"
-    nav.click(window, qtbot, "Button_EspecificaInvisivel")
+    nav.click(window, qtbot, "Button_EspecificaInvisivel",
+              harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == detalhe
 
@@ -328,7 +334,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     # exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_VisaoGeral"), \
         "Button_VisaoGeral"
-    nav.click(window, qtbot, "Button_VisaoGeral")
+    nav.click(window, qtbot, "Button_VisaoGeral", harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == detalhe, "Button_VisaoGeral"
 
@@ -365,13 +371,15 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     # <RESULT> O botão de retorno está clicável antes do clique
     # e a página ARCA é exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_Return"), "Button_Return"
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "ARCA"
 
     # <ACTION> Clicar no botão de retorno do hub ARCA </ACTION>
     # <RESULT> O botão de retorno está clicável antes do clique
     # e a página Home é exibida depois do clique </RESULT>
     assert nav.is_clickable(window, "Button_Return"), "Button_Return"
-    nav.click_return(window, qtbot)
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
     assert nav.page_name(window) == "Home"
     logger.info(f"[OK] Detalhe ARCA {detalhe} sem crash.")

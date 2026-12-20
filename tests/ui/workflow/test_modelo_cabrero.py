@@ -81,7 +81,6 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     """
     monkeypatch.setattr(AnaliseMercadoCaio, "analisar", _resultado_minimo)
     window, qtbot = harness.window, harness.qtbot
-    ui.visual_sleep(harness.for_visual_check)
 
     # <ACTION> Home -> Análise do Mercado </ACTION>
     # <RESULT> Menu Análise do Mercado </RESULT>
@@ -112,7 +111,8 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
 
     # <ACTION> Mudar defasagem para 0 e clicar Recalcular </ACTION>
     # <RESULT> Status reflete a nova defasagem </RESULT>
-    ui.recalcular_modelo_cabrero(window, qtbot, 0)
+    ui.recalcular_modelo_cabrero(window, qtbot, 0,
+                                 harness.for_visual_check)
     qtbot.waitUntil(
         lambda: window.Button_Recalcular_Mercado53.isEnabled()
         and "+0 meses" in window.Label_Status_Mercado53.text(),
@@ -149,7 +149,6 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
 
     monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados", sem_rede)
     window, qtbot = harness.window, harness.qtbot
-    ui.visual_sleep(harness.for_visual_check)
 
     # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero (offline,
     # com cache) </ACTION>
@@ -168,7 +167,8 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
     # <RESULT> Status perde o aviso de desatualizado </RESULT>
     monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados",
                         lambda timeout=60: _dados_brutos_sinteticos())
-    ui.atualizar_dados_modelo_cabrero(window, qtbot)
+    ui.atualizar_dados_modelo_cabrero(
+        window, qtbot, harness.for_visual_check)
     qtbot.waitUntil(
         lambda: window.Button_Atualizar_Mercado53.isEnabled()
         and "desatualizados" not in window.Label_Status_Mercado53.text()
@@ -198,7 +198,6 @@ def test_modelo_cabrero_offline_sem_cache(harness, assure_account_exists,
 
     monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados", sem_rede)
     window, qtbot = harness.window, harness.qtbot
-    ui.visual_sleep(harness.for_visual_check)
 
     # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero (offline,
     # sem cache) </ACTION>
@@ -228,7 +227,6 @@ def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
     """
     monkeypatch.setattr(AnaliseMercadoCaio, "analisar", _resultado_minimo)
     window, qtbot = harness.window, harness.qtbot
-    ui.visual_sleep(harness.for_visual_check)
 
     # <ACTION> Login -> Análise do Mercado -> Modelo Cabrero (sem
     # logar) </ACTION>
@@ -275,7 +273,6 @@ def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
 
     monkeypatch.setattr(AnaliseMercadoCaio, "analisar", analisar_bloqueado)
     window, qtbot = harness.window, harness.qtbot
-    ui.visual_sleep(harness.for_visual_check)
 
     try:
         # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero, com
