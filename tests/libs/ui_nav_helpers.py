@@ -6,8 +6,7 @@ resultado é o teste. Cliques reais via qtbot.mouseClick, nunca
 pressed.emit(), para exercitar enabled/visibilidade de verdade.
 """
 from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QMovie
-from PyQt5.QtWidgets import QApplication, QLabel, QMessageBox
+from PyQt5.QtWidgets import QApplication, QMessageBox
 
 from tests.libs.ui_helpers import visual_sleep
 from ui.pages import PAGE_BY_ID
@@ -25,22 +24,6 @@ def aux_page_name(window):
 
 def widget(window, attr):
     return getattr(window, attr, None)
-
-
-def movies_rodando(window):
-    """QMovie em execução nos labels da janela, visíveis ou não.
-
-    Movie de página anterior que continua rodando em label
-    escondido é o vazamento que deixa os GIFs cada vez mais
-    lentos conforme as páginas são recriadas.
-    """
-    rodando = []
-    for label in window.findChildren(QLabel):
-        movie = label.movie()
-        if movie is not None and \
-                movie.state() == QMovie.MovieState.Running:
-            rodando.append(movie)
-    return rodando
 
 
 def is_clickable(window, attr):
