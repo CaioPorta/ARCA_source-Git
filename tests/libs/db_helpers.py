@@ -2,7 +2,7 @@
 """Helpers dos testes de banco de dados.
 
 Leitura direta via sqlite (GetDataDB/GetAllDataDB, antes em
-tests/db_management/db_helpers.py), separador/nomes de tabela do
+tests/db_management/db_helpers.py (pasta hoje tests/functional/db/)), separador/nomes de tabela do
 DBManager, retornos sentinela VAZIO e seeds de operação.
 """
 from datetime import datetime
