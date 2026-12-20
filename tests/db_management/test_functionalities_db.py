@@ -29,7 +29,7 @@ def no_live_quotes(window):
 
 # %% User lifecycle
 
-def test_create_user(request):
+def test_create_user(request, login_tester):
     """
     Test the user creation process.
     Main test steps:
@@ -38,28 +38,34 @@ def test_create_user(request):
     The created user is erased on teardown (no HMI involved).
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    # <ACTION> Create a tester account through CriarNovoPerfil </ACTION>
+    # <ACTION> Create a tester account through CriarNovoPerfil with
+    # the credentials from tests/assets/login_tester.toml </ACTION>
     # <RESULT> The account is created and returns True </RESULT>
-    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
+    assert manager.CriarNovoPerfil(
+        login_tester["USER"], login_tester["PASSWORD"], login_tester["EMAIL"],
+        login_tester["CURRENCY"]) is True
     # <ACTION> Check whether the user exists in Users.db </ACTION>
     # <RESULT> The user is found right after creation </RESULT>
-    assert manager.CheckIfUserExists("tester") is True
+    assert manager.CheckIfUserExists(login_tester["USER"]) is True
     request.addfinalizer(lambda: (manager.Disconnect(), manager.DeleteUserDB()))
 
 
-def test_remove_user(request):
+def test_remove_user(request, login_tester):
     """
     Test the user removal process.
     Mirrors the delete_account pattern in conftest, but without HMI.
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    # <ACTION> Create a tester account and then remove it </ACTION>
+    # <ACTION> Create a tester account with the credentials from
+    # tests/assets/login_tester.toml and then remove it </ACTION>
     # <RESULT> The account is removed from Users.db </RESULT>
-    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
+    assert manager.CriarNovoPerfil(
+        login_tester["USER"], login_tester["PASSWORD"], login_tester["EMAIL"],
+        login_tester["CURRENCY"]) is True
     assert manager.DeleteUserDB() is True
     # <ACTION> Check whether the user still exists </ACTION>
     # <RESULT> The user no longer exists </RESULT>
-    assert manager.CheckIfUserExists("tester") is False
+    assert manager.CheckIfUserExists(login_tester["USER"]) is False
 
 
 def test_get_passwd_by_user_usa_path_registrado(
