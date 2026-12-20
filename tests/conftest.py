@@ -49,6 +49,7 @@ from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
     pytest_runtest_makereport,
     separate_defect_stats,
 )
+from tests.libs.official_db_guard import MOTIVO_SKIP, altera_banco_oficial
 
 def _suppress_font_database_warning():
     # Headless (offscreen) Qt has no font directory, so it prints a spurious QFontDatabase warning.
@@ -568,6 +569,17 @@ def pytest_collection_modifyitems(session, config, items):
             item.add_marker(pytest.mark.unit)
         elif "functional" in partes:
             item.add_marker(pytest.mark.functional)
+    # Com --use-official-db, teste que altera o banco oficial é pulado
+    # automaticamente (skip, não defect): dois deles apagam a conta
+    # oficial e a recriam vazia. Lista e motivo em
+    # tests/libs/official_db_guard.py.
+    if config.getoption("--use-official-db", default=False):
+        raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for item in items:
+            caminho = os.path.relpath(str(item.path), raiz).replace(
+                os.sep, "/")
+            if altera_banco_oficial(caminho, item.name):
+                item.add_marker(pytest.mark.skip(reason=MOTIVO_SKIP))
     # Teste com marker defect executa normalmente; se falhar, o report
     # é Defect, separado de Failed e de Skipped
     # (tests/libs/custom_status.py).
