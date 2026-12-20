@@ -62,6 +62,44 @@ def test_remove_user(request):
     assert manager.CheckIfUserExists("tester") is False
 
 
+def test_get_passwd_by_user_usa_path_registrado(
+        request, tmp_path, login_tester):
+    """
+    Objetivo: GetPasswdByUser lê a senha do banco no Path
+    registrado no Users.db, mesmo com o Path diferente do cwd,
+    sem criar um "<usuario>.db" vazio no cwd.
+    Main test steps:
+    1 - Criar uma conta com as credenciais de
+        tests/assets/login_tester.toml (usuário único derivado
+        do USER) e o banco numa pasta temporária.
+    2 - Ler a senha pelo nome de usuário.
+    3 - Conferir que nenhum banco foi criado no cwd.
+    """
+    manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+    # Usuário único derivado do login_tester: usar o USER exato
+    # colidiria com a conta tester registrada no Users.db (Path do
+    # cwd) e o teardown apagaria o registro dela.
+    user = login_tester["USER"] + "_" + tmp_path.name.replace("-", "_")
+    # <ACTION> Criar uma conta com as credenciais de
+    # tests/assets/login_tester.toml e o banco numa pasta temporária
+    # </ACTION>
+    # <RESULT> A conta é criada e retorna True </RESULT>
+    assert manager.CriarNovoPerfil(
+        user, login_tester["PASSWORD"], login_tester["EMAIL"],
+        login_tester["CURRENCY"],
+        str(tmp_path)) is True
+    request.addfinalizer(
+        lambda: (manager.Disconnect(), manager.DeleteUserDB()))
+    # <ACTION> Ler a senha pelo nome de usuário </ACTION>
+    # <RESULT> A senha gravada no Path registrado é retornada
+    # </RESULT>
+    assert manager.GetPasswdByUser(user) == login_tester["PASSWORD"]
+    # <ACTION> Conferir o cwd depois da leitura </ACTION>
+    # <RESULT> Nenhum "<usuario>.db" foi criado no cwd </RESULT>
+    assert not os.path.exists(
+        os.path.join(os.getcwd(), user + ".db"))
+
+
 def test_check_if_email_exists(window, assure_account_exists, user_info):
     """
     Objetivo: CheckIfEmailExists encontra o e-mail da conta tester
@@ -395,12 +433,33 @@ def test_get_data_db_sem_conexao_nao_quebra():
     2 - Ler e tentar modificar.
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+    # Os dois ERROR "sem conexão ativa" deste teste são esperados:
+    # é o teste negativo do caminho sem conexão, e o nível ERROR é
+    # de propósito (falha real do chamador não pode ser silenciosa).
     # <ACTION> Ler sem conexão ativa </ACTION>
     # <RESULT> Retorna ([], None), sem exceção </RESULT>
     assert manager.GetDataDB("SELECT * FROM Perfil") == ([], None)
     # <ACTION> Modificar sem conexão ativa </ACTION>
     # <RESULT> Retorna False, sem exceção </RESULT>
     assert manager.ModifyDB("DELETE FROM Perfil") is False
+
+
+def test_get_user_coin_currency_sem_perfil_retorna_vazio(tmp_path):
+    """
+    Objetivo: GetUserCoinCurrency num banco sem linha de Perfil
+    retorna moeda vazia em vez de IndexError.
+    Main test steps:
+    1 - Conectar num banco vazio (sem tabela Perfil).
+    2 - Ler a moeda corrente.
+    """
+    manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+    # <ACTION> Conectar num banco vazio, sem tabela Perfil </ACTION>
+    # <RESULT> A conexão abre no banco temporário </RESULT>
+    manager.ConnectToDB(os.path.join(str(tmp_path), "vazio.db"))
+    # <ACTION> Ler a moeda corrente </ACTION>
+    # <RESULT> Retorna moeda vazia, sem exceção </RESULT>
+    assert manager.GetUserCoinCurrency() == ""
+    manager.Disconnect()
 
 
 def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_info):
