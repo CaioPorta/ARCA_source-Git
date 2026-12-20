@@ -474,7 +474,13 @@ class HMI_PageBuilders:
         self.HMI.Button_AddAtivo.setToolTip("Adicionar ativo")
         self.HMI.Button_AddAtivo.setStyleSheet("QPushButton{background-color: rgba(0, 0, 0, 0); color: white; border: 1px solid rgba(0, 0, 0, 0)} QToolTip {background-color: black; color: white;border: black solid 1px}")
 
-        if getattr(self.HMI, 'ComboBox_Ativos', None) is not None: self.HMI.ComboBox_Ativos.deleteLater()
+        # O combo anterior pode ja ter sido deletado pelo Qt ao sair
+        # de outra pagina (ex.: detalhe do ARCA, Perfil): a referencia
+        # continua no HMI, mas o objeto C++ nao existe mais.
+        try:
+            if getattr(self.HMI, 'ComboBox_Ativos', None) is not None: self.HMI.ComboBox_Ativos.deleteLater()
+        except RuntimeError:
+            pass
         self.HMI.ComboBox_Ativos = QComboBox()
         self.HMI.ComboBox_Ativos.setEnabled(True)
         self.HMI.ComboBox_Ativos.setFont(self.HMI.font16)
