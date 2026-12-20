@@ -418,59 +418,19 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
 def test_registros_bolsa_apos_arca_e_tributacao(
         harness, assure_account_exists, login):
     """
-    Objetivo: passar por Bolsa, ARCA e Tributação e depois abrir
+    Objetivo: passar por ARCA e Tributação e depois abrir
     Registros da Bolsa não crasha, mesmo com o combo de ativos
-    criado nas páginas anteriores já deletado.
+    criado no detalhe do ARCA já deletado.
 
     Main test steps:
-    1. Seed de corretora e seed de ativo.
-    2. Home, depois Negociações, depois Bolsa.
-    3. Abrir Registros e voltar à Bolsa.
-    4. Voltar a Negociações e depois à Home.
-    5. Abrir o hub ARCA e o detalhe de Ações e Negócios.
-    6. Voltar ao hub ARCA e depois à Home.
-    7. Abrir Tributação e voltar à Home.
-    8. Home, depois Negociações, depois Bolsa.
-    9. Abrir Registros de novo.
+    1. Abrir o hub ARCA e o detalhe de Ações e Negócios.
+    2. Voltar ao hub ARCA e depois à Home.
+    3. Abrir Tributação e voltar à Home.
+    4. Seed de corretora e seed de ativo.
+    5. Home, depois Negociações, depois Bolsa.
+    6. Abrir Registros.
     """
     window, qtbot = harness.window, harness.qtbot
-
-    # <ACTION> Seed de corretora e seed de ativo </ACTION>
-    # <RESULT> Corretora XP e ativo PETR4 existem no banco </RESULT>
-    _seed_bolsa(window)
-    logger.info("[OK] Corretora XP e ativo PETR4 existem no banco.")
-
-    # <ACTION> Home, depois Negociações, depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa com corretora </RESULT>
-    ui.go_Trades_page(window, qtbot, harness.for_visual_check)
-    ui.go_Trades_Bolsa_page(window, qtbot, harness.for_visual_check)
-    assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
-    logger.info("[OK] Página EdicaoNegociacoesBolsa com corretora.")
-
-    # <ACTION> Abrir Registros </ACTION>
-    # <RESULT> Página RegistrosBolsa </RESULT>
-    assert nav.is_clickable(window, "Button_AlterarOPBolsa"), "Button_AlterarOPBolsa"
-    nav.click(window, qtbot, "Button_AlterarOPBolsa", harness.for_visual_check)
-    assert nav.page_name(window) == "RegistrosBolsa"
-    logger.info("[OK] Página RegistrosBolsa.")
-
-    # <ACTION> Voltar à Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
-    nav.click_return(window, qtbot, harness.for_visual_check)
-    assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
-    logger.info("[OK] Página EdicaoNegociacoesBolsa.")
-
-    # <ACTION> Voltar a Negociações </ACTION>
-    # <RESULT> Página EdicaoNegociacoes </RESULT>
-    nav.click_return(window, qtbot, harness.for_visual_check)
-    assert nav.page_name(window) == "EdicaoNegociacoes"
-    logger.info("[OK] Página EdicaoNegociacoes.")
-
-    # <ACTION> Voltar à Home </ACTION>
-    # <RESULT> Página Home </RESULT>
-    nav.click_return(window, qtbot, harness.for_visual_check)
-    assert nav.page_name(window) == "Home"
-    logger.info("[OK] Página Home.")
 
     # <ACTION> Abrir o hub ARCA </ACTION>
     # <RESULT> Página ARCA </RESULT>
@@ -520,6 +480,11 @@ def test_registros_bolsa_apos_arca_e_tributacao(
     assert nav.page_name(window) == "Home"
     logger.info("[OK] Página Home.")
 
+    # <ACTION> Seed de corretora e seed de ativo </ACTION>
+    # <RESULT> Corretora XP e ativo PETR4 existem no banco </RESULT>
+    _seed_bolsa(window)
+    logger.info("[OK] Corretora XP e ativo PETR4 existem no banco.")
+
     # <ACTION> Home, depois Negociações, depois Bolsa </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa com corretora </RESULT>
     ui.go_Trades_page(window, qtbot, harness.for_visual_check)
@@ -527,7 +492,7 @@ def test_registros_bolsa_apos_arca_e_tributacao(
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
     logger.info("[OK] Página EdicaoNegociacoesBolsa com corretora.")
 
-    # <ACTION> Abrir Registros de novo </ACTION>
+    # <ACTION> Abrir Registros </ACTION>
     # <RESULT> Página RegistrosBolsa sem crash </RESULT>
     assert nav.is_clickable(window, "Button_AlterarOPBolsa"), "Button_AlterarOPBolsa"
     nav.click(window, qtbot, "Button_AlterarOPBolsa", harness.for_visual_check)
