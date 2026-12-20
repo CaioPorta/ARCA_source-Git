@@ -28,7 +28,12 @@ PyQt5==5.15.11
 # Dados / gráficos importados pelo app
 pandas>=2.0,<2.3
 numpy>=1.26,<2
-matplotlib>=3.7,<3.10
+# matplotlib >=3.10.7: até a 3.10.6, _fontconfig_pattern.py chamava
+# parser.resetCache()/parseString()/oneOf(), que o pyparsing >=3.3
+# (transitivo, sem teto) marca como deprecated (PyparsingDeprecationWarning).
+# A 3.10.7 trocou para reset_cache()/parse_string()/one_of(), então o
+# piso sobe em vez de filtrar o warning ou segurar o pyparsing <3.3.
+matplotlib>=3.10.7,<3.11
 requests
 beautifulsoup4
 python-dateutil
