@@ -586,6 +586,8 @@ def pytest_runtest_logreport(report):
             bruto = str(getattr(crash, "message", "") or "").strip()
             if bruto:
                 detail = bruto.splitlines()[0][:140]
+                if getattr(crash, "path", None):
+                    detail = f"{crash.path}:{crash.lineno} {detail}"
         _diag_emit(_diag_sanitize(
             f"{report.when} {report.nodeid} :: {detail}"))
     except Exception as exc:
