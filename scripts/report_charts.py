@@ -18,6 +18,12 @@ No third-party dependencies: parsing is stdlib, charts are inline SVG.
 
 Usage:
     python scripts/report_charts.py PR260.html -o report_charts.html --open
+
+Several reports can be given at once (the CI runs the suite in three
+parallel partitions and aggregates them here): their tests are merged
+into one dashboard, and a test present in two reports is an error —
+the partitions must not overlap.
+    python scripts/report_charts.py basicos.html ui.html db.html -o report_charts.html
 """
 
 from __future__ import annotations
@@ -72,6 +78,23 @@ def load_report(path: Path) -> dict[str, Any]:
     if not match:
         raise SystemExit(f"{path}: no pytest-html JSON blob found (needs a self-contained v4 report)")
     return json.loads(_html.unescape(match.group(1)))
+
+
+def merge_reports(reports: list[dict[str, Any]]) -> dict[str, Any]:
+    """Merge pytest-html reports (one per CI partition) into a single one.
+
+    A test present in more than one report means the partitions overlap;
+    that is an error naming the test, never a silent double count in the
+    final report.
+    """
+    tests: dict[str, Any] = {}
+    for report in reports:
+        for nodeid, phases in report.get("tests", {}).items():
+            if nodeid in tests:
+                raise SystemExit(f"teste duplicado entre relatórios: {nodeid}")
+            tests[nodeid] = phases
+    titles = [report.get("title", "") for report in reports if report.get("title")]
+    return {"title": " + ".join(titles), "tests": tests}
 
 
 def _clean_log(log: str) -> str:
@@ -829,7 +852,12 @@ def render_html(model: dict[str, Any], source: Path) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("report", type=Path, help="self-contained pytest-html report (e.g. PR260.html)")
+    parser.add_argument(
+        "report",
+        type=Path,
+        nargs="+",
+        help="self-contained pytest-html report(s); several are merged (CI partitions)",
+    )
     parser.add_argument("-o", "--output", type=Path, default=None, help="output HTML (default: <report>_charts.html)")
     parser.add_argument(
         "--no-group-params",
@@ -839,12 +867,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--open", action="store_true", help="open the generated dashboard in a browser")
     args = parser.parse_args(argv)
 
-    if not args.report.is_file():
-        raise SystemExit(f"{args.report}: not found")
+    for report in args.report:
+        if not report.is_file():
+            raise SystemExit(f"{report}: not found")
 
-    model = build_model(load_report(args.report), group_params=not args.no_group_params)
-    output = args.output or args.report.with_name(args.report.stem + "_charts.html")
-    output.write_text(render_html(model, args.report), encoding="utf-8")
+    model = build_model(
+        merge_reports([load_report(report) for report in args.report]),
+        group_params=not args.no_group_params,
+    )
+    output = args.output or args.report[0].with_name(args.report[0].stem + "_charts.html")
+    source = Path(", ".join(report.name for report in args.report))
+    output.write_text(render_html(model, source), encoding="utf-8")
 
     total = sum(model["overall"].values())
     issues = sum(len(g) for g in model["issues"].values())
