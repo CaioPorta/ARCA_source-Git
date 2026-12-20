@@ -9,7 +9,8 @@ via ``erro_esperado`` para falha real de escrita.
 """
 
 from tests.libs.core_helpers import (
-    _manager_banco_vazio, _manager_sem_conexao)
+    _manager_ativo_bolsa, _manager_banco_vazio,
+    _manager_sem_conexao)
 
 
 def test_unit_get_data_db_sem_conexao_retorna_vazio_e_loga_warning(
@@ -197,3 +198,136 @@ def test_unit_change_password_sem_tabela_perfil_retorna_false(
     assert any("Erro ModifyDB" in mensagem
                for mensagem in consumidas)
     manager.Disconnect()
+
+
+def test_unit_get_data_for_ativo_sem_operacoes_cotacao_zero():
+    """
+    Objetivo: GetDataFor com ativo sem operação e cotação manual
+    zero retorna volumes zerados e labels "...", sem IndexError
+    na tabela de operações vazia.
+
+    Main test steps:
+    1 - Manager com PETR4 sem operação e cotação zero.
+    2 - Ler os volumes de Ações Nacionais.
+    """
+    manager = _manager_ativo_bolsa(
+        "Ações e Negócios", "Ações Nacionais", cotacao=0)
+    # <ACTION> Ler os volumes de Ações Nacionais </ACTION>
+    # <RESULT> Volumes zerados e labels "...", sem crash </RESULT>
+    assert manager.GetDataFor(
+        "Ações e Negócios", "Ações Nacionais") == (
+            0., 0., 0., 0., '...', '...', '...')
+
+
+def test_unit_get_data_for_ativo_sem_operacoes_cotacao_positiva():
+    """
+    Objetivo: GetDataFor com ativo sem operação e cotação
+    positiva trata o estoque como zero e retorna o ativo como
+    Top1 com volume zero, sem IndexError.
+
+    Main test steps:
+    1 - Manager com PETR4 sem operação e cotação positiva.
+    2 - Ler os volumes de Ações Nacionais.
+    """
+    manager = _manager_ativo_bolsa(
+        "Ações e Negócios", "Ações Nacionais", cotacao=10)
+    # <ACTION> Ler os volumes de Ações Nacionais </ACTION>
+    # <RESULT> Top1 é PETR4 com volume zero, sem crash </RESULT>
+    assert manager.GetDataFor(
+        "Ações e Negócios", "Ações Nacionais") == (
+            0, 0., 0., 0., 'PETR4', '...', '...')
+
+
+def test_unit_detalhe_acoes_sem_operacoes_cotacao_zero():
+    """
+    Objetivo: GetDetailedDataForAcoesENegocios com ativo sem
+    operação e cotação zero retorna os seis valores que o
+    chamador desempacota, incluindo os setores.
+
+    Main test steps:
+    1 - Manager com PETR4 sem operação e cotação zero.
+    2 - Ler o detalhe de Ações e Negócios.
+    """
+    manager = _manager_ativo_bolsa(
+        "Ações e Negócios", "Ações Nacionais", cotacao=0)
+    # <ACTION> Ler o detalhe de Ações e Negócios </ACTION>
+    # <RESULT> Seis valores sentinela, com setores </RESULT>
+    assert manager.GetDetailedDataForAcoesENegocios() == (
+        [''], [''], [0], [0], [''], [''])
+
+
+def test_unit_detalhe_ativos_internacionais_cotacao_zero():
+    """
+    Objetivo: GetDetailedDataForAtivosInternacionais com ativo
+    sem operação e cotação zero retorna os seis valores que o
+    chamador desempacota, incluindo os setores.
+
+    Main test steps:
+    1 - Manager com ativo BDR sem operação e cotação zero.
+    2 - Ler o detalhe de Ativos Internacionais.
+    """
+    manager = _manager_ativo_bolsa(
+        "Ativos Internacionais", "BDR", cotacao=0)
+    # <ACTION> Ler o detalhe de Ativos Internacionais </ACTION>
+    # <RESULT> Seis valores sentinela, com setores </RESULT>
+    assert manager.GetDetailedDataForAtivosInternacionais() == (
+        [''], [''], [0], [0], [''], [''])
+
+
+def test_unit_detalhe_real_estate_cotacao_zero():
+    """
+    Objetivo: GetDetailedDataForRealEstate com ativo sem
+    operação e cotação zero retorna os nove valores que o
+    chamador desempacota, incluindo os setores.
+
+    Main test steps:
+    1 - Manager com terreno sem operação e cotação zero.
+    2 - Ler o detalhe de Real Estate.
+    """
+    manager = _manager_ativo_bolsa(
+        "Real Estate", "Terrenos", cotacao=0)
+    # <ACTION> Ler o detalhe de Real Estate </ACTION>
+    # <RESULT> Nove valores sentinela, com setores </RESULT>
+    assert manager.GetDetailedDataForRealEstate() == (
+        [''], [''], [''], [0], [0], [0], [''], [''], [''])
+
+
+def test_unit_detalhe_caixa_cotacao_zero():
+    """
+    Objetivo: GetDetailedDataForCaixa com ativo sem operação e
+    cotação zero retorna os quinze valores que o chamador
+    desempacota, incluindo os setores.
+
+    Main test steps:
+    1 - Manager com ativo de Renda Fixa sem operação e cotação
+    zero.
+    2 - Ler o detalhe de Caixa.
+    """
+    manager = _manager_ativo_bolsa("Caixa", "Renda Fixa", cotacao=0)
+    # <ACTION> Ler o detalhe de Caixa </ACTION>
+    # <RESULT> Quinze valores sentinela, com setores </RESULT>
+    assert manager.GetDetailedDataForCaixa() == (
+        [''], [''], [''], [''], [''],
+        [0], [0], [0], [0], [0],
+        [''], [''], [''], [''], [''])
+
+
+def test_unit_detalhe_fundos_internacionais_valor_no_fundo():
+    """
+    Objetivo: GetDetailedDataForAtivosInternacionais com fundo
+    com estoque e cotação positiva retorna o valor do fundo em
+    Values_Fundos, sem IndexError ao ordenar os fundos.
+
+    Main test steps:
+    1 - Manager com fundo internacional com estoque 10 e
+    cotação 2.
+    2 - Ler o detalhe de Ativos Internacionais.
+    """
+    manager = _manager_ativo_bolsa(
+        "Ativos Internacionais",
+        "Fundos de Investimento: Ações Internacionais",
+        ativo="FUNDO1", cotacao=2, estoque=10)
+    # <ACTION> Ler o detalhe de Ativos Internacionais </ACTION>
+    # <RESULT> Fundo com valor 20 em Values_Fundos </RESULT>
+    assert manager.GetDetailedDataForAtivosInternacionais() == (
+        [], ['FUNDO1'], [], [20], [], ['Setor'])

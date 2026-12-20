@@ -506,6 +506,8 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         crash = getattr(getattr(report, "longrepr", None), "reprcrash", None)
         if crash is not None and getattr(crash, "message", ""):
             detail = crash.message.strip().splitlines()[0]
+            if getattr(crash, "path", None):
+                detail = f"{crash.path}:{crash.lineno} {detail}"
         lines.append(f"{report.nodeid} :: {detail}" if detail else report.nodeid)
     # Workflow commands: escapar %, CR e LF (nessa ordem).
     for start in range(0, len(lines), 20):
@@ -584,6 +586,8 @@ def pytest_runtest_logreport(report):
             bruto = str(getattr(crash, "message", "") or "").strip()
             if bruto:
                 detail = bruto.splitlines()[0][:140]
+                if getattr(crash, "path", None):
+                    detail = f"{crash.path}:{crash.lineno} {detail}"
         _diag_emit(_diag_sanitize(
             f"{report.when} {report.nodeid} :: {detail}"))
     except Exception as exc:

@@ -917,6 +917,10 @@ class HMI_PageBuilders:
             self.ComboBox_Ativos.setEnabled(False)
             self.ComboBox_Ativos.deleteLater()
         except:pass
+        # Nao deixar referencia para o combo deletado: quem le
+        # ComboBox_Ativos depois (ex.: Registros da Bolsa) crasha
+        # com RuntimeError de objeto C++ deletado.
+        self.ComboBox_Ativos = None
         self.Background_1 = QLabel()
         Background_1 = 'rgb(0, 0, 0)'
         self.Background_1.setStyleSheet("background-color: "+Background_1)

@@ -117,3 +117,36 @@ class _HMIFalsaTickers:
 
 def criar_hmi_falsa(capturado):
     return _HMIFalsaTickers(capturado)
+
+
+def _manager_ativo_bolsa(tipo, subtipo, ativo="PETR4", cotacao=0,
+                         estoque=None):
+    """Manager com um ativo de bolsa e tabela de operações vazia.
+
+    estoque=None simula ativo recém-adicionado, sem operação: a
+    tabela OPs existe, mas não tem linha. Com estoque dado, a
+    tabela tem uma linha com esse estoque (coluna 8).
+    """
+    manager = _DBManagerClasse.__new__(_DBManagerClasse)
+
+    def get_data_db(command, params=''):
+        if "SELECT Ativo, Setor FROM Bolsa" in command:
+            if list(params) == [tipo, subtipo]:
+                return ([(ativo, "Setor")], None)
+            return ([], None)
+        if "SELECT Ativo FROM Bolsa" in command:
+            return ([(ativo,)], None)
+        if "sqlite_master" in command:
+            return ([("OPs¨" + ativo + "¨XP¨Bolsa¨Bruto",)], None)
+        if "SELECT * FROM Corretoras" in command:
+            return ([("XP¨Bolsa",)], None)
+        if "SELECT * FROM OPs¨" in command:
+            if estoque is None:
+                return ([], None)
+            linha = (None,) * 8 + (estoque,)
+            return ([linha], None)
+        return ([], None)
+
+    manager.GetDataDB = get_data_db
+    manager.GetCotacao = lambda ativo_lido: cotacao
+    return manager

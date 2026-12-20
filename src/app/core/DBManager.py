@@ -2663,7 +2663,7 @@ class DBManager:
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_BDR.append(estoque*cotacao)
-            else: return [''],[''],[0],[0]
+            else: return [''], [''], [0], [0], [''], ['']
 
         for ativo in Labels_Fundos:
             estoque = 0
@@ -2674,8 +2674,8 @@ class DBManager:
                 except:pass # Não tem esse ativo nessa corretora
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
-                Values_BDR.append(estoque*cotacao)
-            else: return [''],[''],[0],[0]
+                Values_Fundos.append(estoque*cotacao)
+            else: return [''], [''], [0], [0], [''], ['']
 
         # Ordenar BDR
         ParaOrdenar = []
@@ -2748,7 +2748,9 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_RF.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [''], [''],
+                        [0], [0], [0], [0], [0],
+                        [''], [''], [''], [''], [''])
 
         for ativo in Labels_TDTP:
             estoque = 0
@@ -2762,7 +2764,9 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_TDTP.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [''], [''],
+                        [0], [0], [0], [0], [0],
+                        [''], [''], [''], [''], [''])
 
         for ativo in Labels_PP:
             estoque = 0
@@ -2776,7 +2780,9 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_PP.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [''], [''],
+                        [0], [0], [0], [0], [0],
+                        [''], [''], [''], [''], [''])
 
         for ativo in Labels_COE:
             estoque = 0
@@ -2790,7 +2796,9 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_COE.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [''], [''],
+                        [0], [0], [0], [0], [0],
+                        [''], [''], [''], [''], [''])
 
         for ativo in Labels_Fundos:
             estoque = 0
@@ -2804,7 +2812,9 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [''], [''],
+                        [0], [0], [0], [0], [0],
+                        [''], [''], [''], [''], [''])
 
         # Ordenar Renda Fixa
         ParaOrdenar = []
@@ -2890,7 +2900,8 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_Terrenos.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [0], [0], [0],
+                        [''], [''], [''])
 
         for ativo in Labels_Construcoes:
             estoque = 0
@@ -2904,7 +2915,8 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_Construcoes.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [0], [0], [0],
+                        [''], [''], [''])
 
         for ativo in Labels_Fundos:
             estoque = 0
@@ -2918,7 +2930,8 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return ([''], [''], [''], [0], [0], [0],
+                        [''], [''], [''])
 
         # Ordenar Terrenos
         ParaOrdenar = []
@@ -2979,7 +2992,7 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_AN.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return [''], [''], [0], [0], [''], ['']
 
         for ativo in Labels_Fundos:
             estoque = 0
@@ -2993,7 +3006,7 @@ class DBManager:
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque * cotacao)
             else:
-                return [''], [''], [0], [0]
+                return [''], [''], [0], [0], [''], ['']
 
         # Ordenar AN
         ParaOrdenar = []
@@ -3065,7 +3078,9 @@ class DBManager:
             TableNamesDoAtivo = list(filter(lambda x: x.find("¨Bolsa¨Bruto")>-1 and x.find("OPs¨"+ativo)>-1, Tabelas))
             for TableName in TableNamesDoAtivo:
                 retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
-                Estoque += retorno[-1][8]
+                # Ativo sem operação: tabela existe, mas vazia;
+                # estoque é 0, não IndexError.
+                if len(retorno) > 0: Estoque += retorno[-1][8]
             Cotacao = self.GetCotacao(ativo)
             if Estoque < 0. or Cotacao <= 0.:
                 VolumeELabel_Acoes = -1.
