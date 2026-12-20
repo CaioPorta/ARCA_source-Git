@@ -413,3 +413,123 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
     nav.click(window, qtbot, "Button_DeleteBanco", harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
     logger.info("[OK] Bancos e subpáginas sem crash.")
+
+
+def test_registros_bolsa_apos_arca_e_tributacao(
+        harness, assure_account_exists, login):
+    """
+    Objetivo: passar por Bolsa, ARCA e Tributação e depois abrir
+    Registros da Bolsa não crasha, mesmo com o combo de ativos
+    criado nas páginas anteriores já deletado.
+
+    Main test steps:
+    1. Seed de corretora e seed de ativo.
+    2. Home, depois Negociações, depois Bolsa.
+    3. Abrir Registros e voltar à Bolsa.
+    4. Voltar a Negociações e depois à Home.
+    5. Abrir o hub ARCA e o detalhe de Ações e Negócios.
+    6. Voltar ao hub ARCA e depois à Home.
+    7. Abrir Tributação e voltar à Home.
+    8. Home, depois Negociações, depois Bolsa.
+    9. Abrir Registros de novo.
+    """
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Seed de corretora e seed de ativo </ACTION>
+    # <RESULT> Corretora XP e ativo PETR4 existem no banco </RESULT>
+    _seed_bolsa(window)
+    logger.info("[OK] Corretora XP e ativo PETR4 existem no banco.")
+
+    # <ACTION> Home, depois Negociações, depois Bolsa </ACTION>
+    # <RESULT> Página EdicaoNegociacoesBolsa com corretora </RESULT>
+    ui.go_Trades_page(window, qtbot, harness.for_visual_check)
+    ui.go_Trades_Bolsa_page(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
+    logger.info("[OK] Página EdicaoNegociacoesBolsa com corretora.")
+
+    # <ACTION> Abrir Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa </RESULT>
+    assert nav.is_clickable(window, "Button_AlterarOPBolsa"), "Button_AlterarOPBolsa"
+    nav.click(window, qtbot, "Button_AlterarOPBolsa", harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    logger.info("[OK] Página RegistrosBolsa.")
+
+    # <ACTION> Voltar à Bolsa </ACTION>
+    # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
+    logger.info("[OK] Página EdicaoNegociacoesBolsa.")
+
+    # <ACTION> Voltar a Negociações </ACTION>
+    # <RESULT> Página EdicaoNegociacoes </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "EdicaoNegociacoes"
+    logger.info("[OK] Página EdicaoNegociacoes.")
+
+    # <ACTION> Voltar à Home </ACTION>
+    # <RESULT> Página Home </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "Home"
+    logger.info("[OK] Página Home.")
+
+    # <ACTION> Abrir o hub ARCA </ACTION>
+    # <RESULT> Página ARCA </RESULT>
+    ui.go_ARCA_page(window, qtbot, harness.for_visual_check)
+    qtbot.wait(500)
+    assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] Página ARCA.")
+
+    # <ACTION> Clicar no gráfico de Ações e Negócios </ACTION>
+    # <RESULT> Página ARCA com o gráfico específico </RESULT>
+    assert nav.is_clickable(window, "Button_AcoesENegociosInvisivel"), "Button_AcoesENegociosInvisivel"
+    nav.click(window, qtbot, "Button_AcoesENegociosInvisivel", harness.for_visual_check)
+    qtbot.wait(300)
+    assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] Página ARCA com o gráfico específico.")
+
+    # <ACTION> Abrir o detalhe de Ações e Negócios </ACTION>
+    # <RESULT> Página AcoesNegocios com ComboBox_Ativos </RESULT>
+    assert nav.is_clickable(window, "Button_EspecificaInvisivel"), "Button_EspecificaInvisivel"
+    nav.click(window, qtbot, "Button_EspecificaInvisivel", harness.for_visual_check)
+    qtbot.wait(300)
+    assert nav.page_name(window) == "AcoesNegocios"
+    assert nav.widget(window, "ComboBox_Ativos") is not None, "ComboBox_Ativos"
+    logger.info("[OK] Página AcoesNegocios com ComboBox_Ativos.")
+
+    # <ACTION> Voltar ao hub ARCA </ACTION>
+    # <RESULT> Página ARCA </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] Página ARCA.")
+
+    # <ACTION> Voltar à Home </ACTION>
+    # <RESULT> Página Home </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "Home"
+    logger.info("[OK] Página Home.")
+
+    # <ACTION> Abrir Tributação </ACTION>
+    # <RESULT> Página Tributacao </RESULT>
+    ui.go_Tributacao_page(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "Tributacao"
+    logger.info("[OK] Página Tributacao.")
+
+    # <ACTION> Voltar à Home </ACTION>
+    # <RESULT> Página Home </RESULT>
+    nav.click_return(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "Home"
+    logger.info("[OK] Página Home.")
+
+    # <ACTION> Home, depois Negociações, depois Bolsa </ACTION>
+    # <RESULT> Página EdicaoNegociacoesBolsa com corretora </RESULT>
+    ui.go_Trades_page(window, qtbot, harness.for_visual_check)
+    ui.go_Trades_Bolsa_page(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
+    logger.info("[OK] Página EdicaoNegociacoesBolsa com corretora.")
+
+    # <ACTION> Abrir Registros de novo </ACTION>
+    # <RESULT> Página RegistrosBolsa sem crash </RESULT>
+    assert nav.is_clickable(window, "Button_AlterarOPBolsa"), "Button_AlterarOPBolsa"
+    nav.click(window, qtbot, "Button_AlterarOPBolsa", harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    logger.info("[OK] Página RegistrosBolsa sem crash.")
