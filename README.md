@@ -12,12 +12,14 @@ Requirements: **Windows** and **Python 3.11**. The dependency ranges in `require
    ```powershell
    pip install -r "requirements.txt"
    ```
-2. Run the application from the repo root:
+2. Install chromedriver, available at src\chromedriver.exe
+3. Install Chrome, available at src\ChromeSetup.exe
+4. Run the application from the repo root:
    ```powershell
    python ARCA.py
    ```
    The launcher sets up the module path and working directory, so all asset paths (`./images`, `./sounds` under `src/assets/`) resolve correctly.
-3. On first launch, create a profile (username, password, recovery email, and database storage location).
+5. On first launch, create a profile (username, password, recovery email, and database storage location).
 
 Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`).
 
@@ -220,11 +222,16 @@ Long-running tasks (fetching tickers, updating quotes, computing taxes) run on b
 
 ## Building an executable
 
-The app is packaged with PyInstaller using `ARCA.spec` (entry point `ARCA.py`, assets from `src/assets/`, icon `logoARCA.ico`, no console window):
+The app is packaged into a single `.exe` with PyInstaller using `ARCA.spec`:
+```powershell
+pyinstaller --onefile --noconsole -i .\core\logoARCA.ico core\ARCA.py
+```
+This produces the distributable in `dist/`, bundled with `logoARCA.ico`.
+
+Alternatively, building from the spec file at the repo root (entry point `ARCA.py`, assets from `src/assets/`, icon `logoARCA.ico`, no console window):
 ```powershell
 pyinstaller ARCA.spec
 ```
-This produces the distributable in `dist/`.
 
 ## Tests & CI
 
