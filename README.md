@@ -1,23 +1,25 @@
 # ARCA - Your Financial Operations Assistant
-  
+
 ## Overview
-  
-This is a Windows application built with Python to help manage personal finances. It uses many libraries, such as Selenium, SQLite3, PyQt5, Matplotlib, OS, yfinance, threading, xlsxwriter, pandas, tkinter, BeautifulSoup, json, requests, and csv. There is still a lot to do, but the core of the app is already operational. Some planned improvements include data processing, analysis, and presentation. 
+
+ARCA is a Windows desktop application written in Python (PyQt5) to help manage personal finances and investments, focused on the Brazilian market (B3 stocks/FIIs) and cryptocurrencies. It uses SQLite for local storage and libraries such as pandas, NumPy, Matplotlib, yfinance, yahoo_fin, Selenium and python-binance for market data.
 
 ## Getting Started
+
+Requirements: **Windows** and **Python 3.11**. The dependency ranges in `requirements.txt` target Python 3.11 on Windows (wheels for cp311/win_amd64, pandas 2.x, NumPy <2, Selenium 4), so nothing needs to be compiled from source.
 
 1. Install dependencies (see `requirements.txt` at the repo root):
    ```powershell
    pip install -r "requirements.txt"
    ```
-2. Install chromedriver, available at src\chromedriver.exe
-3. Install Chrome, available at src\ChromeSetup.exe
-4. Run the application from the repo root:
+2. Run the application from the repo root:
    ```powershell
    python ARCA.py
    ```
-   The launcher sets up the module path and working directory, so all asset paths (`./images`, `./sounds`) resolve correctly.
-5. On first launch, create a profile (username, password, recovery email, and database storage location).
+   The launcher sets up the module path and working directory, so all asset paths (`./images`, `./sounds` under `src/assets/`) resolve correctly.
+3. On first launch, create a profile (username, password, recovery email, and database storage location).
+
+Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`); never set it through an environment variable.
 
 # Project Guide
 
@@ -53,6 +55,8 @@ Have good trades ;)
 - **Performance tracking** – portfolio returns over time, both nominal and percentage.
 - **Market analysis** – sector exposure breakdown and market indicators.
 - **Live quotes** – prices for stocks, FIIs, and fiat/crypto fetched from Yahoo Finance / yahoo_fin and Binance.
+- **Modelo Cabrero (Análise do Mercado)** – long-horizon market page relating formal employment (CAGED/Novo CAGED via Ipeadata) to the Ibovespa: 12-month separations/hires ratio, its derivative, 12-month Ibovespa variation, user-chosen lag in whole months (default -1), automatic moving-average window scan (MM1-MM24) maximising |r| at that lag, reduced weight for cataclysmic events (2008 crisis, Dilma 2, COVID-19 pandemic), an invisible local CSV cache (`~/.arca/analise_mercado_caio.csv`) so the chart still opens offline with a stale-data warning, and an "Atualizar dados" button to re-collect. Correlation is not causation; see the methodological caveats in `src/app/core/AnaliseMercadoCaio.py`.
+- **Buy/sell recommendations (Modelo Cabrero)** – Top 10 Compra/Venda panels combining the TradingView monthly signal (`Recommend.All|1M`, unofficial scanner API) with a score calculated from brapi.dev price history (moving-average trend + RSI + momentum), both aimed at a >6-month horizon; convergence between sources is highlighted. Technical signals are a long-term trend filter, not investment advice.
 - **Security & portability** – password-protected profiles, email-based recovery, and the ability to store the SQLite database anywhere (vault, external drive) plus manual backups.
 
 ## Architecture
@@ -75,6 +79,7 @@ ARCA.py  ──▶  ui/graphical_thread.py    (entry point / main window)
         ┌─────────────────┼───────────────────────────────┐───────────────────────┐
         ▼                 ▼                               ▼                       ▼
   core/DBManager.py   core/YahooFinance.py    core/Calcular.py    core/BackgroundProcesses.py
+  core/AnaliseMercadoCaio.py   core/RecomendacoesMercado.py   (Modelo Cabrero: emprego x Ibovespa, recomendações)
   (SQLite access)     (market data API)       (financial math)      (Thread + QThread pool)
 ```
 
@@ -113,6 +118,10 @@ ARCA_source-Git/
 │   │   │   ├── YahooFinance.py                          # market-data fetching
 │   │   │   ├── Calcular.py                              # financial math
 │   │   │   ├── BackgroundProcesses.py                   # threading model (Thread / QThread pool)
+│   │   │   ├── AnaliseMercadoCaio.py                    # Modelo Cabrero: CAGED x Ibovespa (Ipeadata)
+│   │   │   ├── RecomendacoesMercado.py                  # TradingView + brapi buy/sell scores
+│   │   │   ├── QuoteRequests.py                         # Qt-signal bus decoupling core from GUI
+│   │   │   ├── logger_setup.py                          # logging configuration
 │   │   │   └── VersionChecker.py                        # online version check
 │   │   ├── ui/                                          # PyQt5 front-end (package)
 │   │   │   ├── HMI.py                                   # entry point + composed IHMmain window (see "IHMmain composition")
@@ -159,7 +168,16 @@ ARCA_source-Git/
 │   │   │       ├── LoadingWindow.py
 │   │   │       ├── RelogioWindow.py
 │   │   │       └── OperacaoRegistradaComSucesso.py
-│   │   └── assets/                                      # images, sounds, chromedriver.exe
+│   │   └── assets/                                      # images, sounds
+├── tests/                  # pytest suite (core, db_management, ui, libs, assets)
+├── scripts/
+│   └── report_charts.py    # test-results dashboard generator (CI artifact)
+├── requirements.txt        # app + test dependencies (Python 3.11, Windows)
+├── requirements-ci.txt     # minimal dependencies for GitHub Actions
+├── pytest.ini              # pytest config, incl. the `defect` marker
+├── .github/
+│   ├── AGENTS.md           # test-writing guide / standards for this repo
+│   └── workflows/tests.yml # CI: tests on PRs/pushes to main and develop
 └── docs/
     ├─── Bonus                                           # Legacy: How I used to do before this app
     └─── Guia de Desenvolvimento                         # The project HMI arquichecture, some instructions about compiling
@@ -189,6 +207,8 @@ All modules below live in `src/app/core/` (backend) or `src/app/ui/` (frontend).
 | `Calcular.py` | Backend - Financial math: portfolio value (`Patrimonio`) and yield (`Rendimento`) |
 | `BackgroundProcesses.py` | Backend - Threading helpers – `BackgroundProcess` (threading.Thread) and `WorkerThread` (QThread). Emits `QuoteRequestBus` signals for UI feedback instead of touching GUI widgets directly |
 | `QuoteRequests.py` | Backend - `QuoteRequestBus`: Qt signals that decouple `core/` from the GUI (`message_requested`, `loading_show`, `loading_close`) |
+| `AnaliseMercadoCaio.py` | Backend - Modelo Cabrero: Ipeadata CAGED/Ibovespa collection, ratio/derivative/variation series, lag + moving-average scan, weighted z-scores, local CSV cache. No GUI imports |
+| `RecomendacoesMercado.py` | Backend - Buy/neutral/sell scores per source (TradingView monthly scanner, calculated brapi score), >6-month horizon |
 | `VersionChecker.py` | Backend - Online version check / update |
 
 ### Data model
@@ -201,11 +221,25 @@ Long-running tasks (fetching tickers, updating quotes, computing taxes) run on b
 
 ## Building an executable
 
-The app is packaged into a single `.exe` with PyInstaller using `ARCA.spec`:
+The app is packaged with PyInstaller using `ARCA.spec` (entry point `ARCA.py`, assets from `src/assets/`, icon `logoARCA.ico`, no console window):
 ```powershell
-pyinstaller --onefile --noconsole -i .\core\logoARCA.ico core\ARCA.py
+pyinstaller ARCA.spec
 ```
-This produces the distributable in `dist/`, bundled with `logoARCA.ico`.
+This produces the distributable in `dist/`.
+
+## Tests & CI
+
+The pytest suite lives in `tests/` (`core/`, `db_management/`, `ui/`, shared helpers in `libs/`, fixtures/assets in `assets/`). `requirements.txt` already includes the test dependencies (pytest, pytest-qt, pytest-html, pytest-timeout), so after installing it:
+
+```powershell
+python -m pytest tests -v
+```
+
+Test-writing standards for this repo (deterministic tests with no `if` branching inside a test, strict Action -> Result alternation, real HMI instead of mocks where possible, Test Plan -> Test Case -> Python Test template) are documented in [`.github/AGENTS.md`](.github/AGENTS.md).
+
+Known app defects found by tests are marked with `@pytest.mark.defect("DEFECT-TODO: ...")`: the test still executes; if it fails it is reported in a **Defect** category (separate from Failed and Skipped, without turning CI red), and if it passes it is reported as Passed. Defect numbers are assigned by the maintainer only.
+
+GitHub Actions (`.github/workflows/tests.yml`) runs the full suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`. Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
 
 ## Development resources
 
@@ -229,8 +263,6 @@ The list below is my own static review of the source. Items are grouped by file 
 - **02 – Cybersecurity:** move the `EnviarEmailDeConfirmacao` email info into a `.toml`/config file, never commit it publicly.
 
 ### Crashes / hard errors
-- **[HIGH] DEFECT 2 – `GetAllTickers` (`YahooFinance.py:130-137`):** uses the deprecated `DataFrame.append()`, which was **removed in pandas 2.0** and now raises `AttributeError`. Replace with `pd.concat([...])`. This is very likely the source of the reported "HTTP Error 403 / crash" on ticker fetch, since a failed call falls through to dead code paths.
-- **[HIGH] DEFECT 3 – Selenium API (`YahooFinance.py:384,399,404`):** `webdriver.Chrome(chrome_options=...)`, `find_element_by_id(...)` and `find_element_by_link_text(...)` were **removed in Selenium 4** (use `Chrome(options=...)`, `find_element(By.ID, ...)`, etc.). See the "Deprecated library APIs" note below.
 - **[MEDIUM] `CheckIfEmailExists` NameError (`DBManager.py:155,157`):** references an undefined variable `UserToCheck` (should be `EmailToCheck`). Whenever a matching email row exists the function raises `NameError`, is caught by the bare `except`, and **always returns `False`** — so existing emails are never detected.
 - **[MEDIUM] `GetDataDB` can raise `NameError` (`DBManager.py:4128`):** on any exception it still executes `return data, cursor.description`, but `cursor` may never have been assigned → a `NameError` replaces the intended graceful error. It also swallows every DB error silently (no logging), so failures are invisible to the user.
 - **[MEDIUM] `ModifyDB` fails silently (`DBManager.py:4130-4140`):** write exceptions are only logged, never raised or returned. Callers assume success even when the row was not written — dangerous for a financial ledger.
@@ -240,17 +272,7 @@ The list below is my own static review of the source. Items are grouped by file 
 - **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
 - **[LOW] Module-level side effect (`YahooFinance.py:17-20`):** `Client("", "")` runs at import time and prints a full traceback on every launch — noisy and reveals that credentials are expected to be empty here.
 
-### Logic / correctness bugs
-- **[MEDIUM] `Thread_GetAllTickers` overwrites itself (`YahooFinance.py:113-117`):** it assigns `self.Thread_GetAllTickers = BP(...)`, replacing the *method* with an instance attribute. The second time it is called it raises `TypeError`. Also has a bare `except:pass`.
-- **[MEDIUM] Fragile ticker parsing (`YahooFinance.py:138-139`):** assumes column `[0]` holds tickers and blindly does `del List_AllTickers[0]`, discarding whatever the first entry is — if it isn't a header, real data is lost.
-- **[MEDIUM] Dead/incorrect fetch calls (`YahooFinance.py:175,191,234,279`):** `get_data(..., start_date=start_date)` passes the wrong keyword (the API expects `start=`), so methods 1 & 3 always throw and fall through to slower fallbacks.
-- **[LOW] Unary-plus typo (`DBManager.py:4083`):** `+x[idx+14]<0` — the leading `+` is a no-op; likely meant `-x[idx+14]`. Harmless but misleading in negative-stock detection.
-- **[LOW] Decimal precision too low (`Calcular.py:14`):** `ctx.prec = 10` gives only 10 significant digits, which can round large portfolio values incorrectly in a finance app — raise it (e.g. 28).
-- **[MEDIUM] Silent failure sentinels (`Calcular.py:32,60`):** bare `except:` returns `'Erro'` / `-1` without logging, hiding the real cause of a failed performance/wealth calculation.
-
-### Deprecated library APIs (will break on dependency bumps)
-- **Selenium 4:** `chrome_options`, `find_element_by_*` (`YahooFinance.py`).
-- **pandas ≥2.0:** `DataFrame.append()` (`YahooFinance.py:130-137`) and commented `DataFrame.append(...)` in `DBManager.py`.
+### Fragile external data sources
 - **`yahoo_fin`:** ticker helpers (`tickers_dow`, `tickers_ibovespa`, …) are fragile; the reported 403s come from Yahoo's anti-bot responses. Consider a stable data source / caching + proper error handling instead of the current retry ladder.
 
 ### Cross-cutting code-quality TODOs
@@ -258,4 +280,4 @@ The list below is my own static review of the source. Items are grouped by file 
 - **Hardcoded paths & credentials:** `chromedriver.exe` path, Google-scrape URL with a fixed timestamp (`YahooFinance.py:220`), and any email/token config should be externalized, not hardcoded/committed.
 - **Thread-safety:** the README claims shared state is guarded by `ThreadLock`, but `check_same_thread=False` on the SQLite connection (`DBManager.py:243`) plus scattered direct DB access means races are still possible — audit every read/write path against the lock.
 
-> How to use this: each bullet above can become a GitHub issue/PR. Prioritize the **[HIGH]** items (pandas crash, Selenium 4, plaintext passwords, SQL injection) first.
+> How to use this: each bullet above can become a GitHub issue/PR. Prioritize the **[HIGH]** items (plaintext passwords, SQL injection) first. Items already fixed and covered by regression tests (pandas `DataFrame.append`, Selenium 4 APIs, `Thread_GetAllTickers` self-overwrite, ticker parsing, decimal precision, silent-failure logging, unary-plus) were removed from this list; note `get_data(..., start_date=...)` is the correct yahoo_fin API (`start=` belongs to pandas_datareader), so that former item was not a bug.
