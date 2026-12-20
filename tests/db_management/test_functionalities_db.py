@@ -518,3 +518,46 @@ def test_set_quote_from_fetch_so_atualiza_loading(window, assure_account_exists)
     por_modo = {row[0]: row[1] for row in rows}
     assert por_modo['Auto'] == 42.0
     assert por_modo['Manual'] == 7.0
+
+
+def test_modify_db_sql_invalido_funcional_loga_error_esperado(
+        window, assure_account_exists, login, erro_esperado):
+    """
+    Objetivo: com a conta real logada, ModifyDB numa tabela
+    inexistente retorna False e loga o ERROR "Erro ModifyDB" —
+    a escrita que falhou não é reportada como sucesso.
+
+    Main test steps:
+    1 - Conta tester logada na HMI.
+    2 - Modificar uma tabela que não existe pelo DBManager da HMI.
+    """
+    # <ACTION> Modificar uma tabela que não existe </ACTION>
+    # <RESULT> Retorna False e o ERROR esperado é logado </RESULT>
+    assert window.DBManager.ModifyDB(
+        "INSERT INTO TabelaInexistente VALUES (1)") is False
+    # ModifyDB loga dois ERROR: o resumo "Erro ModifyDB" e o
+    # traceback; os dois nomeiam a tabela e são consumidos juntos.
+    consumidas = erro_esperado("TabelaInexistente")
+    assert any("Erro ModifyDB" in mensagem
+               for mensagem in consumidas)
+
+
+def test_verificar_primeira_operacao_cripto_sem_operacoes_funcional(
+        window, assure_account_exists, login, captura_log_app):
+    """
+    Objetivo: com a conta real logada e sem operações cripto,
+    VerificarPrimeiraOperacao retorna False sem logar WARNING nem
+    ERROR (corretora nova é estado normal).
+
+    Main test steps:
+    1 - Conta tester logada na HMI.
+    2 - Verificar a primeira operação de uma corretora cripto sem
+        operações.
+    """
+    # <ACTION> Verificar a primeira operação cripto sem operações
+    # </ACTION>
+    # <RESULT> Retorna False e nenhum WARNING/ERROR é logado
+    # </RESULT>
+    assert window.DBManager.VerificarPrimeiraOperacao(
+        "Cripto", "CorretoraSemOperacoes", None) is False
+    assert captura_log_app.mensagens() == []

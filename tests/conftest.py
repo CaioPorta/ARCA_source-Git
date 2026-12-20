@@ -41,7 +41,8 @@ from PyQt5.QtWidgets import QApplication, QMessageBox
 from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
 from ui.pages import PAGE_BY_ID
-from tests.libs.erro_log import CapturaErrosLog, erros_inesperados
+from tests.libs.erro_log import (
+    CapturaErrosLog, CapturaLog, consumir_esperados, erros_inesperados)
 from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
     pytest_html_results_table_header,
     pytest_html_results_table_row,
@@ -109,7 +110,7 @@ def _wait_until_window_closed(window):
 
 
 @pytest.fixture(scope="function", autouse=True)
-def _erro_log_inesperado_falha_teste():
+def _erro_log_inesperado_falha_teste(request):
     """ERROR+ logado pelo app (logger APP) falha o teste no teardown.
 
     O app engole exceções e só loga; sem isto, teste passa com o app
@@ -127,6 +128,7 @@ def _erro_log_inesperado_falha_teste():
     import logging
 
     captura = CapturaErrosLog()
+    request.node._captura_erros_log = captura
     logger_app = logging.getLogger("APP")
     logger_app.addHandler(captura)
     try:
@@ -137,6 +139,44 @@ def _erro_log_inesperado_falha_teste():
     assert not inesperados, (
         "App logou ERROR inesperado durante o teste:\n"
         + "\n---\n".join(inesperados))
+
+
+@pytest.fixture(scope="function")
+def erro_esperado(request):
+    """Declara um ERROR esperado do caso e afirma que ele ocorreu.
+
+    Uso: ``erro_esperado("Erro ModifyDB")`` depois da ação. Só os
+    registros contendo o trecho saem da captura do teardown;
+    qualquer outro ERROR continua falhando o teste. Se o ERROR
+    esperado não ocorrer, o próprio assert aqui falha — o caso de
+    erro fica verificado, não apenas tolerado.
+    """
+    def _declarar(trecho):
+        captura = request.node._captura_erros_log
+        consumidas = consumir_esperados(captura.registros, trecho)
+        assert consumidas, (
+            f"ERROR esperado contendo {trecho!r} não foi logado")
+        return consumidas
+    return _declarar
+
+
+@pytest.fixture(scope="function")
+def captura_log_app():
+    """Mensagens WARNING+ do logger APP durante o teste.
+
+    Para casos de erro esperado tratados sem ERROR (WARNING na tela
+    ou no log): o teste afirma a mensagem exata em vez de só passar
+    porque nada quebrou.
+    """
+    import logging
+
+    captura = CapturaLog(logging.WARNING)
+    logger_app = logging.getLogger("APP")
+    logger_app.addHandler(captura)
+    try:
+        yield captura
+    finally:
+        logger_app.removeHandler(captura)
 
 
 @pytest.fixture(scope="function", autouse=True)
