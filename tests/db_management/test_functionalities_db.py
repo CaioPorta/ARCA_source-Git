@@ -1,6 +1,8 @@
 import os
 import sqlite3
+from pathlib import Path
 import pytest
+import toml
 from datetime import datetime
 import src.app.core.DBManager as DBManager
 import db_helpers
@@ -12,6 +14,14 @@ _SEP = "\u00a8"
 
 def _dep_saq_table(broker="XP", bolsa_or_crypto="Bolsa"):
     return f"{_SEP}{broker}{_SEP}{bolsa_or_crypto}{_SEP}DepSaq"
+
+
+def _login_tester():
+    """Credenciais descartáveis de tests/assets/login_tester.toml."""
+    login_file = (Path(__file__).resolve().parents[1] / "assets"
+                  / "login_tester.toml")
+    with open(login_file, "r") as f:
+        return toml.load(f)
 
 
 @pytest.fixture
@@ -68,24 +78,31 @@ def test_get_passwd_by_user_usa_path_registrado(request, tmp_path):
     registrado no Users.db, mesmo com o Path diferente do cwd,
     sem criar um "<usuario>.db" vazio no cwd.
     Main test steps:
-    1 - Criar uma conta com o banco numa pasta temporária.
+    1 - Criar uma conta com as credenciais de
+        tests/assets/login_tester.toml (usuário único derivado
+        do USER) e o banco numa pasta temporária.
     2 - Ler a senha pelo nome de usuário.
     3 - Conferir que nenhum banco foi criado no cwd.
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    user = "tester_" + tmp_path.name.replace("-", "_")
-    # <ACTION> Criar uma conta com o banco numa pasta temporária
+    login = _login_tester()
+    # Usuário único derivado do login_tester: usar o USER exato
+    # colidiria com a conta tester registrada no Users.db (Path do
+    # cwd) e o teardown apagaria o registro dela.
+    user = login["USER"] + "_" + tmp_path.name.replace("-", "_")
+    # <ACTION> Criar uma conta com as credenciais de
+    # tests/assets/login_tester.toml e o banco numa pasta temporária
     # </ACTION>
     # <RESULT> A conta é criada e retorna True </RESULT>
     assert manager.CriarNovoPerfil(
-        user, "password", "test@example.com", "BRL",
+        user, login["PASSWORD"], login["EMAIL"], login["CURRENCY"],
         str(tmp_path)) is True
     request.addfinalizer(
         lambda: (manager.Disconnect(), manager.DeleteUserDB()))
     # <ACTION> Ler a senha pelo nome de usuário </ACTION>
     # <RESULT> A senha gravada no Path registrado é retornada
     # </RESULT>
-    assert manager.GetPasswdByUser(user) == "password"
+    assert manager.GetPasswdByUser(user) == login["PASSWORD"]
     # <ACTION> Conferir o cwd depois da leitura </ACTION>
     # <RESULT> Nenhum "<usuario>.db" foi criado no cwd </RESULT>
     assert not os.path.exists(
