@@ -139,8 +139,12 @@ test_logger = logging.getLogger("Test")
 _test_file_handler = next(
     (h for h in test_logger.handlers if isinstance(h, logging.FileHandler)), None
 )
-if _test_file_handler is not None:
+_ja_encaminha = any(
+    getattr(h, "_arca_forward_to_test", False) for h in logger.handlers)
+if _test_file_handler is not None and not _ja_encaminha:
     class _ForwardToTest(logging.Handler):
+        _arca_forward_to_test = True
+
         def emit(self, record):
             try:
                 _test_file_handler.emit(record)
@@ -153,6 +157,7 @@ if _test_file_handler is not None:
 
 
 class _PrintToLogger:
+    _arca_print_to_logger = True
     """Drop-in replacement for ``sys.stdout`` that routes every ``print()`` call
     through :data:`logger`, so terminal output is also captured in the log file.
 
@@ -192,6 +197,13 @@ class _PrintToLogger:
         return getattr(sys.__stdout__, name)
 
 
-# Redirect stdout so every print() in the app is logged too.
-sys.stdout = _PrintToLogger()
-sys.stderr = _PrintToLogger()
+# Redirect stdout so every print() is logged too. Guard against wrapping
+# twice: this module is imported under two names (core.logger_setup and
+# src.app.core.logger_setup) and the test logger_setup wraps first, so an
+# unguarded wrap nests wrappers and duplicates every printed line. The
+# first wrapper wins -- under pytest that is the Test one, so pytest's own
+# output (test names, summary) is logged as Test, not APP.
+if not getattr(sys.stdout, "_arca_print_to_logger", False):
+    sys.stdout = _PrintToLogger()
+if not getattr(sys.stderr, "_arca_print_to_logger", False):
+    sys.stderr = _PrintToLogger()

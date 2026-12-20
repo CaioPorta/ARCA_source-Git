@@ -117,6 +117,7 @@ logger.propagate = False
 
 
 class _PrintToLogger:
+    _arca_print_to_logger = True
     """Drop-in replacement for ``sys.stdout`` that routes every ``print()`` call
     through :data:`logger`, so terminal output is also captured in the log file.
 
@@ -156,9 +157,16 @@ class _PrintToLogger:
         return getattr(sys.__stdout__, name)
 
 
-# Redirect stdout so every print() in the tests is logged too.
-sys.stdout = _PrintToLogger()
-sys.stderr = _PrintToLogger()
+# Redirect stdout so every print() is logged too. Guard against wrapping
+# twice: this module is imported under two names (core.logger_setup and
+# src.app.core.logger_setup) and the test logger_setup wraps first, so an
+# unguarded wrap nests wrappers and duplicates every printed line. The
+# first wrapper wins -- under pytest that is the Test one, so pytest's own
+# output (test names, summary) is logged as Test, not APP.
+if not getattr(sys.stdout, "_arca_print_to_logger", False):
+    sys.stdout = _PrintToLogger()
+if not getattr(sys.stderr, "_arca_print_to_logger", False):
+    sys.stderr = _PrintToLogger()
 
 # Single shared logger instance for every test folder. Import it from any test:
 #     from tests.libs.logger_setup import logger

@@ -110,6 +110,23 @@ def _wait_until_window_closed(window):
 
 
 @pytest.fixture(scope="function", autouse=True)
+def _log_nome_do_teste(request):
+    """Setup comum: loga o nome do teste no logger Test antes de executar.
+
+    Quem provoca o log é o teste, não o app: a linha sai como
+    ``| INFO | Test | tests/...::test_...``, separada dos logs APP.
+    Definida antes das outras fixtures autouse para ser a mais externa
+    e o nome aparecer antes de qualquer log de setup.
+
+    Com ``-v`` o próprio pytest já imprime o nodeid (e o wrapper de
+    stdout o loga como Test); logar aqui também duplicaria a linha.
+    """
+    if request.config.option.verbose < 1:
+        logger.info(request.node.nodeid)
+    yield
+
+
+@pytest.fixture(scope="function", autouse=True)
 def _erro_log_inesperado_falha_teste(request):
     """ERROR+ logado pelo app (logger APP) falha o teste no teardown.
 

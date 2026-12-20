@@ -26,6 +26,13 @@ beautifulsoup4
 selenium>=4,<5
 pandas-datareader>=0.10,<0.12
 yahoo-fin
+# requests-html é dependência opcional do yahoo_fin (tickers_*): sem ela,
+# o import imprime "requires requests_html, which is not installed".
+# Instalada sozinha ela continua quebrada: importa lxml.html.clean, que
+# saiu do lxml >= 5.2 para o projeto lxml_html_clean -- o yahoo_fin pega
+# o ImportError e imprime o mesmo aviso enganoso. Os dois juntos resolvem.
+requests-html>=0.10,<0.11
+lxml_html_clean
 pyqtgraph>=0.13,<0.14
 playsound>=1.2.2,<2
 openpyxl>=3.1,<4
