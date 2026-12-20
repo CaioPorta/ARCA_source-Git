@@ -48,6 +48,7 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     # <ACTION> Home -> Análise do Mercado </ACTION>
     # <RESULT> Menu Análise do Mercado </RESULT>
     ui.go_MercadoDup_page(window, qtbot, harness.for_visual_check)
+    logger.info("[OK] Menu Análise do Mercado.")
 
     # <ACTION> Clicar "Modelo Cabrero" </ACTION>
     # <RESULT> Página AnaliseMercadoCaio com título/controles e, ao
@@ -71,6 +72,7 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     # Logado, a barra de navegação é a completa (não só o Return).
     assert window.Button_Home in ui.header_widgets(window)
     assert window.Button_Perfil in ui.header_widgets(window)
+    logger.info("[OK] Página AnaliseMercadoCaio com título/controles e, ao fim da análise (mockada), status fora de \"carregando\" com o botão Recalcular habilitado de novo.")
 
     # <ACTION> Mudar defasagem para 0 e clicar Recalcular </ACTION>
     # <RESULT> Status reflete a nova defasagem </RESULT>
@@ -86,6 +88,7 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     # <RESULT> Menu Análise do Mercado </RESULT>
     ui.go_previous_page(window, qtbot, harness.for_visual_check,
                         "AnaliseMercado")
+    logger.info("[OK] Menu Análise do Mercado.")
 
 
 def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
@@ -123,6 +126,7 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
         timeout=10000)
     assert "Sem conexão" in window.Label_Status_Mercado53.text()
     assert window.Button_Recalcular_Mercado53.isEnabled()
+    logger.info("[OK] Gráfico com os dados do cache, status avisando que podem estar desatualizados e botões habilitados.")
 
     # <ACTION> Rede volta e o usuário clica Atualizar dados </ACTION>
     # <RESULT> Status perde o aviso de desatualizado </RESULT>
@@ -205,10 +209,12 @@ def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
     # <RESULT> Menu Análise do Mercado </RESULT>
     ui.go_previous_page(window, qtbot, harness.for_visual_check,
                         "AnaliseMercado")
+    logger.info("[OK] Menu Análise do Mercado.")
 
     # <ACTION> Voltar de novo </ACTION>
     # <RESULT> Tela de Login </RESULT>
     ui.go_previous_page(window, qtbot, harness.for_visual_check, "Login")
+    logger.info("[OK] Tela de Login.")
 
 
 def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
@@ -244,6 +250,7 @@ def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
             timeout=10000)
         assert not window.Button_Recalcular_Mercado53.isEnabled()
         assert not window.Button_Atualizar_Mercado53.isEnabled()
+        logger.info("[OK] Gif de loading visível e rodando sobre o gráfico, botões desabilitados.")
 
         # <ACTION> Análise termina </ACTION>
         # <RESULT> Gif escondido e movie parado, status da análise

@@ -199,6 +199,7 @@ def test_atalho_h_mostra_e_oculta_valores(
     assert window.TextBox_Patrimonio.echoMode() == \
         QLineEdit.Password
     assert nav.page_name(window) == "Home"
+    logger.info("[OK] Os valores ficam ocultos, o campo de patrimônio usa o modo de senha e a página Home continua exibida.")
 
     # <ACTION> Pressionar H de novo na página Home </ACTION>
     # <Result> Os valores voltam a ficar mostrados, o campo de
@@ -272,6 +273,7 @@ def test_atalho_m_volta_para_home(harness, assure_account_exists,
     # <Result> A página ARCA é exibida </RESULT>
     _abrir_arca(harness)
     assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] A página ARCA é exibida.")
 
     # <ACTION> Pressionar M no hub ARCA </ACTION>
     # <Result> A página Home é exibida, sem página auxiliar
@@ -413,6 +415,7 @@ def test_letra_digitada_em_campo_nao_navega(
     # </RESULT>
     _abrir_adicionar_corretora_bolsa(harness)
     assert nav.page_name(window) == "AdicionarCorretoraBolsa"
+    logger.info("[OK] A página AdicionarCorretoraBolsa é exibida.")
 
     # <ACTION> Colocar o foco no campo do nome da nova corretora
     # e pressionar P </ACTION>
@@ -465,6 +468,7 @@ def test_escape_sem_login(harness, abrir, origem, destino):
     # <Result> A página indicada por origem é exibida </RESULT>
     abrir(harness)
     assert nav.page_name(window) == origem
+    logger.info("[OK] A página indicada por origem é exibida.")
 
     # <ACTION> Pressionar Escape na página de origem </ACTION>
     # <Result> A página indicada por destino é exibida, sem
@@ -549,6 +553,7 @@ def test_escape_com_login(harness, assure_account_exists, login,
     abrir(harness)
     assert nav.page_name(window) == origem
     assert nav.aux_page_name(window) == origem_aux
+    logger.info("[OK] A página indicada por origem e a página auxiliar indicada por origem_aux são exibidas.")
 
     # <ACTION> Pressionar Escape na página de origem </ACTION>
     # <Result> A página indicada por destino e a página auxiliar
@@ -617,6 +622,7 @@ def test_escape_subpaginas(harness, assure_account_exists, login,
     # <Result> A página indicada por origem é exibida </RESULT>
     abrir(harness)
     assert nav.page_name(window) == origem
+    logger.info("[OK] A página indicada por origem é exibida.")
 
     # <ACTION> Pressionar Escape na subpágina de origem
     # </ACTION>
@@ -653,6 +659,7 @@ def test_header_e_escape_cabrero_sem_login(
     assert nav.page_name(window) == "AnaliseMercadoCaio"
     assert window.LoggedIn is False
     assert _header_attrs(window) == _HEADER_SO_RETURN
+    logger.info("[OK] A página AnaliseMercadoCaio é exibida e o header tem só o botão de retorno.")
 
     # <ACTION> Pressionar Escape no Modelo Cabrero </ACTION>
     # <Result> A página AnaliseMercado é exibida </RESULT>
@@ -688,6 +695,7 @@ def test_header_e_escape_cabrero_com_login(
     assert nav.page_name(window) == "AnaliseMercadoCaio"
     assert window.LoggedIn is True
     assert _header_attrs(window) == _HEADER_COMPLETO
+    logger.info("[OK] A página AnaliseMercadoCaio é exibida e o header é o header completo.")
 
     # <ACTION> Pressionar Escape no Modelo Cabrero </ACTION>
     # <Result> A página AnaliseMercado é exibida e o header tem

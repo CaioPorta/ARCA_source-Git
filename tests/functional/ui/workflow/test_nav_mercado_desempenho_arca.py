@@ -47,6 +47,7 @@ def test_mercado_modelos_sem_destino(harness):
     ui.go_Analise_without_login_page(window, qtbot,
                                      harness.for_visual_check)
     assert nav.page_name(window) == "AnaliseMercado"
+    logger.info("[OK] A página AnaliseMercado é exibida.")
 
     for attr in ("Button_Mercado1", "Button_Mercado2",
                  "Button_MercadoInvisivel1", "Button_MercadoInvisivel2"):
@@ -57,6 +58,7 @@ def test_mercado_modelos_sem_destino(harness):
         assert nav.is_clickable(window, attr), attr
         nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "AnaliseMercado", attr
+        logger.info("[OK] O botão está clicável antes do clique e a página AnaliseMercado continua exibida depois do clique.")
 
     # <ACTION> Clicar no botão de retorno </ACTION>
     # <RESULT> O botão de retorno está clicável antes do clique
@@ -100,6 +102,7 @@ def test_desempenho_combos(harness, assure_account_exists, login):
     # <RESULT> A página Desempenho é exibida </RESULT>
     ui.go_Desempenho_page(window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "Desempenho"
+    logger.info("[OK] A página Desempenho é exibida.")
 
     for attr, opcoes in (
             ("ComboBox_PeriodoDesempenhoPercentual", 4),
@@ -110,6 +113,7 @@ def test_desempenho_combos(harness, assure_account_exists, login):
         assert nav.is_clickable(window, attr), attr
         combo = nav.widget(window, attr)
         assert combo.count() == opcoes, attr
+        logger.info("[OK] O combo está clicável e o número de opções é exatamente o número indicado por opcoes.")
 
         for indice in range(opcoes):
             # <ACTION> Selecionar a opção de índice indice no
@@ -120,6 +124,7 @@ def test_desempenho_combos(harness, assure_account_exists, login):
             ui.visual_sleep(harness.for_visual_check)
             assert combo.currentIndex() == indice, attr
             assert nav.page_name(window) == "Desempenho", attr
+            logger.info("[OK] O índice selecionado é indice e a página Desempenho continua exibida.")
 
     # <ACTION> Clicar no botão de retorno </ACTION>
     # <RESULT> O botão de retorno está clicável antes do clique
@@ -184,6 +189,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     ui.go_ARCA_page(window, qtbot, harness.for_visual_check)
     qtbot.wait(500)
     assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] A página ARCA é exibida.")
 
     for attr in ("Button_Msg1", "Button_Msg3", "Button_Msg4",
                  "Button_Msg5", "Button_Msg6", "Button_Msg7"):
@@ -197,6 +203,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "ARCA", attr
         assert len(popups) == antes + 1, f"Popup de {attr} não abriu"
+        logger.info("[OK] O botão está clicável antes do clique, exatamente um popup de informação abre e a página ARCA continua exibida.")
 
     for attr in ("Label_Subtitulo1_", "Label_Subtitulo2_",
                  "Label_Subtitulo3_", "Label_Subtitulo4_"):
@@ -210,6 +217,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "ARCA", attr
         assert len(popups) == antes + 1, f"Popup de {attr} não abriu"
+        logger.info("[OK] O subtítulo está clicável antes do clique, exatamente um popup de informação abre e a página ARCA continua exibida.")
 
     for attr in ("Button_AcoesENegociosInvisivel",
                  "Button_RealEstateInvisivel",
@@ -223,6 +231,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         nav.click(window, qtbot, attr, harness.for_visual_check)
         qtbot.wait(300)
         assert nav.page_name(window) == "ARCA", attr
+        logger.info("[OK] O botão está clicável antes do clique e a página ARCA continua exibida depois do clique.")
 
     # <ACTION> Clicar em Button_CarteiraInvisivel, o botão
     # invisível do gráfico da carteira </ACTION>
@@ -234,6 +243,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
               harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == "ARCA", "Button_CarteiraInvisivel"
+    logger.info("[OK] O botão está clicável antes do clique e a página ARCA continua exibida depois do clique.")
 
     # <ACTION> Clicar no botão de retorno </ACTION>
     # <RESULT> O botão de retorno está clicável antes do clique
@@ -297,6 +307,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     ui.go_ARCA_page(window, qtbot, harness.for_visual_check)
     qtbot.wait(500)
     assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] A página ARCA é exibida.")
 
     # <ACTION> Clicar no botão invisível do gráfico da categoria
     # indicado pelo parâmetro grafico </ACTION>
@@ -306,6 +317,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     nav.click(window, qtbot, grafico, harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == "ARCA", grafico
+    logger.info("[OK] O botão está clicável antes do clique e a página ARCA continua exibida depois do clique.")
 
     # <ACTION> Clicar em Button_EspecificaInvisivel, o botão
     # invisível do gráfico específico </ACTION>
@@ -318,6 +330,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
               harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == detalhe
+    logger.info("[OK] O botão está clicável antes do clique e a página de detalhe indicada pelo parâmetro detalhe é exibida depois do clique.")
 
     # <ACTION> Verificar ComboBox_Ativos na página de
     # detalhe </ACTION>
@@ -327,6 +340,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     combo_ativos = nav.widget(window, "ComboBox_Ativos")
     assert combo_ativos is not None, "ComboBox_Ativos"
     assert combo_ativos.currentText() == "Vazio", "ComboBox_Ativos"
+    logger.info("[OK] O combo existe e o texto atual do combo é exatamente Vazio, o estado da conta de teste sem ativos.")
 
     # <ACTION> Clicar em Button_VisaoGeral </ACTION>
     # <RESULT> O botão está clicável antes do clique e a página
@@ -337,6 +351,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     nav.click(window, qtbot, "Button_VisaoGeral", harness.for_visual_check)
     qtbot.wait(300)
     assert nav.page_name(window) == detalhe, "Button_VisaoGeral"
+    logger.info("[OK] O botão está clicável antes do clique e a página de detalhe indicada pelo parâmetro detalhe continua exibida depois do clique.")
 
     for attr in ("Button_AtivoPorCorretora", "Button_Setor"):
         # <ACTION> Verificar o botão de modo indicado por attr
@@ -349,6 +364,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
         assert botao.isEnabled() is False, attr
         assert nav.is_clickable(window, attr) is False, attr
         assert nav.page_name(window) == detalhe, attr
+        logger.info("[OK] O botão existe, está desabilitado, não está clicável e a página de detalhe indicada pelo parâmetro detalhe continua exibida.")
 
     # <ACTION> Verificar Button_TotalDeUserCoinPorCorretora na
     # página de detalhe </ACTION>
@@ -365,6 +381,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
         "Button_TotalDeUserCoinPorCorretora"
     assert nav.page_name(window) == detalhe, \
         "Button_TotalDeUserCoinPorCorretora"
+    logger.info("[OK] O botão existe, não está no layout da página de detalhe, não está clicável e a página de detalhe indicada pelo parâmetro detalhe continua exibida.")
 
     # <ACTION> Clicar no botão de retorno da página de
     # detalhe </ACTION>
@@ -374,6 +391,7 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] O botão de retorno está clicável antes do clique e a página ARCA é exibida depois do clique.")
 
     # <ACTION> Clicar no botão de retorno do hub ARCA </ACTION>
     # <RESULT> O botão de retorno está clicável antes do clique

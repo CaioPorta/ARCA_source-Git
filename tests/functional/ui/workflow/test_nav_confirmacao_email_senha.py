@@ -58,6 +58,7 @@ def test_recuperacao_email_por_email_case_1(harness,
     aguardar_envios(qtbot, enviados, 1)
     assert enviados[-1][0] == email.lower()
     assert enviados[-1][1] == nome_de_usuario
+    logger.info("[OK] Página RecuperacaoEmail abre e um email é registrado para o email e o usuário da conta.")
 
     # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em RecuperacaoEmail e o erro de código
@@ -70,6 +71,7 @@ def test_recuperacao_email_por_email_case_1(harness,
               harness.for_visual_check)
     assert nav.page_name(window) == "RecuperacaoEmail"
     assert window.Label_Erro1.text() == "Código não confere."
+    logger.info("[OK] Continua em RecuperacaoEmail e o erro de código aparece.")
 
     # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para a conta e
@@ -80,6 +82,7 @@ def test_recuperacao_email_por_email_case_1(harness,
     aguardar_envios(qtbot, enviados, 2)
     assert nav.page_name(window) == "RecuperacaoEmail"
     assert enviados[-1][0] == email.lower()
+    logger.info("[OK] Um segundo envio é registrado para a conta e continua em RecuperacaoEmail.")
 
     # <ACTION> Confirmar com o código do reenvio </ACTION>
     # <Result> Página AlteracaoSenha abre </RESULT>
@@ -87,6 +90,7 @@ def test_recuperacao_email_por_email_case_1(harness,
     nav.click(window, qtbot, "Button_ConfirmacaoDeEmail",
               harness.for_visual_check)
     assert nav.page_name(window) == "AlteracaoSenha"
+    logger.info("[OK] Página AlteracaoSenha abre.")
 
     # <ACTION> Clicar em voltar em AlteracaoSenha </ACTION>
     # <Result> Página Login abre </RESULT>
@@ -129,12 +133,14 @@ def test_recuperacao_email_por_usuario_case_2(harness,
     aguardar_envios(qtbot, enviados, 1)
     assert enviados[-1][0] == email.lower()
     assert enviados[-1][1] == nome_de_usuario
+    logger.info("[OK] Página RecuperacaoEmail abre e um email é registrado para o email e o usuário da conta.")
 
     # <ACTION> Clicar em voltar em RecuperacaoEmail </ACTION>
     # <Result> Página AuxilioSenha abre </RESULT>
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "AuxilioSenha"
+    logger.info("[OK] Página AuxilioSenha abre.")
 
     # <ACTION> Clicar em voltar em AuxilioSenha </ACTION>
     # <Result> Página Login abre </RESULT>
@@ -227,6 +233,7 @@ def test_alteracao_senha_senhas_diferentes_case_1(
     # <Result> Página AlteracaoSenha abre </RESULT>
     chegar_alteracao_senha(harness, enviados, user_info)
     assert nav.page_name(window) == "AlteracaoSenha"
+    logger.info("[OK] Página AlteracaoSenha abre.")
 
     # <ACTION> Informar duas senhas novas diferentes e clicar em
     # Recuperar </ACTION>
@@ -265,6 +272,7 @@ def test_alteracao_senha_senha_curta_case_2(
     # <Result> Página AlteracaoSenha abre </RESULT>
     chegar_alteracao_senha(harness, enviados, user_info)
     assert nav.page_name(window) == "AlteracaoSenha"
+    logger.info("[OK] Página AlteracaoSenha abre.")
 
     # <ACTION> Informar a mesma senha curta nos dois campos e
     # clicar em Recuperar </ACTION>
@@ -306,6 +314,7 @@ def test_alteracao_senha_valida_case_3(
     # <Result> Página AlteracaoSenha abre </RESULT>
     chegar_alteracao_senha(harness, enviados, user_info)
     assert nav.page_name(window) == "AlteracaoSenha"
+    logger.info("[OK] Página AlteracaoSenha abre.")
 
     # <ACTION> Informar a mesma senha nova válida nos dois campos
     # e clicar em Recuperar </ACTION>
@@ -321,6 +330,7 @@ def test_alteracao_senha_valida_case_3(
     assert window.LoggedIn
     assert window.DBManager.GetPasswdByUser(nome_de_usuario) == \
         "NovaSenha123"
+    logger.info("[OK] Página Home abre, a conta está logada e a senha gravada é a senha nova.")
 
     # <ACTION> Restaurar a senha original da conta de teste
     # </ACTION>
@@ -362,6 +372,7 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
     assert enviados[-1][0] == email
     assert enviados[-1][1] == nome_de_usuario
+    logger.info("[OK] Página ConfirmacaoEmailCriar abre e um email é registrado para o email novo.")
 
     # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoEmailCriar e o erro de
@@ -375,6 +386,7 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
               harness.for_visual_check)
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
     assert window.Label_Erro1.text() == "O código não confere."
+    logger.info("[OK] Continua em ConfirmacaoEmailCriar e o erro de código aparece.")
 
     # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email novo e
@@ -385,6 +397,7 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     aguardar_envios(qtbot, enviados, 2)
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
     assert enviados[-1][0] == email
+    logger.info("[OK] Um segundo envio é registrado para o email novo e continua em ConfirmacaoEmailCriar.")
 
     # <ACTION> Confirmar com o código do reenvio </ACTION>
     # <Result> Página Home abre e a conta nova está logada
@@ -395,6 +408,7 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "Home"
     assert window.LoggedIn
     assert window.User == nome_de_usuario
+    logger.info("[OK] Página Home abre e a conta nova está logada.")
 
     # <ACTION> Apagar a conta nova criada pelo teste </ACTION>
     # <Result> A conta nova é apagada </RESULT>
@@ -421,12 +435,14 @@ def test_confirmacao_email_criar_voltar_case_2(harness, monkeypatch):
     # <Result> Página ConfirmacaoEmailCriar abre </RESULT>
     chegar_confirmacao_criar(harness, enviados)
     assert nav.page_name(window) == "ConfirmacaoEmailCriar"
+    logger.info("[OK] Página ConfirmacaoEmailCriar abre.")
 
     # <ACTION> Clicar em voltar em ConfirmacaoEmailCriar </ACTION>
     # <Result> Página CriarUsuario abre </RESULT>
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "CriarUsuario"
+    logger.info("[OK] Página CriarUsuario abre.")
 
     # <ACTION> Clicar em voltar em CriarUsuario </ACTION>
     # <Result> Página Login abre </RESULT>
@@ -467,6 +483,7 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     assert enviados[-1][0] == email
     assert enviados[-1][1] == nome_de_usuario
+    logger.info("[OK] Página ConfirmacaoEmailImportar abre e um email é registrado para o email novo.")
 
     # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoEmailImportar e o erro de
@@ -480,6 +497,7 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
               harness.for_visual_check)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     assert window.Label_Erro1.text() == "O código não confere."
+    logger.info("[OK] Continua em ConfirmacaoEmailImportar e o erro de código aparece.")
 
     # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email novo e
@@ -491,6 +509,7 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     aguardar_envios(qtbot, enviados, 2)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
     assert enviados[-1][0] == email
+    logger.info("[OK] Um segundo envio é registrado para o email novo e continua em ConfirmacaoEmailImportar.")
 
     # <ACTION> Mockar a abertura do arquivo Excel e confirmar com
     # o código do reenvio </ACTION>
@@ -529,6 +548,7 @@ def test_confirmacao_email_importar_voltar_case_2(harness,
     # <Result> Página ConfirmacaoEmailImportar abre </RESULT>
     chegar_confirmacao_importar(harness, enviados)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
+    logger.info("[OK] Página ConfirmacaoEmailImportar abre.")
 
     # <ACTION> Clicar em voltar em ConfirmacaoEmailImportar
     # </ACTION>
@@ -538,12 +558,14 @@ def test_confirmacao_email_importar_voltar_case_2(harness,
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "ImportacaoUsuario"
+    logger.info("[OK] Página ImportacaoUsuario abre.")
 
     # <ACTION> Clicar em voltar em ImportacaoUsuario </ACTION>
     # <Result> Página ImportarUsuario abre </RESULT>
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
+    logger.info("[OK] Página ImportarUsuario abre.")
 
     # <ACTION> Clicar em voltar em ImportarUsuario </ACTION>
     # <Result> Página Login abre </RESULT>
@@ -588,6 +610,7 @@ def test_confirmacao_email_pos_mudanca_case_1(
         "ConfirmacaoEmailPosMudanca"
     assert enviados[-1][0] == email_novo
     assert enviados[-1][1] == user_info[0]
+    logger.info("[OK] Página auxiliar ConfirmacaoEmailPosMudanca abre e um email é registrado para o email novo.")
 
     # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoEmailPosMudanca e o erro de
@@ -602,6 +625,7 @@ def test_confirmacao_email_pos_mudanca_case_1(
     assert nav.aux_page_name(window) == \
         "ConfirmacaoEmailPosMudanca"
     assert window.Label_Erro1.text() == "O código não confere."
+    logger.info("[OK] Continua em ConfirmacaoEmailPosMudanca e o erro de código aparece.")
 
     # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email novo e
@@ -614,6 +638,7 @@ def test_confirmacao_email_pos_mudanca_case_1(
     assert nav.aux_page_name(window) == \
         "ConfirmacaoEmailPosMudanca"
     assert enviados[-1][0] == email_novo
+    logger.info("[OK] Um segundo envio é registrado para o email novo e continua em ConfirmacaoEmailPosMudanca.")
 
     # <ACTION> Confirmar com o código do reenvio </ACTION>
     # <Result> Página auxiliar Perfil abre e o email da conta é o
@@ -623,6 +648,7 @@ def test_confirmacao_email_pos_mudanca_case_1(
               harness.for_visual_check)
     assert nav.aux_page_name(window) == "Perfil"
     assert window.Email == email_novo
+    logger.info("[OK] Página auxiliar Perfil abre e o email da conta é o email novo.")
 
     # <ACTION> Restaurar o email original da conta de teste
     # </ACTION>
@@ -656,6 +682,7 @@ def test_confirmacao_email_pos_mudanca_voltar_case_2(
     chegar_confirmacao_pos_mudanca(harness, enviados, email_novo)
     assert nav.aux_page_name(window) == \
         "ConfirmacaoEmailPosMudanca"
+    logger.info("[OK] Página auxiliar ConfirmacaoEmailPosMudanca abre.")
 
     # <ACTION> Clicar em voltar em ConfirmacaoEmailPosMudanca
     # </ACTION>
@@ -696,6 +723,7 @@ def test_confirmacao_encerrar_conta_case_1(
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
     assert enviados[-1][0] == user_info[2].lower()
     assert enviados[-1][1] == user_info[0]
+    logger.info("[OK] Página auxiliar ConfirmacaoLogout abre e um email é registrado para o email da conta.")
 
     # <ACTION> Confirmar com o código errado </ACTION>
     # <Result> Continua em ConfirmacaoLogout e o erro de código
@@ -709,6 +737,7 @@ def test_confirmacao_encerrar_conta_case_1(
               harness.for_visual_check)
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
     assert window.Label_Erro1.text() == "O código não confere."
+    logger.info("[OK] Continua em ConfirmacaoLogout e o erro de código aparece.")
 
     # <ACTION> Clicar em Reenviar email </ACTION>
     # <Result> Um segundo envio é registrado para o email da conta
@@ -719,6 +748,7 @@ def test_confirmacao_encerrar_conta_case_1(
     aguardar_envios(qtbot, enviados, 2)
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
     assert enviados[-1][0] == user_info[2].lower()
+    logger.info("[OK] Um segundo envio é registrado para o email da conta e continua em ConfirmacaoLogout.")
 
     # <ACTION> Clicar em voltar em ConfirmacaoLogout </ACTION>
     # <Result> Página auxiliar Perfil abre e a conta segue logada
@@ -754,6 +784,7 @@ def test_confirmacao_encerrar_conta_codigo_certo_case_2(
     # <Result> Página auxiliar ConfirmacaoLogout abre </RESULT>
     chegar_confirmacao_encerrar(harness, enviados, monkeypatch)
     assert nav.aux_page_name(window) == "ConfirmacaoLogout"
+    logger.info("[OK] Página auxiliar ConfirmacaoLogout abre.")
 
     # <ACTION> Confirmar com o código certo e a exclusão da conta
     # mockada para falhar </ACTION>
@@ -802,6 +833,7 @@ def test_alteracao_senha_login_falha_mostra_erro_e_loga_warning(
     monkeypatch.setattr(
         window.DBManager, "GetPasswdByUser",
         lambda usuario: "senha-que-nao-confere")
+    logger.info("[OK] Página AlteracaoSenha abre.")
     # <ACTION> Informar a mesma senha nova válida nos dois campos e
     # clicar em Recuperar </ACTION>
     # <Result> Continua em AlteracaoSenha, o erro de recuperação
