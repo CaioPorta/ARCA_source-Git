@@ -62,6 +62,36 @@ def test_remove_user(request):
     assert manager.CheckIfUserExists("tester") is False
 
 
+def test_get_passwd_by_user_usa_path_registrado(request, tmp_path):
+    """
+    Objetivo: GetPasswdByUser lê a senha do banco no Path
+    registrado no Users.db, mesmo com o Path diferente do cwd,
+    sem criar um "<usuario>.db" vazio no cwd.
+    Main test steps:
+    1 - Criar uma conta com o banco numa pasta temporária.
+    2 - Ler a senha pelo nome de usuário.
+    3 - Conferir que nenhum banco foi criado no cwd.
+    """
+    manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+    user = "tester_" + tmp_path.name.replace("-", "_")
+    # <ACTION> Criar uma conta com o banco numa pasta temporária
+    # </ACTION>
+    # <RESULT> A conta é criada e retorna True </RESULT>
+    assert manager.CriarNovoPerfil(
+        user, "password", "test@example.com", "BRL",
+        str(tmp_path)) is True
+    request.addfinalizer(
+        lambda: (manager.Disconnect(), manager.DeleteUserDB()))
+    # <ACTION> Ler a senha pelo nome de usuário </ACTION>
+    # <RESULT> A senha gravada no Path registrado é retornada
+    # </RESULT>
+    assert manager.GetPasswdByUser(user) == "password"
+    # <ACTION> Conferir o cwd depois da leitura </ACTION>
+    # <RESULT> Nenhum "<usuario>.db" foi criado no cwd </RESULT>
+    assert not os.path.exists(
+        os.path.join(os.getcwd(), user + ".db"))
+
+
 def test_check_if_email_exists(window, assure_account_exists, user_info):
     """
     Objetivo: CheckIfEmailExists encontra o e-mail da conta tester

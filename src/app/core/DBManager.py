@@ -209,10 +209,16 @@ class DBManager:
         self.ConnectToDB(currdir+'\\Users.db')
         retorno, _ = self.GetDataDB("SELECT Path FROM Usuários WHERE Usuário = (?)", [(user)])
         self.Disconnect()
+        # Usuário sem registro no Users.db: None em vez de IndexError,
+        # para o chamador decidir (ex.: GetPasswdByUser retorna "").
+        if len(retorno) == 0:
+            return None
         return retorno[0][0]
 
     def GoodPassword(self, user, senha):
         UserPath = self.GetUserPathByUserName(user)
+        if UserPath is None:
+            return False
         self.ConnectToDB(UserPath+"\\"+user+".db")
         retorno, _ = self.GetDataDB("SELECT * FROM Perfil")
         if retorno[0][1] == senha:
@@ -2053,16 +2059,33 @@ class DBManager:
 
     def GetPasswdByUser(self, User):
         Passwd = ""
+        conn = None
         try:
-            conn = sqlite3.connect(User+".db")
+            # O banco do usuário fica no Path registrado no Users.db,
+            # que pode diferir do cwd (ex.: cofre/OneDrive/removível).
+            # Abrir "<usuario>.db" relativo ao cwd criava um banco
+            # vazio ali e quebrava com "no such table: Perfil".
+            UserPath = self.GetUserPathByUserName(User)
+            if UserPath is None:
+                logger.warning(
+                    "GetPasswdByUser: usuário %s sem registro no "
+                    "Users.db", User)
+                return Passwd
+            db_path = UserPath+"\\"+User+".db"
+            if not exists(db_path):
+                logger.warning(
+                    "GetPasswdByUser: arquivo do usuário %s não "
+                    "encontrado no Path registrado", User)
+                return Passwd
+            conn = sqlite3.connect(db_path)
             retorno = list(conn.execute("SELECT * FROM Perfil WHERE Usuário = (?)", [(User)]))
             for row in retorno:
                 Passwd = row[1]
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
-            conn.close()
-            return Passwd
+            if conn is not None: conn.close()
+        return Passwd
 
     def GetMesesDeReserva(self):
         retorno, _ = self.GetDataDB("SELECT MesesDeReserva FROM Perfil")
