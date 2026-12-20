@@ -66,3 +66,36 @@ def test_agregacao_de_relatorios_acusa_teste_duplicado():
     # <RESULT> A agregação falha nomeando o teste duplicado. </RESULT>
     with pytest.raises(SystemExit, match=r"test_x"):
         report_charts.merge_reports([relatorio, relatorio])
+
+
+def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
+    """
+    Objetivo: a partição completa exclui os arquivos básicos com
+    --ignore de caminho absoluto (o conftest faz chdir para
+    src/assets; --ignore relativo não excluía nada e o básico
+    rodava duplicado, quebrando o relatório agregado).
+
+    Main test steps:
+    1. Pedir os argumentos de coleta das três partições.
+    2. Conferir que todo caminho é absoluto e que a UI exclui cada
+       básico que está dentro de tests/ui.
+    """
+    # <ACTION> Pedir os argumentos das três partições. </ACTION>
+    argumentos = {
+        particao: ci_partitions.argumentos_pytest(particao)
+        for particao in ci_partitions.PARTICOES
+    }
+
+    # <RESULT> Caminhos absolutos e exclusão dos básicos na UI.
+    # </RESULT>
+    for particao, args in argumentos.items():
+        for arg in args:
+            caminho = arg.removeprefix("--ignore=")
+            assert Path(caminho).is_absolute(), (
+                f"{particao}: caminho relativo {arg!r} não exclui "
+                "nada depois do chdir do conftest")
+    ignores_ui = [a for a in argumentos["ui"]
+                  if a.startswith("--ignore=")]
+    for basico in ci_partitions.TESTES_BASICOS:
+        if basico.startswith("tests/ui/"):
+            assert f"--ignore={REPO_ROOT / basico}" in ignores_ui

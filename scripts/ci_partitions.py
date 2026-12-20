@@ -61,15 +61,22 @@ def particao_do_arquivo(caminho: str) -> str | None:
 
 
 def argumentos_pytest(particao: str) -> list[str]:
-    """Argumentos de coleta do pytest para uma partição."""
+    """Argumentos de coleta do pytest para uma partição.
+
+    Caminhos absolutos: o conftest da raiz faz chdir para
+    src/assets na importação, então um ``--ignore`` relativo é
+    resolvido a partir de lá e não exclui nada — o arquivo básico
+    rodava de novo na partição completa e duplicava no relatório
+    agregado.
+    """
     if particao == "basicos":
-        return list(TESTES_BASICOS)
+        return [str(REPO_ROOT / basico) for basico in TESTES_BASICOS]
     pastas = PASTAS[particao]
-    args = list(pastas)
+    args = [str(REPO_ROOT / pasta) for pasta in pastas]
     # Básico dentro de uma pasta completa sai dela: roda só no run básico.
     for basico in TESTES_BASICOS:
         if any(basico.startswith(pasta + "/") for pasta in pastas):
-            args.append(f"--ignore={basico}")
+            args.append(f"--ignore={REPO_ROOT / basico}")
     return args
 
 
