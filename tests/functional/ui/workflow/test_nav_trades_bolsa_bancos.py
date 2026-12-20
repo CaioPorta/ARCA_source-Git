@@ -44,6 +44,7 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     ui.go_Trades_page(window, qtbot, harness.for_visual_check)
     ui.go_Trades_Bolsa_page(window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
+    logger.info("[OK] Página EdicaoNegociacoesBolsa.")
 
     # <ACTION> Conferir o combo de corretoras </ACTION>
     # <RESULT> Combo vazio, sem corretora selecionada </RESULT>
@@ -51,10 +52,12 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     assert combo is not None
     assert combo.count() == 0
     assert combo.currentText() == ""
+    logger.info("[OK] Combo vazio, sem corretora selecionada.")
 
     # <ACTION> Conferir Adicionar corretora </ACTION>
     # <RESULT> Button_AddCorretora clicável </RESULT>
     assert nav.is_clickable(window, "Button_AddCorretora"), "Button_AddCorretora"
+    logger.info("[OK] Button_AddCorretora clicável.")
 
     # <ACTION> Conferir Deletar corretora, Renomear corretora,
     # Registros, Depósitos e Saques e Em conta-corrente </ACTION>
@@ -64,11 +67,13 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
                  "Button_DepositosESaquesBolsa",
                  "Button_ContaCorrenteBolsa"):
         assert not nav.is_clickable(window, attr), attr
+    logger.info("[OK] Cada um dos cinco botões não está clicável.")
 
     # <ACTION> Abrir Adicionar corretora </ACTION>
     # <RESULT> Página AdicionarCorretoraBolsa </RESULT>
     nav.click(window, qtbot, "Button_AddCorretora", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarCorretoraBolsa"
+    logger.info("[OK] Página AdicionarCorretoraBolsa.")
 
     # <ACTION> Voltar sem gravar </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa </RESULT>
@@ -119,6 +124,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     # <ACTION> Seed de corretora e seed de ativo </ACTION>
     # <RESULT> Corretora XP e ativo PETR4 existem no banco </RESULT>
     _seed_bolsa(window)
+    logger.info("[OK] Corretora XP e ativo PETR4 existem no banco.")
 
     # <ACTION> Home, depois Negociações, depois Bolsa </ACTION>
     # <RESULT> Página EdicaoNegociacoesBolsa com corretora </RESULT>
@@ -168,7 +174,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
-    logger.info("[OK] Continua em RegistrosBolsa, sem crash (2).")
+    logger.info("[OK] Continua em RegistrosBolsa, sem crash.")
 
     # <ACTION> Abrir Adicionar ativo </ACTION>
     # <RESULT> Página AdicionarNovoAtivo </RESULT>
@@ -176,7 +182,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     logger.info("[OK] Página AdicionarNovoAtivo.")
     nav.click(window, qtbot, "Button_AddAtivo", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarNovoAtivo"
-    logger.info("[OK] Página AdicionarNovoAtivo (2).")
+    logger.info("[OK] Página AdicionarNovoAtivo.")
 
     # <ACTION> Voltar de Adicionar ativo </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
@@ -216,7 +222,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
         assert nav.is_clickable(window, attr), attr
         nav.click(window, qtbot, attr, harness.for_visual_check)
         assert nav.page_name(window) == "InformarNovaOperacaoBolsa", attr
-        logger.info(f"[OK] Cada clique continua em InformarNovaOperacaoBolsa (for {attr}).")
+    logger.info("[OK] Cada clique continua em InformarNovaOperacaoBolsa.")
 
     # <ACTION> Clicar Info2, Info3, Info4, Info5, Info6, Info7 e
     # Info8 </ACTION>
@@ -228,7 +234,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
         antes = len(popups)
         nav.click(window, qtbot, attr, harness.for_visual_check)
         assert len(popups) > antes, f"Popup {attr} não abriu"
-        logger.info(f"[OK] Cada clique abre um popup (for {attr}).")
+    logger.info("[OK] Cada clique abre um popup.")
 
     # <ACTION> Abrir o calendário e cancelar o popup </ACTION>
     # <RESULT> Popup do calendário abre e fecha </RESULT>
@@ -241,7 +247,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     nav.close_popup_button(popup, qtbot,
                            harness.for_visual_check)
     qtbot.wait(300)
-    logger.info("[OK] Popup do calendário abre e fecha (2).")
+    logger.info("[OK] Popup do calendário abre e fecha.")
 
     # <ACTION> Abrir o relógio e cancelar o popup </ACTION>
     # <RESULT> Popup do relógio abre e fecha </RESULT>
@@ -254,7 +260,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     nav.close_popup_button(popup, qtbot,
                            harness.for_visual_check)
     qtbot.wait(300)
-    logger.info("[OK] Popup do relógio abre e fecha (2).")
+    logger.info("[OK] Popup do relógio abre e fecha.")
 
     # <ACTION> Voltar de Nova operação </ACTION>
     # <RESULT> Página RegistrosBolsa </RESULT>
@@ -367,6 +373,7 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
     # <ACTION> Seed de banco </ACTION>
     # <RESULT> Banco Bradesco existe no banco de dados </RESULT>
     window.DBManager.AddBanco("Bradesco", "BRL", None, None)
+    logger.info("[OK] Banco Bradesco existe no banco de dados.")
 
     # <ACTION> Home, depois Negociações, depois Bancos </ACTION>
     # <RESULT> Página EditacaoContasCorrentesBancos </RESULT>
@@ -374,30 +381,35 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
     assert nav.is_clickable(window, "Button_Bancos"), "Button_Bancos"
     nav.click(window, qtbot, "Button_Bancos", harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
+    logger.info("[OK] Página EditacaoContasCorrentesBancos.")
 
     # <ACTION> Abrir Adicionar banco </ACTION>
     # <RESULT> Página AdicionarNovoBanco </RESULT>
     assert nav.is_clickable(window, "Button_AddBanco"), "Button_AddBanco"
     nav.click(window, qtbot, "Button_AddBanco", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarNovoBanco"
+    logger.info("[OK] Página AdicionarNovoBanco.")
 
     # <ACTION> Voltar de Adicionar banco </ACTION>
     # <RESULT> Página EditacaoContasCorrentesBancos </RESULT>
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
+    logger.info("[OK] Página EditacaoContasCorrentesBancos.")
 
     # <ACTION> Abrir Renomear banco </ACTION>
     # <RESULT> Página RenomearBanco </RESULT>
     assert nav.is_clickable(window, "Button_RenameBanco"), "Button_RenameBanco"
     nav.click(window, qtbot, "Button_RenameBanco", harness.for_visual_check)
     assert nav.page_name(window) == "RenomearBanco"
+    logger.info("[OK] Página RenomearBanco.")
 
     # <ACTION> Voltar de Renomear banco </ACTION>
     # <RESULT> Página EditacaoContasCorrentesBancos </RESULT>
     nav.click_return(window, qtbot,
                      harness.for_visual_check)
     assert nav.page_name(window) == "EditacaoContasCorrentesBancos"
+    logger.info("[OK] Página EditacaoContasCorrentesBancos.")
 
     # <ACTION> Clicar Deletar banco com o diálogo cancelado
     # </ACTION>

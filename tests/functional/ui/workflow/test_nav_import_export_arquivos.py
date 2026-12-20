@@ -51,6 +51,7 @@ def test_exportar_db_sucesso(harness, assure_account_exists, login,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em exportar para .db e escolher a pasta
     # temporária no diálogo </ACTION>
@@ -94,6 +95,7 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em exportar para .db e cancelar o diálogo de
     # pasta </ACTION>
@@ -135,6 +137,7 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em exportar para Excel e escolher a pasta
     # temporária no diálogo </ACTION>
@@ -190,6 +193,7 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em exportar para Excel e cancelar o diálogo
     # de pasta </ACTION>
@@ -229,6 +233,7 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar na foto de perfil e escolher a foto retangular
     # 40x20 gerada para o teste no diálogo </ACTION>
@@ -266,6 +271,7 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar na foto de perfil e cancelar o diálogo de
     # arquivo </ACTION>
@@ -303,6 +309,7 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em mudar o caminho e escolher a pasta nova no
     # diálogo </ACTION>
@@ -339,6 +346,7 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em mudar o caminho e cancelar o diálogo de
     # pasta </ACTION>
@@ -375,6 +383,7 @@ def test_mudar_path_usuario_mesma_pasta(harness,
     # <ACTION> Abrir o Perfil a partir da Home </ACTION>
     # <Result> Página auxiliar Perfil abre </RESULT>
     _abrir_perfil(harness)
+    logger.info("[OK] Página auxiliar Perfil abre.")
 
     # <ACTION> Clicar em mudar o caminho e escolher a pasta atual do
     # banco no diálogo </ACTION>
@@ -413,6 +422,7 @@ def test_path_especifico_sucesso(harness, dialogos, pasta_saida):
     ui.go_Criar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "CriarUsuario"
+    logger.info("[OK] Página CriarUsuario abre.")
 
     # <ACTION> Clicar em caminho específico e escolher a pasta
     # temporária no diálogo </ACTION>
@@ -449,6 +459,7 @@ def test_path_especifico_cancelado(harness, dialogos):
     ui.go_Criar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "CriarUsuario"
+    logger.info("[OK] Página CriarUsuario abre.")
 
     # <ACTION> Clicar em caminho específico e cancelar o diálogo de
     # pasta </ACTION>
@@ -488,6 +499,7 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
+    logger.info("[OK] Página ImportarUsuario abre.")
 
     # <ACTION> Clicar em importar via .db e escolher o banco
     # temporário montado de import_usuario_minimo.sql </ACTION>
@@ -530,6 +542,7 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
+    logger.info("[OK] Página ImportarUsuario abre.")
 
     # <ACTION> Clicar em importar via .db e cancelar o diálogo de
     # arquivo </ACTION>
@@ -569,6 +582,7 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
+    logger.info("[OK] Página ImportarUsuario abre.")
 
     # <ACTION> Clicar em importar via .db e escolher o arquivo com
     # bytes que não são um banco SQLite </ACTION>
@@ -610,6 +624,7 @@ def test_importar_db_usuario_existente_recusado(
     ui.go_Importar_usuario_without_login_page(
         window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "ImportarUsuario"
+    logger.info("[OK] Página ImportarUsuario abre.")
 
     # <ACTION> Clicar em importar via .db, escolher o banco do
     # usuário já cadastrado e cancelar a substituição no diálogo de
@@ -662,6 +677,7 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
     codigo = _abrir_confirmacao_email_importacao_excel(
         harness, dialogos, monkeypatch, tmp_path)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
+    logger.info("[OK] Página ConfirmacaoEmailImportar abre e o código de confirmação capturado é devolvido para digitação.")
 
     # <ACTION> Digitar o código de confirmação, confirmar e escolher
     # import_excel_minimo.xlsx no diálogo de arquivo </ACTION>
@@ -723,6 +739,7 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
     codigo = _abrir_confirmacao_email_importacao_excel(
         harness, dialogos, monkeypatch, tmp_path)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
+    logger.info("[OK] Página ConfirmacaoEmailImportar abre e o código de confirmação capturado é devolvido para digitação.")
 
     # <ACTION> Digitar o código de confirmação, confirmar e cancelar
     # o diálogo de arquivo </ACTION>
@@ -771,6 +788,7 @@ def test_importar_excel_arquivo_invalido(harness, monkeypatch,
     codigo = _abrir_confirmacao_email_importacao_excel(
         harness, dialogos, monkeypatch, tmp_path)
     assert nav.page_name(window) == "ConfirmacaoEmailImportar"
+    logger.info("[OK] Página ConfirmacaoEmailImportar abre e o código de confirmação capturado é devolvido para digitação.")
 
     # <ACTION> Digitar o código de confirmação, confirmar e escolher
     # a planilha sem as folhas exigidas no diálogo de arquivo

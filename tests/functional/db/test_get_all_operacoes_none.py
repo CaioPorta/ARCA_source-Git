@@ -36,6 +36,7 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
     # <Result> A corretora e a operação existem no banco
     # </RESULT>
     _seed_cripto_com_operacao(window)
+    logger.info("[OK] A corretora e a operação existem no banco.")
 
     # <ACTION> Chamar GetAllOperacoes cripto com ativo=None
     # </ACTION>
@@ -67,6 +68,7 @@ def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
     # <Result> A corretora e a operação existem no banco
     # </RESULT>
     _seed_cripto_com_operacao(window)
+    logger.info("[OK] A corretora e a operação existem no banco.")
 
     # <ACTION> Chamar GetAllOperacoes cripto com ativo em texto
     # </ACTION>
@@ -202,6 +204,7 @@ def test_get_all_operacoes_bolsa_retorna_operacoes(
     # <Result> A corretora, o ativo e a operação existem no
     # banco </RESULT>
     _seed_bolsa_com_operacao(window)
+    logger.info("[OK] A corretora, o ativo e a operação existem no banco.")
 
     # <ACTION> Chamar GetAllOperacoes bolsa com ativo em texto
     # </ACTION>

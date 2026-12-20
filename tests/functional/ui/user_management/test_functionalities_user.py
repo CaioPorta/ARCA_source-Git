@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 import os
 
+from tests.libs.logger_setup import logger
+
 
 def test_create_account(window, assure_account_exists, user_info):
     """
@@ -15,6 +17,7 @@ def test_create_account(window, assure_account_exists, user_info):
     assert os.path.exists(os.path.join(userpath, f"{user}.db"))
     assert window.DBManager.CheckIfUserExists(user) is True
     assert window.DBManager.CheckIfEmailExists(email) is True
+    logger.info("[OK] Arquivo existe e usuário consta no Users.db.")
 
 
 def test_delete_account(window, assure_account_exists, user_info):
@@ -32,7 +35,9 @@ def test_delete_account(window, assure_account_exists, user_info):
     assert manager.DeleteUserDB() is True
     assert not os.path.exists(os.path.join(userpath, f"{user}.db"))
     assert manager.CheckIfUserExists(user) is False
+    logger.info("[OK] Arquivo e registro somem.")
     # <ACTION> Recriar a conta para o teardown da fixture </ACTION>
     # <RESULT> Conta recriada </RESULT>
     assert manager.CriarNovoPerfil(user, password, email, moedacorrente,
                                    userpath) is True
+    logger.info("[OK] Conta recriada.")

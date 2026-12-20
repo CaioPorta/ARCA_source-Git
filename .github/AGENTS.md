@@ -81,6 +81,13 @@ escrito — mesmo que ele "passe".
 - **Alternância estrita:** todo `Result` tem um `Action` imediatamente antes;
   nenhum `Result` sem ação anterior. Auditar o arquivo inteiro, não só a
   linha apontada na review.
+- **Log de rastreabilidade por passo (testes funcionais).** Depois do código
+  que verifica o `Result` de cada passo, logar o resultado confirmado em
+  alto nível: `logger.info("[OK] <resultado>.")`, com o texto do próprio
+  `Result`. Assim, num defeito, o último `[OK]` do log diz exatamente até
+  onde o teste chegou. Vale para `tests/functional/` (db e ui); teste
+  unitário não precisa. Passo que já termina com um `[OK]` equivalente não
+  ganha um segundo log.
 - Manter o mesmo padrão entre os diferentes testes.
 
 ### 2.4 Docstring

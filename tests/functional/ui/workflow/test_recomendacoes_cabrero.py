@@ -37,6 +37,7 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
 
     # <RESULT> Enquanto carrega, botão da lista completa desabilitado </RESULT>
     assert not window.Button_ListaCompleta53.isEnabled()
+    logger.info("[OK] Enquanto carrega, botão da lista completa desabilitado.")
 
     # <ACTION> Esperar a coleta terminar </ACTION>
     _esperar_coleta(window, qtbot)
@@ -76,6 +77,7 @@ def test_painel_com_dados_e_botao_lista_completa(
     assert any('Top 10 Compra' in t for t in textos)
     assert any(t.startswith('★ PETR4') for t in textos)
     assert window.Button_ListaCompleta53.isEnabled()
+    logger.info("[OK] Top 10 com ★ no convergente e botão habilitado.")
 
     # <ACTION> Clicar "Ver lista completa" e filtrar no popup </ACTION>
 
@@ -115,6 +117,7 @@ def test_token_brapi_inserido_pela_gui(
     # <RESULT> Botão indica token não configurado </RESULT>
     assert 'não configurado' in window.Button_TokenBrapi53.text()
     assert Rec.carregar_token_brapi() is None
+    logger.info("[OK] Botão indica token não configurado.")
 
     # <ACTION> Inserir o token pelo diálogo da GUI </ACTION>
     dialogo = ui.interagir_dialogo_token_brapi(
@@ -128,6 +131,7 @@ def test_token_brapi_inserido_pela_gui(
     assert Rec.carregar_token_brapi() == 'token-de-teste'
     assert 'configurado' in window.Button_TokenBrapi53.text()
     assert 'não configurado' not in window.Button_TokenBrapi53.text()
+    logger.info("[OK] Campo password e vazio; token salvo; botão configurado.")
 
     # <ACTION> Remover deixando o campo vazio </ACTION>
     ui.interagir_dialogo_token_brapi(
