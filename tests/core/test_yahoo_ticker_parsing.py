@@ -9,6 +9,8 @@ import pytest
 
 import core.YahooFinance as YF
 
+from tests.libs.core_helpers import criar_hmi_falsa
+
 
 @pytest.mark.cotacao_sem_stub
 def test_get_all_tickers_preserva_primeiro_ticker(monkeypatch):
@@ -34,15 +36,8 @@ def test_get_all_tickers_preserva_primeiro_ticker(monkeypatch):
         monkeypatch.setattr(YF, nome, lambda tickers=tickers: tickers, raising=False)
     capturado = {}
 
-    class DBManagerFalso:
-        def SetAllTickers(self, tickers):
-            capturado['tickers'] = tickers
-
-    class HMIFalsa:
-        DBManager = DBManagerFalso()
-
     yahoo = YF.YahooFinance.__new__(YF.YahooFinance)
-    yahoo.HMI = HMIFalsa()
+    yahoo.HMI = criar_hmi_falsa(capturado)
     # <ACTION> Executar GetAllTickers com as fontes simuladas </ACTION>
     yahoo.GetAllTickers()
     # <RESULT> AAA, o primeiro ticker válido, continua na lista </RESULT>

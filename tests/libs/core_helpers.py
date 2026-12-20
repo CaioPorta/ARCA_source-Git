@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+"""Helpers dos testes de tests/core/ (sem HMI).
+
+Fakes, factories de manager e carregamento dos scripts da CI que
+antes moravam dentro dos arquivos test_*.py. Arquivo de teste só
+define testes: helper/fixture/constante compartilhada ou de apoio
+fica aqui, em tests/libs/, ou no conftest mais próximo.
+"""
+import importlib.util
+import logging
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..",
+                                "src", "app"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+
+import src.app.core.DBManager as DBManager
+from src.app.core.DBManager import DBManager as _DBManagerClasse
+
+
+class _DBManagerQuebrado:
+    def GetCorretoras(self, bolsa_ou_cripto):
+        raise RuntimeError('banco indisponivel')
+
+
+class _HMIQuebrada:
+    DBManager = _DBManagerQuebrado()
+
+
+class _LoggerFalso:
+    def __init__(self):
+        self.mensagens = []
+
+    def exception(self, mensagem):
+        self.mensagens.append(mensagem)
+
+
+def _manager_com_hold(hold):
+    manager = _DBManagerClasse.__new__(_DBManagerClasse)
+    cabecalhos = [('col%d' % i,) for i in range(13)]
+    cabecalhos += [('EstoqueDe¨BTC',), ('HoldDe¨BTC',), ('StakeDe¨BTC',),
+                   ('CustoDe¨BTC',)]
+    linha = [0] * 13 + [0, hold, 0, 0]
+    manager.GetDataDB = lambda command, params='': ([linha], cabecalhos)
+    return manager
+
+
+def _manager_sem_conexao():
+    return DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
+
+
+def _manager_banco_vazio(tmp_path):
+    manager = _manager_sem_conexao()
+    manager.ConnectToDB(os.path.join(str(tmp_path), "vazio.db"))
+    return manager
+
+
+def _record(mensagem, nivel=logging.ERROR):
+    return logging.LogRecord(
+        "APP", nivel, __file__, 1, mensagem, (), None)
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _carregar(nome, caminho):
+    spec = importlib.util.spec_from_file_location(nome, REPO_ROOT / caminho)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+ci_partitions = _carregar("ci_partitions", "scripts/ci_partitions.py")
+
+
+report_charts = _carregar("report_charts", "scripts/report_charts.py")
+
+
+def criar_get_data_falso(capturado):
+    """get_data falso do yahoo_fin: captura ticker/kwargs recebidos."""
+    def get_data_falso(ticker, **kwargs):
+        capturado['ticker'] = ticker
+        capturado['kwargs'] = kwargs
+        return {'close': [10.0, 12.345]}
+    return get_data_falso
+
+
+def criar_thread_falsa(partidas):
+    """Classe de thread falsa: start() registra o nome em partidas."""
+    class ThreadFalsa:
+        def __init__(self, ThreadName, HMI):
+            self.ThreadName = ThreadName
+
+        def start(self):
+            partidas.append(self.ThreadName)
+    return ThreadFalsa
+
+
+class _DBManagerFalsoTickers:
+    """DBManager falso: SetAllTickers guarda a lista em capturado."""
+
+    def __init__(self, capturado):
+        self._capturado = capturado
+
+    def SetAllTickers(self, tickers):
+        self._capturado['tickers'] = tickers
+
+
+class _HMIFalsaTickers:
+    """HMI falsa mínima com o DBManager falso de tickers."""
+
+    def __init__(self, capturado):
+        self.DBManager = _DBManagerFalsoTickers(capturado)
+
+
+def criar_hmi_falsa(capturado):
+    return _HMIFalsaTickers(capturado)

@@ -8,19 +8,8 @@ log gerado — WARNING para estado esperado tratado, ERROR declarado
 via ``erro_esperado`` para falha real de escrita.
 """
 
-import os
-
-import src.app.core.DBManager as DBManager
-
-
-def _manager_sem_conexao():
-    return DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-
-
-def _manager_banco_vazio(tmp_path):
-    manager = _manager_sem_conexao()
-    manager.ConnectToDB(os.path.join(str(tmp_path), "vazio.db"))
-    return manager
+from tests.libs.core_helpers import (
+    _manager_banco_vazio, _manager_sem_conexao)
 
 
 def test_unit_get_data_db_sem_conexao_retorna_vazio_e_loga_warning(

@@ -6,17 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 
-from src.app.core.DBManager import DBManager
-
-
-def _manager_com_hold(hold):
-    manager = DBManager.__new__(DBManager)
-    cabecalhos = [('col%d' % i,) for i in range(13)]
-    cabecalhos += [('EstoqueDe¨BTC',), ('HoldDe¨BTC',), ('StakeDe¨BTC',),
-                   ('CustoDe¨BTC',)]
-    linha = [0] * 13 + [0, hold, 0, 0]
-    manager.GetDataDB = lambda command, params='': ([linha], cabecalhos)
-    return manager
+from tests.libs.core_helpers import _manager_com_hold
 
 
 def test_estoque_negativo_hold_negativo_case_1():

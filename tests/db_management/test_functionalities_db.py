@@ -1,30 +1,10 @@
 import os
 import sqlite3
-import pytest
 from datetime import datetime
 import src.app.core.DBManager as DBManager
-import db_helpers
+from tests.libs import db_helpers
+from tests.libs.db_helpers import _SEP, _dep_saq_table
 from tests.libs.logger_setup import logger
-
-# Separator used by DBManager when building broker table names (e.g. "XP" + Bolsa -> ¨XP¨Bolsa¨DepSaq).
-_SEP = "\u00a8"
-
-
-def _dep_saq_table(broker="XP", bolsa_or_crypto="Bolsa"):
-    return f"{_SEP}{broker}{_SEP}{bolsa_or_crypto}{_SEP}DepSaq"
-
-
-@pytest.fixture
-def no_live_quotes(window):
-    """Detach window.DBManager from the live quote-fetching machinery so DB methods stay pure.
-
-    Emitting QuoteRequest signals runs GUI/quote-fetch code that crashes outside the app event loop,
-    so crypto operations are exercised as isolated DB writes (the same condition a fresh manager with
-    QuoteRequest=None provides)."""
-    saved = window.DBManager.QuoteRequest
-    window.DBManager.QuoteRequest = None
-    yield
-    window.DBManager.QuoteRequest = saved
 
 
 # %% User lifecycle
