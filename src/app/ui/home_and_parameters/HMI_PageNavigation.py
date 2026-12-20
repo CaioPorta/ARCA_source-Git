@@ -160,17 +160,37 @@ class HMI_PageNavigation:
                 if self.PageID== PAGE_BY_NAME['AlteracaoSenha'].page_id:
                     if (self.TextBox_NovaSenha1.text() == self.TextBox_NovaSenha2.text() and
                         len(self.TextBox_NovaSenha1.text())>3): # Condições para passar pra página 1
-                            self.LoggedIn = self.DBManager.ConnectTo(self.User, self.DBManager.GetPasswdByUser(self.User))
-                            self.DBManager.ChangePassword(self.TextBox_NovaSenha1.text())
-                            self.ClearPage()
-                            self.PageID= PAGE_BY_NAME['Home'].page_id
-                            self.PageIDAux = ''
-                            self.InsertGridLayout(1, 0, 1, 20)
-                            self.CreatePage1()
-                            self.PutHeader()
-                            self.YahooFinance.Thread_GetAllTickers()
-                            self.UpdatePatrimonioRendimento()
-                            # self.DBManager.AtualizarCotacoes()
+                            # Só altera a senha e abre a Home se o login
+                            # com a senha atual deu certo; sem isso,
+                            # ChangePassword rodaria sem conexão e a
+                            # Home abriria deslogada.
+                            self.LoggedIn = self.DBManager.ConnectTo(self.User, self.DBManager.GetPasswdByUser(self.User)) is True
+                            if self.LoggedIn:
+                                self.DBManager.ChangePassword(self.TextBox_NovaSenha1.text())
+                                self.ClearPage()
+                                self.PageID= PAGE_BY_NAME['Home'].page_id
+                                self.PageIDAux = ''
+                                self.InsertGridLayout(1, 0, 1, 20)
+                                self.CreatePage1()
+                                self.PutHeader()
+                                self.YahooFinance.Thread_GetAllTickers()
+                                self.UpdatePatrimonioRendimento()
+                                # self.DBManager.AtualizarCotacoes()
+                            else:
+                                logger.error(
+                                    "Recuperação de senha: login falhou "
+                                    "para o usuário %s; senha não "
+                                    "alterada", self.User)
+                                try: self.Label_Erro1.deleteLater()
+                                except Exception:
+                                    pass
+                                self.Label_Erro1 = QLabel()
+                                self.Label_Erro1.setStyleSheet('color: red')
+                                self.Label_Erro1.setFont(self.font12)
+                                self.Label_Erro1.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                                self.Label_Erro1.setText('Não foi possível recuperar a senha.\nVerifique se o arquivo está no local declarado.')
+                                self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 13, 0, 1, 1, Qt.AlignmentFlag.AlignCenter)
+                                self.TextBox_NovaSenha1.setFocus()
                     else:
                         if self.TextBox_NovaSenha1.text() != self.TextBox_NovaSenha2.text():
                             try: self.Label_Erro1.deleteLater()
