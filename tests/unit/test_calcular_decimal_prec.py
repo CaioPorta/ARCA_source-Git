@@ -11,6 +11,11 @@ from core.Calcular import Calcular
 def test_float_to_str_valor_grande_sem_perda():
     """
     Valor de patrimônio grande mantém todos os dígitos.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+
     Main test steps:
     1 - Converter um valor com 15 dígitos significativos.
     2 - Conferir a string completa, sem arredondamento em 10 dígitos.

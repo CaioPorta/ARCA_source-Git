@@ -8,6 +8,21 @@ from tests.libs.logger_setup import logger
 def test_create_account(window, assure_account_exists, user_info):
     """
     Objetivo: a conta tester existe em disco e registrada no Users.db.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - A conta tester existe em disco e registrada no `Users.db` de
+      teste.
+
     Main test steps:
     1 - Conta garantida pela fixture assure_account_exists.
     2 - Conferir o arquivo <user>.db e o registro via CheckIfUserExists.
@@ -25,6 +40,21 @@ def test_create_account(window, assure_account_exists, user_info):
 def test_delete_account(window, assure_account_exists, user_info):
     """
     Objetivo: DeleteUserDB remove arquivo e registro da conta.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - A conta tester existe, com arquivo e registro, para ser deletada e
+      recriada pelo teste.
+
     Main test steps:
     1 - Deletar a conta tester explicitamente no teste.
     2 - Conferir arquivo e registro removidos.

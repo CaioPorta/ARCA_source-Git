@@ -26,6 +26,20 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     habilitado na página Bolsa; os demais destinos estão
     desabilitados.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Banco tester sem nenhuma corretora de Bolsa registrada: o combo de
+      corretoras está vazio.
+
     Main test steps:
     1. Home, depois Negociações, depois Bolsa.
     2. Conferir o combo de corretoras vazio.
@@ -92,6 +106,23 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     Bolsa abrem e voltam; deletar é cancelado; o popup do
     calendário abre e cancela; o popup do relógio abre e cancela;
     cada botão de info abre o seu popup.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Popups de mensagem capturados via `capture_message_boxes` (retorno
+      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
+      confirmado.
+    - Seed do próprio teste: corretora XP de Bolsa e ativo PETR4
+      registrados, sem operação.
 
     Main test steps:
     1. Seed de corretora e seed de ativo.
@@ -357,6 +388,22 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
     """
     Objetivo: com banco, a página Bancos e as subpáginas abrem e
     voltam; deletar banco é cancelado sem destruir nada.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Popups de mensagem capturados via `capture_message_boxes` (retorno
+      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
+      confirmado.
+    - Seed do próprio teste: banco Bradesco registrado.
 
     Main test steps:
     1. Seed de banco.

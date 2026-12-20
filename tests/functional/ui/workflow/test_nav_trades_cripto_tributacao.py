@@ -26,6 +26,23 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     abre e volta, Renomear corretora abre e volta e Deletar
     corretora é cancelado sem sair de Criptomoedas.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Popups de mensagem capturados via `capture_message_boxes` (retorno
+      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
+      confirmado.
+    - Seed do próprio teste: corretora Binance de Cripto registrada, sem
+      operação.
+
     Main test steps:
     1. Seed da corretora Binance.
     2. Home, depois Negociações, depois Criptomoedas.
@@ -97,6 +114,23 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     operação abre, cada botão de tipo de operação responde sem
     sair da página, cada botão de info abre o seu popup, Alterar
     operação abre e volta e Deletar operação abre e é cancelado.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Popups de mensagem capturados via `capture_message_boxes` (retorno
+      Cancel/Ok), sem diálogo modal real nem caminho destrutivo
+      confirmado.
+    - Seed do próprio teste: corretora Binance de Cripto registrada, sem
+      operação.
 
     Main test steps:
     1. Seed da corretora Binance.
@@ -361,6 +395,21 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     InsercaoCotacoesManuais adiciona Button_Pronto ao layout e
     não adiciona Button_Voltar ao layout, e Button_Pronto está
     conectado para retornar à página anterior.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhuma cotação manual semeada no banco tester; o diálogo de ano
+      do Exportar IR é substituído por cancelamento
+      (`QInputDialog.getItem` retornando não confirmado).
 
     Main test steps:
     1. Home, depois Tributação.

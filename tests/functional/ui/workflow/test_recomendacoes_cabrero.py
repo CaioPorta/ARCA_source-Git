@@ -25,6 +25,22 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
         harness, assure_account_exists, login, monkeypatch):
     """
     Sem internet, o painel não trava e a tela é coerente.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Todas as fontes de recomendação simuladas offline (falha de rede)
+      e análise substituída pelo resultado mínimo; nenhuma internet
+      real.
+
     Main test steps:
     1 - Simular falha de rede em todas as fontes e abrir o Modelo Cabrero.
     2 - Esperar a coleta terminar.
@@ -56,6 +72,22 @@ def test_painel_com_dados_e_botao_lista_completa(
         harness, assure_account_exists, login, monkeypatch):
     """
     Com dados, Top 10/★ aparecem e o botão abre a lista completa.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Fontes simuladas com registros sintéticos (PETR4 nas duas fontes,
+      VALE3 no TradingView) e análise substituída pelo resultado mínimo;
+      nenhuma internet real.
+
     Main test steps:
     1 - Simular as fontes com PETR4 convergente e abrir o Modelo Cabrero.
     2 - Esperar a coleta e conferir Top 10, ★ e botão habilitado.
@@ -96,6 +128,22 @@ def test_token_brapi_inserido_pela_gui(
         harness, assure_account_exists, login, monkeypatch, tmp_path):
     """
     Token da brapi entra pela GUI, persiste e pode ser removido.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhum token da brapi salvo: caminho do token isolado em
+      `tmp_path`, fontes simuladas com PETR4 e análise substituída pelo
+      resultado mínimo; token real de `~/.arca` não é tocado.
+
     Main test steps:
     1 - Abrir o Modelo Cabrero sem token salvo.
     2 - Inserir o token pelo botão/diálogo (campo password, vazio).

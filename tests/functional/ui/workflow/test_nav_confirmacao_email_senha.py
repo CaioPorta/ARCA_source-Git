@@ -29,6 +29,20 @@ def test_recuperacao_email_por_email_case_1(harness,
     página 6, o código errado é rejeitado, o reenvio gera um novo
     envio e o código certo abre a página 7.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+
     Main test steps:
     1. Abrir Esqueci a senha e informar o email da conta: página
        RecuperacaoEmail abre e um email é registrado para a conta.
@@ -108,6 +122,20 @@ def test_recuperacao_email_por_usuario_case_2(harness,
     Objetivo: recuperar a senha informando o nome de usuário abre
     a página 6 e o botão voltar retorna a AuxilioSenha.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+
     Main test steps:
     1. Abrir Esqueci a senha e informar o nome de usuário: página
        RecuperacaoEmail abre e um email é registrado para a conta.
@@ -156,6 +184,18 @@ def test_recuperacao_email_inexistente_case_1(harness, monkeypatch):
     Objetivo: informar um email sem conta não abre a página 6 e
     nenhum email é registrado.
 
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - O e-mail único gerado pelo teste não tem conta no `Users.db` de
+      teste.
+
     Main test steps:
     1. Abrir Esqueci a senha e informar um email sem conta:
        continua em AuxilioSenha, o erro de email aparece e nenhum
@@ -186,6 +226,18 @@ def test_recuperacao_usuario_inexistente_case_2(harness, monkeypatch):
     """
     Objetivo: informar um nome de usuário sem conta não abre a
     página 6 e nenhum email é registrado.
+
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - O nome de usuário único gerado pelo teste não tem conta no
+      `Users.db` de teste.
 
     Main test steps:
     1. Abrir Esqueci a senha e informar um nome de usuário sem
@@ -218,6 +270,20 @@ def test_alteracao_senha_senhas_diferentes_case_1(
     """
     Objetivo: na página 7, duas senhas novas diferentes são
     rejeitadas sem sair da página.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
 
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página
@@ -258,6 +324,20 @@ def test_alteracao_senha_senha_curta_case_2(
     Objetivo: na página 7, uma senha nova com três caracteres é
     rejeitada sem sair da página.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página
        AlteracaoSenha abre.
@@ -297,6 +377,22 @@ def test_alteracao_senha_valida_case_3(
     """
     Objetivo: na página 7, a mesma senha nova válida nos dois
     campos altera a senha da conta e abre a Home logada.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - A senha atual da conta tester é a de `login_tester.toml`
+      (restaurada ao final do teste).
 
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página
@@ -350,6 +446,18 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     Objetivo: criar um usuário novo abre a página 8, o código
     errado é rejeitado, o reenvio gera um novo envio e o código
     certo cria a conta e abre a Home logada.
+
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Usuário e e-mail únicos gerados pelo teste, ainda sem conta e sem
+      banco de usuário.
 
     Main test steps:
     1. Preencher Criar usuário com dados novos e confirmar: página
@@ -423,6 +531,18 @@ def test_confirmacao_email_criar_voltar_case_2(harness, monkeypatch):
     """
     Objetivo: o botão voltar da página 8 retorna a CriarUsuario.
 
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Usuário e e-mail únicos gerados pelo teste, ainda sem conta e sem
+      banco de usuário.
+
     Main test steps:
     1. Preencher Criar usuário com dados novos e confirmar: página
        ConfirmacaoEmailCriar abre.
@@ -460,6 +580,19 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     Objetivo: importar um usuário novo abre a página 8b, o código
     errado é rejeitado, o reenvio gera um novo envio e o código
     certo dispara a importação do arquivo Excel.
+
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Usuário e e-mail únicos gerados pelo teste, ainda sem conta; a
+      abertura do arquivo de importação é substituída por registrador
+      (`OnButtonPressed`), sem importar arquivo real.
 
     Main test steps:
     1. Preencher Importação de usuário com dados novos e
@@ -534,6 +667,18 @@ def test_confirmacao_email_importar_voltar_case_2(harness,
     Objetivo: o botão voltar da página 8b retorna a
     ImportacaoUsuario.
 
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Usuário e e-mail únicos gerados pelo teste, ainda sem conta e sem
+      banco de usuário.
+
     Main test steps:
     1. Preencher Importação de usuário com dados novos e
        confirmar: página ConfirmacaoEmailImportar abre.
@@ -586,6 +731,22 @@ def test_confirmacao_email_pos_mudanca_case_1(
     Objetivo: mudar o email no Perfil abre a página 17a, o código
     errado é rejeitado, o reenvio gera um novo envio e o código
     certo grava o email novo e retorna ao Perfil.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - E-mail novo único gerado pelo teste, ainda não usado por conta
+      nenhuma (o e-mail original é restaurado ao final).
 
     Main test steps:
     1. Informar um email novo em Mudar o email e confirmar: página
@@ -669,6 +830,22 @@ def test_confirmacao_email_pos_mudanca_voltar_case_2(
     Objetivo: o botão voltar da página 17a retorna ao Perfil sem
     gravar o email novo.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - E-mail novo único gerado pelo teste, ainda não usado por conta
+      nenhuma.
+
     Main test steps:
     1. Informar um email novo em Mudar o email e confirmar: página
        auxiliar ConfirmacaoEmailPosMudanca abre.
@@ -704,6 +881,22 @@ def test_confirmacao_encerrar_conta_case_1(
     Objetivo: confirmar o encerramento no diálogo abre a página
     17b, o código errado é rejeitado, o reenvio gera um novo
     envio e o botão voltar retorna ao Perfil com a conta logada.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Diálogo de encerrar conta confirmado pela substituição de
+      `QMessageBox.exec` (Yes); a conta tester não é apagada neste caso.
 
     Main test steps:
     1. Clicar em Encerrar a conta e confirmar o diálogo: página
@@ -770,6 +963,23 @@ def test_confirmacao_encerrar_conta_codigo_certo_case_2(
     Objetivo: o código certo na página 17b chama a exclusão da
     conta uma única vez, sem apagar a conta de teste.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Diálogo de encerrar conta confirmado (Yes) e `DeleteUserDB`
+      substituído por registrador que falha: a conta tester não é
+      apagada de verdade.
+
     Main test steps:
     1. Clicar em Encerrar a conta e confirmar o diálogo: página
        auxiliar ConfirmacaoLogout abre.
@@ -814,6 +1024,22 @@ def test_alteracao_senha_login_falha_mostra_erro_e_loga_warning(
     Objetivo: na página 7, se o login com a senha atual falha
     (arquivo fora do local declarado), a senha não é alterada, o
     erro aparece na tela e o log registra WARNING — sem ERROR.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Envio de e-mail substituído por registrador (`mock_email`): nenhum
+      SMTP nem internet; o código é lido do registro.
+    - Senha atual ilegível simulada: `GetPasswdByUser` substituído por
+      senha que não confere.
 
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página

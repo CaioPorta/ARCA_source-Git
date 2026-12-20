@@ -13,6 +13,13 @@ from tests.libs.core_helpers import criar_thread_falsa
 def test_thread_get_all_tickers_duas_chamadas(monkeypatch):
     """
     Chamar Thread_GetAllTickers duas vezes inicia duas threads.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Classe de thread de fundo substituída por falsa que só conta
+      partidas; nenhuma thread nem rede real.
+
     Main test steps:
     1 - Substituir a thread de fundo por uma falsa que conta partidas.
     2 - Chamar o método duas vezes na mesma instância.

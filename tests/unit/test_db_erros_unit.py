@@ -19,6 +19,11 @@ def test_unit_get_data_db_sem_conexao_retorna_vazio_e_loga_warning(
     Objetivo: GetDataDB sem conexão retorna ([], None) e loga
     WARNING nomeando o comando, sem ERROR.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager novo, sem conexão ativa e com `QuoteRequest=None`.
+
     Main test steps:
     1 - Manager novo, sem conectar.
     2 - Ler sem conexão ativa.
@@ -38,6 +43,11 @@ def test_unit_modify_db_sem_conexao_retorna_false_e_loga_warning(
     Objetivo: ModifyDB sem conexão retorna False e loga WARNING
     nomeando o comando, sem ERROR e sem escrever nada.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager novo, sem conexão ativa e com `QuoteRequest=None`.
+
     Main test steps:
     1 - Manager novo, sem conectar.
     2 - Modificar sem conexão ativa.
@@ -56,6 +66,12 @@ def test_unit_modify_db_sql_invalido_retorna_false_e_loga_error(
     Objetivo: ModifyDB com SQL inválido num banco conectado retorna
     False e loga ERROR "Erro ModifyDB" com o comando — falha real
     de escrita não passa silenciosa nem como sucesso.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -80,6 +96,12 @@ def test_unit_get_data_db_tabela_ausente_retorna_vazio_e_loga_warning(
     Objetivo: GetDataDB numa tabela ausente retorna ([], None) e
     loga WARNING nomeando a causa e o comando, sem ERROR.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Ler uma tabela que não existe.
@@ -103,6 +125,12 @@ def test_unit_verificar_primeira_operacao_cripto_sem_operacoes(
     Objetivo: VerificarPrimeiraOperacao Cripto sem nenhuma operação
     retorna False sem logar ERROR (estado normal de corretora nova).
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Verificar a primeira operação de uma corretora cripto.
@@ -123,6 +151,12 @@ def test_unit_verificar_primeira_operacao_bolsa_sem_operacoes(
     """
     Objetivo: VerificarPrimeiraOperacao Bolsa sem nenhuma operação
     retorna False sem logar ERROR (estado normal de ativo novo).
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -145,6 +179,12 @@ def test_unit_verificar_estoque_negativo_cripto_tabela_ausente(
     Objetivo: VerificarSeTemEstoqueNegativo Cripto sem a tabela de
     operações retorna False sem logar ERROR.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Verificar estoque negativo de uma corretora cripto.
@@ -166,6 +206,12 @@ def test_unit_verificar_custo_negativo_cripto_tabela_ausente(
     Objetivo: VerificarSeTemCustoNegativo Cripto sem a tabela de
     operações retorna False sem logar ERROR.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Verificar custo negativo de uma corretora cripto.
@@ -185,6 +231,12 @@ def test_unit_change_password_sem_tabela_perfil_retorna_false(
     """
     Objetivo: ChangePassword num banco sem tabela Perfil retorna
     False (propaga a falha do ModifyDB) em vez de fingir sucesso.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Banco SQLite temporário vazio em `tmp_path`, sem nenhuma tabela,
+      conectado pelo teste; nenhum banco de usuário ou oficial é tocado.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -206,6 +258,12 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_zero():
     zero retorna volumes zerados e labels "...", sem IndexError
     na tabela de operações vazia.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com ativo PETR4 sem operação (tabela de operações
+      vazia) e cotação 0.
+
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
     2 - Ler os volumes de Ações Nacionais.
@@ -224,6 +282,12 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_positiva():
     Objetivo: GetDataFor com ativo sem operação e cotação
     positiva trata o estoque como zero e retorna o ativo como
     Top1 com volume zero, sem IndexError.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com ativo PETR4 sem operação (tabela de operações
+      vazia) e cotação positiva.
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação positiva.
@@ -244,6 +308,11 @@ def test_unit_detalhe_acoes_sem_operacoes_cotacao_zero():
     operação e cotação zero retorna os seis valores que o
     chamador desempacota, incluindo os setores.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com ativo PETR4 sem operação e cotação 0.
+
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
     2 - Ler o detalhe de Ações e Negócios.
@@ -261,6 +330,11 @@ def test_unit_detalhe_ativos_internacionais_cotacao_zero():
     Objetivo: GetDetailedDataForAtivosInternacionais com ativo
     sem operação e cotação zero retorna os seis valores que o
     chamador desempacota, incluindo os setores.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com ativo BDR sem operação e cotação 0.
 
     Main test steps:
     1 - Manager com ativo BDR sem operação e cotação zero.
@@ -280,6 +354,11 @@ def test_unit_detalhe_real_estate_cotacao_zero():
     operação e cotação zero retorna os nove valores que o
     chamador desempacota, incluindo os setores.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com terreno sem operação e cotação 0.
+
     Main test steps:
     1 - Manager com terreno sem operação e cotação zero.
     2 - Ler o detalhe de Real Estate.
@@ -297,6 +376,11 @@ def test_unit_detalhe_caixa_cotacao_zero():
     Objetivo: GetDetailedDataForCaixa com ativo sem operação e
     cotação zero retorna os quinze valores que o chamador
     desempacota, incluindo os setores.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com ativo de Renda Fixa sem operação e cotação 0.
 
     Main test steps:
     1 - Manager com ativo de Renda Fixa sem operação e cotação
@@ -317,6 +401,11 @@ def test_unit_detalhe_fundos_internacionais_valor_no_fundo():
     Objetivo: GetDetailedDataForAtivosInternacionais com fundo
     com estoque e cotação positiva retorna o valor do fundo em
     Values_Fundos, sem IndexError ao ordenar os fundos.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Manager falso com fundo internacional com estoque 10 e cotação 2.
 
     Main test steps:
     1 - Manager com fundo internacional com estoque 10 e

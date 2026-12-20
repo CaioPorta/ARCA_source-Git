@@ -35,6 +35,21 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     termina a análise sem travar, recalcula com outra defasagem e
     volta ao menu Análise do Mercado.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Análise substituída pelo resultado mínimo (`_resultado_minimo`);
+      coletores de recomendação offline pela fixture do arquivo, sem
+      chamar fonte real.
+
     Main test steps:
     1. Home -> Análise do Mercado.
     2. Clicar "Modelo Cabrero": página com título, SpinBox (-1),
@@ -99,6 +114,21 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
     podem estar desatualizados; ao clicar Atualizar com a rede de
     volta, o aviso some.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Cache sintético salvo em `tmp_path` (variável
+      `ARCA_ANALISE_MERCADO_CACHE` apontando para ele) e coleta simulada
+      sem rede no início; coletores de recomendação offline.
+
     Main test steps:
     1. Salvar cache sintético e simular PC sem rede.
     2. Abrir o Modelo Cabrero: status avisa "Sem conexão" e dados
@@ -149,6 +179,21 @@ def test_modelo_cabrero_offline_sem_cache(harness, assure_account_exists,
     uma mensagem de erro coerente e os botões voltam a ficar
     habilitados (o app não trava).
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Cache apontando para arquivo inexistente em `tmp_path` (nenhum
+      cache salvo) e coleta simulada sem rede; coletores de recomendação
+      offline.
+
     Main test steps:
     1. Apontar o cache para um arquivo inexistente e simular PC
        sem rede.
@@ -182,6 +227,16 @@ def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
     Objetivo: sem login, a barra de navegação do Modelo Cabrero tem
     apenas o botão de voltar (como nas outras páginas deslogadas);
     o voltar retorna ao menu Análise do Mercado e depois ao Login.
+
+    Condições iniciais:
+    - App aberto na página Login, sem login e sem conta garantida por
+      fixture; na execução padrão (sem `--use-official-db`) o `Users.db`
+      é o de `tests/test_output/`, não o oficial.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Análise substituída pelo resultado mínimo (`_resultado_minimo`);
+      coletores de recomendação offline pela fixture do arquivo.
 
     Main test steps:
     1. Login -> Análise do Mercado -> Modelo Cabrero, sem logar.
@@ -223,6 +278,21 @@ def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
     Objetivo: enquanto o gráfico está sendo carregado, o gif de
     loading (Updating.gif, como nas outras páginas) fica visível e
     rodando sobre o gráfico; ao terminar a análise, ele some.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists` e
+      logada por `login`, na Home: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Análise substituída por versão bloqueada num evento até o teste
+      liberar; coletores de recomendação offline pela fixture do
+      arquivo.
 
     Main test steps:
     1. Abrir o Modelo Cabrero com a análise bloqueada: gif visível

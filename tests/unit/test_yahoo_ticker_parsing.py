@@ -16,6 +16,14 @@ from tests.libs.core_helpers import criar_hmi_falsa
 def test_get_all_tickers_preserva_primeiro_ticker(monkeypatch):
     """
     O primeiro ticker válido não é descartado no parsing.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Fontes de tickers substituídas por listas sintéticas e DBManager
+      falso capturando a lista; marker `cotacao_sem_stub`. Nenhuma
+      internet real.
+
     Main test steps:
     1 - Simular as fontes com tickers, duplicado, vazio e não-texto.
     2 - Executar GetAllTickers capturando a lista entregue ao DBManager.

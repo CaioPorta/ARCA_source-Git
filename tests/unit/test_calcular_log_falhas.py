@@ -14,6 +14,13 @@ from tests.libs.core_helpers import (
 def test_rendimento_falha_loga_e_retorna_erro(monkeypatch):
     """
     Falha no rendimento é logada e retorna 'Erro'.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - DBManager falso que levanta exceção e logger falso capturando as
+      mensagens.
+
     Main test steps:
     1 - Simular DBManager levantando exceção e logger capturando.
     2 - Calcular o rendimento.
@@ -32,6 +39,13 @@ def test_rendimento_falha_loga_e_retorna_erro(monkeypatch):
 def test_patrimonio_falha_loga_e_retorna_menos_um(monkeypatch):
     """
     Falha no patrimônio é logada e retorna -1.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - DBManager falso que levanta exceção e logger falso capturando as
+      mensagens.
+
     Main test steps:
     1 - Simular DBManager levantando exceção e logger capturando.
     2 - Calcular o patrimônio.

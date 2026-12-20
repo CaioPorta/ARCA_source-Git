@@ -16,6 +16,10 @@ def test_erro_logado_e_inesperado():
     """
     Objetivo: ERROR logado pelo app é reportado como inesperado.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+
     Main test steps:
     1. <ACTION> Avaliar um ERROR capturado </ACTION>
        <RESULT> A mensagem volta como inesperada </RESULT>
@@ -31,6 +35,10 @@ def test_todos_os_erros_sao_inesperados():
     """
     Objetivo: nenhum ERROR é desculpado (não há marker de opt-out);
     todos os capturados são reportados, na ordem em que ocorreram.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
 
     Main test steps:
     1. <ACTION> Avaliar dois ERROR capturados </ACTION>
@@ -51,6 +59,10 @@ def test_todos_os_erros_sao_inesperados():
 def test_handler_so_captura_error_ou_acima():
     """
     Objetivo: o handler da fixture ignora WARNING e captura ERROR.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
 
     Main test steps:
     1. <ACTION> Emitir um WARNING e um ERROR no handler </ACTION>
@@ -77,6 +89,10 @@ def test_consumir_esperados_remove_so_o_trecho_declarado():
     Objetivo: erro esperado consome só os ERROR do trecho declarado;
     qualquer outro ERROR continua inesperado no teardown.
 
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+
     Main test steps:
     1. <ACTION> Consumir o trecho "Erro ModifyDB" de dois ERROR
        </ACTION>
@@ -101,6 +117,10 @@ def test_consumir_esperados_sem_ocorrencia_devolve_vazio():
     Objetivo: trecho esperado que não ocorreu devolve lista vazia,
     para a fixture falhar o teste (erro esperado é afirmado, não
     apenas tolerado).
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
 
     Main test steps:
     1. <ACTION> Consumir um trecho ausente dos registros </ACTION>

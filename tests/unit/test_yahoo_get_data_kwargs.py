@@ -16,6 +16,15 @@ from tests.libs.core_helpers import criar_get_data_falso
 def test_get_cotacao_usa_start_date_do_yahoo_fin(monkeypatch):
     """
     GetCotacao chama get_data com o kwarg start_date do yahoo_fin.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Internet simulada disponível (`requests.get` substituído) e
+      `get_data` do yahoo_fin substituído por capturador; marker
+      `cotacao_sem_stub`, então a fixture autouse não substitui
+      `GetCotacao`. Nenhuma internet real.
+
     Main test steps:
     1 - Simular internet disponível e get_data capturando os kwargs.
     2 - Pedir a cotação de um ativo brasileiro.

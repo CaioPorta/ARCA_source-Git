@@ -29,6 +29,14 @@ pytestmark = pytest.mark.usefixtures("_token_isolado")
 def test_classificar_buckets():
     """
     Classificação Compra/Neutro/Venda a partir do score.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+
     Main test steps:
     1 - Classificar scores positivos, nulos e negativos.
     2 - Conferir o bucket de cada score, inclusive score ausente.
@@ -45,6 +53,14 @@ def test_classificar_buckets():
 def test_normalizar_tradingview():
     """
     Normalização do payload do TradingView.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+
     Main test steps:
     1 - Normalizar um payload com score válido e um sem score.
     2 - Conferir tickers mantidos e recomendações classificadas.
@@ -64,6 +80,14 @@ def test_normalizar_tradingview():
 def test_score_brapi_tendencia_alta_e_baixa():
     """
     Score calculado da brapi em tendência de alta e de baixa.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+
     Main test steps:
     1 - Calcular o score de séries subindo, descendo e curta demais.
     2 - Conferir sinal do score e ausência de score sem histórico.
@@ -79,6 +103,14 @@ def test_score_brapi_tendencia_alta_e_baixa():
 def test_normalizar_brapi():
     """
     Normalização dos resultados da brapi.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+
     Main test steps:
     1 - Normalizar ativo com histórico e ativo sem histórico.
     2 - Conferir que só o ativo com histórico entra, como Compra.
@@ -100,6 +132,14 @@ def test_normalizar_brapi():
 def test_top_compra_venda():
     """
     Top 10 Compra e Top 10 Venda ordenados pelo score.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+
     Main test steps:
     1 - Montar 15 compras, 15 vendas e um neutro.
     2 - Conferir tamanho, ordem e pureza dos dois Top 10.
@@ -118,6 +158,14 @@ def test_top_compra_venda():
 def test_convergencias():
     """
     Convergência entre fontes (★).
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+
     Main test steps:
     1 - Montar duas fontes concordando, discordando e neutras.
     2 - Conferir que só o ticker concordante em Compra converge.
@@ -142,6 +190,16 @@ def test_convergencias():
 def test_coletar_todas_isola_falha(monkeypatch):
     """
     Falha de uma fonte não derruba a outra.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - Coletores substituídos por registros sintéticos; nenhuma internet
+      real.
+
     Main test steps:
     1 - Simular uma fonte OK e outra levantando ErroFonte.
     2 - Conferir registros da fonte OK e erro isolado na outra.
@@ -160,6 +218,16 @@ def test_coletar_todas_isola_falha(monkeypatch):
 def test_api_tradingview_conexao_e_recuperacao(monkeypatch):
     """
     Conexão com a API do TradingView e recuperação dos dados.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - `urlopen` substituído por resposta sintética; nenhuma internet
+      real.
+
     Main test steps:
     1 - Simular a resposta do scanner e coletar.
     2 - Conferir tickers, URL, sinal mensal e timeout finito.
@@ -183,6 +251,16 @@ def test_api_tradingview_conexao_e_recuperacao(monkeypatch):
 def test_api_brapi_conexao_e_recuperacao(monkeypatch):
     """
     Conexão com a API da brapi e recuperação dos dados.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - Token de teste salvo no arquivo isolado e `urlopen` substituído
+      por respostas sintéticas; nenhuma internet real.
+
     Main test steps:
     1 - Simular lista de ativos e histórico, com token.
     2 - Conferir ticker recuperado, header de autorização e chamadas.
@@ -201,6 +279,17 @@ def test_api_brapi_conexao_e_recuperacao(monkeypatch):
 def test_api_brapi_sem_token_nao_chama_rede(monkeypatch):
     """
     Sem token salvo, a brapi nem chama a rede.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - Nenhum token salvo no arquivo isolado (variável de ambiente não
+      conta) e `urlopen` proibido: qualquer chamada de rede falharia o
+      teste.
+
     Main test steps:
     1 - Sem token (variável de ambiente não conta) e rede proibida.
     2 - Conferir ErroFonte pedindo inserção pela GUI.
@@ -222,6 +311,16 @@ def test_api_brapi_sem_token_nao_chama_rede(monkeypatch):
 def test_api_offline_vira_erro_fonte(monkeypatch, falha):
     """
     Sem internet, a coleta vira ErroFonte (não trava).
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - `urlopen` substituído pela falha do caso parametrizado (sem
+      internet, HTTP 401 ou timeout) na coleta do TradingView.
+
     Main test steps:
     1 - Simular URLError, HTTP 401 e timeout no urlopen.
     2 - Conferir ErroFonte em cada falha.
@@ -237,6 +336,16 @@ def test_api_offline_vira_erro_fonte(monkeypatch, falha):
 def test_api_resposta_invalida_vira_erro_fonte(monkeypatch):
     """
     Resposta inválida da API vira ErroFonte.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - `urlopen` substituído por resposta sintética; nenhuma internet
+      real.
+
     Main test steps:
     1 - Simular HTML no lugar do JSON esperado.
     2 - Conferir ErroFonte.
@@ -252,6 +361,16 @@ def test_api_resposta_invalida_vira_erro_fonte(monkeypatch):
 def test_api_lista_vazia_vira_erro_fonte(monkeypatch):
     """
     Lista vazia da API vira ErroFonte.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - `urlopen` substituído por resposta sintética; nenhuma internet
+      real.
+
     Main test steps:
     1 - Simular payload sem ativos.
     2 - Conferir ErroFonte citando lista vazia.
@@ -266,6 +385,16 @@ def test_api_lista_vazia_vira_erro_fonte(monkeypatch):
 def test_sem_internet_coletar_todas_coerente(monkeypatch):
     """
     Sem internet, coletar_todas é coerente pra tela.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - `urlopen` substituído por falha de sem internet em todas as fontes
+      e token de teste salvo no arquivo isolado.
+
     Main test steps:
     1 - Simular falha de rede em todas as fontes.
     2 - Conferir erro por fonte, zero registros, sem convergência.
@@ -289,6 +418,15 @@ def test_sem_internet_coletar_todas_coerente(monkeypatch):
 def test_token_brapi_salvar_carregar_remover(_token_isolado):
     """
     Token inserido na GUI persiste local, troca e remove.
+
+    Condições iniciais:
+    - Sem HMI, sem banco de usuário e sem internet; entradas sintéticas
+      montadas no próprio teste.
+    - Token da brapi isolado em arquivo temporário pela fixture
+      `_token_isolado` (usefixtures do arquivo): o token real de
+      `~/.arca` nunca é lido nem gravado.
+    - Arquivo de token temporário ainda sem token salvo no início.
+
     Main test steps:
     1 - Salvar, carregar, trocar e remover o token.
     2 - Conferir cada estado e rejeição de token com espaços.

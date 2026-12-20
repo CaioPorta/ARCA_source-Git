@@ -27,6 +27,23 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
     como o chamador cripto da HMI chama, retorna as operações da
     corretora sem quebrar.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - `QuoteRequest=None` no DBManager (fixture `no_live_quotes`):
+      escrita isolada, sem sinal de cotação ao vivo.
+    - Seed do próprio teste: corretora BinanceNone com exatamente uma
+      operação de compra de BTC (nenhuma operação prévia dessa
+      corretora).
+
     Main test steps:
     1. Seed da corretora BinanceNone com uma operação de compra
        de BTC.
@@ -60,6 +77,23 @@ def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
     as mesmas operações da corretora, porque o ramo cripto não
     usa o ativo. Regressão do comportamento atual.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - `QuoteRequest=None` no DBManager (fixture `no_live_quotes`):
+      escrita isolada, sem sinal de cotação ao vivo.
+    - Seed do próprio teste: corretora BinanceNone com exatamente uma
+      operação de compra de BTC (nenhuma operação prévia dessa
+      corretora).
+
     Main test steps:
     1. Seed da corretora BinanceNone com uma operação de compra
        de BTC.
@@ -91,6 +125,19 @@ def test_get_all_operacoes_cripto_corretora_vazia_retorna_vazio(
     Objetivo: GetAllOperacoes cripto com corretora vazia e
     ativo=None retorna o sentinela VAZIO cripto, sem quebrar.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhum seed: a chamada usa corretora vazia e ativo None.
+
     Main test steps:
     1. Chamar GetAllOperacoes cripto com corretora vazia e
        ativo=None. O sentinela VAZIO cripto é retornado.
@@ -111,6 +158,19 @@ def test_get_all_operacoes_cripto_corretora_none_retorna_vazio(
     Objetivo: GetAllOperacoes cripto com corretora=None e
     ativo=None retorna o sentinela VAZIO cripto, sem quebrar.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhum seed: a chamada usa corretora None e ativo None.
+
     Main test steps:
     1. Chamar GetAllOperacoes cripto com corretora=None e
        ativo=None. O sentinela VAZIO cripto é retornado.
@@ -130,6 +190,19 @@ def test_get_all_operacoes_bolsa_ativo_none_retorna_vazio(
     """
     Objetivo: GetAllOperacoes bolsa com ativo=None retorna o
     sentinela VAZIO bolsa, o mesmo de ativo vazio, sem quebrar.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhum seed: a chamada usa ativo None.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com ativo=None. O sentinela
@@ -153,6 +226,19 @@ def test_get_all_operacoes_bolsa_ativo_vazio_retorna_vazio(
     comportamento atual, que é o comportamento que ativo=None
     passa a compartilhar.
 
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhum seed: a chamada usa ativo vazio.
+
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com ativo vazio. O
        sentinela VAZIO bolsa é retornado.
@@ -173,6 +259,20 @@ def test_get_all_operacoes_bolsa_corretora_none_retorna_vazio(
     o sentinela VAZIO bolsa, sem quebrar. Sem corretora, a
     tabela de operações do ativo não existe e o método já cai no
     sentinela.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Nenhum seed: a chamada usa corretora None, então a tabela de
+      operações do ativo não existe.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com corretora=None e
@@ -196,6 +296,20 @@ def test_get_all_operacoes_bolsa_retorna_operacoes(
     texto continua retornando as operações do ativo. Regressão
     do caminho normal do chamador bolsa da HMI, que passa o
     texto do combo de ativos.
+
+    Condições iniciais:
+    - Conta tester não-oficial garantida por `assure_account_exists`,
+      sem login feito pela fixture: na execução padrão (sem
+      `--use-official-db`) as credenciais vêm de
+      `tests/assets/login_tester.toml` e o banco fica em
+      `tests/test_output/`. Banco tester preexistente é reutilizado como
+      está; se não existir, a fixture cria a conta mínima e apaga no
+      teardown.
+    - Sem internet necessária: a fixture autouse `_sem_cotacao_ao_vivo`
+      substitui as cotações ao vivo (retorno 0) na execução padrão sem
+      `--visual-check`.
+    - Seed do próprio teste: corretora XPNone, ativo PETR4 e uma
+      operação de compra de PETR4 registrados.
 
     Main test steps:
     1. Seed da corretora XPNone, do ativo PETR4 e de uma
