@@ -1823,6 +1823,15 @@ class DBManager:
     def GetUserCoinCurrency(self, LoggedIn: bool = True):
         if not LoggedIn: return ''
         retorno, _ = self.GetDataDB("SELECT MoedaCorrente FROM Perfil")
+        # Sem linha de Perfil (sem conexão ou banco sem a tabela):
+        # moeda vazia com warning, em vez de IndexError com traceback
+        # no chamador (ex.: UpdatePatrimonioRendimento deslogado).
+        # O GetDataDB já loga ERROR quando falta conexão.
+        if len(retorno) == 0:
+            logger.warning(
+                "GetUserCoinCurrency: nenhuma linha de Perfil; "
+                "retornando moeda vazia")
+            return ''
         MoedaCorrente = retorno[0][0]
         return MoedaCorrente
 
@@ -4206,6 +4215,11 @@ class DBManager:
     def GetDataDB(self, command, params=''):
         data, description = [], None
         if self.conn is None:
+            # ERROR de propósito: leitura sem conexão é falha real do
+            # chamador (não rebaixar para warning/debug — ver TODO do
+            # README sobre falha silenciosa de GetDataDB/ModifyDB).
+            # Exceção conhecida: o teste negativo
+            # test_get_data_db_sem_conexao_nao_quebra gera este log.
             logger.error("GetDataDB sem conexão ativa: %s", command)
             return data, description
         try:
@@ -4224,6 +4238,8 @@ class DBManager:
 
     def ModifyDB(self, command, params=''):
         if self.conn is None:
+            # ERROR de propósito, idem GetDataDB: escrita sem conexão
+            # não pode passar silenciosa num ledger financeiro.
             logger.error("ModifyDB sem conexão ativa: %s", command)
             return False
         try:
