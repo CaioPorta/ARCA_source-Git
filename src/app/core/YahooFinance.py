@@ -5,9 +5,13 @@ Created on Fri Sep 17 00:16:18 2021
 @author: Caio Moreira Porta
 """
 from core.BackgroundProcesses import BackgroundProcess as BP
+from core.logger_setup import logger
 
 import yfinance as yf # To evitando de usar essa
 from yahoo_fin.stock_info import * # Dar preferencia pra usar essa. Da menos BUG
+# Atenção: get_data/tickers_* são do yahoo_fin (não do yfinance). A API do
+# yahoo_fin usa start_date=/end_date=/interval=; start=/end= é do
+# pandas_datareader (web.get_data_yahoo). Não trocar os kwargs.
 
 import pandas as pd
 import pandas_datareader.data as web
@@ -30,6 +34,8 @@ import shutil
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
 
 import requests
 import json
@@ -112,9 +118,10 @@ class YahooFinance(object):
 
     def Thread_GetAllTickers(self):
         try:
-            self.Thread_GetAllTickers = BP(ThreadName="GetAllTickers", HMI=self.HMI)
-            self.Thread_GetAllTickers.start()
-        except:pass
+            self._thread_get_all_tickers = BP(ThreadName="GetAllTickers", HMI=self.HMI)
+            self._thread_get_all_tickers.start()
+        except Exception:
+            logger.exception("Erro ao iniciar a thread GetAllTickers")
 
     def GetAllTickers(self): # Thread
         df1 = pd.DataFrame(tickers_dow())
@@ -126,17 +133,13 @@ class YahooFinance(object):
         df7 = pd.DataFrame(tickers_niftybank())
         df8 = pd.DataFrame(tickers_other())
         df9 = pd.DataFrame(tickers_sp500())
-        df_AllTickers = df1
-        df_AllTickers = df_AllTickers.append(df2)
-        df_AllTickers = df_AllTickers.append(df3)
-        df_AllTickers = df_AllTickers.append(df4)
-        df_AllTickers = df_AllTickers.append(df5)
-        df_AllTickers = df_AllTickers.append(df6)
-        df_AllTickers = df_AllTickers.append(df7)
-        df_AllTickers = df_AllTickers.append(df8)
-        df_AllTickers = df_AllTickers.append(df9)
-        List_AllTickers = sorted(list(set(ticker for ticker in df_AllTickers[0].values.tolist())))
-        del List_AllTickers[0]
+        df_AllTickers = pd.concat([df1, df2, df3, df4, df5, df6, df7, df8, df9])
+        # Só descarta entradas vazias ou não-texto (ex.: cabeçalho/NaN das
+        # fontes). O primeiro ticker válido nunca é removido.
+        List_AllTickers = sorted({
+            ticker.strip() for ticker in df_AllTickers[0].values.tolist()
+            if isinstance(ticker, str) and ticker.strip()
+        })
 
         try:self.HMI.DBManager.SetAllTickers(List_AllTickers)
         except:pass
@@ -381,7 +384,7 @@ class YahooFinance(object):
             options.add_argument("--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36")
             options.add_argument('--window-size=1280,1024')
             options.add_argument("--incognito")
-            browser = webdriver.Chrome(chrome_options=options, executable_path = os.getcwd()+'\\src\\chromedriver.exe')
+            browser = webdriver.Chrome(options=options, service=Service(os.getcwd()+'\\src\\chromedriver.exe'))
             browser.set_window_size(1280, 1024)
             DownloadsPath = str(Path.home() / "Downloads")
             browser.command_executor._commands["send_command"] = ("POST", '/session/$sessionId/chromium/send_command')
@@ -396,12 +399,12 @@ class YahooFinance(object):
             self.HMI.LW.Label_Titulo.setText("Atualizando lista de Setores\nPor favor aguarde...\nRecuperando informações online.\nConectando ao servidor")
             self.HMI.LW.pbar.setValue(40)
             time.sleep(espera) # Depende do server e da velocidade da internet
-            browser.find_element_by_id("segment").send_keys("Setor de Atuação")
+            browser.find_element(By.ID, "segment").send_keys("Setor de Atuação")
             # print("Selecionou Setor de Atuação") # Debug
             self.HMI.LW.Label_Titulo.setText("Atualizando lista de Setores\nPor favor aguarde...\nRecuperando informações online.\nConectando ao servidor")
             self.HMI.LW.pbar.setValue(50)
             time.sleep(2) # Depende do server
-            browser.find_element_by_link_text("Download").click()
+            browser.find_element(By.LINK_TEXT, "Download").click()
             # print("Baixando csv...") # Debug
             self.HMI.LW.Label_Titulo.setText("Atualizando lista de Setores\nPor favor aguarde...\nRecuperando informações online.\nBaixando csv...")
             self.HMI.LW.pbar.setValue(70)
