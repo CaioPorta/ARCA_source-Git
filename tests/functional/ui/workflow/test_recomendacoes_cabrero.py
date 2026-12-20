@@ -25,6 +25,30 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
         harness, assure_account_exists, login, monkeypatch):
     """
     Sem internet, o painel não trava e a tela é coerente.
+
+    Condições iniciais:
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - As fontes de recomendação estão sem internet.
+
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Fontes simuladas offline (falha de rede); análise mínima
+      substituída.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Simular falha de rede em todas as fontes e abrir o Modelo Cabrero.
     2 - Esperar a coleta terminar.
@@ -56,6 +80,31 @@ def test_painel_com_dados_e_botao_lista_completa(
         harness, assure_account_exists, login, monkeypatch):
     """
     Com dados, Top 10/★ aparecem e o botão abre a lista completa.
+
+    Condições iniciais:
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - Recomendações disponíveis: PETR4 nas duas fontes e VALE3 no
+      TradingView.
+
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Fontes simuladas com registros sintéticos; análise mínima
+      substituída.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Simular as fontes com PETR4 convergente e abrir o Modelo Cabrero.
     2 - Esperar a coleta e conferir Top 10, ★ e botão habilitado.
@@ -96,6 +145,30 @@ def test_token_brapi_inserido_pela_gui(
         harness, assure_account_exists, login, monkeypatch, tmp_path):
     """
     Token da brapi entra pela GUI, persiste e pode ser removido.
+
+    Condições iniciais:
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - Nenhum token da brapi salvo.
+
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Token isolado em `tmp_path` (real de `~/.arca` intocado); fontes
+      simuladas com PETR4, análise mínima.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Abrir o Modelo Cabrero sem token salvo.
     2 - Inserir o token pelo botão/diálogo (campo password, vazio).

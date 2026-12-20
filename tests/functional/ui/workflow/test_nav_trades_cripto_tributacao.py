@@ -26,6 +26,25 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     abre e volta, Renomear corretora abre e volta e Deletar
     corretora é cancelado sem sair de Criptomoedas.
 
+    Condições iniciais:
+    - Logado na conta de teste, na Home.
+    - Sem internet necessária.
+    - Corretora Binance de Cripto registrada, sem operação.
+
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Cadastra a Binance nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Seed da corretora Binance.
     2. Home, depois Negociações, depois Criptomoedas.
@@ -97,6 +116,25 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     operação abre, cada botão de tipo de operação responde sem
     sair da página, cada botão de info abre o seu popup, Alterar
     operação abre e volta e Deletar operação abre e é cancelado.
+
+    Condições iniciais:
+    - Logado na conta de teste, na Home.
+    - Sem internet necessária.
+    - Corretora Binance de Cripto registrada, sem operação.
+
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Cadastra a Binance nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora Binance.
@@ -361,6 +399,26 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     InsercaoCotacoesManuais adiciona Button_Pronto ao layout e
     não adiciona Button_Voltar ao layout, e Button_Pronto está
     conectado para retornar à página anterior.
+
+    Condições iniciais:
+    - Logado na conta de teste, na Home, sem cotações manuais
+      registradas.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); diálogo de ano do Exportar IR cancelado (`QInputDialog.getItem` não confirmado).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Só com conta oficial sem cotações manuais (incompatível se
+        houver) e pode gravar cotações manuais ao confirmar.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Home, depois Tributação.

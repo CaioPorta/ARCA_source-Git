@@ -8,6 +8,29 @@ from tests.libs.logger_setup import logger
 def test_create_account(window, assure_account_exists, user_info):
     """
     Objetivo: a conta tester existe em disco e registrada no Users.db.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - A conta de teste existe e está registrada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Conta em disco, registrada no `Users.db` de teste.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Conta garantida pela fixture assure_account_exists.
     2 - Conferir o arquivo <user>.db e o registro via CheckIfUserExists.
@@ -25,6 +48,30 @@ def test_create_account(window, assure_account_exists, user_info):
 def test_delete_account(window, assure_account_exists, user_info):
     """
     Objetivo: DeleteUserDB remove arquivo e registro da conta.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - A conta de teste existe, para ser deletada e recriada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Conta com arquivo e registro no banco de teste.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga a conta oficial e recria um perfil vazio, perdendo os
+        dados.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Deletar a conta tester explicitamente no teste.
     2 - Conferir arquivo e registro removidos.

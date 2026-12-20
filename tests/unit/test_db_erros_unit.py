@@ -19,6 +19,21 @@ def test_unit_get_data_db_sem_conexao_retorna_vazio_e_loga_warning(
     Objetivo: GetDataDB sem conexão retorna ([], None) e loga
     WARNING nomeando o comando, sem ERROR.
 
+    Condições iniciais:
+    - Banco de dados sem conexão ativa.
+
+    Aspectos técnicos:
+    - Manager novo, `QuoteRequest=None`; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Manager novo, sem conectar.
     2 - Ler sem conexão ativa.
@@ -38,6 +53,21 @@ def test_unit_modify_db_sem_conexao_retorna_false_e_loga_warning(
     Objetivo: ModifyDB sem conexão retorna False e loga WARNING
     nomeando o comando, sem ERROR e sem escrever nada.
 
+    Condições iniciais:
+    - Banco de dados sem conexão ativa.
+
+    Aspectos técnicos:
+    - Manager novo, `QuoteRequest=None`; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Manager novo, sem conectar.
     2 - Modificar sem conexão ativa.
@@ -56,6 +86,21 @@ def test_unit_modify_db_sql_invalido_retorna_false_e_loga_error(
     Objetivo: ModifyDB com SQL inválido num banco conectado retorna
     False e loga ERROR "Erro ModifyDB" com o comando — falha real
     de escrita não passa silenciosa nem como sucesso.
+
+    Condições iniciais:
+    - Banco conectado, vazio, sem nenhuma tabela.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -80,6 +125,21 @@ def test_unit_get_data_db_tabela_ausente_retorna_vazio_e_loga_warning(
     Objetivo: GetDataDB numa tabela ausente retorna ([], None) e
     loga WARNING nomeando a causa e o comando, sem ERROR.
 
+    Condições iniciais:
+    - Banco conectado, vazio, sem nenhuma tabela.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Ler uma tabela que não existe.
@@ -103,6 +163,22 @@ def test_unit_verificar_primeira_operacao_cripto_sem_operacoes(
     Objetivo: VerificarPrimeiraOperacao Cripto sem nenhuma operação
     retorna False sem logar ERROR (estado normal de corretora nova).
 
+    Condições iniciais:
+    - Corretora cripto nova, sem nenhuma operação, em banco vazio sem
+      tabelas.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Verificar a primeira operação de uma corretora cripto.
@@ -123,6 +199,22 @@ def test_unit_verificar_primeira_operacao_bolsa_sem_operacoes(
     """
     Objetivo: VerificarPrimeiraOperacao Bolsa sem nenhuma operação
     retorna False sem logar ERROR (estado normal de ativo novo).
+
+    Condições iniciais:
+    - Ativo de bolsa novo, sem nenhuma operação, em banco vazio sem
+      tabelas.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -145,6 +237,21 @@ def test_unit_verificar_estoque_negativo_cripto_tabela_ausente(
     Objetivo: VerificarSeTemEstoqueNegativo Cripto sem a tabela de
     operações retorna False sem logar ERROR.
 
+    Condições iniciais:
+    - Corretora cripto sem tabela de operações, em banco vazio.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Verificar estoque negativo de uma corretora cripto.
@@ -166,6 +273,21 @@ def test_unit_verificar_custo_negativo_cripto_tabela_ausente(
     Objetivo: VerificarSeTemCustoNegativo Cripto sem a tabela de
     operações retorna False sem logar ERROR.
 
+    Condições iniciais:
+    - Corretora cripto sem tabela de operações, em banco vazio.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Conectar num banco temporário vazio.
     2 - Verificar custo negativo de uma corretora cripto.
@@ -185,6 +307,21 @@ def test_unit_change_password_sem_tabela_perfil_retorna_false(
     """
     Objetivo: ChangePassword num banco sem tabela Perfil retorna
     False (propaga a falha do ModifyDB) em vez de fingir sucesso.
+
+    Condições iniciais:
+    - Banco sem tabela de perfil, vazio e sem tabelas.
+
+    Aspectos técnicos:
+    - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -206,6 +343,21 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_zero():
     zero retorna volumes zerados e labels "...", sem IndexError
     na tabela de operações vazia.
 
+    Condições iniciais:
+    - PETR4 sem operação, cotação 0.
+
+    Aspectos técnicos:
+    - Manager falso, tabela de operações vazia; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
     2 - Ler os volumes de Ações Nacionais.
@@ -224,6 +376,21 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_positiva():
     Objetivo: GetDataFor com ativo sem operação e cotação
     positiva trata o estoque como zero e retorna o ativo como
     Top1 com volume zero, sem IndexError.
+
+    Condições iniciais:
+    - PETR4 sem operação, cotação positiva.
+
+    Aspectos técnicos:
+    - Manager falso, tabela de operações vazia; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação positiva.
@@ -244,6 +411,21 @@ def test_unit_detalhe_acoes_sem_operacoes_cotacao_zero():
     operação e cotação zero retorna os seis valores que o
     chamador desempacota, incluindo os setores.
 
+    Condições iniciais:
+    - PETR4 sem operação, cotação 0.
+
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
     2 - Ler o detalhe de Ações e Negócios.
@@ -261,6 +443,21 @@ def test_unit_detalhe_ativos_internacionais_cotacao_zero():
     Objetivo: GetDetailedDataForAtivosInternacionais com ativo
     sem operação e cotação zero retorna os seis valores que o
     chamador desempacota, incluindo os setores.
+
+    Condições iniciais:
+    - Ativo BDR sem operação, cotação 0.
+
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com ativo BDR sem operação e cotação zero.
@@ -280,6 +477,21 @@ def test_unit_detalhe_real_estate_cotacao_zero():
     operação e cotação zero retorna os nove valores que o
     chamador desempacota, incluindo os setores.
 
+    Condições iniciais:
+    - Terreno sem operação, cotação 0.
+
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Manager com terreno sem operação e cotação zero.
     2 - Ler o detalhe de Real Estate.
@@ -297,6 +509,21 @@ def test_unit_detalhe_caixa_cotacao_zero():
     Objetivo: GetDetailedDataForCaixa com ativo sem operação e
     cotação zero retorna os quinze valores que o chamador
     desempacota, incluindo os setores.
+
+    Condições iniciais:
+    - Ativo de Renda Fixa sem operação, cotação 0.
+
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com ativo de Renda Fixa sem operação e cotação
@@ -317,6 +544,21 @@ def test_unit_detalhe_fundos_internacionais_valor_no_fundo():
     Objetivo: GetDetailedDataForAtivosInternacionais com fundo
     com estoque e cotação positiva retorna o valor do fundo em
     Values_Fundos, sem IndexError ao ordenar os fundos.
+
+    Condições iniciais:
+    - Fundo internacional com estoque 10 e cotação 2.
+
+    Aspectos técnicos:
+    - Manager falso; sem HMI/internet.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com fundo internacional com estoque 10 e

@@ -29,6 +29,27 @@ def test_recuperacao_email_por_email_case_1(harness,
     página 6, o código errado é rejeitado, o reenvio gera um novo
     envio e o código certo abre a página 7.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login nem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture, sem login (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir Esqueci a senha e informar o email da conta: página
        RecuperacaoEmail abre e um email é registrado para a conta.
@@ -108,6 +129,27 @@ def test_recuperacao_email_por_usuario_case_2(harness,
     Objetivo: recuperar a senha informando o nome de usuário abre
     a página 6 e o botão voltar retorna a AuxilioSenha.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login nem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture, sem login (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir Esqueci a senha e informar o nome de usuário: página
        RecuperacaoEmail abre e um email é registrado para a conta.
@@ -156,6 +198,31 @@ def test_recuperacao_email_inexistente_case_1(harness, monkeypatch):
     Objetivo: informar um email sem conta não abre a página 6 e
     nenhum email é registrado.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - E-mail informado não pertence a nenhuma conta.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); e-mail único
+      gerado.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir Esqueci a senha e informar um email sem conta:
        continua em AuxilioSenha, o erro de email aparece e nenhum
@@ -186,6 +253,31 @@ def test_recuperacao_usuario_inexistente_case_2(harness, monkeypatch):
     """
     Objetivo: informar um nome de usuário sem conta não abre a
     página 6 e nenhum email é registrado.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Nome de usuário informado não pertence a nenhuma conta.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); usuário único
+      gerado.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Esqueci a senha e informar um nome de usuário sem
@@ -218,6 +310,27 @@ def test_alteracao_senha_senhas_diferentes_case_1(
     """
     Objetivo: na página 7, duas senhas novas diferentes são
     rejeitadas sem sair da página.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login nem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture, sem login (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página
@@ -258,6 +371,27 @@ def test_alteracao_senha_senha_curta_case_2(
     Objetivo: na página 7, uma senha nova com três caracteres é
     rejeitada sem sair da página.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login nem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture, sem login (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página
        AlteracaoSenha abre.
@@ -297,6 +431,31 @@ def test_alteracao_senha_valida_case_3(
     """
     Objetivo: na página 7, a mesma senha nova válida nos dois
     campos altera a senha da conta e abre a Home logada.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login nem dados oficiais.
+    - Internet desnecessária.
+    - Senha atual da conta de teste é a conhecida e será restaurada ao
+      final.
+
+    Aspectos técnicos:
+    - Conta tester por fixture, sem login (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); senha atual de
+      `login_tester.toml`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Altera a senha da conta oficial e restaura no fim (sem garantia
+        se falhar no meio).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página
@@ -350,6 +509,31 @@ def test_confirmacao_email_criar_case_1(harness, monkeypatch):
     Objetivo: criar um usuário novo abre a página 8, o código
     errado é rejeitado, o reenvio gera um novo envio e o código
     certo cria a conta e abre a Home logada.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário/e-mail novos, ainda sem conta nem dados salvos.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); usuário/e-mail
+      únicos gerados.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Cria uma conta temporária no banco oficial e apaga no fim (sem
+        garantia se falhar no meio).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher Criar usuário com dados novos e confirmar: página
@@ -423,6 +607,31 @@ def test_confirmacao_email_criar_voltar_case_2(harness, monkeypatch):
     """
     Objetivo: o botão voltar da página 8 retorna a CriarUsuario.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário/e-mail novos, ainda sem conta nem dados salvos.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); usuário/e-mail
+      únicos gerados.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Preencher Criar usuário com dados novos e confirmar: página
        ConfirmacaoEmailCriar abre.
@@ -460,6 +669,33 @@ def test_confirmacao_email_importar_case_1(harness, monkeypatch):
     Objetivo: importar um usuário novo abre a página 8b, o código
     errado é rejeitado, o reenvio gera um novo envio e o código
     certo dispara a importação do arquivo Excel.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário e e-mail novos, ainda sem conta.
+    - Nenhum arquivo real é importado.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); usuário/e-mail
+      únicos gerados; abertura da importação por registrador
+      (`OnButtonPressed`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher Importação de usuário com dados novos e
@@ -534,6 +770,31 @@ def test_confirmacao_email_importar_voltar_case_2(harness,
     Objetivo: o botão voltar da página 8b retorna a
     ImportacaoUsuario.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário/e-mail novos, ainda sem conta nem dados salvos.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); usuário/e-mail
+      únicos gerados.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Preencher Importação de usuário com dados novos e
        confirmar: página ConfirmacaoEmailImportar abre.
@@ -586,6 +847,31 @@ def test_confirmacao_email_pos_mudanca_case_1(
     Objetivo: mudar o email no Perfil abre a página 17a, o código
     errado é rejeitado, o reenvio gera um novo envio e o código
     certo grava o email novo e retorna ao Perfil.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - E-mail novo ainda não usado por nenhuma conta.
+    - Original restaurado ao final.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); e-mail único
+      gerado.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Altera o e-mail da conta oficial e restaura no fim (sem garantia
+        se falhar no meio).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Informar um email novo em Mudar o email e confirmar: página
@@ -669,6 +955,29 @@ def test_confirmacao_email_pos_mudanca_voltar_case_2(
     Objetivo: o botão voltar da página 17a retorna ao Perfil sem
     gravar o email novo.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - E-mail novo ainda não usado por nenhuma conta.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); e-mail único
+      gerado.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Informar um email novo em Mudar o email e confirmar: página
        auxiliar ConfirmacaoEmailPosMudanca abre.
@@ -704,6 +1013,30 @@ def test_confirmacao_encerrar_conta_case_1(
     Objetivo: confirmar o encerramento no diálogo abre a página
     17b, o código errado é rejeitado, o reenvio gera um novo
     envio e o botão voltar retorna ao Perfil com a conta logada.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário confirma encerrar a conta no diálogo.
+    - Conta de teste não é apagada.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro);
+      `QMessageBox.exec` substituído (Yes).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Clicar em Encerrar a conta e confirmar o diálogo: página
@@ -770,6 +1103,30 @@ def test_confirmacao_encerrar_conta_codigo_certo_case_2(
     Objetivo: o código certo na página 17b chama a exclusão da
     conta uma única vez, sem apagar a conta de teste.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário confirma encerrar a conta.
+    - Conta de teste não é apagada de verdade.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro); confirmação do
+      diálogo (Yes); `DeleteUserDB` por registrador que falha.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Clicar em Encerrar a conta e confirmar o diálogo: página
        auxiliar ConfirmacaoLogout abre.
@@ -814,6 +1171,29 @@ def test_alteracao_senha_login_falha_mostra_erro_e_loga_warning(
     Objetivo: na página 7, se o login com a senha atual falha
     (arquivo fora do local declarado), a senha não é alterada, o
     erro aparece na tela e o log registra WARNING — sem ERROR.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login nem dados oficiais.
+    - Internet desnecessária.
+    - Senha atual da conta está ilegível e não confere.
+
+    Aspectos técnicos:
+    - Conta tester por fixture, sem login (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - E-mail registrado sem SMTP (código do registro);
+      `GetPasswdByUser` substituído por senha que não confere.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chegar à página AlteracaoSenha pelo código certo: página

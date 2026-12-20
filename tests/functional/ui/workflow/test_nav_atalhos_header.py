@@ -80,6 +80,29 @@ def test_header_sem_login(harness, abrir, pagina, aux, header):
     ou ocultar valores, sem patrimônio, sem rendimento e sem
     botão de perfil.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Cada caso abre sua página a partir do login, sem logar.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir a página indicada pelo parâmetro abrir, a partir da
        página Login.
@@ -152,6 +175,30 @@ def test_header_com_login(harness, assure_account_exists, login,
     não tem o botão de perfil. A página auxiliar de inserção de
     cotações manuais não tem o botão de atualizar cotações.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Cada caso parte da Home.
+    - Bancos/Registros têm banco Bradesco, corretora XP com PETR4 e
+      corretora Binance cadastrados.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Seed mínimo pela helper nesses casos.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Alguns casos cadastram banco/corretora/ativo nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir a página indicada pelo parâmetro abrir, a partir da
        página Home.
@@ -179,6 +226,27 @@ def test_atalho_h_mostra_e_oculta_valores(
     """
     Objetivo: a tecla H alterna mostrar e ocultar valores na
     página Home, sem trocar de página.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Valores da Home estão visíveis no início.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Pressionar H na página Home, com os valores mostrados.
@@ -219,6 +287,26 @@ def test_atalho_p_abre_perfil(harness, assure_account_exists,
     Objetivo: a tecla P abre a página auxiliar Perfil a partir
     da página Home.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Pressionar P na página Home. A página auxiliar Perfil é
        exibida sobre a página Home.
@@ -240,6 +328,26 @@ def test_atalho_c_abre_insercao_cotacoes_manuais(
     """
     Objetivo: a tecla C abre a página auxiliar de inserção de
     cotações manuais a partir da página Home.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Pressionar C na página Home. A página auxiliar
@@ -263,6 +371,26 @@ def test_atalho_m_volta_para_home(harness, assure_account_exists,
     """
     Objetivo: a tecla M volta para a página Home a partir do
     hub ARCA.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o hub ARCA a partir da página Home.
@@ -291,6 +419,26 @@ def test_atalho_n_abre_negociacoes(harness, assure_account_exists,
     Objetivo: a tecla N abre a página de edição das negociações
     a partir da página Home.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Pressionar N na página Home. A página EdicaoNegociacoes
        é exibida.
@@ -313,6 +461,26 @@ def test_atalho_t_abre_tributacao(harness, assure_account_exists,
     Objetivo: a tecla T abre a página Tributação a partir da
     página Home.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Pressionar T na página Home. A página Tributacao é
        exibida.
@@ -332,6 +500,26 @@ def test_atalho_t_abre_tributacao(harness, assure_account_exists,
 def test_atalho_a_abre_arca(harness, assure_account_exists, login):
     """
     Objetivo: a tecla A abre o hub ARCA a partir da página Home.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Pressionar A na página Home. A página ARCA é exibida.
@@ -355,6 +543,26 @@ def test_atalho_d_abre_desempenho(harness, assure_account_exists,
     Objetivo: a tecla D abre a página Desempenho a partir da
     página Home.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Pressionar D na página Home. A página Desempenho é
        exibida.
@@ -376,6 +584,29 @@ def test_atalho_h_sem_login_alterna_valores(harness):
     Objetivo: sem login, na página Login, a tecla H alterna
     mostrar e ocultar valores sem trocar de página. O atalho
     não tem guarda de login no keyPressEvent.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Valores estão visíveis no início, na página de login.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Pressionar H na página Login, com os valores mostrados.
@@ -401,6 +632,29 @@ def test_letra_digitada_em_campo_nao_navega(
     """
     Objetivo: com o foco num campo de texto, a tecla P é
     digitada no campo e não abre a página auxiliar Perfil.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Nenhum cadastro prévio é exigido para abrir Adicionar corretora da
+      Bolsa logado.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Sem seed.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Adicionar corretora da Bolsa.
@@ -456,6 +710,29 @@ def test_escape_sem_login(harness, abrir, origem, destino):
     exibe exatamente a página de destino indicada pelo caso. Na
     página Login, Escape não tem destino mapeado e a página
     Login continua exibida.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Cada caso abre sua página de origem sem logar.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir a página de origem indicada pelo caso.
@@ -541,6 +818,30 @@ def test_escape_com_login(harness, assure_account_exists, login,
     páginas auxiliares derivadas do Perfil, Escape volta para a
     página auxiliar Perfil.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Cada caso parte da Home.
+    - Bancos/Registros têm banco Bradesco, corretora XP com PETR4 e
+      corretora Binance cadastrados.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Seed mínimo pela helper nesses casos.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Alguns casos cadastram banco/corretora/ativo nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir a página de origem indicada pelo caso.
     2. Pressionar Escape. A página de destino e a página
@@ -612,6 +913,29 @@ def test_escape_subpaginas(harness, assure_account_exists, login,
     páginas irmãs do mesmo ramo compartilham o destino e estão
     listadas em NOTES.md.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Cada caso tem cadastro mínimo conforme a subpágina: corretora XP
+      com PETR4, corretora Binance ou banco Bradesco.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Seed mínimo pela helper.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Alguns casos cadastram banco/corretora/ativo nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir a subpágina de origem indicada pelo caso, com o
        seed mínimo de corretora, de ativo ou de banco.
@@ -643,6 +967,30 @@ def test_header_e_escape_cabrero_sem_login(
     Objetivo: sem login, a página Modelo Cabrero exibe só o
     botão de retorno no header, e Escape volta para a página
     AnaliseMercado.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Coletores de recomendação offline; análise pelo resultado
+      mínimo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Análise do Mercado a partir da página Login e
@@ -679,6 +1027,28 @@ def test_header_e_escape_cabrero_com_login(
     exibe só o botão de retorno no header mesmo com login. A
     origem com login é a página AnaliseMercadoDup, e o destino
     do Escape é a página AnaliseMercado.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Coletores de recomendação offline; análise pelo resultado
+      mínimo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Análise do Mercado a partir da página Home e abrir

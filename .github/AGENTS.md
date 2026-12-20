@@ -92,8 +92,46 @@ escrito — mesmo que ele "passe".
 
 ### 2.4 Docstring
 
-- Cada teste tem docstring com o **objetivo** e os **passos principais** do
-  teste ("Main test steps"), em alto nível funcional.
+- Cada teste tem docstring com o **objetivo**, as **condições iniciais** e
+  os **passos principais** do teste ("Main test steps"), em alto nível
+  funcional. A seção de condições iniciais fica entre o objetivo e os
+  passos principais, com o título `Condições iniciais:`.
+- **Resumir, em alto nível de abstração, do ponto de vista do usuário
+  do app:** 1 a 3 itens curtos com a situação simulada — por exemplo
+  usuário logado ou deslogado e página inicial, dados registrados ou
+  ausentes (com quantidade quando o teste depende dela) e se é
+  necessária internet de verdade, se ela está simulada ou se nenhuma
+  internet é necessária. Sem nome de fixture, caminho, flag ou mock
+  nesses itens. **Um tópico por item**: duas condições não dividem a
+  mesma linha separadas por ponto e vírgula.
+- **Aspectos técnicos, só se houver:** no fim das condições iniciais,
+  subseção `Aspectos técnicos:` com 1 ou 2 itens curtos para o que só
+  interessa à implementação — fixture, seed ou mock responsável;
+  banco tester descartável ou oficial, banco ainda inexistente ou
+  temporário; asset ou arquivo temporário, cache, token, diálogo
+  substituído e origem das credenciais. Se não houver detalhe
+  técnico relevante, omitir a subseção.
+- **Flags, um tópico para cada uma:** depois dos aspectos técnicos,
+  subseção `Flags:` com um item para `--visual-check`, um para
+  `--use-official-db` e um para `--no-teardown`. Cada item diz só
+  **compatível** ou **não compatível**; qualquer outra informação
+  **neste** teste vai num subtópico — janela/pausas ou nenhuma
+  janela (lembrar que `--visual-check` também desliga a supressão de
+  modal e o stub de cotações), somente leitura ou escrita/seed sem
+  limpeza no banco oficial, janela mantida aberta ou sem efeito
+  (`--no-teardown` só pula o fechamento da janela; os demais
+  teardowns rodam). Omitir o óbvio da própria flag (ex.: que
+  `--use-official-db` exige a conta oficial existente, que
+  `--no-teardown` só roda com `--visual-check`). Nenhum teste deve
+  alterar o banco oficial: teste que altera é **não compatível** com
+  `--use-official-db` e deve ser skipped nessa flag.
+- As condições são derivadas das fixtures, do setup, dos seeds e dos
+  mocks reais do teste — nunca inventadas. Quando a fixture reutiliza
+  um banco tester preexistente como ele estiver, dizer isso nos
+  aspectos técnicos em vez de afirmar um banco fresco.
+- Ao mudar fixture, seed, mock ou setup de um teste, atualizar as
+  condições iniciais na mesma PR: docstring que descreve um estado que o
+  teste não tem mais é defeito de documentação.
 
 ### 2.5 Helpers escondem o Qt
 
@@ -157,6 +195,25 @@ def test_perfil_subpaginas():
     certa e o botão voltar retorna ao Perfil, sem crashar e sem
     destruir a conta.
 
+    Condições iniciais:
+    - Usuário logado na Home, com conta de teste (não a oficial).
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Banco tester descartável (sem `--use-official-db`), via
+      `assure_account_exists` e `login`; cotações simuladas por
+      `_sem_cotacao_ao_vivo`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam.
+
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
     2. Clicar em mudar e-mail: página auxiliar MudarEmail abre.
@@ -199,6 +256,25 @@ def test_perfil_subpaginas():
     Objetivo: cada subpágina do Perfil abre na página auxiliar
     certa e o botão voltar retorna ao Perfil, sem crashar e sem
     destruir a conta.
+
+    Condições iniciais:
+    - Usuário logado na Home, com conta de teste (não a oficial).
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Banco tester descartável (sem `--use-official-db`), via
+      `assure_account_exists` e `login`; cotações simuladas por
+      `_sem_cotacao_ao_vivo`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
@@ -290,6 +366,25 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     Objetivo: cada subpágina do Perfil abre na página auxiliar
     certa e o botão voltar retorna ao Perfil, sem crashar e sem
     destruir a conta.
+
+    Condições iniciais:
+    - Usuário logado na Home, com conta de teste (não a oficial).
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Banco tester descartável (sem `--use-official-db`), via
+      `assure_account_exists` e `login`; cotações simuladas por
+      `_sem_cotacao_ao_vivo`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
@@ -689,7 +784,7 @@ Esta é a distinção mais importante do processo.
 - [ ] Nenhuma guarda que pula passo em silêncio; assert nomeia o elemento
 - [ ] Comentários funcionais precisos, sem verbo ambíguo com barra
 - [ ] Action → Result em alternância estrita, sem Result órfão
-- [ ] Docstring com objetivo e passos principais
+- [ ] Docstring com objetivo, condições iniciais resumidas do ponto de vista do usuário (um tópico por item; aspectos técnicos em subseção separada, se houver; `Flags:` com um tópico compatível/não compatível para `--visual-check`, `--use-official-db` e `--no-teardown`, detalhe em subtópico) e passos principais
 - [ ] Qt só nas helpers de `tests/libs/`; clique real, sem `pressed.emit()`
 - [ ] Um arquivo por conjunto de páginas/assunto; escopo da PR respeitado
 - [ ] Destrutivo aberto, verificado e cancelado — nunca confirmado

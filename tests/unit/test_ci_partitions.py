@@ -18,6 +18,22 @@ def test_particao_cobre_todos_os_arquivos_de_teste():
     Objetivo: todo tests/**/test_*.py pertence a exatamente uma partição
     da CI, e todo arquivo básico listado existe.
 
+    Condições iniciais:
+    - Suíte completa do projeto, a conferir na divisão da CI.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Só lê arquivos do repositório.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1. Listar os arquivos de teste do repositório.
     2. Classificar cada um na sua partição.
@@ -44,6 +60,19 @@ def test_agregacao_de_relatorios_acusa_teste_duplicado():
     teste duplicado, em vez de contar o mesmo teste duas vezes no
     relatório final.
 
+    Condições iniciais:
+    - Dois relatórios simulados com o mesmo teste.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1. Montar dois relatórios com o mesmo teste.
     2. Agregar os dois.
@@ -63,6 +92,22 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     --ignore de caminho absoluto (o conftest faz chdir para
     src/assets; --ignore relativo não excluía nada e o básico
     rodava duplicado, quebrando o relatório agregado).
+
+    Condições iniciais:
+    - Divisão da CI definida, sem executar teste nenhum.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Só lê a definição das partições.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. Pedir os argumentos de coleta das três partições.

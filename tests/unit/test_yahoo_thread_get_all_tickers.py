@@ -13,6 +13,23 @@ from tests.libs.core_helpers import criar_thread_falsa
 def test_thread_get_all_tickers_duas_chamadas(monkeypatch):
     """
     Chamar Thread_GetAllTickers duas vezes inicia duas threads.
+
+    Condições iniciais:
+    - Usuário atualiza a lista de ativos duas vezes.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Thread de fundo simulada, só contando partidas.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Substituir a thread de fundo por uma falsa que conta partidas.
     2 - Chamar o método duas vezes na mesma instância.

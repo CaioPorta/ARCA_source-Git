@@ -27,6 +27,29 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
     como o chamador cripto da HMI chama, retorna as operações da
     corretora sem quebrar.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora BinanceNone com exatamente uma compra de BTC, nenhuma
+      operação anterior.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Seed da corretora BinanceNone com uma operação de compra
        de BTC.
@@ -60,6 +83,29 @@ def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
     as mesmas operações da corretora, porque o ramo cripto não
     usa o ativo. Regressão do comportamento atual.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora BinanceNone com exatamente uma compra de BTC, nenhuma
+      operação anterior.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Seed da corretora BinanceNone com uma operação de compra
        de BTC.
@@ -91,6 +137,28 @@ def test_get_all_operacoes_cripto_corretora_vazia_retorna_vazio(
     Objetivo: GetAllOperacoes cripto com corretora vazia e
     ativo=None retorna o sentinela VAZIO cripto, sem quebrar.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Nenhum cadastro prévio.
+    - Consulta sem corretora nem ativo informados.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Chamada com corretora vazia e ativo `None`, sem seed.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Chamar GetAllOperacoes cripto com corretora vazia e
        ativo=None. O sentinela VAZIO cripto é retornado.
@@ -111,6 +179,28 @@ def test_get_all_operacoes_cripto_corretora_none_retorna_vazio(
     Objetivo: GetAllOperacoes cripto com corretora=None e
     ativo=None retorna o sentinela VAZIO cripto, sem quebrar.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Nenhum cadastro prévio.
+    - Consulta sem corretora nem ativo informados.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Chamada com corretora `None` e ativo `None`, sem seed.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Chamar GetAllOperacoes cripto com corretora=None e
        ativo=None. O sentinela VAZIO cripto é retornado.
@@ -130,6 +220,28 @@ def test_get_all_operacoes_bolsa_ativo_none_retorna_vazio(
     """
     Objetivo: GetAllOperacoes bolsa com ativo=None retorna o
     sentinela VAZIO bolsa, o mesmo de ativo vazio, sem quebrar.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Nenhum cadastro prévio.
+    - Consulta sem ativo informado.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Chamada com ativo `None`, sem seed.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com ativo=None. O sentinela
@@ -153,6 +265,28 @@ def test_get_all_operacoes_bolsa_ativo_vazio_retorna_vazio(
     comportamento atual, que é o comportamento que ativo=None
     passa a compartilhar.
 
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Nenhum cadastro prévio.
+    - Consulta sem ativo informado.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Chamada com ativo vazio, sem seed.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com ativo vazio. O
        sentinela VAZIO bolsa é retornado.
@@ -173,6 +307,29 @@ def test_get_all_operacoes_bolsa_corretora_none_retorna_vazio(
     o sentinela VAZIO bolsa, sem quebrar. Sem corretora, a
     tabela de operações do ativo não existe e o método já cai no
     sentinela.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Nenhum cadastro prévio.
+    - Consulta sem corretora informada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Chamada com corretora `None`, sem seed; a tabela de operações do
+      ativo não existe.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com corretora=None e
@@ -196,6 +353,26 @@ def test_get_all_operacoes_bolsa_retorna_operacoes(
     texto continua retornando as operações do ativo. Regressão
     do caminho normal do chamador bolsa da HMI, que passa o
     texto do combo de ativos.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XPNone, ativo PETR4 e uma compra de PETR4 registrados.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora XPNone, do ativo PETR4 e de uma

@@ -14,6 +14,25 @@ from tests.libs.logger_setup import logger
 def test_create_user(request, login_tester):
     """
     Test the user creation process.
+
+    Condições iniciais:
+    - Conta de teste ainda não existe.
+    - Internet não é necessária.
+
+    Aspectos técnicos:
+    - Sem interface; credenciais descartáveis de `login_tester.toml`,
+      banco de teste não oficial, cotações substituídas.
+    - Gerenciador novo com `QuoteRequest=None`.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: não compatível.
+      - Cria e apaga a conta tester no banco oficial.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Create a user with the given email and username.
     2 - Check if the user was created successfully by verifying its existence in the database.
@@ -39,6 +58,24 @@ def test_remove_user(request, login_tester):
     """
     Test the user removal process.
     Mirrors the delete_account pattern in conftest, but without HMI.
+
+    Condições iniciais:
+    - Conta de teste ainda não existe (é criada antes da remoção).
+    - Internet não é necessária.
+
+    Aspectos técnicos:
+    - Sem interface; credenciais descartáveis de `login_tester.toml`,
+      banco de teste não oficial, cotações substituídas.
+    - Gerenciador novo com `QuoteRequest=None`.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: não compatível.
+      - Cria e apaga a conta tester no banco oficial.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
     # <ACTION> Create a tester account with the credentials from
@@ -62,6 +99,26 @@ def test_get_passwd_by_user_usa_path_registrado(
     Objetivo: GetPasswdByUser lê a senha do banco no Path
     registrado no Users.db, mesmo com o Path diferente do cwd,
     sem criar um "<usuario>.db" vazio no cwd.
+
+    Condições iniciais:
+    - Usuário de teste novo ainda não existe.
+    - Internet não é necessária.
+
+    Aspectos técnicos:
+    - Sem interface; credenciais descartáveis de `login_tester.toml`,
+      banco de teste não oficial, cotações substituídas.
+    - Banco criado em pasta temporária vazia (`tmp_path`), fora da pasta
+      atual.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: não compatível.
+      - Registra e apaga uma linha temporária no banco oficial.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Criar uma conta com as credenciais de
         tests/assets/login_tester.toml (usuário único derivado
@@ -101,6 +158,28 @@ def test_check_if_email_exists(window, assure_account_exists, user_info):
     """
     Objetivo: CheckIfEmailExists encontra o e-mail da conta tester
     (sem diferenciar caixa) e não encontra e-mail desconhecido.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - O e-mail da conta existe.
+    - O e-mail desconhecido buscado não tem conta.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Conta tester garantida pela fixture.
     2 - Buscar o e-mail dela em caixa alta.
@@ -121,6 +200,28 @@ def test_check_if_user_exists(window, assure_account_exists, user_info):
     """
     Objetivo: CheckIfUserExists encontra a conta tester e não
     encontra usuário desconhecido.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - O usuário da conta existe.
+    - O usuário desconhecido buscado não tem conta.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Conta tester garantida pela fixture.
     2 - Buscar o usuário dela.
@@ -139,6 +240,27 @@ def test_check_if_user_exists(window, assure_account_exists, user_info):
 def test_read_db(window, assure_account_exists, user_info):
     """
     Read db, print in python dict.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Os dados da conta existem, com o perfil do usuário de teste.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `Perfil` com a linha do usuário tester.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     user, password, email, moedacorrente, userpath = user_info
 
@@ -165,7 +287,30 @@ def test_read_db(window, assure_account_exists, user_info):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
-    """AddBanco returns True on a new bank and stores it in the Bancos table."""
+    """
+    AddBanco returns True on a new bank and stores it in the Bancos
+    table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - O banco Bradesco ainda não está registrado.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Add a new bank through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and the bank is stored </RESULT>
     assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True
@@ -179,7 +324,29 @@ def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
-    """A bank that already exists is rejected (returns False)."""
+    """
+    A bank that already exists is rejected (returns False).
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - O banco Bradesco ainda não está registrado.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Add the same bank twice through window.DBManager.AddBanco </ACTION>
     # <RESULT> The second call is rejected with False </RESULT>
     assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True
@@ -189,7 +356,31 @@ def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exists):
-    """When Modo is not None, AddBanco also records a row in the quotes table."""
+    """
+    When Modo is not None, AddBanco also records a row in the quotes
+    table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - O banco Itaú ainda não está registrado.
+    - O modo de cotação será informado.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Add a bank with a quote mode through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and creates a Cotações-style table </RESULT>
     assert window.DBManager.AddBanco("Itaú", "BRL", "Auto", "4.8") is True
@@ -212,7 +403,32 @@ def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exi
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_exists):
-    """AddDepositoOuSaque returns True and appends a movement on a new date."""
+    """
+    AddDepositoOuSaque returns True and appends a movement on a new
+    date.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem depósito nem saque (um
+      ao final).
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register the broker and deposit through window.DBManager </ACTION>
     # <RESULT> Both calls return True and one row is written </RESULT>
     assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
@@ -228,7 +444,30 @@ def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_e
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
-    """A second movement on an already-used date is rejected (returns False)."""
+    """
+    A second movement on an already-used date is rejected (returns
+    False).
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem movimento na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register a deposit and repeat it on the same date </ACTION>
     # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
     assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
@@ -240,7 +479,31 @@ def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists):
-    """Rows in the DepSaq table are kept sorted by date ascending."""
+    """
+    Rows in the DepSaq table are kept sorted by date ascending.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem depósito nem saque (dois
+      ao final).
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register two deposits out of order through window.DBManager </ACTION>
     # <RESULT> Both movements succeed </RESULT>
     assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
@@ -265,7 +528,30 @@ def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_corretora(window, assure_account_exists):
-    """AddCorretora inserts a broker row (with its BolsaOCripto suffix) and rejects duplicates."""
+    """
+    AddCorretora inserts a broker row (with its BolsaOCripto suffix) and
+    rejects duplicates.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - A corretora XP de Bolsa ainda não está registrada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register the same broker twice through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The first is stored and the duplicate is rejected </RESULT>
     assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
@@ -282,7 +568,30 @@ def test_add_corretora(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_corretora_crypto(window, assure_account_exists):
-    """AddCorretora for a crypto broker returns True and stores it with the Cripto suffix."""
+    """
+    AddCorretora for a crypto broker returns True and stores it with the
+    Cripto suffix.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - A corretora Binance de Cripto ainda não está registrada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register a crypto broker through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The Binance/Cripto broker is stored </RESULT>
     assert window.DBManager.AddCorretora("Cripto", "Binance", "USD") is True
@@ -299,7 +608,30 @@ def test_add_corretora_crypto(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_ativo(window, assure_account_exists):
-    """AddAtivo registers the asset in the Bolsa table."""
+    """
+    AddAtivo registers the asset in the Bolsa table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Nenhum cadastro prévio: o ativo PETR4 será registrado com cotação
+      manual 0.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register an asset through window.DBManager.AddAtivo </ACTION>
     # <RESULT> The asset is stored in the Bolsa table </RESULT>
     window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios", "Ações Nacionais", "Financiamento", 0.0, "XP", "Bolsa")
@@ -316,7 +648,31 @@ def test_add_ativo(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_bolsa(window, assure_account_exists):
-    """AddOperacao_Bolsa records a stock operation, returns success and writes to the asset's Bruto table."""
+    """
+    AddOperacao_Bolsa records a stock operation, returns success and
+    writes to the asset's Bruto table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa e ativo PETR4 registrados.
+    - Nenhuma compra de PETR4 na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
     # <RESULT> The broker and asset are stored </RESULT>
     window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
@@ -347,7 +703,31 @@ def test_add_operacao_bolsa(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
-    """A second stock operation on an already-used date is rejected (returns False)."""
+    """
+    A second stock operation on an already-used date is rejected
+    (returns False).
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa e ativo PETR4 registrados.
+    - Nenhuma compra de PETR4 na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
     # <RESULT> The broker and asset are stored </RESULT>
     window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
@@ -388,7 +768,33 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
-    """AddOperacao_Cripto records a crypto operation, returns success and writes to the broker's Bruto table."""
+    """
+    AddOperacao_Cripto records a crypto operation, returns success and
+    writes to the broker's Bruto table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora Binance de Cripto registrada.
+    - Nenhuma compra de BTC na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
     # <RESULT> The broker is stored </RESULT>
     window.DBManager.AddCorretora("Cripto", "Binance", "USD")
@@ -421,7 +827,33 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
 
 @pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no_live_quotes):
-    """A second crypto operation on an already-used date is rejected (returns False)."""
+    """
+    A second crypto operation on an already-used date is rejected
+    (returns False).
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora Binance de Cripto registrada.
+    - Nenhuma compra de BTC na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
     # <RESULT> The broker is stored </RESULT>
     window.DBManager.AddCorretora("Cripto", "Binance", "USD")
@@ -469,6 +901,26 @@ def test_get_data_db_sem_conexao_nao_quebra():
     """
     Objetivo: GetDataDB/ModifyDB sem conexão ativa retornam vazio/False
     em vez de NameError (cursor indefinido) — caminho novo do review.
+
+    Condições iniciais:
+    - App na página de Login, sem login.
+    - Internet não é necessária.
+    - Nenhum banco conectado e nenhuma conta usada.
+
+    Aspectos técnicos:
+    - Banco de teste não oficial; cotações substituídas.
+    - Gerenciador novo sem interface, sem conexão ativa e
+      `QuoteRequest=None`.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: compatível.
+      - Sem efeito: nenhum banco oficial é usado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Manager novo, sem conectar.
     2 - Ler e tentar modificar.
@@ -491,6 +943,26 @@ def test_get_user_coin_currency_sem_perfil_retorna_vazio(tmp_path):
     """
     Objetivo: GetUserCoinCurrency num banco sem linha de Perfil
     retorna moeda vazia em vez de IndexError.
+
+    Condições iniciais:
+    - App na página de Login, sem login.
+    - Internet não é necessária.
+    - Nenhum perfil nem dado cadastrado.
+
+    Aspectos técnicos:
+    - Banco de teste não oficial; cotações substituídas.
+    - Banco temporário vazio, sem tabelas; nenhum banco de usuário ou
+      oficial é tocado.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: compatível.
+      - Sem efeito: nenhum banco oficial é usado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
     Main test steps:
     1 - Conectar num banco vazio (sem tabela Perfil).
     2 - Ler a moeda corrente.
@@ -514,6 +986,29 @@ def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_i
     slot ativo (banco do usuário aberto em paralelo no outro slot) —
     regressão do WinError 32. Recria a conta ao final para não
     quebrar o finalizer da fixture.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - A conta de teste existe, com seus dados registrados.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Arquivo `<user>.db` e linha no `Users.db` de teste.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Apaga a conta oficial e recria um perfil vazio, perdendo os
+        dados.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Conectar no Users.db (slot ativo = Users, usuário em paralelo).
     2 - Deletar a conta e conferir arquivo e linha removidos.
@@ -539,6 +1034,29 @@ def test_set_quote_from_fetch_so_atualiza_loading(window, assure_account_exists)
     """
     Objetivo: SetQuoteFromFetch (commit do fetch assíncrono via sinal)
     só atualiza linhas em Modo='Loading', nunca sobrescreve Manual.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Cotações registradas: TESTE3 aguardando atualização e MANU3
+      manual.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Linhas TESTE3 (Modo Loading) e MANU3 (Modo Manual) em Cotações.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Inserir cotação Loading e cotação Manual.
     2 - SetQuoteFromFetch nas duas.
@@ -573,6 +1091,27 @@ def test_modify_db_sql_invalido_funcional_loga_error_esperado(
     inexistente retorna False e loga o ERROR "Erro ModifyDB" —
     a escrita que falhou não é reportada como sucesso.
 
+    Condições iniciais:
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - A tabela buscada não existe nos dados da conta.
+
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `TabelaInexistente` ausente no banco tester.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausas no Login/Home; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Conta tester logada na HMI.
     2 - Modificar uma tabela que não existe pelo DBManager da HMI.
@@ -596,6 +1135,27 @@ def test_verificar_primeira_operacao_cripto_sem_operacoes_funcional(
     VerificarPrimeiraOperacao retorna False sem logar WARNING nem
     ERROR (corretora nova é estado normal).
 
+    Condições iniciais:
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - A corretora cripto CorretoraSemOperacoes não tem nenhuma operação
+      registrada.
+
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausas no Login/Home; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1 - Conta tester logada na HMI.
     2 - Verificar a primeira operação de uma corretora cripto sem
@@ -617,6 +1177,27 @@ def test_get_data_db_tabela_ausente_funcional_loga_warning(
     Objetivo: com a conta real logada, GetDataDB numa tabela
     inexistente retorna ([], None) e loga WARNING nomeando a
     causa e o comando — a falha de leitura não é silenciosa.
+
+    Condições iniciais:
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - A tabela buscada não existe nos dados da conta.
+
+    Aspectos técnicos:
+    - Fixtures: conta e login em banco de teste não oficial (reutilizado
+      ou mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `TabelaInexistente` ausente no banco tester.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausas no Login/Home; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta tester logada na HMI.

@@ -39,6 +39,30 @@ def test_exportar_db_sucesso(harness, assure_account_exists, login,
     escolhida no diálogo gera uma cópia .db datada do banco e o
     popup de exportação bem sucedida.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário escolhe uma pasta de destino vazia.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - Copia o banco dela para uma pasta temporária.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar em exportar para .db escolhendo a pasta temporária:
@@ -84,6 +108,31 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
     Objetivo: cancelar o diálogo de pasta do ExportToDB não cria
     arquivo nenhum e não abre popup de sucesso nem de falha.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário cancela a escolha da pasta.
+    - Pasta de destino vazia.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar em exportar para .db cancelando o diálogo: a pasta
@@ -123,6 +172,32 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
     Objetivo: exportar o banco do usuário logado para Excel gera o
     .xlsx datado na pasta escolhida, ajusta as colunas pelo Excel
     COM substituído e pede a abertura do arquivo gerado.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário escolhe pasta de destino vazia.
+    - Nenhum banco residual de exportação existe.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária; fixture remove banco residual
+      antes.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Durante o teste o arquivo do banco dela é apagado e restaurado.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -182,6 +257,31 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
     Objetivo: cancelar o diálogo de pasta do ExportToExcel não
     cria .xlsx, não usa o Excel COM e não pede abertura de arquivo.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário cancela a escolha da pasta.
+    - Pasta de destino vazia.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; pasta temporária.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar em exportar para Excel cancelando o diálogo: o aviso
@@ -224,6 +324,31 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
     foto para o destino do usuário e recorta a foto exibida em um
     quadrado, voltando para a página Perfil.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário escolhe foto retangular 40×20.
+    - Destinos da foto de perfil estão limpos.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; foto em `tmp_path`; fixture limpa destinos
+      antes.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - A foto dela é apagada durante o teste e restaurada no teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar na foto de perfil e escolher foto_perfil_teste.jpg:
@@ -264,6 +389,30 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     Objetivo: cancelar o diálogo de foto não cria foto nenhuma no
     destino do usuário e reconstrói a página Perfil.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Usuário cancela a escolha da foto.
+    - Destinos da foto de perfil estão limpos.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; fixture limpa destinos antes.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - A foto dela é apagada durante o teste e restaurada no teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar na foto de perfil cancelando o diálogo: os dois
@@ -299,6 +448,32 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
     Objetivo: mudar o caminho do usuário para uma pasta nova move o
     banco do usuário para ela, atualiza o Path no Users.db e passa
     a apontar a HMI para a pasta nova.
+
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Dados do usuário estão na pasta original registrada.
+    - Pasta de destino nova e vazia.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; destino temporário; registro em
+      `Users.db`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Move o banco da conta oficial para uma pasta temporária e
+        restaura no teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -341,6 +516,30 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
     Objetivo: cancelar o diálogo de pasta do Change UserPath mantém
     o banco na pasta original e o Path do Users.db inalterado.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Dados do usuário estão na pasta original registrada.
+    - Usuário cancela a escolha da nova pasta.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; registro em `Users.db`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - O teardown regrava o mesmo caminho dela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar em mudar o caminho cancelando o diálogo: o banco
@@ -378,6 +577,30 @@ def test_mudar_path_usuario_mesma_pasta(harness,
     Objetivo: escolher no diálogo a pasta onde o banco do usuário
     já está não move o banco nem altera o Path do Users.db.
 
+    Condições iniciais:
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Dados do usuário estão na pasta original registrada, que é a pasta
+      escolhida.
+
+    Aspectos técnicos:
+    - Conta tester por fixture (`tests/test_output/`, sem
+      `--use-official-db`; reutiliza/cria mínimo (criado apagado no
+      teardown)); cotações substituídas (sem `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; registro em `Users.db`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - O teardown regrava o mesmo caminho dela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
     2. Clicar em mudar o caminho escolhendo a pasta atual do
@@ -413,6 +636,32 @@ def test_path_especifico_sucesso(harness, dialogos, pasta_saida):
     Objetivo: escolher uma pasta no Path Específico do formulário
     de criar usuário preenche o campo de caminho e marca o botão
     específico como selecionado.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Formulário de criar usuário com campo de caminho vazio.
+    - Usuário escolhe uma pasta.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos; pasta temporária.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Criar usuário a partir do Login: página CriarUsuario
@@ -452,6 +701,32 @@ def test_path_especifico_cancelado(harness, dialogos):
     Objetivo: cancelar o diálogo do Path Específico mantém o campo
     de caminho vazio e o botão específico sem seleção.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Formulário de criar usuário com campo de caminho vazio.
+    - Usuário cancela a escolha da pasta.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Diálogos substituídos (vazio=cancelamento); Excel COM/abertura
+      externa substituídos.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir Criar usuário a partir do Login: página CriarUsuario
        abre.
@@ -489,6 +764,33 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
     Objetivo: importar o banco mínimo de tests/assets de um usuário
     ainda ausente do Users.db cadastra o usuário com a pasta do
     arquivo como Path e volta para o Login com popup de sucesso.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário escolhe arquivo de banco mínimo de usuário ainda não
+      cadastrado.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; banco em `tmp_path` de
+      `tests/assets/import_usuario_minimo.sql`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Escreve/apaga uma linha fixa de importação no banco oficial.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -535,6 +837,33 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
     Objetivo: cancelar o diálogo de arquivo do ImportFromDB não
     cadastra usuário nenhum e mantém a página ImportarUsuario.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário cancela a escolha do arquivo.
+    - Nenhum usuário é importado.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
        ImportarUsuario abre.
@@ -573,6 +902,33 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
     Objetivo: importar um arquivo .db que não é um banco SQLite
     abre o popup de importação mal sucedida e mantém a página
     ImportarUsuario, sem cadastrar usuário.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário escolhe arquivo de banco inválido, que não é um banco
+      SQLite.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; arquivo em `tmp_path`.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -615,6 +971,32 @@ def test_importar_db_usuario_existente_recusado(
     Objetivo: importar o banco de um usuário já presente no
     Users.db e recusar a substituição no diálogo de escolha mantém
     a linha original e abre o popup de importação cancelada.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário do arquivo já está cadastrado, com pasta conhecida.
+    - Substituição é recusada no diálogo.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; banco mínimo; registro em `Users.db` de teste.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Escreve/apaga uma linha fixa de importação no banco oficial.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -664,6 +1046,34 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
     formulário completo cria o banco do usuário novo na pasta do
     Path Específico, cadastra o usuário no Users.db e volta para o
     Login com popup de sucesso.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário importa planilha mínima só com cabeçalhos, sem corretora.
+    - Usuário ainda não cadastrado e sem banco na pasta escolhida.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; planilha em `tmp_path`; pasta temporária; e-mail
+      registrado sem SMTP.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga uma linha fixa de importação do banco oficial no
+        setup/teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
@@ -730,6 +1140,33 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
     depois do código de confirmação não cria banco nem linha no
     Users.db e mantém a página de confirmação de email.
 
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário ainda não cadastrado.
+    - Cancela a escolha do arquivo depois do código.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; e-mail registrado sem SMTP.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga uma linha fixa de importação do banco oficial no
+        setup/teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
        Específico temporário e confirmar: página
@@ -779,6 +1216,34 @@ def test_importar_excel_arquivo_invalido(harness, monkeypatch,
     Objetivo: importar uma planilha sem as folhas exigidas depois
     do código de confirmação abre o popup de importação mal
     sucedida, volta para o Login e não cadastra o usuário.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+    - Usuário escolhe planilha sem as folhas exigidas.
+    - Usuário ainda não cadastrado.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - Popups capturados (Cancel/Ok), sem modal/destrutivo; diálogos
+      substituídos (vazio=cancelamento); Excel COM/abertura externa
+      substituídos; planilha em `tmp_path`; e-mail registrado sem
+      SMTP.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga uma linha fixa de importação do banco oficial no
+        setup/teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
