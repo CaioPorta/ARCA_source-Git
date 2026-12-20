@@ -4148,7 +4148,7 @@ class DBManager:
                 headers = list(map(lambda x: x[0], description))[13:]
                 for idx, head in enumerate(headers):
                     if "EstoqueDe¨" in head:
-                        retorno = list(filter(lambda x: x[idx+13]<0 or +x[idx+14]<0 or x[idx+15]<0, Tabela))
+                        retorno = list(filter(lambda x: x[idx+13]<0 or x[idx+14]<0 or x[idx+15]<0, Tabela))
                         if len(retorno) > 0: Status = True
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
