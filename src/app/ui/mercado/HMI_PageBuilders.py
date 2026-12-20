@@ -289,7 +289,8 @@ class HMI_PageBuilders:
         layout_defasagem.addWidget(self.HMI.Button_Atualizar_Mercado53)
 
         # Canvas vazio enquanto os dados não chegam.
-        self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6))
+        self.HMI.Figura_Mercado53 = Figure(figsize=(13, 6),
+                                           layout='constrained')
         self.HMI.Figura_Mercado53.patch.set_facecolor('black')
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
 
@@ -664,7 +665,6 @@ class HMI_PageBuilders:
         legenda.get_frame().set_facecolor('black')
         for texto in legenda.get_texts():
             texto.set_color('white')
-        figura.tight_layout()
         self.HMI.GraphWidget_Mercado53.draw()
 
         aviso = resultado.get('aviso')
