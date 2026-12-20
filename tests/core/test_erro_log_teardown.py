@@ -74,3 +74,47 @@ def test_handler_so_captura_error_ou_acima():
     # <RESULT> Só o ERROR fica registrado </RESULT>
     assert [r.getMessage() for r in captura.registros] == [
         "erro qualquer"]
+
+
+def test_consumir_esperados_remove_so_o_trecho_declarado():
+    """
+    Objetivo: erro esperado consome só os ERROR do trecho declarado;
+    qualquer outro ERROR continua inesperado no teardown.
+
+    Main test steps:
+    1. <ACTION> Consumir o trecho "Erro ModifyDB" de dois ERROR
+       </ACTION>
+       <RESULT> Só o ERROR declarado sai; o outro permanece
+       </RESULT>
+    """
+    from tests.libs.erro_log import consumir_esperados
+
+    registros = [
+        _record("Erro ModifyDB: no such table: X"),
+        _record("list index out of range"),
+    ]
+    # <ACTION> Consumir o trecho declarado </ACTION>
+    consumidas = consumir_esperados(registros, "Erro ModifyDB")
+    # <RESULT> Só o ERROR declarado foi consumido </RESULT>
+    assert consumidas == ["Erro ModifyDB: no such table: X"]
+    assert erros_inesperados(registros) == ["list index out of range"]
+
+
+def test_consumir_esperados_sem_ocorrencia_devolve_vazio():
+    """
+    Objetivo: trecho esperado que não ocorreu devolve lista vazia,
+    para a fixture falhar o teste (erro esperado é afirmado, não
+    apenas tolerado).
+
+    Main test steps:
+    1. <ACTION> Consumir um trecho ausente dos registros </ACTION>
+       <RESULT> Nenhuma mensagem é consumida </RESULT>
+    """
+    from tests.libs.erro_log import consumir_esperados
+
+    registros = [_record("outro erro qualquer")]
+    # <ACTION> Consumir um trecho ausente </ACTION>
+    consumidas = consumir_esperados(registros, "Erro ModifyDB")
+    # <RESULT> Nada foi consumido </RESULT>
+    assert consumidas == []
+    assert erros_inesperados(registros) == ["outro erro qualquer"]

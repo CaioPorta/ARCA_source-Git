@@ -880,3 +880,53 @@ def test_confirmacao_encerrar_conta_codigo_certo_case_2(
     assert window.LoggedIn
     logger.info("[OK] Código certo do encerramento sem apagar a "
                 "conta.")
+
+
+def test_alteracao_senha_login_falha_mostra_erro_e_loga_warning(
+        harness, assure_account_exists, user_info, monkeypatch,
+        captura_log_app):
+    """
+    Objetivo: na página 7, se o login com a senha atual falha
+    (arquivo fora do local declarado), a senha não é alterada, o
+    erro aparece na tela e o log registra WARNING — sem ERROR.
+
+    Main test steps:
+    1. Chegar à página AlteracaoSenha pelo código certo: página
+       AlteracaoSenha abre.
+    2. Informar a mesma senha nova válida nos dois campos com a
+       senha atual ilegível e clicar em Recuperar: continua em
+       AlteracaoSenha, o erro de recuperação aparece e o WARNING
+       de login falhado é logado.
+    """
+    enviados = mock_email(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Chegar à página AlteracaoSenha pelo código certo
+    # </ACTION>
+    # <Result> Página AlteracaoSenha abre </Result>
+    chegar_alteracao_senha(harness, enviados, user_info)
+    assert nav.page_name(window) == "AlteracaoSenha"
+
+    # Senha atual ilegível simula o arquivo fora do local declarado:
+    # ConnectTo com ela falha e a recuperação é recusada.
+    monkeypatch.setattr(
+        window.DBManager, "GetPasswdByUser",
+        lambda usuario: "senha-que-nao-confere")
+    # <ACTION> Informar a mesma senha nova válida nos dois campos e
+    # clicar em Recuperar </ACTION>
+    # <Result> Continua em AlteracaoSenha, o erro de recuperação
+    # aparece e o WARNING de login falhado é logado </Result>
+    window.TextBox_NovaSenha1.setText("NovaSenha123")
+    window.TextBox_NovaSenha2.setText("NovaSenha123")
+    assert nav.is_clickable(window, "Button_ConfirmacaoDeEmail"), \
+        "Button_ConfirmacaoDeEmail não clicável em AlteracaoSenha"
+    nav.click(window, qtbot, "Button_ConfirmacaoDeEmail",
+              harness.for_visual_check)
+    assert nav.page_name(window) == "AlteracaoSenha"
+    assert window.Label_Erro1.text() == \
+        "Não foi possível recuperar a senha.\n" \
+        "Verifique se o arquivo está no local declarado."
+    assert any("Recuperação de senha: login falhou" in mensagem
+               for mensagem in captura_log_app.mensagens())
+    logger.info("[OK] Recuperação recusada com erro na tela e "
+                "WARNING no log, sem ERROR.")
