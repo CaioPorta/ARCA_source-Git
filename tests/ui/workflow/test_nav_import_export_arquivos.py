@@ -1072,17 +1072,6 @@ def test_importar_db_usuario_existente_recusado(
     logger.info("[OK] ImportFromDB recusou substituir o usuário.")
 
 
-# DEFECT-TODO (app, nao harness): ImportFromExcel sem as folhas
-# TiposDeAtivo/SubtiposDeAtivo/Setores cai nos fallbacks, que
-# leem DBManager.TiposDeAtivosBasicos/SubtiposDeAtivosBasicos/
-# SetoresBasicos (inexistentes; hoje series_BasicInfo_*) e
-# TiposDeAtivos != TiposDeAtivo no loop. O AttributeError vira
-# importacao mal sucedida e DeleteUserDB apaga o banco criado.
-@pytest.mark.defect(
-    "DEFECT-TODO: ImportFromExcel sem folhas "
-    "TiposDeAtivo/SubtiposDeAtivo/Setores quebra nos fallbacks "
-    "(atributos *Basicos renomeados p/ series_BasicInfo_*) e "
-    "DeleteUserDB apaga o banco criado")
 def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
                                 tmp_path, usuario_excel_importavel, planilha_asset):
     """

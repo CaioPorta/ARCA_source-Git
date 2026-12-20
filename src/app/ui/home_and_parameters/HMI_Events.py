@@ -688,7 +688,7 @@ class HMI_Events:
                             self.DBManager.CreateTableInCurrentDB('TiposDeAtivo', [('TipoDeAtivo', 'TEXT')])
                             # Adicionar os Tipos básicos
                             if "TiposDeAtivo" in TableNames: TiposDeAtivo = list(map(lambda cell: cell.value, workbook["TiposDeAtivo"]["A"]))[1:]
-                            else: TiposDeAtivos = self.DBManager.TiposDeAtivosBasicos
+                            else: TiposDeAtivo = self.DBManager.series_BasicInfo_TiposDeAtivos
                             for TipoDeAtivo in TiposDeAtivo:
                                 self.DBManager.AddRowInCurrentDB('TiposDeAtivo', [('TipoDeAtivo', TipoDeAtivo)])
                             # Create Table Perfil_SubtipoDeAtivos
@@ -701,16 +701,16 @@ class HMI_Events:
                                 for idx in range(len(SubtiposDeAtivoA)):
                                     if SubtiposDeAtivoA[idx] != None or SubtiposDeAtivoB[idx] != None:
                                         SubtiposDeAtivo.append((SubtiposDeAtivoA[idx], SubtiposDeAtivoB[idx]))
-                            else: SubtiposDeAtivo = self.DBManager.SubtiposDeAtivosBasicos
+                            else: SubtiposDeAtivo = self.DBManager.series_BasicInfo_SubtiposDeAtivos
                             for item in SubtiposDeAtivo:
                                 TipoDeAtivo = item[0]
                                 SubtipoDeAtivo = item[1]
-                                self.DBManager.AddRowInCurrentDB('SubtiposDeAtivo', [('TiposDeAtivo', TipoDeAtivo),('SubtipoDeAtivo', SubtipoDeAtivo)])
+                                self.DBManager.AddRowInCurrentDB('SubtiposDeAtivo', [('TipoDeAtivo', TipoDeAtivo),('SubtipoDeAtivo', SubtipoDeAtivo)])
                             # Create Table Setores
                             self.DBManager.CreateTableInCurrentDB('Setores', [('Setor', 'TEXT')])
                             # Adicionar os Setores básicos
                             if "Setores" in TableNames: Setores = list(map(lambda cell: cell.value, workbook["Setores"]["A"]))[1:]
-                            else: Setores = self.DBManager.SetoresBasicos
+                            else: Setores = self.DBManager.series_BasicInfo_Setores
                             for Setor in Setores:
                                 self.DBManager.AddRowInCurrentDB('Setores', [('Setor', Setor)])
                             # Create Table Bolsa
