@@ -18,10 +18,14 @@ import pandas_datareader.data as web
 import traceback
 
 from binance.client import Client
-try: 
-    client = Client("", "")
+try:
+    # O Client faz ping na Binance já na criação (import deste módulo).
+    # Sem timeout, uma rede lenta/restrita trava a importação — e com ela
+    # a suíte de testes na CI. 5s é o mesmo timeout dos requests.get abaixo.
+    client = Client("", "", requests_params={"timeout": 5})
 except Exception as e:
-    print(e, traceback.format_exception(None, e, e.__traceback__))
+    logger.warning(f"Binance indisponível na inicialização: {e}")
+    client = None
 
 from datetime import datetime
 from datetime import timedelta
@@ -44,8 +48,6 @@ from bs4 import BeautifulSoup
 from PyQt5.QtGui import *
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
-
-yf.pdr_override()
 
 '''
 Descrição:
