@@ -678,6 +678,17 @@ class HMI_Presentation:
             sys.exit()
             QCoreApplication.quit()
 
+        # Para os GIFs da página que sai: os QMovie não têm pai e
+        # nenhum era parado, então cada recriação de página deixava
+        # os movies antigos rodando em labels escondidos, decodificando
+        # frames para sempre. Acumulando, os GIFs visíveis ficam cada
+        # vez mais lentos. O header recria o Movie_AttCotacoes e o
+        # religa se a atualização de cotações estiver em andamento.
+        for label in self.findChildren(QLabel):
+            movie = label.movie()
+            if movie is not None:
+                movie.stop()
+
         try: # Cabeçalho
             self.Button_Return.deleteLater()
             self.Button_Home.deleteLater()
