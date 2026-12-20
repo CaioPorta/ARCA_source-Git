@@ -21,11 +21,13 @@ def test_erro_logado_e_inesperado():
     - Sem internet necessária.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. <ACTION> Avaliar um ERROR capturado </ACTION>
@@ -48,11 +50,13 @@ def test_todos_os_erros_sao_inesperados():
     - Sem internet necessária.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. <ACTION> Avaliar dois ERROR capturados </ACTION>
@@ -79,11 +83,13 @@ def test_handler_so_captura_error_ou_acima():
     - Sem internet necessária.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. <ACTION> Emitir um WARNING e um ERROR no handler </ACTION>
@@ -115,11 +121,13 @@ def test_consumir_esperados_remove_so_o_trecho_declarado():
     - Sem internet necessária.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. <ACTION> Consumir o trecho "Erro ModifyDB" de dois ERROR
@@ -152,11 +160,13 @@ def test_consumir_esperados_sem_ocorrencia_devolve_vazio():
     - Sem internet necessária.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. <ACTION> Consumir um trecho ausente dos registros </ACTION>

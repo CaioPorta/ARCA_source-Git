@@ -39,14 +39,15 @@ def test_painel_sem_internet_nao_trava_e_tela_coerente(
       substituída.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Simular falha de rede em todas as fontes e abrir o Modelo Cabrero.
@@ -94,14 +95,15 @@ def test_painel_com_dados_e_botao_lista_completa(
       substituída.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Simular as fontes com PETR4 convergente e abrir o Modelo Cabrero.
@@ -157,14 +159,15 @@ def test_token_brapi_inserido_pela_gui(
       simuladas com PETR4, análise mínima.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Abrir o Modelo Cabrero sem token salvo.

@@ -35,14 +35,16 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial sem corretora de Bolsa;
-      incompatível com conta populada.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Só com conta oficial sem corretora de Bolsa; incompatível com
+        conta populada.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Home, depois Negociações, depois Bolsa.
@@ -120,14 +122,15 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial e cadastra XP/PETR4
-      nela, sem limpeza; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Cadastra XP/PETR4 nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed de corretora e seed de ativo.
@@ -403,14 +406,15 @@ def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial e cadastra o banco
-      Bradesco nela, sem limpeza; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Cadastra o banco Bradesco nela, sem limpeza.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed de banco.

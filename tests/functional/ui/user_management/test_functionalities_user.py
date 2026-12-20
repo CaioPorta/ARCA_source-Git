@@ -21,14 +21,15 @@ def test_create_account(window, assure_account_exists, user_info):
     - Conta em disco, registrada no `Users.db` de teste.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta garantida pela fixture assure_account_exists.
@@ -60,15 +61,16 @@ def test_delete_account(window, assure_account_exists, user_info):
     - Conta com arquivo e registro no banco de teste.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: perigoso: apaga a conta oficial e recria um
-      perfil vazio, perdendo os dados; não usar (skip fica pra PR
-      seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga a conta oficial e recria um perfil vazio, perdendo os
+        dados.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Deletar a conta tester explicitamente no teste.

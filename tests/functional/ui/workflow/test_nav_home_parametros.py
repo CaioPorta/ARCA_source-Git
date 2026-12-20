@@ -32,14 +32,16 @@ def test_login_elementos(harness, monkeypatch):
     - Popups capturados (Cancel/Ok), sem modal/destrutivo.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
-      conta; o corpo do teste não escreve nele.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Clicar na versão: popup de versão abre, continua no Login.
@@ -94,14 +96,16 @@ def test_login_paginas_auxiliares(harness):
       `--visual-check`).
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
-      conta; o corpo do teste não escreve nele.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Esqueci a senha: página AuxilioSenha abre.
@@ -203,14 +207,15 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     - Popups capturados (Cancel/Ok), sem modal/destrutivo.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Primeiro clique no botão de mostrar ou ocultar valores:
@@ -289,14 +294,15 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     - Popups capturados (Cancel/Ok), sem modal/destrutivo.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial; a troca de moeda no
-      combo pode ficar gravada nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.

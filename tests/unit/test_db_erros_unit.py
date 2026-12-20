@@ -26,11 +26,13 @@ def test_unit_get_data_db_sem_conexao_retorna_vazio_e_loga_warning(
     - Manager novo, `QuoteRequest=None`; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager novo, sem conectar.
@@ -58,11 +60,13 @@ def test_unit_modify_db_sem_conexao_retorna_false_e_loga_warning(
     - Manager novo, `QuoteRequest=None`; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager novo, sem conectar.
@@ -90,11 +94,13 @@ def test_unit_modify_db_sql_invalido_retorna_false_e_loga_error(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -126,11 +132,13 @@ def test_unit_get_data_db_tabela_ausente_retorna_vazio_e_loga_warning(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -163,11 +171,13 @@ def test_unit_verificar_primeira_operacao_cripto_sem_operacoes(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -198,11 +208,13 @@ def test_unit_verificar_primeira_operacao_bolsa_sem_operacoes(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -232,11 +244,13 @@ def test_unit_verificar_estoque_negativo_cripto_tabela_ausente(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -266,11 +280,13 @@ def test_unit_verificar_custo_negativo_cripto_tabela_ausente(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -299,11 +315,13 @@ def test_unit_change_password_sem_tabela_perfil_retorna_false(
     - SQLite temporário conectado em `tmp_path`; banco de usuário/oficial intocado, sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -332,11 +350,13 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_zero():
     - Manager falso, tabela de operações vazia; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
@@ -364,11 +384,13 @@ def test_unit_get_data_for_ativo_sem_operacoes_cotacao_positiva():
     - Manager falso, tabela de operações vazia; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação positiva.
@@ -396,11 +418,13 @@ def test_unit_detalhe_acoes_sem_operacoes_cotacao_zero():
     - Manager falso; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com PETR4 sem operação e cotação zero.
@@ -427,11 +451,13 @@ def test_unit_detalhe_ativos_internacionais_cotacao_zero():
     - Manager falso; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com ativo BDR sem operação e cotação zero.
@@ -458,11 +484,13 @@ def test_unit_detalhe_real_estate_cotacao_zero():
     - Manager falso; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com terreno sem operação e cotação zero.
@@ -489,11 +517,13 @@ def test_unit_detalhe_caixa_cotacao_zero():
     - Manager falso; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com ativo de Renda Fixa sem operação e cotação
@@ -522,11 +552,13 @@ def test_unit_detalhe_fundos_internacionais_valor_no_fundo():
     - Manager falso; sem HMI/internet.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager com fundo internacional com estoque 10 e

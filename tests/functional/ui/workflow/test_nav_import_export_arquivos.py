@@ -53,14 +53,15 @@ def test_exportar_db_sucesso(harness, assure_account_exists, login,
       substituídos; pasta temporária.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial e copia o banco dela
-      para uma pasta temporária.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - Copia o banco dela para uma pasta temporária.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -122,14 +123,15 @@ def test_exportar_db_cancelado(harness, assure_account_exists, login,
       substituídos; pasta temporária.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -187,14 +189,15 @@ def test_exportar_excel_sucesso(harness, assure_account_exists, login,
       antes.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial; durante o teste o
-      arquivo do banco dela é apagado e restaurado.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Durante o teste o arquivo do banco dela é apagado e restaurado.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -269,14 +272,15 @@ def test_exportar_excel_cancelado(harness, assure_account_exists,
       substituídos; pasta temporária.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial existente; o corpo do
-      teste não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -335,14 +339,15 @@ def test_trocar_foto_perfil_sucesso(harness, assure_account_exists,
       antes.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial; a foto dela é apagada
-      durante o teste e restaurada no teardown.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - A foto dela é apagada durante o teste e restaurada no teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -398,14 +403,15 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
       externa substituídos; fixture limpa destinos antes.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial; a foto dela é apagada
-      durante o teste e restaurada no teardown.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - A foto dela é apagada durante o teste e restaurada no teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -458,15 +464,16 @@ def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
       `Users.db`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: move o banco da conta oficial para uma pasta
-      temporária e restaura no teardown; não usar (skip fica pra PR
-      seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Move o banco da conta oficial para uma pasta temporária e
+        restaura no teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -523,14 +530,15 @@ def test_mudar_path_usuario_cancelado(harness, assure_account_exists,
       externa substituídos; registro em `Users.db`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial; o teardown regrava o
-      mesmo caminho dela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - O teardown regrava o mesmo caminho dela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -583,14 +591,15 @@ def test_mudar_path_usuario_mesma_pasta(harness,
       externa substituídos; registro em `Users.db`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: exige a conta oficial; o teardown regrava o
-      mesmo caminho dela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - O teardown regrava o mesmo caminho dela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil: página auxiliar Perfil abre.
@@ -643,14 +652,16 @@ def test_path_especifico_sucesso(harness, dialogos, pasta_saida):
       externa substituídos; pasta temporária.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
-      conta; o corpo do teste não escreve nele.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Criar usuário a partir do Login: página CriarUsuario
@@ -705,14 +716,16 @@ def test_path_especifico_cancelado(harness, dialogos):
       externa substituídos.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
-      conta; o corpo do teste não escreve nele.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Criar usuário a partir do Login: página CriarUsuario
@@ -769,14 +782,15 @@ def test_importar_db_usuario_novo_sucesso(harness, monkeypatch,
       `tests/assets/import_usuario_minimo.sql`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: escreve/apaga uma linha fixa de importação no
-      banco oficial; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Escreve/apaga uma linha fixa de importação no banco oficial.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -839,14 +853,16 @@ def test_importar_db_cancelado(harness, monkeypatch, dialogos):
       substituídos.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
-      conta; o corpo do teste não escreve nele.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -903,14 +919,16 @@ def test_importar_db_arquivo_invalido(harness, monkeypatch, dialogos,
       substituídos; arquivo em `tmp_path`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
-      conta; o corpo do teste não escreve nele.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -970,14 +988,15 @@ def test_importar_db_usuario_existente_recusado(
       substituídos; banco mínimo; registro em `Users.db` de teste.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: escreve/apaga uma linha fixa de importação no
-      banco oficial; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Escreve/apaga uma linha fixa de importação no banco oficial.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Importar usuário a partir do Login: página
@@ -1045,14 +1064,16 @@ def test_importar_excel_sucesso(harness, monkeypatch, dialogos,
       registrado sem SMTP.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: apaga uma linha fixa de importação do banco
-      oficial no setup/teardown; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga uma linha fixa de importação do banco oficial no
+        setup/teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
@@ -1135,14 +1156,16 @@ def test_importar_excel_cancelado(harness, monkeypatch, dialogos,
       substituídos; e-mail registrado sem SMTP.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: apaga uma linha fixa de importação do banco
-      oficial no setup/teardown; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga uma linha fixa de importação do banco oficial no
+        setup/teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path
@@ -1211,14 +1234,16 @@ def test_importar_excel_arquivo_invalido(harness, monkeypatch,
       SMTP.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição; modal
-      e cotação reais podem aparecer/buscar na internet (mocks próprios
-      do teste continuam).
-    - `--use-official-db`: apaga uma linha fixa de importação do banco
-      oficial no setup/teardown; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Apaga uma linha fixa de importação do banco oficial no
+        setup/teardown.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Preencher o formulário de importação Excel com Path

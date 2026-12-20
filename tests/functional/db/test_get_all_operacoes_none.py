@@ -41,13 +41,14 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
       vivo.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora BinanceNone com uma operação de compra
@@ -96,13 +97,14 @@ def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
       vivo.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora BinanceNone com uma operação de compra
@@ -148,13 +150,14 @@ def test_get_all_operacoes_cripto_corretora_vazia_retorna_vazio(
     - Chamada com corretora vazia e ativo `None`, sem seed.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes cripto com corretora vazia e
@@ -189,13 +192,14 @@ def test_get_all_operacoes_cripto_corretora_none_retorna_vazio(
     - Chamada com corretora `None` e ativo `None`, sem seed.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes cripto com corretora=None e
@@ -230,13 +234,14 @@ def test_get_all_operacoes_bolsa_ativo_none_retorna_vazio(
     - Chamada com ativo `None`, sem seed.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com ativo=None. O sentinela
@@ -273,13 +278,14 @@ def test_get_all_operacoes_bolsa_ativo_vazio_retorna_vazio(
     - Chamada com ativo vazio, sem seed.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com ativo vazio. O
@@ -316,13 +322,14 @@ def test_get_all_operacoes_bolsa_corretora_none_retorna_vazio(
       ativo não existe.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Chamar GetAllOperacoes bolsa com corretora=None e
@@ -358,13 +365,14 @@ def test_get_all_operacoes_bolsa_retorna_operacoes(
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora XPNone, do ativo PETR4 e de uma

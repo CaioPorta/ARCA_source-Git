@@ -26,11 +26,13 @@ def test_particao_cobre_todos_os_arquivos_de_teste():
     - Só lê arquivos do repositório.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. Listar os arquivos de teste do repositório.
@@ -63,11 +65,13 @@ def test_agregacao_de_relatorios_acusa_teste_duplicado():
     - Sem internet necessária.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. Montar dois relatórios com o mesmo teste.
@@ -97,11 +101,13 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     - Só lê a definição das partições.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1. Pedir os argumentos de coleta das três partições.

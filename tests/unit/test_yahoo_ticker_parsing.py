@@ -25,11 +25,13 @@ def test_get_all_tickers_preserva_primeiro_ticker(monkeypatch):
     - Fontes e destino simulados; marker `cotacao_sem_stub` ativo.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Simular as fontes com tickers, duplicado, vazio e não-texto.

@@ -113,16 +113,18 @@ escrito — mesmo que ele "passe".
   técnico relevante, omitir a subseção.
 - **Flags, um tópico para cada uma:** depois dos aspectos técnicos,
   subseção `Flags:` com um item para `--visual-check`, um para
-  `--use-official-db` e um para `--no-teardown`, dizendo o que
-  acontece **neste** teste com cada uma — janela/pausas ou nenhuma
-  janela; conta oficial exigida, somente leitura, escrita/seed sem
-  limpeza, incompatível ou perigoso; janela mantida aberta ou sem
-  efeito. Lembrar que `--visual-check` também desliga a supressão de
-  modal e o stub de cotações (modal/cotação reais), que
-  `--no-teardown` só pula o fechamento da janela (os demais
-  teardowns rodam) e que nenhum teste deve alterar o banco oficial:
-  teste que altera é incompatível com `--use-official-db` e deve ser
-  skipped nessa flag.
+  `--use-official-db` e um para `--no-teardown`. Cada item diz só
+  **compatível** ou **não compatível**; qualquer outra informação
+  **neste** teste vai num subtópico — janela/pausas ou nenhuma
+  janela (lembrar que `--visual-check` também desliga a supressão de
+  modal e o stub de cotações), somente leitura ou escrita/seed sem
+  limpeza no banco oficial, janela mantida aberta ou sem efeito
+  (`--no-teardown` só pula o fechamento da janela; os demais
+  teardowns rodam). Omitir o óbvio da própria flag (ex.: que
+  `--use-official-db` exige a conta oficial existente, que
+  `--no-teardown` só roda com `--visual-check`). Nenhum teste deve
+  alterar o banco oficial: teste que altera é **não compatível** com
+  `--use-official-db` e deve ser skipped nessa flag.
 - As condições são derivadas das fixtures, do setup, dos seeds e dos
   mocks reais do teste — nunca inventadas. Quando a fixture reutiliza
   um banco tester preexistente como ele estiver, dizer isso nos
@@ -203,13 +205,14 @@ def test_perfil_subpaginas():
       `_sem_cotacao_ao_vivo`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição;
-      modal e cotação reais podem aparecer/buscar na internet.
-    - `--use-official-db`: exige a conta oficial; a troca de moeda
-      no combo pode ficar gravada nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente
-      (só com `--visual-check` e um único teste); os demais
-      teardowns rodam.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
@@ -264,13 +267,14 @@ def test_perfil_subpaginas():
       `_sem_cotacao_ao_vivo`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição;
-      modal e cotação reais podem aparecer/buscar na internet.
-    - `--use-official-db`: exige a conta oficial; a troca de moeda
-      no combo pode ficar gravada nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente
-      (só com `--visual-check` e um único teste); os demais
-      teardowns rodam.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
@@ -373,13 +377,14 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
       `_sem_cotacao_ao_vivo`.
 
     Flags:
-    - `--visual-check`: janela visível com pausa a cada transição;
-      modal e cotação reais podem aparecer/buscar na internet.
-    - `--use-official-db`: exige a conta oficial; a troca de moeda
-      no combo pode ficar gravada nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente
-      (só com `--visual-check` e um único teste); os demais
-      teardowns rodam.
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - A troca de moeda no combo pode ficar gravada nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.
@@ -779,7 +784,7 @@ Esta é a distinção mais importante do processo.
 - [ ] Nenhuma guarda que pula passo em silêncio; assert nomeia o elemento
 - [ ] Comentários funcionais precisos, sem verbo ambíguo com barra
 - [ ] Action → Result em alternância estrita, sem Result órfão
-- [ ] Docstring com objetivo, condições iniciais resumidas do ponto de vista do usuário (um tópico por item; aspectos técnicos em subseção separada, se houver; `Flags:` com um tópico para `--visual-check`, `--use-official-db` e `--no-teardown`) e passos principais
+- [ ] Docstring com objetivo, condições iniciais resumidas do ponto de vista do usuário (um tópico por item; aspectos técnicos em subseção separada, se houver; `Flags:` com um tópico compatível/não compatível para `--visual-check`, `--use-official-db` e `--no-teardown`, detalhe em subtópico) e passos principais
 - [ ] Qt só nas helpers de `tests/libs/`; clique real, sem `pressed.emit()`
 - [ ] Um arquivo por conjunto de páginas/assunto; escopo da PR respeitado
 - [ ] Destrutivo aberto, verificado e cancelado — nunca confirmado

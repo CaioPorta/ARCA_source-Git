@@ -25,12 +25,13 @@ def test_create_user(request, login_tester):
     - Gerenciador novo com `QuoteRequest=None`.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação.
-    - `--use-official-db`: incompatível: cria e apaga a conta tester no
-      banco oficial; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: não compatível.
+      - Cria e apaga a conta tester no banco oficial.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Create a user with the given email and username.
@@ -68,12 +69,13 @@ def test_remove_user(request, login_tester):
     - Gerenciador novo com `QuoteRequest=None`.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação.
-    - `--use-official-db`: incompatível: cria e apaga a conta tester no
-      banco oficial; não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: não compatível.
+      - Cria e apaga a conta tester no banco oficial.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
     # <ACTION> Create a tester account with the credentials from
@@ -109,12 +111,13 @@ def test_get_passwd_by_user_usa_path_registrado(
       atual.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação.
-    - `--use-official-db`: registra e apaga uma linha temporária no
-      banco oficial.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: não compatível.
+      - Registra e apaga uma linha temporária no banco oficial.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Criar uma conta com as credenciais de
@@ -168,13 +171,14 @@ def test_check_if_email_exists(window, assure_account_exists, user_info):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta tester garantida pela fixture.
@@ -209,13 +213,14 @@ def test_check_if_user_exists(window, assure_account_exists, user_info):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta tester garantida pela fixture.
@@ -248,13 +253,14 @@ def test_read_db(window, assure_account_exists, user_info):
     - Tabela `Perfil` com a linha do usuário tester.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     user, password, email, moedacorrente, userpath = user_info
 
@@ -296,13 +302,14 @@ def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Add a new bank through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and the bank is stored </RESULT>
@@ -331,13 +338,14 @@ def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Add the same bank twice through window.DBManager.AddBanco </ACTION>
     # <RESULT> The second call is rejected with False </RESULT>
@@ -364,13 +372,14 @@ def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exi
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Add a bank with a quote mode through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and creates a Cotações-style table </RESULT>
@@ -411,13 +420,14 @@ def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_e
     - Tabela `DepSaq` da corretora vazia.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register the broker and deposit through window.DBManager </ACTION>
     # <RESULT> Both calls return True and one row is written </RESULT>
@@ -449,13 +459,14 @@ def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register a deposit and repeat it on the same date </ACTION>
     # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
@@ -484,13 +495,14 @@ def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists
     - Tabela `DepSaq` da corretora vazia.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register two deposits out of order through window.DBManager </ACTION>
     # <RESULT> Both movements succeed </RESULT>
@@ -531,13 +543,14 @@ def test_add_corretora(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register the same broker twice through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The first is stored and the duplicate is rejected </RESULT>
@@ -570,13 +583,14 @@ def test_add_corretora_crypto(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register a crypto broker through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The Binance/Cripto broker is stored </RESULT>
@@ -609,13 +623,14 @@ def test_add_ativo(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register an asset through window.DBManager.AddAtivo </ACTION>
     # <RESULT> The asset is stored in the Bolsa table </RESULT>
@@ -649,13 +664,14 @@ def test_add_operacao_bolsa(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
     # <RESULT> The broker and asset are stored </RESULT>
@@ -703,13 +719,14 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
     # <RESULT> The broker and asset are stored </RESULT>
@@ -769,13 +786,14 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
       vivo.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
     # <RESULT> The broker is stored </RESULT>
@@ -827,13 +845,14 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
       vivo.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
     """
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
     # <RESULT> The broker is stored </RESULT>
@@ -894,11 +913,13 @@ def test_get_data_db_sem_conexao_nao_quebra():
       `QuoteRequest=None`.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação.
-    - `--use-official-db`: sem efeito: nenhum banco oficial é usado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: compatível.
+      - Sem efeito: nenhum banco oficial é usado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Manager novo, sem conectar.
@@ -934,11 +955,13 @@ def test_get_user_coin_currency_sem_perfil_retorna_vazio(tmp_path):
       oficial é tocado.
 
     Flags:
-    - `--visual-check`: nenhuma janela nem pausa; só desliga as
-      proteções de modal/cotação.
-    - `--use-official-db`: sem efeito: nenhum banco oficial é usado.
-    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
-      `--visual-check` e um único teste selecionado.
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação.
+    - `--use-official-db`: compatível.
+      - Sem efeito: nenhum banco oficial é usado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
 
     Main test steps:
     1 - Conectar num banco vazio (sem tabela Perfil).
@@ -976,14 +999,15 @@ def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_i
     - Arquivo `<user>.db` e linha no `Users.db` de teste.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: perigoso: apaga a conta oficial e recria um
-      perfil vazio, perdendo os dados; não usar (skip fica pra PR
-      seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Apaga a conta oficial e recria um perfil vazio, perdendo os
+        dados.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conectar no Users.db (slot ativo = Users, usuário em paralelo).
@@ -1024,13 +1048,14 @@ def test_set_quote_from_fetch_so_atualiza_loading(window, assure_account_exists)
     - Linhas TESTE3 (Modo Loading) e MANU3 (Modo Manual) em Cotações.
 
     Flags:
-    - `--visual-check`: janela visível no Login com pausa inicial; modal
-      e cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial e escreve nela (seed
-      sem limpeza); não usar (skip fica pra PR seguinte).
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Inserir cotação Loading e cotação Manual.
@@ -1078,13 +1103,14 @@ def test_modify_db_sql_invalido_funcional_loga_error_esperado(
     - Tabela `TabelaInexistente` ausente no banco tester.
 
     Flags:
-    - `--visual-check`: janela visível com pausas no Login/Home; modal e
-      cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausas no Login/Home; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta tester logada na HMI.
@@ -1121,13 +1147,14 @@ def test_verificar_primeira_operacao_cripto_sem_operacoes_funcional(
       substituídas.
 
     Flags:
-    - `--visual-check`: janela visível com pausas no Login/Home; modal e
-      cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausas no Login/Home; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta tester logada na HMI.
@@ -1163,13 +1190,14 @@ def test_get_data_db_tabela_ausente_funcional_loga_warning(
     - Tabela `TabelaInexistente` ausente no banco tester.
 
     Flags:
-    - `--visual-check`: janela visível com pausas no Login/Home; modal e
-      cotação reais podem interferir.
-    - `--use-official-db`: exige a conta oficial existente; o corpo do teste
-      não escreve nela.
-    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
-      `--visual-check` e um único teste); os demais teardowns rodam,
-      limpezas de fixture antes da espera.
+    - `--visual-check`: compatível.
+      - Janela visível com pausas no Login/Home; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: compatível.
+      - O corpo do teste não escreve nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta tester logada na HMI.
