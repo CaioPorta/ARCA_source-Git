@@ -301,7 +301,7 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     logger.info("[OK] Cripto case 2 sem crash.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
+@pytest.mark.defect("DEFECT-TODO: Button_AttCotacoesManuais fora do layout do header da Tributacao (PutHeader), nao clicavel; sem crash")
 def test_tributacao_elementos(harness, assure_account_exists, login,
                               monkeypatch):
     """
