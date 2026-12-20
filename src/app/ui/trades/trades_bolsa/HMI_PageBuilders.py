@@ -481,8 +481,8 @@ class HMI_PageBuilders:
         self.HMI.ComboBox_Ativos.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.ComboBox_Ativos.setStyleSheet("background-color: rgb(10, 10, 10) ; color: rgb(255, 255, 255);")
         self.HMI.ComboBox_Ativos.activated[str].connect(lambda pct: self.HMI.UpdatePage())
-        ativos = self.HMI.DBManager.GetAtivos(self.ComboBox_Corretoras.currentText(),
-                                              self.BolsaOuCripto
+        ativos = self.HMI.DBManager.GetAtivos(self.HMI.ComboBox_Corretoras.currentText(),
+                                              self.HMI.BolsaOuCripto
                                               )
         for idx, ativo in enumerate(ativos):
             self.HMI.ComboBox_Ativos.addItem(ativo)

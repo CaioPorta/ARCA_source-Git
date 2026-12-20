@@ -1475,7 +1475,7 @@ class HMI_PageNavigation:
                 self.HMI_Trades.HMI_Trades_Criptomoedas.CreatePage40()
                 self.PutHeader()
                 ativo = None
-                if BolsaOuCripto == "Bolsa": 
+                if self.BolsaOuCripto == "Bolsa":
                     ativo = self.ComboBox_Ativos.currentText()
 
                 if self.DBManager.VerificarPrimeiraOperacao(self.BolsaOuCripto,

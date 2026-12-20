@@ -225,39 +225,6 @@ def _abrir_bancos(harness):
     _clicar(harness.window, harness.qtbot, "Button_Bancos")
 
 
-# DEFECT-TODO (app, não harness): abrir RegistrosBolsa quebra
-# sempre, com ou sem seed. CreatePage23 lê
-# self.ComboBox_Corretoras e self.BolsaOuCripto, mas quem tem
-# esses atributos é a janela (self.HMI); HMI_Trades_Bolsa não
-# os tem nem delega para a janela. O AttributeError sai no
-# slot do clique (pytest-qt: CALL ERROR, exceções capturadas
-# no event loop do Qt), antes da tabela e antes do PutHeader:
-# a página fica meio montada e o header exibido continua sendo
-# o da página Bolsa. Todo caso que abre RegistrosBolsa leva o
-# marker defect abaixo; quando o app for corrigido, o caso
-# passa e o marker deve sair.
-_DEFECT_REGISTROS_BOLSA = pytest.mark.defect(
-    "DEFECT-TODO: RegistrosBolsa quebra ao abrir "
-    "(CreatePage23: self.ComboBox_Corretoras/self.BolsaOuCripto "
-    "não existem em HMI_Trades_Bolsa, são da HMI)")
-
-# DEFECT-TODO (app, não harness): abrir RegistrosCripto
-# quebra sempre, com ou sem seed. No ramo RegistrosCripto do
-# CreatePage, a verificação pós-página lê BolsaOuCripto sem
-# self.; como outros ramos atribuem esse nome local, ele é
-# local em toda a função e esse ramo levanta
-# UnboundLocalError. A página e o header já foram montados
-# (CreatePage40 e PutHeader rodam antes), mas a exceção sai
-# no slot do clique (pytest-qt: CALL ERROR, exceções
-# capturadas no event loop do Qt). Todo caso que abre
-# RegistrosCripto leva o marker defect abaixo; quando o app
-# for corrigido, o caso passa e o marker deve sair.
-_DEFECT_REGISTROS_CRIPTO = pytest.mark.defect(
-    "DEFECT-TODO: RegistrosCripto quebra ao abrir "
-    "(CreatePage: BolsaOuCripto sem self. levanta "
-    "UnboundLocalError depois de CreatePage40/PutHeader)")
-
-
 def _abrir_registros_bolsa(harness):
     _seed_bolsa(harness.window)
     _abrir_bolsa(harness)
@@ -412,12 +379,10 @@ def test_header_sem_login(harness, abrir, pagina, aux, header):
                      _HEADER_SEM_MANUAIS, id="bancos"),
         pytest.param(_abrir_registros_bolsa, "RegistrosBolsa",
                      None, _HEADER_SEM_MANUAIS,
-                     id="registros-bolsa",
-                     marks=_DEFECT_REGISTROS_BOLSA),
+                     id="registros-bolsa"),
         pytest.param(_abrir_registros_cripto, "RegistrosCripto",
                      None, _HEADER_SEM_MANUAIS,
-                     id="registros-cripto",
-                     marks=_DEFECT_REGISTROS_CRIPTO),
+                     id="registros-cripto"),
         pytest.param(_abrir_detalhe_arca, "ARCA", None,
                      _HEADER_COMPLETO,
                      id="grafico-especifico-arca"),
@@ -859,16 +824,13 @@ def test_escape_com_login(harness, assure_account_exists, login,
                      id="add-corretora-bolsa-para-bolsa"),
         pytest.param(_abrir_registros_bolsa, "RegistrosBolsa",
                      "EdicaoNegociacoesBolsa",
-                     id="registros-bolsa-para-bolsa",
-                     marks=_DEFECT_REGISTROS_BOLSA),
+                     id="registros-bolsa-para-bolsa"),
         pytest.param(_abrir_adicionar_novo_ativo,
                      "AdicionarNovoAtivo", "RegistrosBolsa",
-                     id="add-ativo-para-registros-bolsa",
-                     marks=_DEFECT_REGISTROS_BOLSA),
+                     id="add-ativo-para-registros-bolsa"),
         pytest.param(_abrir_nova_operacao_bolsa,
                      "InformarNovaOperacaoBolsa", "RegistrosBolsa",
-                     id="nova-operacao-bolsa-para-registros",
-                     marks=_DEFECT_REGISTROS_BOLSA),
+                     id="nova-operacao-bolsa-para-registros"),
         pytest.param(_abrir_adicionar_novo_banco,
                      "AdicionarNovoBanco",
                      "EditacaoContasCorrentesBancos",
@@ -879,13 +841,11 @@ def test_escape_com_login(harness, assure_account_exists, login,
                      id="add-corretora-cripto-para-cripto"),
         pytest.param(_abrir_registros_cripto, "RegistrosCripto",
                      "EdicaoNegociacoesCripto",
-                     id="registros-cripto-para-cripto",
-                     marks=_DEFECT_REGISTROS_CRIPTO),
+                     id="registros-cripto-para-cripto"),
         pytest.param(_abrir_nova_operacao_cripto,
                      "InformarNovaOperacaoCripto",
                      "RegistrosCripto",
-                     id="nova-operacao-cripto-para-registros",
-                     marks=_DEFECT_REGISTROS_CRIPTO),
+                     id="nova-operacao-cripto-para-registros"),
     ],
 )
 def test_escape_subpaginas(harness, assure_account_exists, login,
