@@ -12,23 +12,19 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 
+import urllib.error
+
 import pytest
 
 import core.RecomendacoesMercado as Rec
+from tests.libs.recomendacoes_helpers import (
+    _RespostaFake, _urlopen_brapi, _urlopen_falha, _urlopen_ok,
+    _urlopen_proibido, _urlopen_sem_internet,
+    registro_recomendacao)
 
-
-@pytest.fixture(autouse=True)
-def _token_isolado(tmp_path, monkeypatch):
-    # Token da brapi isolado em tmp: teste nunca lê/grava o real (~/.arca).
-    caminho = str(tmp_path / 'brapi_token')
-    monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
-    return caminho
-
-
-def _reg(ticker, fonte, score):
-    return {'ticker': ticker, 'fonte': fonte, 'score': score,
-            'recomendacao': Rec.classificar(score), 'preco': None}
-
+# Token da brapi isolado em tmp em todos os testes deste arquivo
+# (fixture em tests/core/conftest.py; antes era autouse aqui).
+pytestmark = pytest.mark.usefixtures("_token_isolado")
 
 def test_classificar_buckets():
     """
@@ -45,7 +41,6 @@ def test_classificar_buckets():
     assert Rec.classificar(-0.1) == Rec.NEUTRO
     assert Rec.classificar(-0.9) == Rec.VENDA
     assert Rec.classificar(None) == Rec.NEUTRO
-
 
 def test_normalizar_tradingview():
     """
@@ -66,7 +61,6 @@ def test_normalizar_tradingview():
     assert registros[0]['recomendacao'] == Rec.COMPRA
     assert registros[1]['recomendacao'] == Rec.VENDA
 
-
 def test_score_brapi_tendencia_alta_e_baixa():
     """
     Score calculado da brapi em tendência de alta e de baixa.
@@ -81,7 +75,6 @@ def test_score_brapi_tendencia_alta_e_baixa():
     assert Rec.calcular_score_brapi(alta) > 0.5
     assert Rec.calcular_score_brapi(baixa) < -0.5
     assert Rec.calcular_score_brapi([10.0] * 30) is None
-
 
 def test_normalizar_brapi():
     """
@@ -104,7 +97,6 @@ def test_normalizar_brapi():
     assert registros[0]['ticker'] == 'PETR4'
     assert registros[0]['recomendacao'] == Rec.COMPRA
 
-
 def test_top_compra_venda():
     """
     Top 10 Compra e Top 10 Venda ordenados pelo score.
@@ -113,16 +105,15 @@ def test_top_compra_venda():
     2 - Conferir tamanho, ordem e pureza dos dois Top 10.
     """
     # <ACTION> Preparar o cenário e executar a coleta/classificação </ACTION>
-    registros = [_reg('A%d' % i, 'F', 0.2 + i * 0.05) for i in range(15)]
-    registros += [_reg('V%d' % i, 'F', -0.2 - i * 0.05) for i in range(15)]
-    registros.append(_reg('NEUTRO3', 'F', 0.0))
+    registros = [registro_recomendacao('A%d' % i, 'F', 0.2 + i * 0.05, preco=None) for i in range(15)]
+    registros += [registro_recomendacao('V%d' % i, 'F', -0.2 - i * 0.05, preco=None) for i in range(15)]
+    registros.append(registro_recomendacao('NEUTRO3', 'F', 0.0, preco=None))
     compras = Rec.top_compra(registros)
     vendas = Rec.top_venda(registros)
     # <RESULT> Conferir o resultado esperado </RESULT>
     assert len(compras) == 10 and compras[0]['ticker'] == 'A14'
     assert len(vendas) == 10 and vendas[0]['ticker'] == 'V14'
     assert all(r['recomendacao'] == Rec.COMPRA for r in compras)
-
 
 def test_convergencias():
     """
@@ -134,20 +125,19 @@ def test_convergencias():
     # <ACTION> Preparar o cenário e executar a coleta/classificação </ACTION>
     por_fonte = {
         Rec.FONTE_TRADINGVIEW: {'erro': None, 'registros': [
-            _reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.6),
-            _reg('VALE3', Rec.FONTE_TRADINGVIEW, -0.6),
-            _reg('ITUB4', Rec.FONTE_TRADINGVIEW, 0.0)]},
+            registro_recomendacao('PETR4', Rec.FONTE_TRADINGVIEW, 0.6, preco=None),
+            registro_recomendacao('VALE3', Rec.FONTE_TRADINGVIEW, -0.6, preco=None),
+            registro_recomendacao('ITUB4', Rec.FONTE_TRADINGVIEW, 0.0, preco=None)]},
         Rec.FONTE_BRAPI: {'erro': None, 'registros': [
-            _reg('PETR4', Rec.FONTE_BRAPI, 0.4),
-            _reg('VALE3', Rec.FONTE_BRAPI, 0.4),
-            _reg('ITUB4', Rec.FONTE_BRAPI, 0.0)]},
+            registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.4, preco=None),
+            registro_recomendacao('VALE3', Rec.FONTE_BRAPI, 0.4, preco=None),
+            registro_recomendacao('ITUB4', Rec.FONTE_BRAPI, 0.0, preco=None)]},
     }
     convergentes = Rec.convergencias(por_fonte)
     # <RESULT> Conferir o resultado esperado </RESULT>
     assert set(convergentes) == {'PETR4'}
     assert convergentes['PETR4']['recomendacao'] == Rec.COMPRA
     assert len(convergentes['PETR4']['fontes']) == 2
-
 
 def test_coletar_todas_isola_falha(monkeypatch):
     """
@@ -158,7 +148,7 @@ def test_coletar_todas_isola_falha(monkeypatch):
     """
     # <ACTION> Preparar o cenário e executar a coleta/classificação </ACTION>
     monkeypatch.setitem(Rec.COLETORES, Rec.FONTE_TRADINGVIEW,
-                        lambda: [_reg('PETR4', Rec.FONTE_TRADINGVIEW, 0.5)])
+                        lambda: [registro_recomendacao('PETR4', Rec.FONTE_TRADINGVIEW, 0.5, preco=None)])
     monkeypatch.setitem(Rec.COLETORES, Rec.FONTE_BRAPI,
                         lambda: (_ for _ in ()).throw(Rec.ErroFonte('caiu')))
     resultado = Rec.coletar_todas()
@@ -166,39 +156,6 @@ def test_coletar_todas_isola_falha(monkeypatch):
     assert resultado[Rec.FONTE_TRADINGVIEW]['erro'] is None
     assert resultado[Rec.FONTE_BRAPI]['erro'] == 'caiu'
     assert set(resultado) == set(Rec.FONTES)
-
-
-# ------------------------------------------------- conexão com as APIs / offline
-# (review da PR #9: o que vale testar é a conexão com a API, a
-# recuperação dos dados e o comportamento sem internet — a rede é
-# simulada no urlopen, sem depender de serviço externo no CI.)
-import io
-import json
-import urllib.error
-
-import pytest
-
-
-class _RespostaFake(io.BytesIO):
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *args):
-        self.close()
-        return False
-
-
-def _urlopen_ok(payload, capturado=None):
-    def fake(req, timeout=None):
-        if capturado is not None:
-            capturado['url'] = req.full_url
-            capturado['timeout'] = timeout
-            capturado['corpo'] = (json.loads(req.data.decode('utf-8'))
-                                  if req.data else None)
-            capturado['headers'] = dict(req.header_items())
-        return _RespostaFake(json.dumps(payload).encode('utf-8'))
-    return fake
-
 
 def test_api_tradingview_conexao_e_recuperacao(monkeypatch):
     """
@@ -223,7 +180,6 @@ def test_api_tradingview_conexao_e_recuperacao(monkeypatch):
     assert 'Recommend.All|1M' in capturado['corpo']['columns']
     assert capturado['timeout'] and capturado['timeout'] <= 60
 
-
 def test_api_brapi_conexao_e_recuperacao(monkeypatch):
     """
     Conexão com a API da brapi e recuperação dos dados.
@@ -235,26 +191,12 @@ def test_api_brapi_conexao_e_recuperacao(monkeypatch):
     Rec.salvar_token_brapi('token-de-teste')
     chamadas = []
 
-    def fake(req, timeout=None):
-        chamadas.append(req.full_url)
-        assert req.get_header('Authorization') == 'Bearer token-de-teste'
-        if '/quote/list' in req.full_url:
-            payload = {'stocks': [{'stock': 'PETR4'}]}
-        else:
-            payload = {'results': [{
-                'symbol': 'PETR4', 'regularMarketPrice': 38.9,
-                'historicalDataPrice': [
-                    {'close': 10.0 + i * 0.1,
-                     'adjustedClose': 10.0 + i * 0.1}
-                    for i in range(250)]}]}
-        return _RespostaFake(json.dumps(payload).encode('utf-8'))
-
-    monkeypatch.setattr(Rec.urllib.request, 'urlopen', fake)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen',
+                        _urlopen_brapi(chamadas))
     registros = Rec.coletar_brapi()
     # <RESULT> Conferir o resultado esperado </RESULT>
     assert [r['ticker'] for r in registros] == ['PETR4']
     assert len(chamadas) == 2  # lista de ativos + histórico
-
 
 def test_api_brapi_sem_token_nao_chama_rede(monkeypatch):
     """
@@ -266,14 +208,11 @@ def test_api_brapi_sem_token_nao_chama_rede(monkeypatch):
     # <ACTION> Preparar o cenário e executar a coleta/classificação </ACTION>
     monkeypatch.setenv('BRAPI_TOKEN', 'nao-deve-ser-usado')
 
-    def proibido(req, timeout=None):
-        raise AssertionError('não deveria chamar a rede sem token')
-
-    monkeypatch.setattr(Rec.urllib.request, 'urlopen', proibido)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen',
+                        _urlopen_proibido)
     # <RESULT> Conferir o resultado esperado </RESULT>
     with pytest.raises(Rec.ErroFonte, match='Token brapi'):
         Rec.coletar_brapi()
-
 
 @pytest.mark.parametrize('falha', [
     urllib.error.URLError('sem internet'),
@@ -288,14 +227,12 @@ def test_api_offline_vira_erro_fonte(monkeypatch, falha):
     2 - Conferir ErroFonte em cada falha.
     """
     # <ACTION> Preparar o cenário e executar a coleta/classificação </ACTION>
-    def fake(req, timeout=None):
-        raise falha
 
-    monkeypatch.setattr(Rec.urllib.request, 'urlopen', fake)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen',
+                        _urlopen_falha(falha))
     # <RESULT> Conferir o resultado esperado </RESULT>
     with pytest.raises(Rec.ErroFonte):
         Rec.coletar_tradingview()
-
 
 def test_api_resposta_invalida_vira_erro_fonte(monkeypatch):
     """
@@ -312,7 +249,6 @@ def test_api_resposta_invalida_vira_erro_fonte(monkeypatch):
     with pytest.raises(Rec.ErroFonte):
         Rec.coletar_tradingview()
 
-
 def test_api_lista_vazia_vira_erro_fonte(monkeypatch):
     """
     Lista vazia da API vira ErroFonte.
@@ -327,7 +263,6 @@ def test_api_lista_vazia_vira_erro_fonte(monkeypatch):
     with pytest.raises(Rec.ErroFonte, match='vazia'):
         Rec.coletar_tradingview()
 
-
 def test_sem_internet_coletar_todas_coerente(monkeypatch):
     """
     Sem internet, coletar_todas é coerente pra tela.
@@ -338,10 +273,9 @@ def test_sem_internet_coletar_todas_coerente(monkeypatch):
     # App sem internet: nenhuma fonte levanta exceção pra fora; o
     # resultado é coerente pra tela (erro por fonte, zero registros).
     # <ACTION> Preparar o cenário e executar a coleta/classificação </ACTION>
-    def fake(req, timeout=None):
-        raise urllib.error.URLError('sem internet')
 
-    monkeypatch.setattr(Rec.urllib.request, 'urlopen', fake)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen',
+                        _urlopen_sem_internet)
     Rec.salvar_token_brapi('token-de-teste')
     resultado = Rec.coletar_todas()
     # <RESULT> Conferir o resultado esperado </RESULT>
@@ -351,7 +285,6 @@ def test_sem_internet_coletar_todas_coerente(monkeypatch):
         assert dados['erro']
     assert Rec.convergencias(resultado) == {}
     assert Rec.top_compra(resultado[Rec.FONTE_TRADINGVIEW]['registros']) == []
-
 
 def test_token_brapi_salvar_carregar_remover(_token_isolado):
     """

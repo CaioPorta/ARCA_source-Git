@@ -15,13 +15,7 @@ import pytest
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
-
-
-def _seed_bolsa(window):
-    window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
-    window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios",
-                              "Ações Nacionais", "Financiamento", 0.0,
-                              "XP", "Bolsa")
+from tests.libs.navegacao_helpers import _seed_bolsa
 
 
 def test_bolsa_sem_corretora_botoes_desabilitados(

@@ -7,22 +7,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'a
 
 import core.Calcular as Calc
 
-
-class _DBManagerQuebrado:
-    def GetCorretoras(self, bolsa_ou_cripto):
-        raise RuntimeError('banco indisponivel')
-
-
-class _HMIQuebrada:
-    DBManager = _DBManagerQuebrado()
-
-
-class _LoggerFalso:
-    def __init__(self):
-        self.mensagens = []
-
-    def exception(self, mensagem):
-        self.mensagens.append(mensagem)
+from tests.libs.core_helpers import (
+    _HMIQuebrada, _LoggerFalso)
 
 
 def test_rendimento_falha_loga_e_retorna_erro(monkeypatch):

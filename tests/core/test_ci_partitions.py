@@ -5,23 +5,12 @@ dois runs quando a suíte é dividida em básicos / UI completa / DB
 completa, e que a agregação dos relatórios acusa sobreposição.
 """
 
-import importlib.util
 from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-
-
-def _carregar(nome, caminho):
-    spec = importlib.util.spec_from_file_location(nome, REPO_ROOT / caminho)
-    modulo = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(modulo)
-    return modulo
-
-
-ci_partitions = _carregar("ci_partitions", "scripts/ci_partitions.py")
-report_charts = _carregar("report_charts", "scripts/report_charts.py")
+from tests.libs.core_helpers import (
+    REPO_ROOT, ci_partitions, report_charts)
 
 
 def test_particao_cobre_todos_os_arquivos_de_teste():

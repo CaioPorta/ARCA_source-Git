@@ -9,11 +9,7 @@ tests/libs/erro_log.py é exercitada, sem lançar a HMI.
 import logging
 
 from tests.libs.erro_log import CapturaErrosLog, erros_inesperados
-
-
-def _record(mensagem, nivel=logging.ERROR):
-    return logging.LogRecord(
-        "APP", nivel, __file__, 1, mensagem, (), None)
+from tests.libs.core_helpers import _record
 
 
 def test_erro_logado_e_inesperado():

@@ -12,72 +12,14 @@ Um caso por teste, sem desvio condicional no teste. As
 corretoras XPNone e BinanceNone são próprias deste arquivo para
 não interferir nos seeds de test_functionalities_db.py.
 """
-from datetime import datetime
-
-import pytest
-
+from tests.libs.db_helpers import (
+    _VAZIO_BOLSA, _VAZIO_CRIPTO, _seed_bolsa_com_operacao,
+    _seed_cripto_com_operacao)
 from tests.libs.logger_setup import logger
 
 
-_VAZIO_BOLSA = [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0",
-                 "0", "0", " ")]
-_VAZIO_CRIPTO = [("00-00-0000 00:00:00", "VAZIO", "VAZIO", "0",
-                  "0", "0", "VAZIO", "0", " ")]
-
-
-@pytest.fixture
-def _sem_cotacao_ao_vivo(window):
-    """Desligar a busca de cotação ao vivo do DBManager.
-
-    Mesmo padrão do fixture no_live_quotes de
-    test_functionalities_db.py: emitir os sinais de cotação fora
-    do loop da HMI quebra a escrita cripto.
-    """
-    salvo = window.DBManager.QuoteRequest
-    window.DBManager.QuoteRequest = None
-    yield
-    window.DBManager.QuoteRequest = salvo
-
-
-def _seed_cripto_com_operacao(window):
-    window.DBManager.AddCorretora("Cripto", "BinanceNone", "USD")
-    window.DBManager.AddOperacao_Cripto(
-        Corretora="BinanceNone",
-        data=datetime(2024, 3, 15, 10, 30, 0),
-        Preco_text="50000.00",
-        Qqt_text="0.01",
-        ativo="BTC",
-        TipoDeOperacao="Compra",
-        Taxa_text="1.50",
-        MoedaDaTaxa_text="USD",
-        Conversao_text="1.0",
-        Par_Esquerda_text="BTC",
-        Par_Direita_text="USD",
-        Obs_text="",
-    )
-
-
-def _seed_bolsa_com_operacao(window):
-    window.DBManager.AddCorretora("Bolsa", "XPNone", "BRL")
-    window.DBManager.AddAtivo("PETR4", "Manual",
-                              "Ações e Negócios",
-                              "Ações Nacionais", "Financiamento",
-                              0.0, "XPNone", "Bolsa")
-    window.DBManager.AddOperacao_Bolsa(
-        Corretora="XPNone",
-        data=datetime(2024, 3, 15, 10, 30, 0),
-        Preco_text="25.50",
-        Qqt_text="100",
-        ativo="PETR4",
-        TipoDeOperacao="Compra",
-        TaxaB3_text="0.0048",
-        Corretagem_text="2.50",
-        Obs_text="",
-    )
-
-
 def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
-        window, assure_account_exists, _sem_cotacao_ao_vivo):
+        window, assure_account_exists, no_live_quotes):
     """
     Objetivo: GetAllOperacoes cripto com ativo=None, exatamente
     como o chamador cripto da HMI chama, retorna as operações da
@@ -108,7 +50,7 @@ def test_get_all_operacoes_cripto_ativo_none_retorna_operacoes(
 
 
 def test_get_all_operacoes_cripto_ativo_texto_retorna_operacoes(
-        window, assure_account_exists, _sem_cotacao_ao_vivo):
+        window, assure_account_exists, no_live_quotes):
     """
     Objetivo: GetAllOperacoes cripto com ativo em texto retorna
     as mesmas operações da corretora, porque o ramo cripto não

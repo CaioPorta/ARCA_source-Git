@@ -12,57 +12,20 @@ e as helpers de tests/libs/ui_helpers.py.
 """
 import threading
 
-import pandas as pd
 from PyQt5.QtGui import QMovie
 
 import pytest
 
 import core.AnaliseMercadoCaio as AnaliseMercadoCaio
-import core.RecomendacoesMercado as Rec
+from tests.libs.recomendacoes_helpers import (
+    _dados_brutos_sinteticos, _resultado_minimo, coletar_sem_rede,
+    criar_analisar_bloqueado)
 import tests.libs.ui_helpers as ui
 from tests.libs.logger_setup import logger
 
-
-@pytest.fixture(autouse=True)
-def _coletores_offline(monkeypatch):
-    """Sem rede de verdade: abrir a página 53 dispara a coleta de
-    recomendações em thread; sem mock ela bate na TradingView/brapi
-    reais e o resultado enfileirado pode cair no teste seguinte
-    (QListWidget deletado). Fontes offline = tela coerente."""
-    def offline():
-        raise Rec.ErroFonte('sem internet (teste)')
-    for fonte in Rec.FONTES:
-        monkeypatch.setitem(Rec.COLETORES, fonte, offline)
-
-
-def _resultado_minimo(defasagem=-1, dados_brutos=None, **_kwargs):
-    indice = pd.date_range("2020-01-01", periods=24, freq="MS")
-    dados = pd.DataFrame(
-        {
-            "z_derivada": [0.1 * (i % 5 - 2) for i in range(24)],
-            "z_ibov": [0.1 * (2 - i % 5) for i in range(24)],
-        },
-        index=indice,
-    )
-    return {
-        "dados": dados,
-        "dados_brutos": dados_brutos if dados_brutos is not None else object(),
-        "defasagem": defasagem,
-        "mm_otima": 8,
-        "r_otimo": -0.5,
-    }
-
-
-def _dados_brutos_sinteticos():
-    indice = pd.date_range("1999-05-01", periods=330, freq="MS")
-    return pd.DataFrame(
-        {
-            "admissoes": [1000 + i for i in range(330)],
-            "desligamentos": [900 + i for i in range(330)],
-            "ibovespa": [10000 * (1.01 ** i) for i in range(330)],
-        },
-        index=indice,
-    )
+# Coletores offline em todos os testes deste arquivo (fixture em
+# tests/ui/workflow/conftest.py; antes era autouse aqui).
+pytestmark = pytest.mark.usefixtures("_coletores_offline")
 
 
 def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
@@ -144,10 +107,8 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
     AnaliseMercadoCaio.salvar_cache(_dados_brutos_sinteticos(),
                                     caminho=str(cache))
 
-    def sem_rede(timeout=60):
-        raise AnaliseMercadoCaio.ErroColetaDados("sem rede (teste)")
-
-    monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados", sem_rede)
+    monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados",
+                        coletar_sem_rede)
     window, qtbot = harness.window, harness.qtbot
 
     # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero (offline,
@@ -193,10 +154,8 @@ def test_modelo_cabrero_offline_sem_cache(harness, assure_account_exists,
     monkeypatch.setenv("ARCA_ANALISE_MERCADO_CACHE",
                        str(tmp_path / "sem_cache.csv"))
 
-    def sem_rede(timeout=60):
-        raise AnaliseMercadoCaio.ErroColetaDados("sem rede (teste)")
-
-    monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados", sem_rede)
+    monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados",
+                        coletar_sem_rede)
     window, qtbot = harness.window, harness.qtbot
 
     # <ACTION> Home -> Análise do Mercado -> Modelo Cabrero (offline,
@@ -267,11 +226,8 @@ def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
     """
     liberar = threading.Event()
 
-    def analisar_bloqueado(defasagem=-1, dados_brutos=None, **_kwargs):
-        liberar.wait(timeout=30)
-        return _resultado_minimo(defasagem, dados_brutos)
-
-    monkeypatch.setattr(AnaliseMercadoCaio, "analisar", analisar_bloqueado)
+    monkeypatch.setattr(AnaliseMercadoCaio, "analisar",
+                        criar_analisar_bloqueado(liberar))
     window, qtbot = harness.window, harness.qtbot
 
     try:
