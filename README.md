@@ -265,6 +265,7 @@ F: Tributação
 The list below is my own static review of the source. Items are grouped by file and tagged with severity. Where possible, the exact location and root cause are given so they can be turned into real issues/PRs.
 
 ### Existing tracker items
+- **03 – Functional CRUD tests for the trade tables:** today the trade tests only navigate, open the submit pages/popups and cancel; creating, editing and deleting Bolsa/Cripto operations (and checking the database afterwards) is not asserted yet. Add functional tests for the full create/edit/delete cycle on the trade tables.
 - **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
 - **02 – Cybersecurity:** move the `EnviarEmailDeConfirmacao` email info into a `.toml`/config file, never commit it publicly.
 

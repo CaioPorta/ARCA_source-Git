@@ -83,7 +83,6 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     logger.info("[OK] Bolsa sem corretora: estados corretos.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
                                         login, monkeypatch):
     """
@@ -169,7 +168,6 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     assert nav.is_clickable(window, "Button_DTeST"), "Button_DTeST"
     nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosBolsa"
-    logger.info("[OK] Continua em RegistrosBolsa, sem crash.")
     nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
     nav.click(window, qtbot, "Button_DTeST", harness.for_visual_check)
@@ -179,7 +177,6 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     # <ACTION> Abrir Adicionar ativo </ACTION>
     # <RESULT> Página AdicionarNovoAtivo </RESULT>
     assert nav.is_clickable(window, "Button_AddAtivo"), "Button_AddAtivo"
-    logger.info("[OK] Página AdicionarNovoAtivo.")
     nav.click(window, qtbot, "Button_AddAtivo", harness.for_visual_check)
     assert nav.page_name(window) == "AdicionarNovoAtivo"
     logger.info("[OK] Página AdicionarNovoAtivo.")
@@ -241,12 +238,12 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     assert nav.is_clickable(window, "Button_Calendario"), "Button_Calendario"
     nav.click(window, qtbot, "Button_Calendario", harness.for_visual_check)
     qtbot.wait(300)
-    logger.info("[OK] Popup do calendário abre e fecha.")
     popup = nav.open_popup(window)
     assert popup is not None, "Popup de Button_Calendario não abriu"
     nav.close_popup_button(popup, qtbot,
                            harness.for_visual_check)
     qtbot.wait(300)
+    assert not popup.isVisible(), "Popup do calendário não fechou"
     logger.info("[OK] Popup do calendário abre e fecha.")
 
     # <ACTION> Abrir o relógio e cancelar o popup </ACTION>
@@ -254,12 +251,12 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     assert nav.is_clickable(window, "Button_Relogio"), "Button_Relogio"
     nav.click(window, qtbot, "Button_Relogio", harness.for_visual_check)
     qtbot.wait(300)
-    logger.info("[OK] Popup do relógio abre e fecha.")
     popup = nav.open_popup(window)
     assert popup is not None, "Popup de Button_Relogio não abriu"
     nav.close_popup_button(popup, qtbot,
                            harness.for_visual_check)
     qtbot.wait(300)
+    assert not popup.isVisible(), "Popup do relógio não fechou"
     logger.info("[OK] Popup do relógio abre e fecha.")
 
     # <ACTION> Voltar de Nova operação </ACTION>
@@ -349,8 +346,6 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     assert nav.is_clickable(window, "Button_Voltar"), "Button_Voltar"
     nav.click(window, qtbot, "Button_Voltar", harness.for_visual_check)
     assert nav.page_name(window) == "EdicaoNegociacoesBolsa"
-    logger.info("[OK] Página EdicaoNegociacoesBolsa.")
-    
     logger.info("[OK] Subpáginas Bolsa sem crash.")
 
 

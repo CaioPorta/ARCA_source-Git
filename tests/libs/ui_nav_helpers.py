@@ -81,9 +81,16 @@ def capture_message_boxes(monkeypatch):
 
 
 def open_popup(window):
-    """Janela popup visível (calendário/relógio), se houver."""
+    """Janela popup visível (calendário/relógio), se houver.
+
+    Calendário e relógio são janelas próprias (FramelessWindowHint,
+    sem windowTitle): procurar por título nunca encontrava o popup.
+    O que identifica o popup é ser uma janela de topo visível,
+    diferente da principal, com o botão de cancelar.
+    """
     for w in QApplication.topLevelWidgets():
-        if w is not window and w.isVisible() and w.windowTitle():
+        if (w is not window and w.isVisible()
+                and getattr(w, "Button_Cancelar", None) is not None):
             return w
     return None
 
