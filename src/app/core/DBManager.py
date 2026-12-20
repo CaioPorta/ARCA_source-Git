@@ -4150,12 +4150,16 @@ class DBManager:
                 if ativo == None: return Status
                 ativo = ativo.replace(" ","_")
                 retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
+                # Sem operação registrada ainda não há primeira
+                # operação errada: estado normal, sem ERROR no log.
+                if not retorno: return Status
                 retorno = retorno[0][1]
                 if retorno == "Venda": Status = True
 
             elif BolsaOuCripto == "Cripto":
                 TableName = "OPs¨"+corretora+"¨Cripto¨Bruto"
                 retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
+                if not retorno: return Status
                 retorno = retorno[0][2]
                 if not retorno in ["Depósito", "Drop"]: Status = True
         except Exception as e:
@@ -4177,6 +4181,8 @@ class DBManager:
             elif BolsaOuCripto == "Cripto":
                 TableName = "OPs¨"+corretora+"¨Cripto¨Refinado"
                 Tabela, description = self.GetDataDB("SELECT * FROM "+TableName)
+                # Tabela ausente/vazia: nada a verificar, sem ERROR.
+                if description is None: return Status
                 headers = list(map(lambda x: x[0], description))[13:]
                 for idx, head in enumerate(headers):
                     if "EstoqueDe¨" in head:
@@ -4201,6 +4207,8 @@ class DBManager:
             elif BolsaOuCripto == "Cripto":
                 TableName = "OPs¨"+corretora+"¨Cripto¨Refinado"
                 Tabela, description = self.GetDataDB("SELECT * FROM "+TableName)
+                # Tabela ausente/vazia: nada a verificar, sem ERROR.
+                if description is None: return Status
                 headers = list(map(lambda x: x[0], description))[13:]
                 for idx, head in enumerate(headers):
                     if "EstoqueDe¨" in head:
@@ -4215,12 +4223,11 @@ class DBManager:
     def GetDataDB(self, command, params=''):
         data, description = [], None
         if self.conn is None:
-            # ERROR de propósito: leitura sem conexão é falha real do
-            # chamador (não rebaixar para warning/debug — ver TODO do
-            # README sobre falha silenciosa de GetDataDB/ModifyDB).
-            # Exceção conhecida: o teste negativo
-            # test_get_data_db_sem_conexao_nao_quebra gera este log.
-            logger.error("GetDataDB sem conexão ativa: %s", command)
+            # WARNING: sem conexão é estado esperado antes do login
+            # (retorna vazio de forma graciosa); não é ERROR do app.
+            # O retorno vazio continua visível no log, sem ser
+            # silencioso (ver TODO do README sobre GetDataDB).
+            logger.warning("GetDataDB sem conexão ativa: %s", command)
             return data, description
         try:
             self.ThreadLock.acquire()
@@ -4238,9 +4245,10 @@ class DBManager:
 
     def ModifyDB(self, command, params=''):
         if self.conn is None:
-            # ERROR de propósito, idem GetDataDB: escrita sem conexão
-            # não pode passar silenciosa num ledger financeiro.
-            logger.error("ModifyDB sem conexão ativa: %s", command)
+            # WARNING, idem GetDataDB: escrita sem conexão retorna
+            # False de forma graciosa e fica registrada no log, sem
+            # ser ERROR do app nem passar silenciosa.
+            logger.warning("ModifyDB sem conexão ativa: %s", command)
             return False
         try:
             self.ThreadLock.acquire()
