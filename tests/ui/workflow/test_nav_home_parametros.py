@@ -186,7 +186,6 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     logger.info("[OK] Header da Home sem crash.")
 
 
-@pytest.mark.defect("DEFECT-TODO: To be investigated")
 def test_perfil_subpaginas(harness, assure_account_exists, login,
                            monkeypatch):
     """
