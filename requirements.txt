@@ -1,6 +1,6 @@
 # Dependências do ARCA para Python 3.11 no Windows.
 # Faixas alinhadas ao requirements-ci.txt (pandas 2.x, numpy <2,
-# matplotlib <3.10, yfinance 0.2.40): versões com wheels cp311/win_amd64,
+# matplotlib 3.10.7+, yfinance 0.2.40): versões com wheels cp311/win_amd64,
 # sem compilar nada do código-fonte.
 # Removidos: spyder-kernels (ferramenta de IDE, não é usada pelo app),
 # pypiwin32 (obsoleto, substituído por pywin32) e winshell (sem wheel e
@@ -8,7 +8,12 @@
 # SHGetFolderPath do pywin32 em VersionChecker.py).
 numpy>=1.26,<2
 pandas>=2.0,<2.3
-matplotlib>=3.7,<3.10
+# matplotlib >=3.10.7: até a 3.10.6, _fontconfig_pattern.py chamava
+# parser.resetCache()/parseString()/oneOf(), que o pyparsing >=3.3
+# (transitivo, sem teto) marca como deprecated (PyparsingDeprecationWarning).
+# A 3.10.7 trocou para reset_cache()/parse_string()/one_of(), então o
+# piso sobe em vez de filtrar o warning ou segurar o pyparsing <3.3.
+matplotlib>=3.10.7,<3.11
 xlsxwriter>=3.2,<4
 PyQt5==5.15.11
 xlrd>=2.0,<3
