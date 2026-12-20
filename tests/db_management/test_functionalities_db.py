@@ -432,9 +432,12 @@ def test_get_data_db_sem_conexao_nao_quebra():
     2 - Ler e tentar modificar.
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    # Os dois ERROR "sem conexão ativa" deste teste são esperados:
-    # é o teste negativo do caminho sem conexão, e o nível ERROR é
-    # de propósito (falha real do chamador não pode ser silenciosa).
+    # Os dois ERROR "sem conexão ativa" são de propósito (falha real
+    # do chamador não pode ser silenciosa) e vão falhar este teste no
+    # teardown (fixture de ERROR inesperado). Não há marker de
+    # opt-out nem marker aplicado automaticamente: quem decide se
+    # isto é defect (bug do app) ou fail (teste mal implementado)
+    # é o Caio.
     # <ACTION> Ler sem conexão ativa </ACTION>
     # <RESULT> Retorna ([], None), sem exceção </RESULT>
     assert manager.GetDataDB("SELECT * FROM Perfil") == ([], None)

@@ -474,6 +474,16 @@ Esta é a distinção mais importante do processo.
   idêntico, continua `DEFECT-TODO`. Quando o defeito é corrigido, remover
   marker e assert "Known defect" juntos — teste marcado que passa é sinal
   de que o marker ficou obsoleto.
+- **ERROR logado pelo app falha o teste.** Fixture autouse captura
+  ERROR+ do logger `APP` durante o teste inteiro (setup, corpo e
+  teardown das outras fixtures) e falha no teardown se houver erro
+  inesperado — o app engole exceções e só loga, então sem isso teste
+  passa com o app quebrado por dentro. Não existe marker de opt-out
+  para ERROR esperado: se algo parecido for necessário, usa-se o
+  marker `defect`. **Nunca aplique um marker automaticamente**: quem
+  decide se é defect (bug do app) ou fail (teste mal implementado) é
+  o Caio. Em teste já marcado `defect`, essa falha de teardown é
+  reportada como Defect, como qualquer outra falha.
 - Reproduzir um achado suspeito com o **teste nomeado sozinho** antes de
   ampliar a mudança: o relatório deve apontar um caso exato.
 

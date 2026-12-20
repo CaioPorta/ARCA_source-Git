@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""Testes da checagem de ERROR inesperado no teardown.
+
+A fixture autouse em tests/conftest.py falha o teste se o app logar
+ERROR+. Aqui só a lógica pura de
+tests/libs/erro_log.py é exercitada, sem lançar a HMI.
+"""
+
+import logging
+
+from tests.libs.erro_log import CapturaErrosLog, erros_inesperados
+
+
+def _record(mensagem, nivel=logging.ERROR):
+    return logging.LogRecord(
+        "APP", nivel, __file__, 1, mensagem, (), None)
+
+
+def test_erro_logado_e_inesperado():
+    """
+    Objetivo: ERROR logado pelo app é reportado como inesperado.
+
+    Main test steps:
+    1. <ACTION> Avaliar um ERROR capturado </ACTION>
+       <RESULT> A mensagem volta como inesperada </RESULT>
+    """
+    # <ACTION> Avaliar um ERROR capturado </ACTION>
+    inesperados = erros_inesperados(
+        [_record("no such table: Perfil")])
+    # <RESULT> A mensagem volta como inesperada </RESULT>
+    assert inesperados == ["no such table: Perfil"]
+
+
+def test_todos_os_erros_sao_inesperados():
+    """
+    Objetivo: nenhum ERROR é desculpado (não há marker de opt-out);
+    todos os capturados são reportados, na ordem em que ocorreram.
+
+    Main test steps:
+    1. <ACTION> Avaliar dois ERROR capturados </ACTION>
+       <RESULT> As duas mensagens voltam como inesperadas </RESULT>
+    """
+    # <ACTION> Avaliar dois ERROR capturados </ACTION>
+    inesperados = erros_inesperados([
+        _record("GetDataDB sem conexão ativa: SELECT * FROM Perfil"),
+        _record("ModifyDB sem conexão ativa: DELETE FROM Perfil"),
+    ])
+    # <RESULT> As duas mensagens voltam como inesperadas </RESULT>
+    assert inesperados == [
+        "GetDataDB sem conexão ativa: SELECT * FROM Perfil",
+        "ModifyDB sem conexão ativa: DELETE FROM Perfil",
+    ]
+
+
+def test_handler_so_captura_error_ou_acima():
+    """
+    Objetivo: o handler da fixture ignora WARNING e captura ERROR.
+
+    Main test steps:
+    1. <ACTION> Emitir um WARNING e um ERROR no handler </ACTION>
+       <RESULT> Só o ERROR fica registrado </RESULT>
+    """
+    captura = CapturaErrosLog()
+    logger = logging.getLogger("APP.teste_erro_log")
+    logger.addHandler(captura)
+    logger.setLevel(logging.DEBUG)
+    logger.propagate = False
+    try:
+        # <ACTION> Emitir um WARNING e um ERROR no handler </ACTION>
+        logger.warning("aviso qualquer")
+        logger.error("erro qualquer")
+    finally:
+        logger.removeHandler(captura)
+    # <RESULT> Só o ERROR fica registrado </RESULT>
+    assert [r.getMessage() for r in captura.registros] == [
+        "erro qualquer"]
