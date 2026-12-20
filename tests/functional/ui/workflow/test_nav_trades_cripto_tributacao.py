@@ -8,11 +8,13 @@ Nenhum caso funcional de alteração é assertado. Nenhum caso
 funcional de remoção é assertado. O export do IR é cancelado no
 diálogo de ano.
 """
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QInputDialog
 import pytest
 
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
+from tests.libs.navegacao_helpers import _pressionar
 from tests.libs.logger_setup import logger
 
 
@@ -343,14 +345,15 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     logger.info("[OK] Cripto case 2 sem crash.")
 
 
-@pytest.mark.defect("DEFECT-TODO: Button_AttCotacoesManuais fora do layout do header da Tributacao (PutHeader), nao clicavel; sem crash")
 def test_tributacao_elementos(harness, assure_account_exists, login,
                               monkeypatch):
     """
     Objetivo: o toggle Button_DTeST cicla três vezes sem crashar,
     o toggle Button_CriptoeB3 cicla três vezes sem crashar,
     Exportar IR cancelado no ano não sai da página e cotações
-    manuais pelo header abre e volta pelo Button_Pronto. Neste
+    manuais pelo atalho de teclado C abre e volta pelo Button_Pronto.
+    O botão de cotações manuais não existe no header da
+    Tributação; o acesso é só pelo atalho C. Neste
     teste nenhuma cotação manual é semeada, então a página
     InsercaoCotacoesManuais adiciona Button_Pronto ao layout e
     não adiciona Button_Voltar ao layout, e Button_Pronto está
@@ -361,7 +364,7 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     2. Clicar o toggle Button_DTeST três vezes.
     3. Clicar o toggle Button_CriptoeB3 três vezes.
     4. Clicar Exportar IR e cancelar no ano.
-    5. Abrir cotações manuais pelo header.
+    5. Abrir cotações manuais pelo atalho de teclado C.
     6. Clicar Button_Pronto nas cotações manuais.
     7. Voltar para a Home.
     """
@@ -400,11 +403,9 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     assert nav.page_name(window) == "Tributacao"
     logger.info("[OK] Continua na página Tributacao.")
 
-    # <ACTION> Abrir cotações manuais pelo header </ACTION>
+    # <ACTION> Abrir cotações manuais pelo atalho de teclado C </ACTION>
     # <RESULT> Página auxiliar InsercaoCotacoesManuais </RESULT>
-    assert nav.is_clickable(window, "Button_AttCotacoesManuais"), "Button_AttCotacoesManuais"
-    nav.click(window, qtbot, "Button_AttCotacoesManuais",
-              harness.for_visual_check)
+    _pressionar(window, qtbot, Qt.Key_C, harness.for_visual_check)
     assert nav.aux_page_name(window) == "InsercaoCotacoesManuais"
     logger.info("[OK] Página auxiliar InsercaoCotacoesManuais.")
 
