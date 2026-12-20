@@ -539,6 +539,16 @@ def _diag_emit(message):
 
 def pytest_collection_modifyitems(session, config, items):
     _diag_config[0] = config
+    # Marker pela pasta: tests/unit/ = unitário, tests/functional/ =
+    # funcional. Permite rodar só um tipo com -m unit / -m functional
+    # sem decorar cada teste; a CI continua particionando por pasta
+    # (scripts/ci_partitions.py).
+    for item in items:
+        partes = item.path.parts
+        if "unit" in partes:
+            item.add_marker(pytest.mark.unit)
+        elif "functional" in partes:
+            item.add_marker(pytest.mark.functional)
     # Teste com marker defect executa normalmente; se falhar, o report
     # é Defect, separado de Failed e de Skipped
     # (tests/libs/custom_status.py).

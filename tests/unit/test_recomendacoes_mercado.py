@@ -23,7 +23,7 @@ from tests.libs.recomendacoes_helpers import (
     registro_recomendacao)
 
 # Token da brapi isolado em tmp em todos os testes deste arquivo
-# (fixture em tests/core/conftest.py; antes era autouse aqui).
+# (fixture em tests/unit/conftest.py; antes era autouse aqui).
 pytestmark = pytest.mark.usefixtures("_token_isolado")
 
 def test_classificar_buckets():

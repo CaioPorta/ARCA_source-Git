@@ -67,7 +67,7 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     Main test steps:
     1. Pedir os argumentos de coleta das três partições.
     2. Conferir que todo caminho é absoluto e que a UI exclui cada
-       básico que está dentro de tests/ui.
+       básico que está dentro de tests/functional/ui.
     """
     # <ACTION> Pedir os argumentos das três partições. </ACTION>
     argumentos = {
@@ -86,5 +86,5 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     ignores_ui = [a for a in argumentos["ui"]
                   if a.startswith("--ignore=")]
     for basico in ci_partitions.TESTES_BASICOS:
-        if basico.startswith("tests/ui/"):
+        if basico.startswith("tests/functional/ui/"):
             assert f"--ignore={REPO_ROOT / basico}" in ignores_ui

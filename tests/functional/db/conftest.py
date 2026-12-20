@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fixtures dos testes de tests/db_management/."""
+"""Fixtures dos testes de tests/functional/db/."""
 from pathlib import Path
 
 import pytest
@@ -9,7 +9,7 @@ import toml
 @pytest.fixture
 def login_tester():
     """Credenciais descartáveis de tests/assets/login_tester.toml."""
-    login_file = (Path(__file__).resolve().parents[1] / "assets"
+    login_file = (Path(__file__).resolve().parents[2] / "assets"
                   / "login_tester.toml")
     with open(login_file, "r") as f:
         return toml.load(f)

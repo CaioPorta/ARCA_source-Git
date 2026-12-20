@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fixtures dos testes de tests/ui/workflow/.
+"""Fixtures dos testes de tests/functional/ui/workflow/.
 
 Coletores offline do Modelo Cabrero e fixtures de arquivo dos
 testes de importação/exportação (antes definidas dentro dos
@@ -172,7 +172,7 @@ def banco_residual_exportacao(harness):
     """
     # Path.cwd() e o getcwd mockado (test_output, banco real
     # aberto); o residual nasce no cwd real, src/assets.
-    residual = (Path(__file__).resolve().parents[3] / "src"
+    residual = (Path(__file__).resolve().parents[4] / "src"
                 / "assets" / (harness.window.User + ".db"))
     try:
         guardado = residual.read_bytes()

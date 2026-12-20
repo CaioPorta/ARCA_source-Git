@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fixtures dos testes de tests/core/ (sem HMI).
+"""Fixtures dos testes de tests/unit/ (sem HMI).
 
 Só o isolamento do token da brapi. Não há override de window/
 teardown aqui: window não é autouse (tests/conftest.py), então

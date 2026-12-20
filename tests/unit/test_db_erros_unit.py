@@ -2,7 +2,7 @@
 """Testes unitários dos casos de erro do DBManager.
 
 Casos de erro do banco têm cobertura unitária (aqui, sem HMI) e
-funcional (tests/db_management/test_functionalities_db.py, com a
+funcional (tests/functional/db/test_functionalities_db.py, com a
 conta real). Cada caso afirma o comportamento completo: retorno e
 log gerado — WARNING para estado esperado tratado, ERROR declarado
 via ``erro_esperado`` para falha real de escrita.

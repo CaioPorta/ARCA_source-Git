@@ -24,7 +24,7 @@ import tests.libs.ui_helpers as ui
 from tests.libs.logger_setup import logger
 
 # Coletores offline em todos os testes deste arquivo (fixture em
-# tests/ui/workflow/conftest.py; antes era autouse aqui).
+# tests/functional/ui/workflow/conftest.py; antes era autouse aqui).
 pytestmark = pytest.mark.usefixtures("_coletores_offline")
 
 
