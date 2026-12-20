@@ -269,9 +269,7 @@ The list below is my own static review of the source. Items are grouped by file 
 - **02 – Cybersecurity:** move the `EnviarEmailDeConfirmacao` email info into a `.toml`/config file, never commit it publicly.
 
 ### Crashes / hard errors
-- **[MEDIUM] `CheckIfEmailExists` NameError (`DBManager.py:155,157`):** references an undefined variable `UserToCheck` (should be `EmailToCheck`). Whenever a matching email row exists the function raises `NameError`, is caught by the bare `except`, and **always returns `False`** — so existing emails are never detected.
-- **[MEDIUM] `GetDataDB` can raise `NameError` (`DBManager.py:4128`):** on any exception it still executes `return data, cursor.description`, but `cursor` may never have been assigned → a `NameError` replaces the intended graceful error. It also swallows every DB error silently (no logging), so failures are invisible to the user.
-- **[MEDIUM] `ModifyDB` fails silently (`DBManager.py:4130-4140`):** write exceptions are only logged, never raised or returned. Callers assume success even when the row was not written — dangerous for a financial ledger.
+- **[MEDIUM] `ModifyDB` failure ignored by most callers:** `ModifyDB` itself logs the error and returns `False` (and `ChangePassword`/`ChangeEmail` propagate it), but most internal callers still ignore the return value and report success even when the row was not written — dangerous for a financial ledger. Propagating it through every caller (trades, renames, deletes) remains to be done.
 
 ### Security issues
 - **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.

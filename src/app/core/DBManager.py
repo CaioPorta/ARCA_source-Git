@@ -195,13 +195,13 @@ class DBManager:
         return Exists
 
     def ChangePassword(self, NewPassword):
-        self.ModifyDB("UPDATE Perfil SET Senha = (?)", [(NewPassword)])
+        # Propaga o resultado do ModifyDB: False = senha não gravada.
+        return self.ModifyDB("UPDATE Perfil SET Senha = (?)", [(NewPassword)])
 
     def ChangeEmail(self, NewEmail): # Ninguém chama essa por enquanto, mas já funciona
         NewEmail = NewEmail.lower()
         if not self.CheckIfEmailExists(NewEmail):
-            self.ModifyDB("UPDATE Perfil SET Email = (?)", [(NewEmail)])
-            return True
+            return self.ModifyDB("UPDATE Perfil SET Email = (?)", [(NewEmail)])
         return False
 
     def GetUserPathByUserName(self, user):
@@ -4141,6 +4141,12 @@ class DBManager:
 
     #%% Verificações de coerência
 
+    def TabelaExiste(self, TableName):
+        retorno, _ = self.GetDataDB(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name = (?)",
+            [(TableName)])
+        return len(retorno) > 0
+
     def VerificarPrimeiraOperacao(self, BolsaOuCripto: str, corretora: str, ativo: str | None):
         Status = False
         corretora = corretora.replace(" ","_")
@@ -4149,7 +4155,9 @@ class DBManager:
             if BolsaOuCripto == "Bolsa":
                 if ativo == None: return Status
                 ativo = ativo.replace(" ","_")
-                retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
+                TableName = "OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto"
+                if not self.TabelaExiste(TableName): return Status
+                retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
                 # Sem operação registrada ainda não há primeira
                 # operação errada: estado normal, sem ERROR no log.
                 if not retorno: return Status
@@ -4158,6 +4166,7 @@ class DBManager:
 
             elif BolsaOuCripto == "Cripto":
                 TableName = "OPs¨"+corretora+"¨Cripto¨Bruto"
+                if not self.TabelaExiste(TableName): return Status
                 retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
                 if not retorno: return Status
                 retorno = retorno[0][2]
@@ -4174,12 +4183,15 @@ class DBManager:
             if BolsaOuCripto == "Bolsa":
                 if ativo == None: return Status
                 ativo = ativo.replace(" ","_")
-                retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
+                TableName = "OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto"
+                if not self.TabelaExiste(TableName): return Status
+                retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
                 retorno = list(filter(lambda x: x[8]<0, retorno))
                 if len(retorno) > 0: Status = True
 
             elif BolsaOuCripto == "Cripto":
                 TableName = "OPs¨"+corretora+"¨Cripto¨Refinado"
+                if not self.TabelaExiste(TableName): return Status
                 Tabela, description = self.GetDataDB("SELECT * FROM "+TableName)
                 # Tabela ausente/vazia: nada a verificar, sem ERROR.
                 if description is None: return Status
@@ -4200,12 +4212,15 @@ class DBManager:
             if BolsaOuCripto == "Bolsa":
                 if ativo == None: return Status
                 ativo = ativo.replace(" ","_")
-                retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
+                TableName = "OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto"
+                if not self.TabelaExiste(TableName): return Status
+                retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
                 retorno = list(filter(lambda x: x[9]<0, retorno))
                 if len(retorno) > 0: Status = True
 
             elif BolsaOuCripto == "Cripto":
                 TableName = "OPs¨"+corretora+"¨Cripto¨Refinado"
+                if not self.TabelaExiste(TableName): return Status
                 Tabela, description = self.GetDataDB("SELECT * FROM "+TableName)
                 # Tabela ausente/vazia: nada a verificar, sem ERROR.
                 if description is None: return Status
@@ -4236,10 +4251,12 @@ class DBManager:
             else: data = list(cursor.execute(command, params))
             description = cursor.description
         except Exception as e:
-            pass
-            # if not "no such column: EstoqueDe" in str(e): # Awaited error, uncomment only for specific debug, otherwise trades_bolsa may crash
-            #     logger.error("Erro GetDataDB: ",str(e),"\nO comando solicitado foi:\n", command,"\nparâmetros:",params)
-            #     logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
+            # WARNING, não ERROR: vários chamadores sondam tabela/coluna
+            # que pode não existir ainda (ex.: EstoqueDe) e tratam o
+            # retorno vazio como estado normal. Mas a falha não é mais
+            # silenciosa: fica registrada com comando e causa.
+            logger.warning("Erro GetDataDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", e, command, params)
+            data, description = [], None
         finally: self.ThreadLock.release()
         return data, description
 
