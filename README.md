@@ -2,7 +2,7 @@
 
 ## Overview
 
-ARCA is a Windows desktop application written in Python (PyQt5) to help manage personal finances and investments, focused on the Brazilian market (B3 stocks/FIIs) and cryptocurrencies. It uses SQLite for local storage and libraries such as pandas, NumPy, Matplotlib, yfinance, yahoo_fin, Selenium and python-binance for market data.
+ARCA is a Windows desktop application written in Python (PyQt5) to help manage personal finances and investments, focused by now on the Brazilian market (B3 stocks/FIIs) and cryptocurrencies. It uses SQLite for local storage and libraries such as pandas, NumPy, Matplotlib, yfinance, yahoo_fin, Selenium and python-binance for market data.
 
 ## Getting Started
 
@@ -19,7 +19,7 @@ Requirements: **Windows** and **Python 3.11**. The dependency ranges in `require
    The launcher sets up the module path and working directory, so all asset paths (`./images`, `./sounds` under `src/assets/`) resolve correctly.
 3. On first launch, create a profile (username, password, recovery email, and database storage location).
 
-Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`); never set it through an environment variable.
+Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`).
 
 # Project Guide
 
@@ -55,8 +55,7 @@ Have good trades ;)
 - **Performance tracking** – portfolio returns over time, both nominal and percentage.
 - **Market analysis** – sector exposure breakdown and market indicators.
 - **Live quotes** – prices for stocks, FIIs, and fiat/crypto fetched from Yahoo Finance / yahoo_fin and Binance.
-- **Modelo Cabrero (Análise do Mercado)** – long-horizon market page relating formal employment (CAGED/Novo CAGED via Ipeadata) to the Ibovespa: 12-month separations/hires ratio, its derivative, 12-month Ibovespa variation, user-chosen lag in whole months (default -1), automatic moving-average window scan (MM1-MM24) maximising |r| at that lag, reduced weight for cataclysmic events (2008 crisis, Dilma 2, COVID-19 pandemic), an invisible local CSV cache (`~/.arca/analise_mercado_caio.csv`) so the chart still opens offline with a stale-data warning, and an "Atualizar dados" button to re-collect. Correlation is not causation; see the methodological caveats in `src/app/core/AnaliseMercadoCaio.py`.
-- **Buy/sell recommendations (Modelo Cabrero)** – Top 10 Compra/Venda panels combining the TradingView monthly signal (`Recommend.All|1M`, unofficial scanner API) with a score calculated from brapi.dev price history (moving-average trend + RSI + momentum), both aimed at a >6-month horizon; convergence between sources is highlighted. Technical signals are a long-term trend filter, not investment advice.
+- **Modelo Cabrero (Análise do Mercado)** – Some tools Cabrero analyses the market and how to buy/sell stuff.
 - **Security & portability** – password-protected profiles, email-based recovery, and the ability to store the SQLite database anywhere (vault, external drive) plus manual backups.
 
 ## Architecture
@@ -79,7 +78,7 @@ ARCA.py  ──▶  ui/graphical_thread.py    (entry point / main window)
         ┌─────────────────┼───────────────────────────────┐───────────────────────┐
         ▼                 ▼                               ▼                       ▼
   core/DBManager.py   core/YahooFinance.py    core/Calcular.py    core/BackgroundProcesses.py
-  core/AnaliseMercadoCaio.py   core/RecomendacoesMercado.py   (Modelo Cabrero: emprego x Ibovespa, recomendações)
+  core/AnaliseMercadoCaio.py   core/RecomendacoesMercado.py
   (SQLite access)     (market data API)       (financial math)      (Thread + QThread pool)
 ```
 
@@ -118,7 +117,7 @@ ARCA_source-Git/
 │   │   │   ├── YahooFinance.py                          # market-data fetching
 │   │   │   ├── Calcular.py                              # financial math
 │   │   │   ├── BackgroundProcesses.py                   # threading model (Thread / QThread pool)
-│   │   │   ├── AnaliseMercadoCaio.py                    # Modelo Cabrero: CAGED x Ibovespa (Ipeadata)
+│   │   │   ├── AnaliseMercadoCaio.py                    # Modelo Cabrero
 │   │   │   ├── RecomendacoesMercado.py                  # TradingView + brapi buy/sell scores
 │   │   │   ├── QuoteRequests.py                         # Qt-signal bus decoupling core from GUI
 │   │   │   ├── logger_setup.py                          # logging configuration
@@ -279,5 +278,3 @@ The list below is my own static review of the source. Items are grouped by file 
 - **Pervasive bare `except:` / `except:pass`** across `core/` swallow all errors (including `KeyboardInterrupt`, `SystemExit`). Replace with specific exceptions and always log.
 - **Hardcoded paths & credentials:** `chromedriver.exe` path, Google-scrape URL with a fixed timestamp (`YahooFinance.py:220`), and any email/token config should be externalized, not hardcoded/committed.
 - **Thread-safety:** the README claims shared state is guarded by `ThreadLock`, but `check_same_thread=False` on the SQLite connection (`DBManager.py:243`) plus scattered direct DB access means races are still possible — audit every read/write path against the lock.
-
-> How to use this: each bullet above can become a GitHub issue/PR. Prioritize the **[HIGH]** items (plaintext passwords, SQL injection) first. Items already fixed and covered by regression tests (pandas `DataFrame.append`, Selenium 4 APIs, `Thread_GetAllTickers` self-overwrite, ticker parsing, decimal precision, silent-failure logging, unary-plus) were removed from this list; note `get_data(..., start_date=...)` is the correct yahoo_fin API (`start=` belongs to pandas_datareader), so that former item was not a bug.
