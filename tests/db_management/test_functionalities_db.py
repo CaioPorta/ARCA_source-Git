@@ -1,6 +1,8 @@
 import os
 import sqlite3
+from pathlib import Path
 import pytest
+import toml
 from datetime import datetime
 import src.app.core.DBManager as DBManager
 import db_helpers
@@ -12,6 +14,14 @@ _SEP = "\u00a8"
 
 def _dep_saq_table(broker="XP", bolsa_or_crypto="Bolsa"):
     return f"{_SEP}{broker}{_SEP}{bolsa_or_crypto}{_SEP}DepSaq"
+
+
+def _login_tester():
+    """Credenciais descartáveis de tests/assets/login_tester.toml."""
+    login_file = (Path(__file__).resolve().parents[1] / "assets"
+                  / "login_tester.toml")
+    with open(login_file, "r") as f:
+        return toml.load(f)
 
 
 @pytest.fixture
@@ -38,12 +48,16 @@ def test_create_user(request):
     The created user is erased on teardown (no HMI involved).
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    # <ACTION> Create a tester account through CriarNovoPerfil </ACTION>
+    login = _login_tester()
+    # <ACTION> Create a tester account through CriarNovoPerfil with
+    # the credentials from tests/assets/login_tester.toml </ACTION>
     # <RESULT> The account is created and returns True </RESULT>
-    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
+    assert manager.CriarNovoPerfil(
+        login["USER"], login["PASSWORD"], login["EMAIL"],
+        login["CURRENCY"]) is True
     # <ACTION> Check whether the user exists in Users.db </ACTION>
     # <RESULT> The user is found right after creation </RESULT>
-    assert manager.CheckIfUserExists("tester") is True
+    assert manager.CheckIfUserExists(login["USER"]) is True
     request.addfinalizer(lambda: (manager.Disconnect(), manager.DeleteUserDB()))
 
 
@@ -53,13 +67,17 @@ def test_remove_user(request):
     Mirrors the delete_account pattern in conftest, but without HMI.
     """
     manager = DBManager.DBManager(SetoresBasicos=[], QuoteRequest=None)
-    # <ACTION> Create a tester account and then remove it </ACTION>
+    login = _login_tester()
+    # <ACTION> Create a tester account with the credentials from
+    # tests/assets/login_tester.toml and then remove it </ACTION>
     # <RESULT> The account is removed from Users.db </RESULT>
-    assert manager.CriarNovoPerfil("tester", "password", "test@example.com", "BRL") is True
+    assert manager.CriarNovoPerfil(
+        login["USER"], login["PASSWORD"], login["EMAIL"],
+        login["CURRENCY"]) is True
     assert manager.DeleteUserDB() is True
     # <ACTION> Check whether the user still exists </ACTION>
     # <RESULT> The user no longer exists </RESULT>
-    assert manager.CheckIfUserExists("tester") is False
+    assert manager.CheckIfUserExists(login["USER"]) is False
 
 
 def test_get_passwd_by_user_usa_path_registrado(
