@@ -18,6 +18,7 @@ from tests.libs.logger_setup import logger
 from tests.libs.navegacao_helpers import _seed_bolsa
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_bolsa_sem_corretora_botoes_desabilitados(
         harness, assure_account_exists, login):
     """
@@ -83,6 +84,7 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
     logger.info("[OK] Bolsa sem corretora: estados corretos.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
                                         login, monkeypatch):
     """
@@ -349,6 +351,7 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
     logger.info("[OK] Subpáginas Bolsa sem crash.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_bancos_com_banco_subpaginas(harness, assure_account_exists,
                                      login, monkeypatch):
     """

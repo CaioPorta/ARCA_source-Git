@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import pytest
 from tests.libs.logger_setup import logger
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
@@ -225,6 +226,7 @@ def test_trades_criptomoedas(harness, assure_account_exists, login):
     logger.info("[OK] \"Home\" (Trades) page shows up.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_registros_bolsa_apos_arca_e_tributacao(
         harness, assure_account_exists, login):
     """

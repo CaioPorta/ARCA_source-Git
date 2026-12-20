@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import pytest
 import os
 
 from tests.libs.logger_setup import logger
@@ -20,6 +21,7 @@ def test_create_account(window, assure_account_exists, user_info):
     logger.info("[OK] Arquivo existe e usuário consta no Users.db.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_delete_account(window, assure_account_exists, user_info):
     """
     Objetivo: DeleteUserDB remove arquivo e registro da conta.

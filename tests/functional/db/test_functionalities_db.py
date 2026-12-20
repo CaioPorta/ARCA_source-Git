@@ -1,3 +1,4 @@
+import pytest
 import os
 import sqlite3
 from datetime import datetime
@@ -9,6 +10,7 @@ from tests.libs.logger_setup import logger
 
 # %% User lifecycle
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_create_user(request, login_tester):
     """
     Test the user creation process.
@@ -32,6 +34,7 @@ def test_create_user(request, login_tester):
     logger.info("[OK] The user is found right after creation.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_remove_user(request, login_tester):
     """
     Test the user removal process.
@@ -52,6 +55,7 @@ def test_remove_user(request, login_tester):
     logger.info("[OK] The user no longer exists.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_get_passwd_by_user_usa_path_registrado(
         request, tmp_path, login_tester):
     """
@@ -159,6 +163,7 @@ def test_read_db(window, assure_account_exists, user_info):
 
 # %% AddBanco
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
     """AddBanco returns True on a new bank and stores it in the Bancos table."""
     # <ACTION> Add a new bank through window.DBManager.AddBanco </ACTION>
@@ -172,6 +177,7 @@ def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
     logger.info("[OK] The Bradesco row is present in Bancos.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
     """A bank that already exists is rejected (returns False)."""
     # <ACTION> Add the same bank twice through window.DBManager.AddBanco </ACTION>
@@ -181,6 +187,7 @@ def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
     logger.info("[OK] The second call is rejected with False.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exists):
     """When Modo is not None, AddBanco also records a row in the quotes table."""
     # <ACTION> Add a bank with a quote mode through window.DBManager.AddBanco </ACTION>
@@ -203,6 +210,7 @@ def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exi
 
 # %% AddDepositoOuSaque
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_exists):
     """AddDepositoOuSaque returns True and appends a movement on a new date."""
     # <ACTION> Register the broker and deposit through window.DBManager </ACTION>
@@ -218,6 +226,7 @@ def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_e
     logger.info("[OK] Exactly one movement was recorded.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
     """A second movement on an already-used date is rejected (returns False)."""
     # <ACTION> Register a deposit and repeat it on the same date </ACTION>
@@ -229,6 +238,7 @@ def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
     logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists):
     """Rows in the DepSaq table are kept sorted by date ascending."""
     # <ACTION> Register two deposits out of order through window.DBManager </ACTION>
@@ -253,6 +263,7 @@ def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists
 
 # %% AddCorretora
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_corretora(window, assure_account_exists):
     """AddCorretora inserts a broker row (with its BolsaOCripto suffix) and rejects duplicates."""
     # <ACTION> Register the same broker twice through window.DBManager.AddCorretora </ACTION>
@@ -269,6 +280,7 @@ def test_add_corretora(window, assure_account_exists):
     logger.info("[OK] The XP/Bolsa broker is present with its suffix.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_corretora_crypto(window, assure_account_exists):
     """AddCorretora for a crypto broker returns True and stores it with the Cripto suffix."""
     # <ACTION> Register a crypto broker through window.DBManager.AddCorretora </ACTION>
@@ -285,6 +297,7 @@ def test_add_corretora_crypto(window, assure_account_exists):
 
 # %% AddAtivo
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_ativo(window, assure_account_exists):
     """AddAtivo registers the asset in the Bolsa table."""
     # <ACTION> Register an asset through window.DBManager.AddAtivo </ACTION>
@@ -301,6 +314,7 @@ def test_add_ativo(window, assure_account_exists):
 
 # %% AddOperacao_Bolsa
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_bolsa(window, assure_account_exists):
     """AddOperacao_Bolsa records a stock operation, returns success and writes to the asset's Bruto table."""
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
@@ -331,6 +345,7 @@ def test_add_operacao_bolsa(window, assure_account_exists):
     logger.info("[OK] At least one operation row is present.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
     """A second stock operation on an already-used date is rejected (returns False)."""
     # <ACTION> Register the broker and asset before trading through window.DBManager </ACTION>
@@ -371,6 +386,7 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
 
 # %% AddOperacao_Cripto
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
     """AddOperacao_Cripto records a crypto operation, returns success and writes to the broker's Bruto table."""
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
@@ -403,6 +419,7 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
     logger.info("[OK] At least one operation row is present.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no_live_quotes):
     """A second crypto operation on an already-used date is rejected (returns False)."""
     # <ACTION> Register the crypto broker before trading through window.DBManager </ACTION>
@@ -490,6 +507,7 @@ def test_get_user_coin_currency_sem_perfil_retorna_vazio(tmp_path):
     logger.info("[OK] Retorna moeda vazia, sem exceção.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_info):
     """
     Objetivo: DeleteUserDB apaga o arquivo mesmo com o Users.db como
@@ -516,6 +534,7 @@ def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_i
     logger.info("[OK] Conta recriada e conectada.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_set_quote_from_fetch_so_atualiza_loading(window, assure_account_exists):
     """
     Objetivo: SetQuoteFromFetch (commit do fetch assíncrono via sinal)

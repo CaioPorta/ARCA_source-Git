@@ -18,6 +18,7 @@ from tests.libs.navegacao_helpers import _pressionar
 from tests.libs.logger_setup import logger
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_cripto_subpaginas_case_1(harness, assure_account_exists,
                                   login, monkeypatch):
     """
@@ -88,6 +89,7 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     logger.info("[OK] Cripto case 1 sem crash.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_cripto_subpaginas_case_2(harness, assure_account_exists,
                                   login, monkeypatch):
     """
@@ -345,6 +347,7 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     logger.info("[OK] Cripto case 2 sem crash.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_tributacao_elementos(harness, assure_account_exists, login,
                               monkeypatch):
     """

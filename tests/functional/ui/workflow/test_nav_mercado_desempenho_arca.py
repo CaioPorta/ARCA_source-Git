@@ -70,6 +70,7 @@ def test_mercado_modelos_sem_destino(harness):
     logger.info("[OK] Modelo Firnas e Modelo Isa clicáveis sem crash.")
 
 
+@pytest.mark.official_db_risks_to_be_modified
 def test_desempenho_combos(harness, assure_account_exists, login):
     """
     Objetivo: verificar separadamente os dois combos de período
@@ -264,6 +265,7 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
         ("Button_AcoesInternacionaisInvisivel", "AtivosInternacionais"),
     ],
 )
+@pytest.mark.official_db_risks_to_be_modified
 def test_arca_paginas_detalhe(harness, assure_account_exists, login,
                               grafico, detalhe):
     """
