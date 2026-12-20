@@ -36,13 +36,25 @@ def test_modelo_cabrero_interacoes(harness, assure_account_exists, login,
     volta ao menu Análise do Mercado.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
     - Análise substituída pelo resultado mínimo; coletores offline, sem
       fonte real.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Home -> Análise do Mercado.
@@ -109,14 +121,26 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
     volta, o aviso some.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
     - Dados da análise já salvos disponíveis, mesmo sem internet.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
     - Cache sintético em `tmp_path` (`ARCA_ANALISE_MERCADO_CACHE`);
       coleta simulada offline.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Salvar cache sintético e simular PC sem rede.
@@ -169,14 +193,27 @@ def test_modelo_cabrero_offline_sem_cache(harness, assure_account_exists,
     habilitados (o app não trava).
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
-    - Nenhum dado da análise salvo; sem internet.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+    - Nenhum dado da análise salvo.
+    - Sem internet.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
     - Cache em arquivo inexistente em `tmp_path`; coleta simulada
       offline.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Apontar o cache para um arquivo inexistente e simular PC
@@ -213,10 +250,22 @@ def test_modelo_cabrero_sem_login_so_botao_return(harness, monkeypatch):
     o voltar retorna ao menu Análise do Mercado e depois ao Login.
 
     Condições iniciais:
-    - App na página de Login, sem login; internet não é necessária.
+    - App na página de Login, sem login.
+    - Internet não é necessária.
+
     Aspectos técnicos:
     - Banco de teste não oficial; cotações substituídas.
     - Análise substituída pelo resultado mínimo; coletores offline.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
+      conta; o corpo do teste não escreve nele.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Login -> Análise do Mercado -> Modelo Cabrero, sem logar.
@@ -260,12 +309,24 @@ def test_modelo_cabrero_gif_loading(harness, assure_account_exists, login,
     rodando sobre o gráfico; ao terminar a análise, ele some.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
     - Análise bloqueada até o teste liberar; coletores offline.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Modelo Cabrero com a análise bloqueada: gif visível

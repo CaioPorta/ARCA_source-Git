@@ -25,6 +25,13 @@ def test_get_cotacao_usa_start_date_do_yahoo_fin(monkeypatch):
     - Internet e fonte de cotação simuladas, sem rede real.
     - Marker `cotacao_sem_stub` ativo.
 
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
+
     Main test steps:
     1 - Simular internet disponível e get_data capturando os kwargs.
     2 - Pedir a cotação de um ativo brasileiro.

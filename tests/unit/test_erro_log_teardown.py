@@ -17,7 +17,15 @@ def test_erro_logado_e_inesperado():
     Objetivo: ERROR logado pelo app é reportado como inesperado.
 
     Condições iniciais:
-    - App registrou um erro. Sem internet necessária.
+    - App registrou um erro.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Avaliar um ERROR capturado </ACTION>
@@ -36,7 +44,15 @@ def test_todos_os_erros_sao_inesperados():
     todos os capturados são reportados, na ordem em que ocorreram.
 
     Condições iniciais:
-    - App registrou dois erros. Sem internet necessária.
+    - App registrou dois erros.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Avaliar dois ERROR capturados </ACTION>
@@ -59,7 +75,15 @@ def test_handler_so_captura_error_ou_acima():
     Objetivo: o handler da fixture ignora WARNING e captura ERROR.
 
     Condições iniciais:
-    - App emite um aviso e um erro. Sem internet necessária.
+    - App emite um aviso e um erro.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Emitir um WARNING e um ERROR no handler </ACTION>
@@ -87,7 +111,15 @@ def test_consumir_esperados_remove_so_o_trecho_declarado():
     qualquer outro ERROR continua inesperado no teardown.
 
     Condições iniciais:
-    - App registrou dois erros, um deles esperado. Sem internet necessária.
+    - App registrou dois erros, um deles esperado.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Consumir o trecho "Erro ModifyDB" de dois ERROR
@@ -115,8 +147,16 @@ def test_consumir_esperados_sem_ocorrencia_devolve_vazio():
     apenas tolerado).
 
     Condições iniciais:
-    - Erro esperado não ocorreu; há outro erro registrado. Sem
-      internet necessária.
+    - Erro esperado não ocorreu.
+    - Há outro erro registrado.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Consumir um trecho ausente dos registros </ACTION>

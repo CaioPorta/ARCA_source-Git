@@ -12,10 +12,22 @@ def test_explore_parent_home_no_logging(harness):
     Test that the app can be launched, go to the analysis page and go back to the main page.
 
     Condições iniciais:
-    - App na página de Login, sem login; internet não é necessária.
+    - App na página de Login, sem login.
+    - Internet não é necessária.
     - Nenhuma conta é usada: só páginas acessíveis sem login.
+
     Aspectos técnicos:
     - Banco de teste não oficial; cotações substituídas.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
+      conta; o corpo do teste não escreve nele.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Login" page </RESULT>
@@ -85,12 +97,24 @@ def test_login(harness, assure_account_exists, login):
     Test that all pages are correctly loaded.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
     - A conta de teste existe e suas credenciais são válidas.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -104,12 +128,24 @@ def test_explore_parent_minha_carteira(harness, assure_account_exists, login):
     Test that all pages directly under Home are correctly loaded.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
     - Nenhum dado garantido: páginas abrem com a conta como estiver.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -189,13 +225,25 @@ def test_trades_bolsa(harness, assure_account_exists, login):
     Test that the Trades -> Bolsa page is correctly loaded.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
     - Nenhum dado garantido: a página Bolsa abre com a conta como
       estiver.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -227,13 +275,25 @@ def test_trades_criptomoedas(harness, assure_account_exists, login):
     Test that the Trades -> Criptomoedas page is correctly loaded.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
     - Nenhum dado garantido: a página Criptomoedas abre com a conta como
       estiver.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
     """
     # <ACTION> Check preconditions </ACTION>
     # <RESULT> App is on "Home" page </RESULT>
@@ -275,13 +335,25 @@ def test_registros_bolsa_apos_arca_e_tributacao(
     criado no detalhe do ARCA já deletado.
 
     Condições iniciais:
-    - Usuário de teste logado, na Home; internet não é necessária.
+    - Usuário de teste logado, na Home.
+    - Internet não é necessária.
     - Após ARCA e Tributação: XP de Bolsa e PETR4 registrados, sem
       operação.
+
     Aspectos técnicos:
     - Fixtures: conta e login em banco de teste não oficial (reutilizado
       ou mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial e cadastra XP/PETR4
+      nela, sem limpeza; não usar (skip fica pra PR seguinte).
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o hub ARCA e o detalhe de Ações e Negócios.

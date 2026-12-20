@@ -20,14 +20,26 @@ def test_login_elementos(harness, monkeypatch):
     login inválido fica na página e a versão abre o popup certo.
 
     Condições iniciais:
-    - Sem login, na página de login; sem dados oficiais; internet
-      desnecessária.
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
     - Usuário inválido digitado não tem conta.
+
     Aspectos técnicos:
     - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
       `--use-official-db`); cotações substituídas (sem
       `--visual-check`).
     - Popups capturados (Cancel/Ok), sem modal/destrutivo.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
+      conta; o corpo do teste não escreve nele.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Clicar na versão: popup de versão abre, continua no Login.
@@ -71,13 +83,25 @@ def test_login_paginas_auxiliares(harness):
     o formulário vazio não avança e o botão voltar retorna ao Login.
 
     Condições iniciais:
-    - Sem login, na página de login; sem dados oficiais; internet
-      desnecessária.
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
     - Formulários das páginas auxiliares começam vazios.
+
     Aspectos técnicos:
     - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
       `--use-official-db`); cotações substituídas (sem
       `--visual-check`).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
+      conta; o corpo do teste não escreve nele.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir Esqueci a senha: página AuxilioSenha abre.
@@ -168,14 +192,25 @@ def test_home_header(harness, assure_account_exists, login, monkeypatch):
     patrimônio e o rótulo de rendimento.
 
     Condições iniciais:
-    - Logado na Home (conta de teste, sem dados oficiais); internet
-      desnecessária.
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
     - Valores da Home estão no estado inicial de quando loga.
+
     Aspectos técnicos:
     - Conta tester por fixture (`tests/test_output/`, sem
       `--use-official-db`; reutiliza/cria mínimo (criado apagado no
       teardown)); cotações substituídas (sem `--visual-check`).
     - Popups capturados (Cancel/Ok), sem modal/destrutivo.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Primeiro clique no botão de mostrar ou ocultar valores:
@@ -242,15 +277,26 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
     destruir a conta.
 
     Condições iniciais:
-    - Logado na Home (conta de teste, sem dados oficiais); internet
-      desnecessária.
-    - Conta íntegra; encerrar conta só é aberto e cancelado, nada é
-      destruído.
+    - Logado na Home (conta de teste, sem dados oficiais).
+    - Internet desnecessária.
+    - Conta íntegra.
+    - Encerrar conta só é aberto e cancelado, nada é destruído.
+
     Aspectos técnicos:
     - Conta tester por fixture (`tests/test_output/`, sem
       `--use-official-db`; reutiliza/cria mínimo (criado apagado no
       teardown)); cotações substituídas (sem `--visual-check`).
     - Popups capturados (Cancel/Ok), sem modal/destrutivo.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial; a troca de moeda no
+      combo pode ficar gravada nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o Perfil a partir da Home: página auxiliar Perfil.

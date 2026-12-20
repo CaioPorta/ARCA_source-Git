@@ -32,8 +32,16 @@ def test_classificar_buckets():
 
     Condições iniciais:
     - Scores positivos, nulos, negativos e ausente para classificar.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Classificar scores positivos, nulos e negativos.
@@ -54,8 +62,16 @@ def test_normalizar_tradingview():
 
     Condições iniciais:
     - Dados do TradingView com e sem score.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Normalizar um payload com score válido e um sem score.
@@ -79,8 +95,16 @@ def test_score_brapi_tendencia_alta_e_baixa():
 
     Condições iniciais:
     - Séries de preços subindo, descendo e curta demais.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Calcular o score de séries subindo, descendo e curta demais.
@@ -100,8 +124,16 @@ def test_normalizar_brapi():
 
     Condições iniciais:
     - Ativos com e sem histórico de preços.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Normalizar ativo com histórico e ativo sem histórico.
@@ -127,8 +159,16 @@ def test_top_compra_venda():
 
     Condições iniciais:
     - 15 compras, 15 vendas e 1 neutro.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Montar 15 compras, 15 vendas e um neutro.
@@ -151,8 +191,16 @@ def test_convergencias():
 
     Condições iniciais:
     - Duas fontes concordando, discordando e neutras.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Montar duas fontes concordando, discordando e neutras.
@@ -181,8 +229,16 @@ def test_coletar_todas_isola_falha(monkeypatch):
 
     Condições iniciais:
     - Uma fonte funcionando e outra falhando.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; coletores substituídos por registros sintéticos.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular uma fonte OK e outra levantando ErroFonte.
@@ -205,8 +261,16 @@ def test_api_tradingview_conexao_e_recuperacao(monkeypatch):
 
     Condições iniciais:
     - Resposta do TradingView disponível.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; `urlopen` substituído por resposta sintética.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular a resposta do scanner e coletar.
@@ -234,8 +298,16 @@ def test_api_brapi_conexao_e_recuperacao(monkeypatch):
 
     Condições iniciais:
     - Token salvo e respostas da brapi disponíveis.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; token de teste no arquivo isolado e `urlopen` substituído por respostas sintéticas.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular lista de ativos e histórico, com token.
@@ -258,8 +330,16 @@ def test_api_brapi_sem_token_nao_chama_rede(monkeypatch):
 
     Condições iniciais:
     - Nenhum token salvo.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; variável de ambiente não conta e `urlopen` proibido (qualquer chamada de rede falha o teste).
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Sem token (variável de ambiente não conta) e rede proibida.
@@ -284,9 +364,18 @@ def test_api_offline_vira_erro_fonte(monkeypatch, falha):
     Sem internet, a coleta vira ErroFonte (não trava).
 
     Condições iniciais:
-    - Coleta do TradingView sem internet, com HTTP 401 ou com timeout (3 casos).
+    - Coleta do TradingView sem internet, com HTTP 401 ou com timeout (3
+      casos).
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; `urlopen` substituído pela falha do caso.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); exige
+      `--visual-check` e selecionar um único caso parametrizado.
 
     Main test steps:
     1 - Simular URLError, HTTP 401 e timeout no urlopen.
@@ -306,8 +395,16 @@ def test_api_resposta_invalida_vira_erro_fonte(monkeypatch):
 
     Condições iniciais:
     - Resposta da API inválida (HTML em vez de JSON).
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; `urlopen` substituído por resposta sintética.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular HTML no lugar do JSON esperado.
@@ -327,8 +424,16 @@ def test_api_lista_vazia_vira_erro_fonte(monkeypatch):
 
     Condições iniciais:
     - Resposta da API sem nenhum ativo.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; `urlopen` substituído por resposta sintética.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular payload sem ativos.
@@ -347,8 +452,16 @@ def test_sem_internet_coletar_todas_coerente(monkeypatch):
 
     Condições iniciais:
     - Sem internet em todas as fontes, com token salvo.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; `urlopen` substituído por falha de rede e token de teste no arquivo isolado.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular falha de rede em todas as fontes.
@@ -376,8 +489,16 @@ def test_token_brapi_salvar_carregar_remover(_token_isolado):
 
     Condições iniciais:
     - Nenhum token salvo no início.
+
     Aspectos técnicos:
     - Token brapi em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real; arquivo de token temporário ainda vazio.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Salvar, carregar, trocar e remover o token.

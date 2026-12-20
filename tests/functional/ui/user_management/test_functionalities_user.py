@@ -10,13 +10,25 @@ def test_create_account(window, assure_account_exists, user_info):
     Objetivo: a conta tester existe em disco e registrada no Users.db.
 
     Condições iniciais:
-    - Conta de teste existe, sem login; internet não é necessária.
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
     - A conta de teste existe e está registrada.
+
     Aspectos técnicos:
     - Fixture: conta em banco de teste não oficial (reutilizado ou
       mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
     - Conta em disco, registrada no `Users.db` de teste.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Conta garantida pela fixture assure_account_exists.
@@ -37,13 +49,26 @@ def test_delete_account(window, assure_account_exists, user_info):
     Objetivo: DeleteUserDB remove arquivo e registro da conta.
 
     Condições iniciais:
-    - Conta de teste existe, sem login; internet não é necessária.
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
     - A conta de teste existe, para ser deletada e recriada.
+
     Aspectos técnicos:
     - Fixture: conta em banco de teste não oficial (reutilizado ou
       mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
     - Conta com arquivo e registro no banco de teste.
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: perigoso: apaga a conta oficial e recria um
+      perfil vazio, perdendo os dados; não usar (skip fica pra PR
+      seguinte).
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1 - Deletar a conta tester explicitamente no teste.

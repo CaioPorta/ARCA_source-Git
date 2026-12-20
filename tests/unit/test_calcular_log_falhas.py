@@ -16,11 +16,18 @@ def test_rendimento_falha_loga_e_retorna_erro(monkeypatch):
     Falha no rendimento é logada e retorna 'Erro'.
 
     Condições iniciais:
-    - Usuário consulta o rendimento com os dados inacessíveis. Sem
-      internet necessária.
+    - Usuário consulta o rendimento com os dados inacessíveis.
+    - Sem internet necessária.
 
     Aspectos técnicos:
     - Falha e log simulados.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular DBManager levantando exceção e logger capturando.
@@ -42,11 +49,18 @@ def test_patrimonio_falha_loga_e_retorna_menos_um(monkeypatch):
     Falha no patrimônio é logada e retorna -1.
 
     Condições iniciais:
-    - Usuário consulta o patrimônio com os dados inacessíveis. Sem
-      internet necessária.
+    - Usuário consulta o patrimônio com os dados inacessíveis.
+    - Sem internet necessária.
 
     Aspectos técnicos:
     - Falha e log simulados.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Simular DBManager levantando exceção e logger capturando.

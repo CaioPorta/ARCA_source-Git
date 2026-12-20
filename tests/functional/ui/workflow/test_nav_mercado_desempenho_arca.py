@@ -27,10 +27,23 @@ def test_mercado_modelos_sem_destino(harness):
     Mercado exibida e não causa crash.
 
     Condições iniciais:
-    - Sem login, na página Login; nenhuma conta usada.
-    - Análise do Mercado acessível sem login; sem internet necessária.
+    - Sem login, na página Login.
+    - Nenhuma conta usada.
+    - Análise do Mercado acessível sem login.
+    - Sem internet necessária.
+
     Aspectos técnicos:
     - Sem conta garantida por fixture; padrão sem `--use-official-db`, `Users.db` em `tests/test_output/`; cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: o app aponta para o banco oficial, sem exigir
+      conta; o corpo do teste não escreve nele.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir a página Análise do Mercado a partir da página
@@ -86,9 +99,21 @@ def test_desempenho_combos(harness, assure_account_exists, login):
     exibida e não causa crash.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, com os dados como estiverem; sem internet necessária.
+    - Logado na conta de teste, na Home, com os dados como estiverem.
+    - Sem internet necessária.
+
     Aspectos técnicos:
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial; as seleções dos combos
+      podem ficar gravadas como preferência.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir a página Desempenho a partir da página Home. A
@@ -159,9 +184,21 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     carteira mantém o hub exibido.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, com os dados como estiverem; sem internet necessária.
+    - Logado na conta de teste, na Home, com os dados como estiverem.
+    - Sem internet necessária.
+
     Aspectos técnicos:
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial existente; o corpo do
+      teste não escreve nela.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o hub ARCA a partir da página Home. A página ARCA
@@ -294,9 +331,22 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
     não está no layout da página de detalhe.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, sem ativos (combo exibe Vazio nas 4 categorias); sem internet necessária.
+    - Logado na conta de teste, na Home, sem ativos (combo exibe Vazio
+      nas 4 categorias).
+    - Sem internet necessária.
+
     Aspectos técnicos:
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial sem ativos nas 4
+      categorias; incompatível com conta populada.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Abrir o hub ARCA a partir da página Home. A página ARCA

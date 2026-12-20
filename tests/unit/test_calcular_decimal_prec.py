@@ -13,7 +13,15 @@ def test_float_to_str_valor_grande_sem_perda():
     Valor de patrimônio grande mantém todos os dígitos.
 
     Condições iniciais:
-    - Usuário com patrimônio bem grande a exibir. Sem internet necessária.
+    - Usuário com patrimônio bem grande a exibir.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1 - Converter um valor com 15 dígitos significativos.

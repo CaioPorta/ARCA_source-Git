@@ -27,10 +27,22 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
     corretora é cancelado sem sair de Criptomoedas.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home; sem internet necessária.
+    - Logado na conta de teste, na Home.
+    - Sem internet necessária.
     - Corretora Binance de Cripto registrada, sem operação.
+
     Aspectos técnicos:
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial e cadastra a Binance
+      nela, sem limpeza; não usar (skip fica pra PR seguinte).
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora Binance.
@@ -105,10 +117,22 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     operação abre e volta e Deletar operação abre e é cancelado.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home; sem internet necessária.
+    - Logado na conta de teste, na Home.
+    - Sem internet necessária.
     - Corretora Binance de Cripto registrada, sem operação.
+
     Aspectos técnicos:
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial e cadastra a Binance
+      nela, sem limpeza; não usar (skip fica pra PR seguinte).
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Seed da corretora Binance.
@@ -375,9 +399,23 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     conectado para retornar à página anterior.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, sem cotações manuais registradas; sem internet necessária.
+    - Logado na conta de teste, na Home, sem cotações manuais
+      registradas.
+    - Sem internet necessária.
+
     Aspectos técnicos:
     - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); diálogo de ano do Exportar IR cancelado (`QInputDialog.getItem` não confirmado).
+
+    Flags:
+    - `--visual-check`: janela visível com pausa a cada transição; modal
+      e cotação reais podem aparecer/buscar na internet (mocks próprios
+      do teste continuam).
+    - `--use-official-db`: exige a conta oficial sem cotações manuais
+      (incompatível se houver) e pode gravar cotações manuais ao
+      confirmar.
+    - `--no-teardown`: janela fica aberta até fechar manualmente (só com
+      `--visual-check` e um único teste); os demais teardowns rodam,
+      limpezas de fixture antes da espera.
 
     Main test steps:
     1. Home, depois Tributação.

@@ -20,10 +20,18 @@ def test_um_unico_forwarder_app_para_test():
     encaminhamento APP -> arquivo de log do teste.
 
     Condições iniciais:
-    - App iniciado normalmente. Sem internet necessária.
+    - App iniciado normalmente.
+    - Sem internet necessária.
 
     Aspectos técnicos:
     - Módulo de log importado pelos dois nomes.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Contar os forwarders no logger APP </ACTION>
@@ -43,10 +51,18 @@ def test_stdout_nao_aninha_wrapper():
     o wrapper do app dentro do wrapper dos testes.
 
     Condições iniciais:
-    - App iniciado normalmente. Sem internet necessária.
+    - App iniciado normalmente.
+    - Sem internet necessária.
 
     Aspectos técnicos:
     - Saída do console como após importar os loggers.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. <ACTION> Inspecionar sys.stdout </ACTION>

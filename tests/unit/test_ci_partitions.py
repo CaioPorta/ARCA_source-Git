@@ -19,11 +19,18 @@ def test_particao_cobre_todos_os_arquivos_de_teste():
     da CI, e todo arquivo básico listado existe.
 
     Condições iniciais:
-    - Suíte completa do projeto, a conferir na divisão da CI. Sem
-      internet necessária.
+    - Suíte completa do projeto, a conferir na divisão da CI.
+    - Sem internet necessária.
 
     Aspectos técnicos:
     - Só lê arquivos do repositório.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. Listar os arquivos de teste do repositório.
@@ -52,8 +59,15 @@ def test_agregacao_de_relatorios_acusa_teste_duplicado():
     relatório final.
 
     Condições iniciais:
-    - Dois relatórios simulados com o mesmo teste. Sem internet
-      necessária.
+    - Dois relatórios simulados com o mesmo teste.
+    - Sem internet necessária.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. Montar dois relatórios com o mesmo teste.
@@ -76,11 +90,18 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     rodava duplicado, quebrando o relatório agregado).
 
     Condições iniciais:
-    - Divisão da CI definida, sem executar teste nenhum. Sem internet
-      necessária.
+    - Divisão da CI definida, sem executar teste nenhum.
+    - Sem internet necessária.
 
     Aspectos técnicos:
     - Só lê a definição das partições.
+
+    Flags:
+    - `--visual-check`: nenhuma janela nem pausa; só desliga as
+      proteções de modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: sem efeito neste teste (sem janela); só exige
+      `--visual-check` e um único teste selecionado.
 
     Main test steps:
     1. Pedir os argumentos de coleta das três partições.
