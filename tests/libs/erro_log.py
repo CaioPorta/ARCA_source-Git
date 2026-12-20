@@ -14,6 +14,12 @@ marker ``defect`` — e quem decide se é defect (bug do app) ou fail
 automaticamente. Em teste já marcado ``defect``, esta falha de
 teardown é convertida para a categoria Defect por
 tests/libs/custom_status.py, como qualquer outra falha do teste.
+
+Exceção precisa: caso de erro esperado declara o trecho exato do
+ERROR via fixture ``erro_esperado`` (tests/conftest.py), que afirma
+que ele ocorreu e consome só ele — qualquer outro ERROR continua
+falhando o teste. Casos tratados sem ERROR afirmam o WARNING via
+fixture ``captura_log_app``.
 """
 
 import logging
