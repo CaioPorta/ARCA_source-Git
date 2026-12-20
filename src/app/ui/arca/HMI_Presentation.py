@@ -78,7 +78,10 @@ class HMI_Presentation:
 
         graph = plt.bar(list(range(len(data))), data, width=0.75, align='center', color=['orange','blue','green','purple'])
 
-        percentage = list(map(lambda x: round(x/sum(data)*100,1), data))
+        if sum(data) != 0:
+            percentage = list(map(lambda x: round(x/sum(data)*100,1), data))
+        else:
+            percentage = list(map(lambda x: 0, data))
         for i,p in enumerate(graph):
             width = p.get_width()
             height = p.get_height()
@@ -866,10 +869,11 @@ class HMI_Presentation:
             Outras = 0
             if self.HMI.Patrimonio == 0 or self.HMI.Patrimonio == 'calculando...' or self.HMI.TextBox_Patrimonio.text() == 'Att. cot. (C)' or self.HMI.TextBox_Patrimonio.text() == '...':
                 self.Flag_RecalcularGraficos = True
+                return [Top1,Top2,Top3,Outras]
             else:
                 Volume_Top1, Volume_Top2, Volume_Top3, Volume_Outras, Label_Top1, Label_Top2, Label_Top3 = self.HMI.DBManager.GetDataFor("Ativos Internacionais","BDR")
                 self.Soma_BDR = sum([Volume_Top1, Volume_Top2, Volume_Top3, Volume_Outras])
-            return [Volume_Top1, Volume_Top2, Volume_Top3, Volume_Outras]
+                return [Volume_Top1, Volume_Top2, Volume_Top3, Volume_Outras]
         def GetLabels():
             Volume_Top1, Volume_Top2, Volume_Top3, Volume_Outras, Label_Top1, Label_Top2, Label_Top3 = self.HMI.DBManager.GetDataFor("Ativos Internacionais","BDR")
             return [Label_Top1, Label_Top2, Label_Top3,'Outras']
@@ -1131,7 +1135,7 @@ class HMI_Presentation:
 
         Values_SumTotal = sum(Values)
 
-        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values))
+        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values)) if Values_SumTotal > 0 else ["0.00%"] * len(Values)
 
         if Values_SumTotal > 0:
             plt.title('Visão geral', fontsize=26, color='white')
@@ -1307,7 +1311,7 @@ class HMI_Presentation:
 
         Values_SumTotal = sum(Values)
 
-        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values))
+        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values)) if Values_SumTotal > 0 else ["0.00%"] * len(Values)
 
         if Values_SumTotal > 0:
             plt.title('Visão geral', fontsize=26, color='white')
@@ -1512,7 +1516,7 @@ class HMI_Presentation:
 
         Values_SumTotal = sum(Values)
 
-        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values))
+        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values)) if Values_SumTotal > 0 else ["0.00%"] * len(Values)
 
         if Values_SumTotal > 0:
             plt.title('Visão geral', fontsize=26, color='white')
@@ -1809,7 +1813,7 @@ class HMI_Presentation:
 
         Values_SumTotal = sum(Values)
 
-        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values))
+        per = list(map(lambda item: str(f'{round(item/Values_SumTotal*100, 2):.2f}')+"%", Values)) if Values_SumTotal > 0 else ["0.00%"] * len(Values)
 
         if Values_SumTotal > 0:
             plt.title('Visão geral', fontsize=26, color='white')
