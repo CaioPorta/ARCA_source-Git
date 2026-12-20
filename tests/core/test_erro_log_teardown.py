@@ -2,7 +2,7 @@
 """Testes da checagem de ERROR inesperado no teardown.
 
 A fixture autouse em tests/conftest.py falha o teste se o app logar
-ERROR+ não declarado. Aqui só a lógica pura de
+ERROR+. Aqui só a lógica pura de
 tests/libs/erro_log.py é exercitada, sem lançar a HMI.
 """
 
@@ -16,38 +16,40 @@ def _record(mensagem, nivel=logging.ERROR):
         "APP", nivel, __file__, 1, mensagem, (), None)
 
 
-def test_erro_sem_marker_e_inesperado():
+def test_erro_logado_e_inesperado():
     """
-    Objetivo: ERROR logado sem declaração de esperado é reportado.
+    Objetivo: ERROR logado pelo app é reportado como inesperado.
 
     Main test steps:
-    1. <ACTION> Avaliar um ERROR sem trechos esperados </ACTION>
+    1. <ACTION> Avaliar um ERROR capturado </ACTION>
        <RESULT> A mensagem volta como inesperada </RESULT>
     """
-    # <ACTION> Avaliar um ERROR sem trechos esperados </ACTION>
+    # <ACTION> Avaliar um ERROR capturado </ACTION>
     inesperados = erros_inesperados(
-        [_record("no such table: Perfil")], [])
+        [_record("no such table: Perfil")])
     # <RESULT> A mensagem volta como inesperada </RESULT>
     assert inesperados == ["no such table: Perfil"]
 
 
-def test_erro_declarado_e_desculpado():
+def test_todos_os_erros_sao_inesperados():
     """
-    Objetivo: ERROR cuja mensagem contém o trecho declarado no
-    marker erro_esperado não falha o teste.
+    Objetivo: nenhum ERROR é desculpado (não há marker de opt-out);
+    todos os capturados são reportados, na ordem em que ocorreram.
 
     Main test steps:
-    1. <ACTION> Avaliar um ERROR com trecho esperado correspondente
-       </ACTION>
-       <RESULT> Nenhum erro inesperado é reportado </RESULT>
+    1. <ACTION> Avaliar dois ERROR capturados </ACTION>
+       <RESULT> As duas mensagens voltam como inesperadas </RESULT>
     """
-    # <ACTION> Avaliar um ERROR com trecho esperado correspondente
-    # </ACTION>
-    inesperados = erros_inesperados(
-        [_record("GetDataDB sem conexão ativa: SELECT * FROM Perfil")],
-        ["sem conexão ativa"])
-    # <RESULT> Nenhum erro inesperado é reportado </RESULT>
-    assert inesperados == []
+    # <ACTION> Avaliar dois ERROR capturados </ACTION>
+    inesperados = erros_inesperados([
+        _record("GetDataDB sem conexão ativa: SELECT * FROM Perfil"),
+        _record("ModifyDB sem conexão ativa: DELETE FROM Perfil"),
+    ])
+    # <RESULT> As duas mensagens voltam como inesperadas </RESULT>
+    assert inesperados == [
+        "GetDataDB sem conexão ativa: SELECT * FROM Perfil",
+        "ModifyDB sem conexão ativa: DELETE FROM Perfil",
+    ]
 
 
 def test_handler_so_captura_error_ou_acima():

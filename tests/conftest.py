@@ -41,11 +41,7 @@ from PyQt5.QtWidgets import QApplication, QMessageBox
 from ui.HMI import IHMmain
 import tests.libs.ui_helpers as ui
 from ui.pages import PAGE_BY_ID
-from tests.libs.erro_log import (
-    CapturaErrosLog,
-    erros_inesperados,
-    trechos_do_marker,
-)
+from tests.libs.erro_log import CapturaErrosLog, erros_inesperados
 from tests.libs.custom_status import (  # noqa: F401  (hooks do status Defect)
     pytest_html_results_table_header,
     pytest_html_results_table_row,
@@ -113,7 +109,7 @@ def _wait_until_window_closed(window):
 
 
 @pytest.fixture(scope="function", autouse=True)
-def _erro_log_inesperado_falha_teste(request):
+def _erro_log_inesperado_falha_teste():
     """ERROR+ logado pelo app (logger APP) falha o teste no teardown.
 
     O app engole exceções e só loga; sem isto, teste passa com o app
@@ -121,10 +117,12 @@ def _erro_log_inesperado_falha_teste(request):
     uma suíte verde). Definida antes das outras fixtures autouse para
     ser a mais externa: captura também setup/teardown das demais.
 
-    Teste negativo que provoca o erro declara
-    @pytest.mark.erro_esperado("trecho da mensagem"); ERROR fora dos
-    trechos declarados continua falhando. Em teste defect, esta
-    falha de teardown vira Defect (tests/libs/custom_status.py).
+    Não há marker de opt-out: todo ERROR+ falha o teste. Se algo
+    parecido for necessário, usa-se o marker defect — e quem decide
+    se é defect (bug do app) ou fail (teste mal implementado) é o
+    Caio; nenhum marker é aplicado automaticamente. Em teste já
+    marcado defect, esta falha de teardown vira Defect
+    (tests/libs/custom_status.py).
     """
     import logging
 
@@ -135,12 +133,10 @@ def _erro_log_inesperado_falha_teste(request):
         yield
     finally:
         logger_app.removeHandler(captura)
-    inesperados = erros_inesperados(
-        captura.registros, trechos_do_marker(request))
+    inesperados = erros_inesperados(captura.registros)
     assert not inesperados, (
-        "App logou ERROR inesperado durante o teste "
-        "(declare @pytest.mark.erro_esperado(...) se for o cenário "
-        "negativo sob teste):\n" + "\n---\n".join(inesperados))
+        "App logou ERROR inesperado durante o teste:\n"
+        + "\n---\n".join(inesperados))
 
 
 @pytest.fixture(scope="function", autouse=True)

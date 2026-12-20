@@ -7,14 +7,12 @@ com o app tendo quebrado por dentro. A fixture autouse em
 tests/conftest.py instala o handler no setup e, no teardown, falha o
 teste se algum ERROR inesperado foi logado.
 
-Teste negativo que provoca erro de propósito declara o esperado com
-``@pytest.mark.erro_esperado("trecho da mensagem")``: registros cuja
-mensagem contém algum dos trechos são desculpados; qualquer outro
-ERROR continua falhando o teste. Sem argumentos, o marker desculpa
-todos os ERROR do teste (usar só quando a mensagem não é estável).
-
-Interação com ``defect``: a falha de teardown de um teste marcado
-``defect`` é convertida para a categoria Defect por
+Não há marker de opt-out: todo ERROR+ logado durante o teste falha
+o teste no teardown. Se algo parecido for necessário, usa-se o
+marker ``defect`` — e quem decide se é defect (bug do app) ou fail
+(teste mal implementado) é o Caio; nenhum marker é aplicado
+automaticamente. Em teste já marcado ``defect``, esta falha de
+teardown é convertida para a categoria Defect por
 tests/libs/custom_status.py, como qualquer outra falha do teste.
 """
 
@@ -42,28 +40,6 @@ def _mensagem(record):
     return texto
 
 
-def erros_inesperados(registros, trechos_esperados):
-    """Mensagens ERROR+ não desculpadas pelos trechos esperados.
-
-    ``trechos_esperados=None`` desculpa tudo (marker sem argumentos);
-    lista vazia não desculpa nada.
-    """
-    if trechos_esperados is None:
-        return []
-    inesperados = []
-    for record in registros:
-        mensagem = _mensagem(record)
-        if any(trecho in mensagem for trecho in trechos_esperados):
-            continue
-        inesperados.append(mensagem)
-    return inesperados
-
-
-def trechos_do_marker(request):
-    """Trechos do marker erro_esperado do teste (None = desculpa tudo)."""
-    marker = request.node.get_closest_marker("erro_esperado")
-    if marker is None:
-        return []
-    if not marker.args:
-        return None
-    return [str(arg) for arg in marker.args]
+def erros_inesperados(registros):
+    """Mensagens de todos os ERROR+ capturados (nenhum é desculpado)."""
+    return [_mensagem(record) for record in registros]
