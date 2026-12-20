@@ -554,12 +554,25 @@ Esta é a distinção mais importante do processo.
   artefato; o console do passo da CI fica em WARNING para não inundar o log
   do step (cada SQL em DEBUG já gerou centenas de milhares de linhas e
   deixou a suíte lenta demais no runner).
-- **Artefato `test-results`** (ZIP para baixar e abrir local; o GitHub não
-  renderiza HTML): relatório `test_results.html`, dashboard
-  `report_charts.html` e o log `test_run_*.log` completo. Passos de
-  dashboard/upload usam `if: ${{ !cancelled() }}` — rodam mesmo com teste
-  falhando, mas pulam quando a run foi cancelada (quando não existe
-  relatório).
+- **Três runs em paralelo + relatório final:** a suíte é dividida por
+  `scripts/ci_partitions.py` em **Testes básicos** (só os arquivos de
+  `TESTES_BASICOS`, hoje `tests/ui/workflow/test_workflow.py`; é o check
+  obrigatório na branch protection — falhou, a PR não mergeia),
+  **Testes de UI completa** (`tests/ui` menos os básicos) e **Testes de
+  DB completa** (`tests/db_management` + `tests/core`, menos os básicos).
+  Todo `tests/**/test_*.py` cai em exatamente uma partição
+  (`tests/core/test_ci_partitions.py` trava isso); para pôr um arquivo
+  nos básicos, acrescentar em `TESTES_BASICOS` — ele sai da partição
+  onde estava. Um job final (`Relatório final`) baixa os três relatórios
+  e gera um dashboard só com `scripts/report_charts.py` (aceita vários
+  relatórios; teste duplicado entre eles é erro, não contagem dupla).
+- **Artefatos** (ZIP para baixar e abrir local; o GitHub não renderiza
+  HTML): `test-results-basicos`/`-ui`/`-db` com o relatório
+  `test_results_<partição>.html` e o log `test_run_*.log` de cada run, e
+  `test-results-final` com os três relatórios + o dashboard agregado
+  `report_charts.html`. Passos de dashboard/upload usam
+  `if: ${{ !cancelled() }}` — rodam mesmo com teste falhando, mas pulam
+  quando a run foi cancelada (quando não existe relatório).
 - **Annotations diagnósticas são temporárias e com nível honesto:** quando o
   log completo não é legível, um hook só-CI resume cada falha (nome do teste
   + erro) em annotation. Marker de "teste iniciado" ou rotação de nível para

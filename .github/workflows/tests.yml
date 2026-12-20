@@ -1,8 +1,13 @@
 name: Tests
 
-# Executa todos os testes do repositório (pytest tests) a cada push e pull request.
+# Três runs em paralelo (scripts/ci_partitions.py define a partição):
+#   - "Testes básicos": só TESTES_BASICOS (hoje test_workflow.py).
+#     É o check obrigatório na branch protection: falhou, não mergeia.
+#   - "Testes de UI completa": tests/ui menos os básicos.
+#   - "Testes de DB completa": tests/db_management + tests/core menos os básicos.
+# Um job final agrega os três relatórios num dashboard só.
 # Runner Windows porque o ARCA é um app Windows/PyQt5 e importa módulos
-# exclusivos do Windows (winshell, win32com/pywin32) já no carregamento da UI.
+# exclusivos do Windows (win32com/pywin32) já no carregamento da UI.
 on:
   pull_request:
     branches: [main, develop]
@@ -14,9 +19,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
+  testes:
+    name: ${{ matrix.nome }}
     runs-on: windows-latest
     timeout-minutes: 10
+    strategy:
+      # Uma partição falhando não cancela as outras: o relatório final
+      # precisa dos três runs.
+      fail-fast: false
+      matrix:
+        include:
+          - particao: basicos
+            nome: Testes básicos
+          - particao: ui
+            nome: Testes de UI completa
+          - particao: db
+            nome: Testes de DB completa
     env:
       # Qt sem display: os testes já forçam offscreen via tests/conftest.py,
       # mas deixamos explícito aqui também.
@@ -33,28 +51,62 @@ jobs:
           cache-dependency-path: requirements-ci.txt
 
       - name: Instalar dependências de teste
-        # Não usamos o requirements.txt da raiz: ele tem pins antigos
-        # (pandas 1.2.3, numpy 1.20.1) sem wheels pra Python atual e linhas
-        # inválidas pro pip ("--use-feature=2020-resolver html5lib", "--user gitdir").
-        # requirements-ci.txt traz só o necessário pra importar o app e rodar os testes.
+        # requirements-ci.txt traz só o necessário pra importar o app e
+        # rodar os testes (o requirements.txt da raiz é o do usuário final).
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-ci.txt
 
-      - name: Executar todos os testes
-        run: python -m pytest tests -v --html=test_results.html --self-contained-html
+      - name: Executar ${{ matrix.nome }}
+        run: python scripts/ci_partitions.py ${{ matrix.particao }}
 
-      - name: Gerar dashboard de gráficos
-        if: ${{ !cancelled() }}
-        run: python scripts/report_charts.py tests/test_output/test_results.html -o tests/test_output/report_charts.html
-
-      - name: Publicar relatório HTML
+      - name: Publicar relatório da partição
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
+          name: test-results-${{ matrix.particao }}
           path: |
-            tests/test_output/test_results.html
-            tests/test_output/report_charts.html
+            tests/test_output/test_results_${{ matrix.particao }}.html
             tests/test_output/logs/*.log
+          if-no-files-found: warn
+
+  relatorio-final:
+    name: Relatório final
+    needs: testes
+    # Roda mesmo se uma partição falhar (é justamente quando o relatório
+    # importa); só pula se a run foi cancelada.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Baixar os relatórios das três partições
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-*
+          merge-multiple: true
+          path: relatorios
+
+      - name: Gerar dashboard agregado
+        # report_charts.py é stdlib pura e aceita vários relatórios;
+        # teste duplicado entre partições vira erro aqui.
+        run: |
+          python scripts/report_charts.py \
+            relatorios/test_results_basicos.html \
+            relatorios/test_results_ui.html \
+            relatorios/test_results_db.html \
+            -o relatorios/report_charts.html
+
+      - name: Publicar relatório final
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-final
+          path: |
+            relatorios/test_results_basicos.html
+            relatorios/test_results_ui.html
+            relatorios/test_results_db.html
+            relatorios/report_charts.html
           if-no-files-found: warn
