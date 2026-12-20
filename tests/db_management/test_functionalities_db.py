@@ -385,6 +385,7 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
 
 # %% Review: caminhos novos da independência DB/HMI sem cobertura
 
+@pytest.mark.erro_esperado("sem conexão ativa")
 def test_get_data_db_sem_conexao_nao_quebra():
     """
     Objetivo: GetDataDB/ModifyDB sem conexão ativa retornam vazio/False
