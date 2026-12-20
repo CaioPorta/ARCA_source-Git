@@ -84,11 +84,11 @@ def test_unit_modify_db_sql_invalido_retorna_false_e_loga_error(
     manager.Disconnect()
 
 
-def test_unit_get_data_db_tabela_ausente_retorna_vazio_sem_error(
+def test_unit_get_data_db_tabela_ausente_retorna_vazio_e_loga_warning(
         tmp_path, captura_log_app):
     """
-    Objetivo: GetDataDB numa tabela ausente retorna ([], None) sem
-    logar ERROR nem WARNING (leitura graciosa conhecida).
+    Objetivo: GetDataDB numa tabela ausente retorna ([], None) e
+    loga WARNING nomeando a causa e o comando, sem ERROR.
 
     Main test steps:
     1 - Conectar num banco temporário vazio.
@@ -96,11 +96,14 @@ def test_unit_get_data_db_tabela_ausente_retorna_vazio_sem_error(
     """
     manager = _manager_banco_vazio(tmp_path)
     # <ACTION> Ler uma tabela que não existe </ACTION>
-    # <RESULT> Retorna ([], None) e nenhum WARNING/ERROR é logado
+    # <RESULT> Retorna ([], None) e o WARNING nomeia a tabela
     # </RESULT>
     assert manager.GetDataDB(
         "SELECT * FROM TabelaInexistente") == ([], None)
-    assert captura_log_app.mensagens() == []
+    mensagens = captura_log_app.mensagens()
+    assert len(mensagens) == 1
+    assert "Erro GetDataDB" in mensagens[0]
+    assert "TabelaInexistente" in mensagens[0]
     manager.Disconnect()
 
 
@@ -184,4 +187,24 @@ def test_unit_verificar_custo_negativo_cripto_tabela_ausente(
     assert manager.VerificarSeTemCustoNegativo(
         "Cripto", "Binance", None) is False
     assert captura_log_app.mensagens() == []
+    manager.Disconnect()
+
+
+def test_unit_change_password_sem_tabela_perfil_retorna_false(
+        tmp_path, erro_esperado):
+    """
+    Objetivo: ChangePassword num banco sem tabela Perfil retorna
+    False (propaga a falha do ModifyDB) em vez de fingir sucesso.
+
+    Main test steps:
+    1 - Conectar num banco temporário vazio.
+    2 - Alterar a senha.
+    """
+    manager = _manager_banco_vazio(tmp_path)
+    # <ACTION> Alterar a senha sem tabela Perfil </ACTION>
+    # <RESULT> Retorna False e o ERROR esperado é logado </RESULT>
+    assert manager.ChangePassword("nova-senha") is False
+    consumidas = erro_esperado("Perfil")
+    assert any("Erro ModifyDB" in mensagem
+               for mensagem in consumidas)
     manager.Disconnect()

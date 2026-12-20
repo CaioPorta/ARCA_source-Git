@@ -561,3 +561,25 @@ def test_verificar_primeira_operacao_cripto_sem_operacoes_funcional(
     assert window.DBManager.VerificarPrimeiraOperacao(
         "Cripto", "CorretoraSemOperacoes", None) is False
     assert captura_log_app.mensagens() == []
+
+
+def test_get_data_db_tabela_ausente_funcional_loga_warning(
+        window, assure_account_exists, login, captura_log_app):
+    """
+    Objetivo: com a conta real logada, GetDataDB numa tabela
+    inexistente retorna ([], None) e loga WARNING nomeando a
+    causa e o comando — a falha de leitura não é silenciosa.
+
+    Main test steps:
+    1 - Conta tester logada na HMI.
+    2 - Ler uma tabela que não existe.
+    """
+    # <ACTION> Ler uma tabela que não existe </ACTION>
+    # <RESULT> Retorna ([], None) e o WARNING nomeia a tabela
+    # </RESULT>
+    assert window.DBManager.GetDataDB(
+        "SELECT * FROM TabelaInexistente") == ([], None)
+    mensagens = captura_log_app.mensagens()
+    assert len(mensagens) == 1
+    assert "Erro GetDataDB" in mensagens[0]
+    assert "TabelaInexistente" in mensagens[0]
