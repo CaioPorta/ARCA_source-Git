@@ -14,7 +14,8 @@ import pytest
 
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
-from tests.libs.navegacao_helpers import _pressionar
+from tests.libs.navegacao_helpers import (
+    _pressionar, preparar_banco_grafico_tabela)
 from tests.libs.logger_setup import logger
 
 
@@ -109,10 +110,21 @@ def test_cripto_subpaginas_case_1(harness, assure_account_exists,
 
 
 @pytest.mark.official_db_risks_to_be_modified
+@pytest.mark.parametrize(
+    "banco,corretoras_esperadas",
+    [
+        pytest.param("banco-vazio", 0, id="banco-vazio"),
+        pytest.param("banco-com-dados", 2, id="banco-com-dados"),
+    ],
+)
 def test_cripto_subpaginas_case_2(harness, assure_account_exists,
-                                  login, monkeypatch):
+                                  login, monkeypatch, banco,
+                                  corretoras_esperadas):
     """
-    Objetivo: com corretora cripto semeada, Registros abre, Nova
+    Objetivo: com corretora cripto semeada, com a tabela de
+    Registros sobre o banco vazio (sem operação) e sobre o
+    banco com dados (com operação de Bolsa e de Cripto
+    registradas, parâmetro banco), Registros abre, Nova
     operação abre, cada botão de tipo de operação responde sem
     sair da página, cada botão de info abre o seu popup, Alterar
     operação abre e volta e Deletar operação abre e é cancelado.
@@ -120,10 +132,13 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
     Condições iniciais:
     - Logado na conta de teste, na Home.
     - Sem internet necessária.
-    - Corretora Binance de Cripto registrada, sem operação.
+    - Corretora Binance de Cripto registrada pelo seed do teste.
+    - Banco vazio antes do seed no caso banco-vazio; uma compra
+      de Bolsa e uma compra de Cripto já registradas no caso
+      banco-com-dados.
 
     Aspectos técnicos:
-    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado); seed do caso banco-com-dados por `preparar_banco_grafico_tabela`, sem limpeza.
 
     Flags:
     - `--visual-check`: compatível.
@@ -131,44 +146,59 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
         podem aparecer/buscar na internet (mocks próprios do teste
         continuam).
     - `--use-official-db`: não compatível.
-      - Cadastra a Binance nela, sem limpeza.
+      - Cadastra a Binance nela, sem limpeza; no caso
+        banco-com-dados também cadastra as compras e a XP.
     - `--no-teardown`: compatível.
       - Janela fica aberta até fechar manualmente; os demais teardowns
         rodam, limpezas de fixture antes da espera.
 
     Main test steps:
-    1. Seed da corretora Binance.
-    2. Home, depois Negociações, depois Criptomoedas.
-    3. Abrir Registros.
-    4. Abrir Nova operação.
-    5. Clicar Compra na nova operação.
-    6. Clicar Venda na nova operação.
-    7. Clicar Depósito na nova operação.
-    8. Clicar Saque na nova operação.
-    9. Clicar Drop na nova operação.
-    10. Clicar Burn na nova operação.
-    11. Clicar Stake na nova operação.
-    12. Clicar Unstake na nova operação.
-    13. Clicar Hold na nova operação.
-    14. Clicar Unhold na nova operação.
-    15. Clicar Limpar campos na nova operação.
-    16. Clicar Button_Info3 na nova operação.
-    17. Clicar Button_Info8 na nova operação.
-    18. Clicar Button_Info9 na nova operação.
-    19. Clicar Button_Info10 na nova operação.
-    20. Clicar Button_Info11 na nova operação.
-    21. Clicar Button_Info12 na nova operação.
-    22. Clicar Button_Info13 na nova operação.
-    23. Clicar Button_Info14 na nova operação.
-    24. Clicar Button_Info15 na nova operação.
-    25. Voltar de Nova operação para Registros.
-    26. Abrir Alterar operação.
-    27. Voltar de Alterar operação para Registros.
-    28. Abrir Deletar operação.
-    29. Cancelar Deletar operação e voltar para Registros.
+    1. Preparar o banco do caso indicado pelo
+       parâmetro banco. O número de corretoras
+       registradas é exatamente
+       corretoras_esperadas.
+    2. Seed da corretora Binance.
+    3. Home, depois Negociações, depois Criptomoedas.
+    4. Abrir Registros.
+    5. Abrir Nova operação.
+    6. Clicar Compra na nova operação.
+    7. Clicar Venda na nova operação.
+    8. Clicar Depósito na nova operação.
+    9. Clicar Saque na nova operação.
+    10. Clicar Drop na nova operação.
+    11. Clicar Burn na nova operação.
+    12. Clicar Stake na nova operação.
+    13. Clicar Unstake na nova operação.
+    14. Clicar Hold na nova operação.
+    15. Clicar Unhold na nova operação.
+    16. Clicar Limpar campos na nova operação.
+    17. Clicar Button_Info3 na nova operação.
+    18. Clicar Button_Info8 na nova operação.
+    19. Clicar Button_Info9 na nova operação.
+    20. Clicar Button_Info10 na nova operação.
+    21. Clicar Button_Info11 na nova operação.
+    22. Clicar Button_Info12 na nova operação.
+    23. Clicar Button_Info13 na nova operação.
+    24. Clicar Button_Info14 na nova operação.
+    25. Clicar Button_Info15 na nova operação.
+    26. Voltar de Nova operação para Registros.
+    27. Abrir Alterar operação.
+    28. Voltar de Alterar operação para Registros.
+    29. Abrir Deletar operação.
+    30. Cancelar Deletar operação e voltar para Registros.
     """
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Preparar o banco do caso indicado pelo
+    # parâmetro banco </ACTION>
+    # <RESULT> O número de corretoras registradas é
+    # exatamente corretoras_esperadas </RESULT>
+    preparar_banco_grafico_tabela(window, banco)
+    corretoras, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Corretoras")
+    assert len(corretoras) == corretoras_esperadas, banco
+    logger.info("[OK] O número de corretoras registradas é exatamente corretoras_esperadas.")
 
     # <ACTION> Seed da corretora Binance </ACTION>
     # <RESULT> Corretora Binance existe no banco de dados </RESULT>
@@ -386,27 +416,45 @@ def test_cripto_subpaginas_case_2(harness, assure_account_exists,
 
 
 @pytest.mark.official_db_risks_to_be_modified
+@pytest.mark.parametrize(
+    "banco,corretoras_esperadas,botao_voltar_cotacoes",
+    [
+        pytest.param("banco-vazio", 0, "Button_Pronto",
+                     id="banco-vazio"),
+        pytest.param("banco-com-dados", 2, "Button_Voltar",
+                     id="banco-com-dados"),
+    ],
+)
 def test_tributacao_elementos(harness, assure_account_exists, login,
-                              monkeypatch):
+                              monkeypatch, banco,
+                              corretoras_esperadas,
+                              botao_voltar_cotacoes):
     """
-    Objetivo: o toggle Button_DTeST cicla três vezes sem crashar,
-    o toggle Button_CriptoeB3 cicla três vezes sem crashar,
-    Exportar IR cancelado no ano não sai da página e cotações
-    manuais pelo atalho de teclado C abre e volta pelo Button_Pronto.
-    O botão de cotações manuais não existe no header da
-    Tributação; o acesso é só pelo atalho C. Neste
-    teste nenhuma cotação manual é semeada, então a página
-    InsercaoCotacoesManuais adiciona Button_Pronto ao layout e
-    não adiciona Button_Voltar ao layout, e Button_Pronto está
-    conectado para retornar à página anterior.
+    Objetivo: com a tabela de tributação sobre o banco vazio e
+    sobre o banco com dados (parâmetro banco), o toggle
+    Button_DTeST cicla três vezes sem crashar, o toggle
+    Button_CriptoeB3 cicla três vezes sem crashar, Exportar IR
+    cancelado no ano não sai da página e cotações manuais pelo
+    atalho de teclado C abre e volta pelo botão indicado pelo
+    parâmetro botao_voltar_cotacoes. O botão de cotações
+    manuais não existe no header da Tributação; o acesso é só
+    pelo atalho C. No caso banco-vazio nenhuma cotação manual
+    é semeada, então a página InsercaoCotacoesManuais
+    adiciona Button_Pronto ao layout e não adiciona
+    Button_Voltar ao layout, e Button_Pronto está conectado
+    para retornar à página anterior. No caso banco-com-dados
+    há cotações manuais semeadas, a tabela de cotações
+    manuais é exibida e o retorno é pelo Button_Voltar.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, sem cotações manuais
-      registradas.
+    - Logado na conta de teste, na Home.
+    - Banco vazio, sem cotações manuais, no caso banco-vazio.
+    - Uma compra de Bolsa e uma compra de Cripto registradas,
+      com cotações manuais, no caso banco-com-dados.
     - Sem internet necessária.
 
     Aspectos técnicos:
-    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); diálogo de ano do Exportar IR cancelado (`QInputDialog.getItem` não confirmado).
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); diálogo de ano do Exportar IR cancelado (`QInputDialog.getItem` não confirmado); seed do caso banco-com-dados por `preparar_banco_grafico_tabela`, sem limpeza.
 
     Flags:
     - `--visual-check`: compatível.
@@ -415,24 +463,40 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
         continuam).
     - `--use-official-db`: não compatível.
       - Só com conta oficial sem cotações manuais (incompatível se
-        houver) e pode gravar cotações manuais ao confirmar.
+        houver), pode gravar cotações manuais ao confirmar e o
+        caso banco-com-dados semeia compras sem limpeza.
     - `--no-teardown`: compatível.
       - Janela fica aberta até fechar manualmente; os demais teardowns
         rodam, limpezas de fixture antes da espera.
 
     Main test steps:
-    1. Home, depois Tributação.
-    2. Clicar o toggle Button_DTeST três vezes.
-    3. Clicar o toggle Button_CriptoeB3 três vezes.
-    4. Clicar Exportar IR e cancelar no ano.
-    5. Abrir cotações manuais pelo atalho de teclado C.
-    6. Clicar Button_Pronto nas cotações manuais.
-    7. Voltar para a Home.
+    1. Preparar o banco do caso indicado pelo
+       parâmetro banco. O número de corretoras
+       registradas é exatamente
+       corretoras_esperadas.
+    2. Home, depois Tributação.
+    3. Clicar o toggle Button_DTeST três vezes.
+    4. Clicar o toggle Button_CriptoeB3 três vezes.
+    5. Clicar Exportar IR e cancelar no ano.
+    6. Abrir cotações manuais pelo atalho de teclado C.
+    7. Clicar no botão indicado pelo parâmetro
+       botao_voltar_cotacoes nas cotações manuais.
+    8. Voltar para a Home.
     """
     window, qtbot = harness.window, harness.qtbot
     monkeypatch.setattr(
         QInputDialog, "getItem",
         staticmethod(lambda *a, **k: ("", False)))
+
+    # <ACTION> Preparar o banco do caso indicado pelo
+    # parâmetro banco </ACTION>
+    # <RESULT> O número de corretoras registradas é
+    # exatamente corretoras_esperadas </RESULT>
+    preparar_banco_grafico_tabela(window, banco)
+    corretoras, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Corretoras")
+    assert len(corretoras) == corretoras_esperadas, banco
+    logger.info("[OK] O número de corretoras registradas é exatamente corretoras_esperadas.")
 
     # <ACTION> Home, depois Tributação </ACTION>
     # <RESULT> Página Tributacao </RESULT>
@@ -470,10 +534,13 @@ def test_tributacao_elementos(harness, assure_account_exists, login,
     assert nav.aux_page_name(window) == "InsercaoCotacoesManuais"
     logger.info("[OK] Página auxiliar InsercaoCotacoesManuais.")
 
-    # <ACTION> Clicar Button_Pronto nas cotações manuais </ACTION>
+    # <ACTION> Clicar no botão indicado pelo parâmetro
+    # botao_voltar_cotacoes nas cotações manuais </ACTION>
     # <RESULT> Página Tributacao </RESULT>
-    assert nav.is_clickable(window, "Button_Pronto"), "Button_Pronto"
-    nav.click(window, qtbot, "Button_Pronto", harness.for_visual_check)
+    assert nav.is_clickable(window, botao_voltar_cotacoes), \
+        botao_voltar_cotacoes
+    nav.click(window, qtbot, botao_voltar_cotacoes,
+              harness.for_visual_check)
     assert nav.page_name(window) == "Tributacao"
     logger.info("[OK] Página Tributacao.")
 

@@ -516,6 +516,17 @@ def test_perfil_subpaginas(harness, assure_account_exists, login,
   num teste de navegação.
 - Seed mínimo via `DBManager` só para habilitar botões quando necessário; isso
   não transforma o teste em caso funcional.
+- **Gráfico ou tabela roda com banco vazio e com banco com dados.** Teste de
+  UI cuja página mostra gráfico ou tabela é parametrizado com os casos
+  nomeados `banco-vazio` e `banco-com-dados` (seed do caso com dados por
+  `preparar_banco_grafico_tabela`, em `tests/libs/navegacao_helpers.py`; o
+  resultado esperado de cada caso vai como parâmetro, sem `if` no corpo).
+  Quando o estado esperado muda com os dados a ponto de o corpo não ser o
+  mesmo (ex.: botões desabilitados sem ativo e clicáveis com ativo), o caso
+  que falta vira um teste novo nomeado, em vez de branch escondido. O caso
+  `banco-com-dados` semeia sem limpeza: com `--use-official-db` ele é
+  `official_db_risks_to_be_modified` (marker no teste ou só nesse
+  parâmetro, quando o caso `banco-vazio` não escreve no banco oficial).
 - Elemento criado mas nunca adicionado a layout nenhum, botão habilitado que
   não responde, página que abre com exceção: são achados para review (ver
   seção 5), não coisas para contornar no teste.

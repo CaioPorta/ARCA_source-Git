@@ -17,6 +17,8 @@ import pytest
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
+from tests.libs.navegacao_helpers import (
+    preparar_banco_grafico_tabela)
 
 
 def test_mercado_modelos_sem_destino(harness):
@@ -92,20 +94,31 @@ def test_mercado_modelos_sem_destino(harness):
 
 
 @pytest.mark.official_db_risks_to_be_modified
-def test_desempenho_combos(harness, assure_account_exists, login):
+@pytest.mark.parametrize(
+    "banco,corretoras_esperadas",
+    [
+        pytest.param("banco-vazio", 0, id="banco-vazio"),
+        pytest.param("banco-com-dados", 2, id="banco-com-dados"),
+    ],
+)
+def test_desempenho_combos(harness, assure_account_exists, login,
+                           banco, corretoras_esperadas):
     """
     Objetivo: verificar separadamente os dois combos de período
-    da página Desempenho. O combo percentual tem exatamente
+    da página Desempenho, com o gráfico de desempenho sobre o
+    banco vazio e sobre o banco com dados (parâmetro banco). O combo percentual tem exatamente
     quatro opções e o combo em moeda tem exatamente duas
     opções. Selecionar cada opção mantém a página Desempenho
     exibida e não causa crash.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, com os dados como estiverem.
+    - Logado na conta de teste, na Home.
+    - Banco vazio no caso banco-vazio; uma compra de Bolsa e uma
+      compra de Cripto registradas no caso banco-com-dados.
     - Sem internet necessária.
 
     Aspectos técnicos:
-    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`).
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); seed do caso banco-com-dados por `preparar_banco_grafico_tabela`, sem limpeza.
 
     Flags:
     - `--visual-check`: compatível.
@@ -113,29 +126,44 @@ def test_desempenho_combos(harness, assure_account_exists, login):
         podem aparecer/buscar na internet (mocks próprios do teste
         continuam).
     - `--use-official-db`: não compatível.
-      - As seleções dos combos podem ficar gravadas como preferência.
+      - As seleções dos combos podem ficar gravadas como preferência e
+        o caso banco-com-dados semeia compras sem limpeza.
     - `--no-teardown`: compatível.
       - Janela fica aberta até fechar manualmente; os demais teardowns
         rodam, limpezas de fixture antes da espera.
 
     Main test steps:
-    1. Abrir a página Desempenho a partir da página Home. A
+    1. Preparar o banco do caso indicado pelo
+       parâmetro banco. O número de corretoras
+       registradas é exatamente
+       corretoras_esperadas.
+    2. Abrir a página Desempenho a partir da página Home. A
        página Desempenho é exibida.
-    2. Verificar ComboBox_PeriodoDesempenhoPercentual. O combo
+    3. Verificar ComboBox_PeriodoDesempenhoPercentual. O combo
        está clicável e tem exatamente quatro opções.
-    3. Selecionar cada uma das quatro opções de
+    4. Selecionar cada uma das quatro opções de
        ComboBox_PeriodoDesempenhoPercentual, uma de cada vez. O
        índice selecionado é o índice escolhido e a página
        Desempenho continua exibida.
-    4. Verificar ComboBox_PeriodoDesempenhoCurrency. O combo
+    5. Verificar ComboBox_PeriodoDesempenhoCurrency. O combo
        está clicável e tem exatamente duas opções.
-    5. Selecionar cada uma das duas opções de
+    6. Selecionar cada uma das duas opções de
        ComboBox_PeriodoDesempenhoCurrency, uma de cada vez. O
        índice selecionado é o índice escolhido e a página
        Desempenho continua exibida.
-    6. Clicar no botão de retorno. A página Home é exibida.
+    7. Clicar no botão de retorno. A página Home é exibida.
     """
     window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Preparar o banco do caso indicado pelo
+    # parâmetro banco </ACTION>
+    # <RESULT> O número de corretoras registradas é
+    # exatamente corretoras_esperadas </RESULT>
+    preparar_banco_grafico_tabela(window, banco)
+    corretoras, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Corretoras")
+    assert len(corretoras) == corretoras_esperadas, banco
+    logger.info("[OK] O número de corretoras registradas é exatamente corretoras_esperadas.")
 
     # <ACTION> Abrir a página Desempenho a partir da página
     # Home </ACTION>
@@ -176,10 +204,22 @@ def test_desempenho_combos(harness, assure_account_exists, login):
     logger.info("[OK] Desempenho: combos sem crash.")
 
 
+@pytest.mark.parametrize(
+    "banco,corretoras_esperadas",
+    [
+        pytest.param("banco-vazio", 0, id="banco-vazio"),
+        pytest.param(
+            "banco-com-dados", 2, id="banco-com-dados",
+            marks=pytest.mark.official_db_risks_to_be_modified),
+    ],
+)
 def test_arca_hub_elementos(harness, assure_account_exists, login,
-                            monkeypatch):
+                            monkeypatch, banco,
+                            corretoras_esperadas):
     """
-    Objetivo: verificar elemento por elemento o hub ARCA. Cada
+    Objetivo: verificar elemento por elemento o hub ARCA, com
+    os gráficos sobre o banco vazio e sobre o banco com dados
+    (parâmetro banco). Cada
     botão de mensagem abre exatamente um popup de informação.
     Cada subtítulo de categoria abre exatamente um popup de
     informação. Cada botão invisível de gráfico de categoria
@@ -187,60 +227,79 @@ def test_arca_hub_elementos(harness, assure_account_exists, login,
     carteira mantém o hub exibido.
 
     Condições iniciais:
-    - Logado na conta de teste, na Home, com os dados como estiverem.
+    - Logado na conta de teste, na Home.
+    - Banco vazio no caso banco-vazio; uma compra de Bolsa e uma
+      compra de Cripto registradas no caso banco-com-dados.
     - Sem internet necessária.
 
     Aspectos técnicos:
-    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado); seed do caso banco-com-dados por `preparar_banco_grafico_tabela`, sem limpeza.
 
     Flags:
     - `--visual-check`: compatível.
       - Janela visível com pausa a cada transição; modal e cotação reais
         podem aparecer/buscar na internet (mocks próprios do teste
         continuam).
-    - `--use-official-db`: compatível.
-      - O corpo do teste não escreve nela.
+    - `--use-official-db`: não compatível.
+      - O caso banco-vazio não escreve nela; o caso
+        banco-com-dados semeia compras sem limpeza e é pulado
+        pelo marker `official_db_risks_to_be_modified` aplicado
+        só a esse parâmetro.
     - `--no-teardown`: compatível.
       - Janela fica aberta até fechar manualmente; os demais teardowns
         rodam, limpezas de fixture antes da espera.
 
     Main test steps:
-    1. Abrir o hub ARCA a partir da página Home. A página ARCA
+    1. Preparar o banco do caso indicado pelo
+       parâmetro banco. O número de corretoras
+       registradas é exatamente
+       corretoras_esperadas.
+    2. Abrir o hub ARCA a partir da página Home. A página ARCA
        é exibida.
-    2. Clicar em Button_Msg1. Um popup de informação abre e a
+    3. Clicar em Button_Msg1. Um popup de informação abre e a
        página ARCA continua exibida.
-    3. Clicar em Button_Msg3. Um popup de informação abre e a
+    4. Clicar em Button_Msg3. Um popup de informação abre e a
        página ARCA continua exibida.
-    4. Clicar em Button_Msg4. Um popup de informação abre e a
+    5. Clicar em Button_Msg4. Um popup de informação abre e a
        página ARCA continua exibida.
-    5. Clicar em Button_Msg5. Um popup de informação abre e a
+    6. Clicar em Button_Msg5. Um popup de informação abre e a
        página ARCA continua exibida.
-    6. Clicar em Button_Msg6. Um popup de informação abre e a
+    7. Clicar em Button_Msg6. Um popup de informação abre e a
        página ARCA continua exibida.
-    7. Clicar em Button_Msg7. Um popup de informação abre e a
+    8. Clicar em Button_Msg7. Um popup de informação abre e a
        página ARCA continua exibida.
-    8. Clicar em Label_Subtitulo1_. Um popup de informação abre
+    9. Clicar em Label_Subtitulo1_. Um popup de informação abre
        e a página ARCA continua exibida.
-    9. Clicar em Label_Subtitulo2_. Um popup de informação abre
+    10. Clicar em Label_Subtitulo2_. Um popup de informação abre
        e a página ARCA continua exibida.
-    10. Clicar em Label_Subtitulo3_. Um popup de informação
+    11. Clicar em Label_Subtitulo3_. Um popup de informação
         abre e a página ARCA continua exibida.
-    11. Clicar em Label_Subtitulo4_. Um popup de informação
+    12. Clicar em Label_Subtitulo4_. Um popup de informação
         abre e a página ARCA continua exibida.
-    12. Clicar em Button_AcoesENegociosInvisivel. A página ARCA
+    13. Clicar em Button_AcoesENegociosInvisivel. A página ARCA
         continua exibida.
-    13. Clicar em Button_RealEstateInvisivel. A página ARCA
+    14. Clicar em Button_RealEstateInvisivel. A página ARCA
         continua exibida.
-    14. Clicar em Button_CaixaInvisivel. A página ARCA continua
+    15. Clicar em Button_CaixaInvisivel. A página ARCA continua
         exibida.
-    15. Clicar em Button_AcoesInternacionaisInvisivel. A página
+    16. Clicar em Button_AcoesInternacionaisInvisivel. A página
         ARCA continua exibida.
-    16. Clicar em Button_CarteiraInvisivel. A página ARCA
+    17. Clicar em Button_CarteiraInvisivel. A página ARCA
         continua exibida.
-    17. Clicar no botão de retorno. A página Home é exibida.
+    18. Clicar no botão de retorno. A página Home é exibida.
     """
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Preparar o banco do caso indicado pelo
+    # parâmetro banco </ACTION>
+    # <RESULT> O número de corretoras registradas é
+    # exatamente corretoras_esperadas </RESULT>
+    preparar_banco_grafico_tabela(window, banco)
+    corretoras, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Corretoras")
+    assert len(corretoras) == corretoras_esperadas, banco
+    logger.info("[OK] O número de corretoras registradas é exatamente corretoras_esperadas.")
 
     # <ACTION> Abrir o hub ARCA a partir da página Home </ACTION>
     # <RESULT> A página ARCA é exibida </RESULT>
@@ -480,3 +539,168 @@ def test_arca_paginas_detalhe(harness, assure_account_exists, login,
                      harness.for_visual_check)
     assert nav.page_name(window) == "Home"
     logger.info(f"[OK] Detalhe ARCA {detalhe} sem crash.")
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_arca_detalhe_acoes_com_dados(harness, assure_account_exists,
+                                      login):
+    """
+    Objetivo: abrir a página de detalhe de Ações e Negócios a
+    partir do gráfico específico do hub ARCA sobre o banco com
+    dados e verificar o estado exato dos botões de modo com
+    ativo registrado. O combo de ativos exibe PETR4. Os botões
+    de visão geral, de ativo por corretora e de setor estão
+    clicáveis e cada clique mantém a página de detalhe
+    exibida. O botão de total por corretora não está no
+    layout da página de detalhe. É o caso com dados do
+    detalhe: o caso banco-vazio das quatro categorias é
+    test_arca_paginas_detalhe, e o parametrize não serve aqui
+    porque o estado esperado dos botões muda com os dados.
+
+    Condições iniciais:
+    - Logado na conta de teste, na Home.
+    - Uma compra de Bolsa e uma compra de Cripto registradas.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); seed por `preparar_banco_grafico_tabela` no caso banco-com-dados, sem limpeza.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: não compatível.
+      - Semeia compras sem limpeza nela.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Preparar o banco com dados. O número de corretoras
+       registradas é exatamente dois.
+    2. Abrir o hub ARCA a partir da página Home. A página ARCA
+       é exibida.
+    3. Clicar em Button_AcoesENegociosInvisivel, o botão
+       invisível do gráfico de Ações e Negócios. A página ARCA
+       continua exibida com o gráfico específico da categoria.
+    4. Clicar em Button_EspecificaInvisivel, o botão invisível
+       do gráfico específico. A página de detalhe
+       AcoesNegocios é exibida.
+    5. Verificar ComboBox_Ativos. O texto atual do combo é
+       exatamente PETR4.
+    6. Clicar em Button_VisaoGeral. A página de detalhe
+       AcoesNegocios continua exibida.
+    7. Clicar em Button_AtivoPorCorretora. A página de
+       detalhe AcoesNegocios continua exibida.
+    8. Clicar em Button_Setor. A página de detalhe
+       AcoesNegocios continua exibida.
+    9. Verificar Button_TotalDeUserCoinPorCorretora. O botão
+       existe, não está no layout da página de detalhe e não
+       está clicável.
+    10. Clicar no botão de retorno da página de detalhe. A
+        página ARCA é exibida.
+    11. Clicar no botão de retorno do hub ARCA. A página Home
+        é exibida.
+    """
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Preparar o banco com dados </ACTION>
+    # <RESULT> O número de corretoras registradas é
+    # exatamente dois </RESULT>
+    preparar_banco_grafico_tabela(window, "banco-com-dados")
+    corretoras, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Corretoras")
+    assert len(corretoras) == 2, "banco-com-dados"
+    logger.info("[OK] O número de corretoras registradas é exatamente dois.")
+
+    # <ACTION> Abrir o hub ARCA a partir da página Home </ACTION>
+    # <RESULT> A página ARCA é exibida </RESULT>
+    ui.go_ARCA_page(window, qtbot, harness.for_visual_check)
+    qtbot.wait(500)
+    assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] A página ARCA é exibida.")
+
+    # <ACTION> Clicar em Button_AcoesENegociosInvisivel, o
+    # botão invisível do gráfico de Ações e Negócios </ACTION>
+    # <RESULT> O botão está clicável antes do clique e a
+    # página ARCA continua exibida depois do clique </RESULT>
+    assert nav.is_clickable(window, "Button_AcoesENegociosInvisivel"), \
+        "Button_AcoesENegociosInvisivel"
+    nav.click(window, qtbot, "Button_AcoesENegociosInvisivel",
+              harness.for_visual_check)
+    qtbot.wait(300)
+    assert nav.page_name(window) == "ARCA", \
+        "Button_AcoesENegociosInvisivel"
+    logger.info("[OK] O botão está clicável antes do clique e a página ARCA continua exibida depois do clique.")
+
+    # <ACTION> Clicar em Button_EspecificaInvisivel, o botão
+    # invisível do gráfico específico </ACTION>
+    # <RESULT> O botão está clicável antes do clique e a
+    # página de detalhe AcoesNegocios é exibida depois do
+    # clique </RESULT>
+    assert nav.is_clickable(window, "Button_EspecificaInvisivel"), \
+        "Button_EspecificaInvisivel"
+    nav.click(window, qtbot, "Button_EspecificaInvisivel",
+              harness.for_visual_check)
+    qtbot.wait(300)
+    assert nav.page_name(window) == "AcoesNegocios"
+    logger.info("[OK] O botão está clicável antes do clique e a página de detalhe AcoesNegocios é exibida depois do clique.")
+
+    # <ACTION> Verificar ComboBox_Ativos na página de
+    # detalhe </ACTION>
+    # <RESULT> O combo existe e o texto atual do combo é
+    # exatamente PETR4, o ativo registrado com compra </RESULT>
+    combo_ativos = nav.widget(window, "ComboBox_Ativos")
+    assert combo_ativos is not None, "ComboBox_Ativos"
+    assert combo_ativos.currentText() == "PETR4", "ComboBox_Ativos"
+    logger.info("[OK] O combo existe e o texto atual do combo é exatamente PETR4, o ativo registrado com compra.")
+
+    for attr in ("Button_VisaoGeral", "Button_AtivoPorCorretora",
+                 "Button_Setor"):
+        # <ACTION> Clicar no botão de modo indicado por attr
+        # com ComboBox_Ativos exibindo o texto PETR4 </ACTION>
+        # <RESULT> O botão está clicável antes do clique e a
+        # página de detalhe AcoesNegocios continua exibida
+        # depois do clique </RESULT>
+        assert nav.is_clickable(window, attr), attr
+        nav.click(window, qtbot, attr, harness.for_visual_check)
+        qtbot.wait(300)
+        assert nav.page_name(window) == "AcoesNegocios", attr
+        logger.info("[OK] O botão está clicável antes do clique e a página de detalhe AcoesNegocios continua exibida depois do clique.")
+
+    # <ACTION> Verificar Button_TotalDeUserCoinPorCorretora na
+    # página de detalhe </ACTION>
+    # <RESULT> O botão existe, não está no layout da página de
+    # detalhe, não está clicável e a página de detalhe
+    # AcoesNegocios continua exibida </RESULT>
+    botao_total = nav.widget(window,
+                             "Button_TotalDeUserCoinPorCorretora")
+    assert botao_total is not None, "Button_TotalDeUserCoinPorCorretora"
+    assert botao_total.window() is not window, \
+        "Button_TotalDeUserCoinPorCorretora"
+    assert nav.is_clickable(
+        window, "Button_TotalDeUserCoinPorCorretora") is False, \
+        "Button_TotalDeUserCoinPorCorretora"
+    assert nav.page_name(window) == "AcoesNegocios", \
+        "Button_TotalDeUserCoinPorCorretora"
+    logger.info("[OK] O botão existe, não está no layout da página de detalhe, não está clicável e a página de detalhe AcoesNegocios continua exibida.")
+
+    # <ACTION> Clicar no botão de retorno da página de
+    # detalhe </ACTION>
+    # <RESULT> O botão de retorno está clicável antes do
+    # clique e a página ARCA é exibida depois do clique </RESULT>
+    assert nav.is_clickable(window, "Button_Return"), "Button_Return"
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
+    assert nav.page_name(window) == "ARCA"
+    logger.info("[OK] O botão de retorno está clicável antes do clique e a página ARCA é exibida depois do clique.")
+
+    # <ACTION> Clicar no botão de retorno do hub ARCA </ACTION>
+    # <RESULT> O botão de retorno está clicável antes do
+    # clique e a página Home é exibida depois do clique </RESULT>
+    assert nav.is_clickable(window, "Button_Return"), "Button_Return"
+    nav.click_return(window, qtbot,
+                     harness.for_visual_check)
+    assert nav.page_name(window) == "Home"
+    logger.info("[OK] Detalhe ARCA AcoesNegocios com dados sem crash.")
