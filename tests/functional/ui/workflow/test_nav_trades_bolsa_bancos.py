@@ -15,7 +15,8 @@ import pytest
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
-from tests.libs.navegacao_helpers import _seed_bolsa
+from tests.libs.navegacao_helpers import (
+    _seed_bolsa, preparar_banco_grafico_tabela)
 
 
 @pytest.mark.official_db_risks_to_be_modified
@@ -105,21 +106,35 @@ def test_bolsa_sem_corretora_botoes_desabilitados(
 
 
 @pytest.mark.official_db_risks_to_be_modified
+@pytest.mark.parametrize(
+    "banco,corretoras_esperadas",
+    [
+        pytest.param("banco-vazio", 0, id="banco-vazio"),
+        pytest.param("banco-com-dados", 2, id="banco-com-dados"),
+    ],
+)
 def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
-                                        login, monkeypatch):
+                                        login, monkeypatch, banco,
+                                        corretoras_esperadas):
     """
     Objetivo: com corretora e com ativo, todas as subpáginas da
-    Bolsa abrem e voltam; deletar é cancelado; o popup do
+    Bolsa abrem e voltam, com a tabela de Registros sobre o
+    banco vazio (sem operação) e sobre o banco com dados (com
+    operação de Bolsa e de Cripto registradas, parâmetro
+    banco); deletar é cancelado; o popup do
     calendário abre e cancela; o popup do relógio abre e cancela;
     cada botão de info abre o seu popup.
 
     Condições iniciais:
     - Logado na conta de teste, na Home.
     - Sem internet necessária.
-    - Corretora XP e ativo PETR4 registrados, sem operação.
+    - Corretora XP e ativo PETR4 registrados pelo seed do teste.
+    - Banco vazio antes do seed no caso banco-vazio; uma compra
+      de Bolsa e uma compra de Cripto já registradas no caso
+      banco-com-dados.
 
     Aspectos técnicos:
-    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado).
+    - Tester não-oficial (`assure_account_exists`/`login`, `tests/assets/login_tester.toml`, banco em `tests/test_output/` sem `--use-official-db`; preexistente reutilizado ou mínimo criado e apagado no teardown); cotações substituídas (0, `_sem_cotacao_ao_vivo`, sem `--visual-check`); popups capturados (`capture_message_boxes`, Cancel/Ok, sem modal nem destrutivo confirmado); seed do caso banco-com-dados por `preparar_banco_grafico_tabela`, sem limpeza.
 
     Flags:
     - `--visual-check`: compatível.
@@ -127,39 +142,54 @@ def test_bolsa_com_corretora_subpaginas(harness, assure_account_exists,
         podem aparecer/buscar na internet (mocks próprios do teste
         continuam).
     - `--use-official-db`: não compatível.
-      - Cadastra XP/PETR4 nela, sem limpeza.
+      - Cadastra XP/PETR4 nela, sem limpeza; no caso
+        banco-com-dados também cadastra as compras e a Binance.
     - `--no-teardown`: compatível.
       - Janela fica aberta até fechar manualmente; os demais teardowns
         rodam, limpezas de fixture antes da espera.
 
     Main test steps:
-    1. Seed de corretora e seed de ativo.
-    2. Home, depois Negociações, depois Bolsa.
-    3. Abrir Renomear corretora e voltar.
-    4. Clicar Deletar corretora com o diálogo cancelado.
-    5. Abrir Registros.
-    6. Alternar a apresentação de DT e de ST.
-    7. Abrir Adicionar ativo e voltar.
-    8. Abrir Renomear ativo e voltar.
-    9. Abrir Nova operação.
-    10. Clicar Compra, Venda, Desdobramento, Grupamento,
+    1. Preparar o banco do caso indicado pelo
+       parâmetro banco. O número de corretoras
+       registradas é exatamente
+       corretoras_esperadas.
+    2. Seed de corretora e seed de ativo.
+    3. Home, depois Negociações, depois Bolsa.
+    4. Abrir Renomear corretora e voltar.
+    5. Clicar Deletar corretora com o diálogo cancelado.
+    6. Abrir Registros.
+    7. Alternar a apresentação de DT e de ST.
+    8. Abrir Adicionar ativo e voltar.
+    9. Abrir Renomear ativo e voltar.
+    10. Abrir Nova operação.
+    11. Clicar Compra, Venda, Desdobramento, Grupamento,
         Bonificação e Limpar campos.
-    11. Clicar Info2, Info3, Info4, Info5, Info6, Info7 e Info8.
-    12. Abrir o calendário e cancelar.
-    13. Abrir o relógio e cancelar.
-    14. Voltar a Registros.
-    15. Abrir Alterar operação e voltar.
-    16. Abrir Deletar operação e cancelar.
-    17. Voltar à Bolsa.
-    18. Abrir Depósitos e Saques.
-    19. Clicar Depósito.
-    20. Clicar Saque.
-    21. Voltar à Bolsa pelo Button_Voltar.
-    22. Abrir Saldo em conta-corrente.
-    23. Voltar à Bolsa pelo Button_Voltar.
+    12. Clicar Info2, Info3, Info4, Info5, Info6, Info7 e Info8.
+    13. Abrir o calendário e cancelar.
+    14. Abrir o relógio e cancelar.
+    15. Voltar a Registros.
+    16. Abrir Alterar operação e voltar.
+    17. Abrir Deletar operação e cancelar.
+    18. Voltar à Bolsa.
+    19. Abrir Depósitos e Saques.
+    20. Clicar Depósito.
+    21. Clicar Saque.
+    22. Voltar à Bolsa pelo Button_Voltar.
+    23. Abrir Saldo em conta-corrente.
+    24. Voltar à Bolsa pelo Button_Voltar.
     """
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Preparar o banco do caso indicado pelo
+    # parâmetro banco </ACTION>
+    # <RESULT> O número de corretoras registradas é
+    # exatamente corretoras_esperadas </RESULT>
+    preparar_banco_grafico_tabela(window, banco)
+    corretoras, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Corretoras")
+    assert len(corretoras) == corretoras_esperadas, banco
+    logger.info("[OK] O número de corretoras registradas é exatamente corretoras_esperadas.")
 
     # <ACTION> Seed de corretora e seed de ativo </ACTION>
     # <RESULT> Corretora XP e ativo PETR4 existem no banco </RESULT>

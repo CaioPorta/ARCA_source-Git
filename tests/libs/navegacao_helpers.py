@@ -6,6 +6,8 @@ dado dos casos parametrizados), seeds mínimos e envio de tecla.
 Antes moravam em test_nav_atalhos_header.py (e _seed_bolsa também
 em test_nav_trades_bolsa_bancos.py, duplicado).
 """
+from datetime import datetime
+
 from PyQt5.QtWidgets import QApplication
 
 import tests.libs.ui_helpers as ui
@@ -125,6 +127,72 @@ def _seed_cripto(window):
 
 def _seed_banco(window):
     window.DBManager.AddBanco("Bradesco", "BRL", None, None)
+
+
+def preparar_banco_grafico_tabela(window, banco):
+    """Preparar o banco do caso parametrizado gráfico/tabela.
+
+    ``banco-vazio`` não semeia nada: a página de gráfico ou de
+    tabela abre sobre a conta sem corretora, sem ativo e sem
+    operação. ``banco-com-dados`` semeia uma compra de Bolsa
+    (XP, PETR4 com cotação manual) e uma compra de Cripto
+    (Binance, BTC), os mesmos nomes dos seeds mínimos, para a
+    mesma página abrir sobre dados registrados. O ramo fica
+    aqui, no setup; o corpo do teste é o mesmo nos dois casos,
+    sem ``if``, e o resultado esperado de cada caso vai como
+    parâmetro do ``parametrize``.
+    """
+    if banco == "banco-vazio":
+        return
+    assert banco == "banco-com-dados", banco
+    window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
+    window.DBManager.AddAtivo("PETR4", "Manual", "Ações e Negócios",
+                              "Ações Nacionais", "Financiamento",
+                              25.50, "XP", "Bolsa")
+    window.DBManager.AddOperacao_Bolsa(
+        Corretora="XP",
+        data=datetime(2024, 3, 15, 10, 30, 0),
+        Preco_text="25.50",
+        Qqt_text="100",
+        ativo="PETR4",
+        TipoDeOperacao="Compra",
+        TaxaB3_text="0.0048",
+        Corretagem_text="2.50",
+        Obs_text="",
+    )
+    window.DBManager.AddCorretora("Cripto", "Binance", "USD")
+    window.DBManager.AddOperacao_Cripto(
+        Corretora="Binance",
+        data=datetime(2024, 3, 15, 10, 30, 0),
+        Preco_text="50000.00",
+        Qqt_text="0.01",
+        ativo="BTC",
+        TipoDeOperacao="Compra",
+        Taxa_text="1.50",
+        MoedaDaTaxa_text="USD",
+        Conversao_text="1.0",
+        Par_Esquerda_text="BTC",
+        Par_Direita_text="USD",
+        Obs_text="",
+    )
+    # Sem cotação do BTC o patrimônio da Binance é -1 (cotação
+    # zero vira -1 em GetCotacao) e os gráficos do hub abrem
+    # sobre patrimônio negativo; a cotação manual deixa o
+    # caso com dados no estado normal de uma conta populada.
+    window.DBManager.UpdateCotacao("BTC", 50000.00, "Cripto")
+    # O estoque de USD da compra também entra no patrimônio da
+    # Binance; sem linha de cotação do USD ele é -1 pelo mesmo
+    # motivo. A linha manual é o estado de uma conta populada
+    # com cotações inseridas manualmente.
+    cotacao_usd, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Cotações WHERE Ativo = (?)", [("USD")])
+    if len(cotacao_usd) == 0:
+        window.DBManager.AddRowInCurrentDB(
+            "Cotações", [("Modo", "Manual"),
+                         ("DataDeAtualização",
+                          datetime(2024, 3, 15, 10, 30, 0)),
+                         ("Ativo", "USD"),
+                         ("Cotação", 1.0)])
 
 
 def _clicar(window, qtbot, attr, for_visual_check):
