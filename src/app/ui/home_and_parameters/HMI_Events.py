@@ -347,10 +347,30 @@ class HMI_Events:
                 self.filedialogIsOpen = False
                 try:
                     if len(Path) > 0 and not self.DBManager.UserPath == Path:
+                        PathAntigo = self.DBManager.UserPath
+                        # Disconnect() fecha so o slot ativo; o Users.db pode
+                        # estar aberto em paralelo ao banco do usuario, entao
+                        # fechar os dois slots antes de remover o original,
+                        # senao o os.remove falha no Windows (WinError 32).
                         self.DBManager.Disconnect()
-                        UpdateUserPath(self.User, Path)
-                        copyfile(self.DBManager.UserPath+"/"+self.User+'.db', Path+"/"+self.User+'.db')
-                        os.remove(self.DBManager.UserPath+"/"+self.User+'.db')
+                        self.DBManager.Disconnect()
+                        try:
+                            copyfile(PathAntigo+"/"+self.User+'.db', Path+"/"+self.User+'.db')
+                            os.remove(PathAntigo+"/"+self.User+'.db')
+                        except Exception:
+                            # O Path no Users.db ainda nao foi atualizado:
+                            # desfazer a copia e reconectar no banco original.
+                            try: os.remove(Path+"/"+self.User+'.db')
+                            except Exception: pass
+                            self.DBManager.ConnectToDB(PathAntigo+"\\"+self.User+".db")
+                            raise
+                        try:
+                            UpdateUserPath(self.User, Path)
+                        except Exception:
+                            copyfile(Path+"/"+self.User+'.db', PathAntigo+"/"+self.User+'.db')
+                            os.remove(Path+"/"+self.User+'.db')
+                            self.DBManager.ConnectToDB(PathAntigo+"\\"+self.User+".db")
+                            raise
                         self.DBManager.UserPath = Path
                         self.DBManager.ConnectToDB(Path+"\\"+self.User+".db")
                 except Exception as e: print(e)

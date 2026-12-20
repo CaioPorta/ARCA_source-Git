@@ -725,16 +725,6 @@ def test_trocar_foto_perfil_cancelado(harness, assure_account_exists,
     logger.info("[OK] ChangeProfilePhoto cancelado não criou foto.")
 
 
-# DEFECT-TODO (app, nao harness): Change UserPath chama
-# Disconnect() uma vez, mas Disconnect fecha so o slot ativo
-# (usuario ou Users.db); com o outro slot aberto, os.remove do
-# banco original falha (WinError 32), a excecao e engolida
-# (except: print) e o Path do Users.db ja foi atualizado antes
-# da copia: banco fica nas duas pastas e UserPath nao muda.
-@pytest.mark.defect(
-    "DEFECT-TODO: Change UserPath nao remove o banco original "
-    "(Disconnect fecha so o slot ativo; os.remove falha e a "
-    "excecao e engolida apos atualizar o Path no Users.db)")
 def test_mudar_path_usuario_sucesso(harness, assure_account_exists,
                                     login, dialogos, pasta_saida,
                                     path_original):
