@@ -117,8 +117,12 @@ def _log_nome_do_teste(request):
     ``| INFO | Test | tests/...::test_...``, separada dos logs APP.
     Definida antes das outras fixtures autouse para ser a mais externa
     e o nome aparecer antes de qualquer log de setup.
+
+    Com ``-v`` o próprio pytest já imprime o nodeid (e o wrapper de
+    stdout o loga como Test); logar aqui também duplicaria a linha.
     """
-    logger.info(request.node.nodeid)
+    if request.config.option.verbose < 1:
+        logger.info(request.node.nodeid)
     yield
 
 
