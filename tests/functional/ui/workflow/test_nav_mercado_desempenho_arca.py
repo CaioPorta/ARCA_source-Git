@@ -548,7 +548,7 @@ def test_arca_detalhe_acoes_com_dados(harness, assure_account_exists,
     Objetivo: abrir a página de detalhe de Ações e Negócios a
     partir do gráfico específico do hub ARCA sobre o banco com
     dados e verificar o estado exato dos botões de modo com
-    ativo registrado. O combo de ativos exibe PETR4. Os botões
+    ativo registrado. O combo de ativos exibe Todos, com PETR4 como opção. Os botões
     de visão geral, de ativo por corretora e de setor estão
     clicáveis e cada clique mantém a página de detalhe
     exibida. O botão de total por corretora não está no
@@ -587,8 +587,9 @@ def test_arca_detalhe_acoes_com_dados(harness, assure_account_exists,
     4. Clicar em Button_EspecificaInvisivel, o botão invisível
        do gráfico específico. A página de detalhe
        AcoesNegocios é exibida.
-    5. Verificar ComboBox_Ativos. O texto atual do combo é
-       exatamente PETR4.
+    5. Verificar ComboBox_Ativos. O combo tem exatamente duas
+       opções, o texto atual é exatamente Todos e a segunda
+       opção é exatamente PETR4.
     6. Clicar em Button_VisaoGeral. A página de detalhe
        AcoesNegocios continua exibida.
     7. Clicar em Button_AtivoPorCorretora. A página de
@@ -649,17 +650,20 @@ def test_arca_detalhe_acoes_com_dados(harness, assure_account_exists,
 
     # <ACTION> Verificar ComboBox_Ativos na página de
     # detalhe </ACTION>
-    # <RESULT> O combo existe e o texto atual do combo é
+    # <RESULT> O combo existe, tem exatamente duas opções, o
+    # texto atual é exatamente Todos e a segunda opção é
     # exatamente PETR4, o ativo registrado com compra </RESULT>
     combo_ativos = nav.widget(window, "ComboBox_Ativos")
     assert combo_ativos is not None, "ComboBox_Ativos"
-    assert combo_ativos.currentText() == "PETR4", "ComboBox_Ativos"
-    logger.info("[OK] O combo existe e o texto atual do combo é exatamente PETR4, o ativo registrado com compra.")
+    assert combo_ativos.count() == 2, "ComboBox_Ativos"
+    assert combo_ativos.currentText() == "Todos", "ComboBox_Ativos"
+    assert combo_ativos.itemText(1) == "PETR4", "ComboBox_Ativos"
+    logger.info("[OK] O combo existe, tem exatamente duas opções, o texto atual é exatamente Todos e a segunda opção é exatamente PETR4, o ativo registrado com compra.")
 
     for attr in ("Button_VisaoGeral", "Button_AtivoPorCorretora",
                  "Button_Setor"):
         # <ACTION> Clicar no botão de modo indicado por attr
-        # com ComboBox_Ativos exibindo o texto PETR4 </ACTION>
+        # com ComboBox_Ativos exibindo o texto Todos </ACTION>
         # <RESULT> O botão está clicável antes do clique e a
         # página de detalhe AcoesNegocios continua exibida
         # depois do clique </RESULT>
