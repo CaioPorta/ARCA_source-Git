@@ -541,6 +541,7 @@ class DBManager:
             else:
                 aux = list(filter(lambda x: datetime.strptime(x[2],"%Y-%m-%d %H:%M:%S") == data, Table_Inicial))
             return len(aux) > 0
+        self.iniciar_lote()
         try:
             # Adicionar linha na Table OPs_Ativo_Corretora_Bolsa_DT. (Add novos dados. Células de cálculo automatizado, inserir zero)
             BolsaOuCripto = "Bolsa"
@@ -763,6 +764,8 @@ class DBManager:
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return False, need_CalcularTributacao
+        finally:
+            self.fechar_lote()
 
         need_CalcularTributacao = True
         return True, need_CalcularTributacao
@@ -4384,8 +4387,12 @@ class DBManager:
 
     def fechar_lote(self):
         self._adiar_commit = max(0, self._adiar_commit - 1)
-        if not self._adiar_commit and self.conn is not None:
-            self.conn.commit()
+        if not self._adiar_commit:
+            # O slot ativo pode ter trocado durante o lote; commita
+            # os dois para não deixar transação aberta travando o DB.
+            for conn in (self._user_conn, self._users_conn, self.conn):
+                if conn is not None:
+                    conn.commit()
 
     def ModifyDB(self, command, params=''):
         with self.ThreadLock:
