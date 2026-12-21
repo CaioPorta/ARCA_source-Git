@@ -23,6 +23,8 @@ Requirements: **Windows** and **Python 3.11**. The dependency ranges in `require
 
 Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`).
 
+The confirmation-email configuration lives in `~/.arca/config.toml`: on startup the app silently creates it with empty tags if missing; fill it in locally (see `config.example.toml`). While empty, email confirmation stays unavailable and logs why. The filled file must never be committed (it is gitignored as `config.toml`). The chromedriver path is the constant `src/chromedriver.exe`, and the update download link is public, so it stays in the code.
+
 # Project Guide
 
 ARCA is a Windows desktop application (Python) that acts as an **offline personal finance and trading assistant**. It focuses on the Brazilian market (B3 – stocks/FIIs) and cryptocurrencies, handling transaction registration, Brazilian tax computation (Day Trade vs. Swing Trade), portfolio performance, and live market quotes.
@@ -271,7 +273,7 @@ The list below is my own static review of the source. Items are grouped by file 
 ### Existing tracker items
 - **03 – Functional CRUD tests for the trade tables:** today the trade tests only navigate, open the submit pages/popups and cancel; creating, editing and deleting Bolsa/Cripto operations (and checking the database afterwards) is not asserted yet. Add functional tests for the full create/edit/delete cycle on the trade tables.
 - **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
-- **02 – Cybersecurity:** move the `EnviarEmailDeConfirmacao` email info into a `.toml`/config file, never commit it publicly.
+- **02 – Cybersecurity:** encontrar solução pro e-mail de recuperação de senha.
 
 ### Crashes / hard errors
 - **[MEDIUM] `ModifyDB` failure ignored by most callers:** `ModifyDB` itself logs the error and returns `False` (and `ChangePassword`/`ChangeEmail` propagate it), but most internal callers still ignore the return value and report success even when the row was not written — dangerous for a financial ledger. Propagating it through every caller (trades, renames, deletes) remains to be done.
@@ -286,4 +288,3 @@ The list below is my own static review of the source. Items are grouped by file 
 
 ### Cross-cutting code-quality TODOs
 - **Bare `except:` remaining in `YahooFinance.py`** (21 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log (together with the fragile-external-sources item above, which rewrites that file).
-- **Hardcoded paths & credentials:** `chromedriver.exe` path, Google-scrape URL with a fixed timestamp (`YahooFinance.py:220`), and any email/token config should be externalized, not hardcoded/committed.

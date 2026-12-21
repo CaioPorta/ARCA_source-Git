@@ -17,6 +17,7 @@ from PyQt5.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QLineEdit,
 from PyQt5.QtCore import QCoreApplication, QSize, Qt
 from ui.popup.LoadingWindow import LoadingWindow
 from core.BackgroundProcesses import BackgroundProcess as BP
+from core.Config import configuracao_email
 from ui.pages import PAGE_BY_NAME
 
 
@@ -615,11 +616,15 @@ class HMI_Presentation:
             self.Table_CotaçõesManuaisHeader.setVisible(True)
 
     def EnviarEmailDeConfirmacao(self,Email,NomeDeUsuario,CodigoDeConfirmacaoGerado):
-        smtp_server = "smtp.gmail.com"
-        port = 587  # For starttls
-
-        sender_email = "confirmacaodeemailfinancas@gmail.com"
-        password = "SenhaDasMinhasFinancas2021"
+        config = configuracao_email()
+        if config is None:
+            logger.error('E-mail de confirmação não configurado em '
+                         '~/.arca/config.toml ([email] sender_email/password)')
+            return False
+        smtp_server = config['smtp_server']
+        port = config['port']
+        sender_email = config['sender_email']
+        password = config['password']
 
         # Create a secure SSL context
         context = ssl.create_default_context()
@@ -638,10 +643,12 @@ class HMI_Presentation:
             receiver_email = Email
             server.sendmail(sender_email, receiver_email, message)
             server.quit()
-        except Exception as e:
-            # print(e) # Print any error messages
+            return True
+        except Exception:
+            logger.exception('Falha ao enviar e-mail de confirmação')
             try:server.quit() # type: ignore[attr-defined]
-            except:pass
+            except Exception:pass
+            return False
 
     def ClearPage(self):
         if self.VersionUpdate:
