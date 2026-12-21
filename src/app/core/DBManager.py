@@ -1057,6 +1057,7 @@ class DBManager:
         self.ModifyDB("UPDATE "+TableNameBruto+" SET Corretagem = (?) WHERE rowid = "+str(Item), [(float(Corretagem))])
         self.ModifyDB("UPDATE "+TableNameBruto+" SET TaxaB3 = (?) WHERE rowid = "+str(Item), [(float(TaxaB3))])
         self.ModifyDB("UPDATE "+TableNameBruto+" SET TaxaB3Per = (?) WHERE rowid = "+str(Item), [(float(TaxaB3Per))])
+        self.ModifyDB("UPDATE "+TableNameBruto+" SET CustoDaOperação = (?) WHERE rowid = "+str(Item), [(float(Corretagem)+float(TaxaB3))])
         self.ModifyDB("UPDATE "+TableNameBruto+" SET Obs = (?) WHERE rowid = "+str(Item), [(Obs)])
 
         # Separar DT e ST se não for FII. Se for FII fazer só pra DT
@@ -3759,7 +3760,7 @@ class DBManager:
                 if row[1] == "Compra":
                     if i == 0:
                         Estoque = row[2]
-                        CustoTotal = round(row[4]+row[6],2)
+                        CustoTotal = row[9]
                         if not "Bonificação;" in row[7]: CustoTotal += row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
@@ -3778,7 +3779,7 @@ class DBManager:
                                         ('Resultado', Resultado)])
                     else:
                         Estoque = content[i-1][8][1]+row[2]
-                        CustoTotal = content[i-1][10][1]+round(row[4]+row[6],2)+row[2]*row[3]
+                        CustoTotal = content[i-1][10][1]+row[9]+row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
                         content.append([('Data', row[0]),
@@ -3797,7 +3798,7 @@ class DBManager:
                 else: # Venda
                     if i == 0: # Nunca deve acontecer
                         Estoque = -row[2]
-                        CustoTotal = round(row[4]+row[6],2)-row[2]*row[3]
+                        CustoTotal = row[9]-row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
                         content.append([('Data', row[0]),
@@ -3817,7 +3818,7 @@ class DBManager:
                         Estoque = content[i-1][8][1]-row[2]
                         CustoTotal = content[i-1][10][1]-row[2]*content[i-1][11][1]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
-                        Resultado = row[2]*(row[3]-content[i-1][11][1])-round(row[4]+row[6],2)
+                        Resultado = row[2]*(row[3]-content[i-1][11][1])-row[9]
                         content.append([('Data', row[0]),
                                         ('Tipo', row[1]),
                                         ('Qqt', row[2]),
