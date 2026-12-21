@@ -1172,6 +1172,22 @@ class HMI_Events:
         elif key == Qt.Key_D: self.CreatePage(PAGE_BY_NAME['Desempenho'].page_id)
 
     def eventFilter(self, obj, event): # Função pra redimensionar alguns elementos do IHM dinamicamente
+        # Botão voltar do mouse (botão 4, Qt.BackButton): executa
+        # o botão Return do header, se ele estiver disponível
+        # (no header desta janela e habilitado). Em popup/modal de
+        # outra janela, ou sem Return (Login, Home), não faz nada.
+        if (event.type() == QEvent.MouseButtonPress
+                and event.button() == Qt.BackButton
+                and getattr(obj, 'window', None) is not None
+                and obj.window() is self):
+            botao_return = getattr(self, 'Button_Return', None)
+            if (botao_return is not None
+                    and botao_return.window() is self
+                    and botao_return.width() > 0
+                    and botao_return.height() > 0
+                    and botao_return.isEnabled()):
+                botao_return.click()
+                return True
         if event.type() == QEvent.Resize:
             try:
                 if self.PageIDAux== PAGE_BY_NAME['Perfil'].page_id:

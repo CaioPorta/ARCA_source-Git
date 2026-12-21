@@ -2,7 +2,8 @@
 """Atalhos de teclado e header (cabeçalho) em todas as páginas.
 
 Objetivo: verificar, na HMI real, os atalhos de
-``HMI_Events.keyPressEvent`` (Escape, H, P, C, M, N, T, A, D) e a
+``HMI_Events.keyPressEvent`` (Escape, H, P, C, M, N, T, A, D),
+o botão voltar do mouse (botão 4) e a
 composição exata do header montado por ``PutHeader`` em cada
 página alcançável sem fluxo funcional de inserção, de alteração
 ou de remoção de dados.
@@ -26,7 +27,9 @@ from tests.libs.navegacao_helpers import (
     _HEADER_VAZIO, _HEADER_SO_RETURN,
     _HEADER_HOME, _HEADER_COMPLETO, _HEADER_SEM_MANUAIS,
     _HEADER_PERFIL, _HEADER_INSERCAO_MANUAIS, _header_attrs,
-    _pressionar, _abrir_login,
+    _pressionar, _pressionar_botao_voltar_mouse,
+    _pressionar_botao_avancar_mouse, _desativar_botao_return,
+    _abrir_login,
     _abrir_auxilio_senha, _abrir_criar_usuario, _abrir_importar_usuario,
     _abrir_analise_mercado, _abrir_home, _abrir_negociacoes,
     _abrir_arca, _abrir_desempenho, _abrir_tributacao,
@@ -1077,3 +1080,229 @@ def test_header_e_escape_cabrero_com_login(
     assert nav.page_name(window) == "AnaliseMercado"
     assert _header_attrs(window) == _HEADER_SO_RETURN
     logger.info("[OK] Cabrero com login: header e Escape.")
+
+
+# --- Botão voltar do mouse (botão 4) ---
+
+def test_botao_voltar_mouse_com_return_disponivel(harness):
+    """
+    Objetivo: sem login, pressionar o botão voltar do mouse
+    (botão 4) sobre um campo da página AuxilioSenha executa o
+    botão Return do header e exibe a página Login.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Abrir a página AuxilioSenha a partir da página Login.
+    2. Pressionar o botão voltar do mouse sobre o campo de
+       e-mail ou usuário. A página Login é exibida.
+    """
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Abrir a página AuxilioSenha </ACTION>
+    # <Result> A página AuxilioSenha é exibida, com o botão
+    # Return no header </RESULT>
+    _abrir_auxilio_senha(harness)
+    assert nav.page_name(window) == "AuxilioSenha"
+    assert _header_attrs(window) == _HEADER_SO_RETURN
+    logger.info("[OK] A página AuxilioSenha é exibida.")
+
+    # <ACTION> Pressionar o botão voltar do mouse sobre o campo
+    # de e-mail ou usuário </ACTION>
+    # <Result> A página Login é exibida, sem página auxiliar
+    # </RESULT>
+    _pressionar_botao_voltar_mouse(
+        window, qtbot, "TextBox_EmailOuUsuario",
+        harness.for_visual_check)
+    assert nav.page_name(window) == "Login"
+    assert nav.aux_page_name(window) is None
+    logger.info("[OK] Botão voltar do mouse: AuxilioSenha -> Login.")
+
+
+def test_botao_voltar_mouse_sem_return(harness):
+    """
+    Objetivo: sem login, pressionar o botão voltar do mouse
+    (botão 4) na página Login, que não tem botão Return no
+    header, mantém a página Login exibida.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Conferir a página Login exibida, sem header.
+    2. Pressionar o botão voltar do mouse sobre o campo do nome
+       de usuário. A página Login continua exibida.
+    """
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Conferir a página inicial </ACTION>
+    # <Result> A página Login é exibida, sem header </RESULT>
+    assert nav.page_name(window) == "Login"
+    assert _header_attrs(window) == _HEADER_VAZIO
+    logger.info("[OK] A página Login é exibida, sem header.")
+
+    # <ACTION> Pressionar o botão voltar do mouse sobre o campo
+    # do nome de usuário </ACTION>
+    # <Result> A página Login continua exibida, sem página
+    # auxiliar </RESULT>
+    _pressionar_botao_voltar_mouse(
+        window, qtbot, "TextBox_NomeDeUsuario",
+        harness.for_visual_check)
+    assert nav.page_name(window) == "Login"
+    assert nav.aux_page_name(window) is None
+    logger.info("[OK] Botão voltar do mouse sem Return: fica no Login.")
+
+
+def test_botao_voltar_mouse_com_return_desabilitado(harness):
+    """
+    Objetivo: sem login, com o botão Return do header
+    desabilitado na página AuxilioSenha, pressionar o botão
+    voltar do mouse (botão 4) mantém a página AuxilioSenha
+    exibida.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+    - O botão Return é desabilitado pela helper do teste.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Abrir a página AuxilioSenha e desabilitar o botão Return.
+    2. Pressionar o botão voltar do mouse sobre o campo de
+       e-mail ou usuário. A página AuxilioSenha continua
+       exibida.
+    """
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Abrir a página AuxilioSenha e desabilitar o botão
+    # Return </ACTION>
+    # <Result> A página AuxilioSenha é exibida e o botão Return
+    # está desabilitado </RESULT>
+    _abrir_auxilio_senha(harness)
+    _desativar_botao_return(window)
+    assert nav.page_name(window) == "AuxilioSenha"
+    assert window.Button_Return.isEnabled() is False
+    logger.info("[OK] AuxilioSenha com Return desabilitado.")
+
+    # <ACTION> Pressionar o botão voltar do mouse sobre o campo
+    # de e-mail ou usuário </ACTION>
+    # <Result> A página AuxilioSenha continua exibida, sem
+    # página auxiliar </RESULT>
+    _pressionar_botao_voltar_mouse(
+        window, qtbot, "TextBox_EmailOuUsuario",
+        harness.for_visual_check)
+    assert nav.page_name(window) == "AuxilioSenha"
+    assert nav.aux_page_name(window) is None
+    logger.info("[OK] Botão voltar do mouse com Return desabilitado.")
+
+
+def test_botao_avancar_mouse_nao_volta(harness):
+    """
+    Objetivo: sem login, pressionar o botão avançar do mouse
+    (botão 5) na página AuxilioSenha mantém a página
+    AuxilioSenha exibida; só o botão voltar executa o Return.
+
+    Condições iniciais:
+    - Sem login, na página de login.
+    - Sem dados oficiais.
+    - Internet desnecessária.
+
+    Aspectos técnicos:
+    - Sem conta garantida; `Users.db` em `tests/test_output/` (sem
+      `--use-official-db`); cotações substituídas (sem
+      `--visual-check`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e cotação reais
+        podem aparecer/buscar na internet (mocks próprios do teste
+        continuam).
+    - `--use-official-db`: compatível.
+      - O app aponta para o banco oficial, sem exigir conta; o corpo do
+        teste não escreve nele.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Abrir a página AuxilioSenha a partir da página Login.
+    2. Pressionar o botão avançar do mouse sobre o campo de
+       e-mail ou usuário. A página AuxilioSenha continua
+       exibida.
+    """
+    window, qtbot = harness.window, harness.qtbot
+
+    # <ACTION> Abrir a página AuxilioSenha </ACTION>
+    # <Result> A página AuxilioSenha é exibida, com o botão
+    # Return no header </RESULT>
+    _abrir_auxilio_senha(harness)
+    assert nav.page_name(window) == "AuxilioSenha"
+    assert _header_attrs(window) == _HEADER_SO_RETURN
+    logger.info("[OK] A página AuxilioSenha é exibida.")
+
+    # <ACTION> Pressionar o botão avançar do mouse sobre o campo
+    # de e-mail ou usuário </ACTION>
+    # <Result> A página AuxilioSenha continua exibida, sem
+    # página auxiliar </RESULT>
+    _pressionar_botao_avancar_mouse(
+        window, qtbot, "TextBox_EmailOuUsuario",
+        harness.for_visual_check)
+    assert nav.page_name(window) == "AuxilioSenha"
+    assert nav.aux_page_name(window) is None
+    logger.info("[OK] Botão avançar do mouse não volta.")
