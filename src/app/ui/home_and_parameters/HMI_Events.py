@@ -420,7 +420,6 @@ class HMI_Events:
                         agora = datetime.now().strftime("%Y %m %d")
                         FileName = self.User+"_database_"+agora+'.xlsx'
                         workbook = xlsxwriter.Workbook(DB_Path+"/"+FileName)
-                        # Sem conexão direta: a leitura é pelo DBManager (ThreadLock).
                         tables, _description = self.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
                         tables = list(map(lambda x: x[0], tables))
                         for table in tables[1:]:
