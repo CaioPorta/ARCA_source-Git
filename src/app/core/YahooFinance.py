@@ -261,9 +261,8 @@ class YahooFinance(object):
         url = "https://finance.yahoo.com"; timeout = 5
         try: request = requests.get(url, timeout=timeout) # Testa conexão com a internet
         except (requests.ConnectionError, requests.Timeout) as exception: # Sem conexão com a internet
-            try: UltimaCotacao = 0 # Buscar cotação na tabela de cotações manual
-            except: UltimaCotacao = -1
-            finally: return UltimaCotacao
+            # Buscar cotação na tabela de cotações manual (ainda não implementado)
+            return 0
 
         UltimaCotacao = 0.
         start_date = datetime.strptime((datetime.now()-timedelta(days=2)).strftime("%Y/%m/%d"), "%Y/%m/%d")
@@ -274,29 +273,30 @@ class YahooFinance(object):
                 data = get_data(ativo+".SA", start_date=start_date)
                 UltimaCotacao = round(float(data["close"][-1]),2)
                 # UltimaCotacao = 20. # Debug pra quando desliga a busca online, fica mais rápido pra testes
-            except:
+            except Exception as e:
+                logger.warning(f"GetCotacao: método 1 (yahoo_fin, .SA) falhou para {ativo}: {e}")
                 try: # Try method 2
                     # print("Get Cotacao ativo com segundo metodo... ") # Debug
                     data = web.get_data_yahoo(ativo+".SA", start=start_date) # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                     UltimaCotacao = round(float(data["Close"][-1]),2)
-                except:
+                except Exception as e:
+                    logger.warning(f"GetCotacao: método 2 (pandas_datareader, .SA) falhou para {ativo}: {e}")
                     try: # Try method 3
                         # print("Get Cotacao ativo com terceiro metodo... ") # Debug
                         data = get_data(ativo, start_date=start_date)
                         UltimaCotacao = round(float(data["close"][-1]),2)
-                    except:
+                    except Exception as e:
+                        logger.warning(f"GetCotacao: método 3 (yahoo_fin, sem .SA) falhou para {ativo}: {e}")
                         try: # Try method 4
                             # print("Get Cotacao ativo com quarto metodo... ") # Debug
                             data = web.get_data_yahoo(ativo, start=start_date) # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                             UltimaCotacao = round(float(data["Close"][-1]),2)
-                        except:
-                            try:
-                                # Buscar cotação na tabela de cotações manual
-                                # print("Get Cotacao ativo com quinto metodo (última cotação registrada na DB)... ") # Debug
-                                UltimaCotacao = 0
-                            except: UltimaCotacao = -1
+                        except Exception as e:
+                            logger.warning(f"GetCotacao: método 4 (pandas_datareader, sem .SA) falhou para {ativo}: {e}")
+                            # Buscar cotação na tabela de cotações manual (ainda não implementado)
+                            UltimaCotacao = 0
         except Exception as error:
-            print("Erro em GetCotacao")
+            logger.warning(f"GetCotacao: erro inesperado para {ativo}: {error}")
         finally:
             # print('UltimaCotacao '+ativo+': ', UltimaCotacao) # Debug
             # if UltimaCotacao > 0:
@@ -317,7 +317,7 @@ class YahooFinance(object):
                 soup = BeautifulSoup(page.content, 'html.parser')
                 valor_dolar = soup.find_all("span",class_="DFlfde SwHCTb")[0]
                 Cotacao = float(valor_dolar['data-value'])
-            except: print("Erro na recuperação da cotação do dólar.\nFunção geradora do erro: GetDolarCotacao em YahooFinance.py")
+            except Exception as e: logger.warning(f"GetDolarCotacao: erro na recuperação da cotação do dólar: {e}")
             finally: return round(Cotacao, 3)
 
         def GetCoinCotacaoEmUSD(coin):
@@ -330,23 +330,25 @@ class YahooFinance(object):
                     start_date = datetime.strptime((datetime.now()-timedelta(hours=2)).strftime("%Y/%m/%d %H:%M:%S"), "%Y/%m/%d %H:%M:%S")
                     data = get_data(coin+"USD=X", start_date=start_date)
                     cotacao = round(data["close"][-1],8)
-                except:
+                except Exception as e:
+                    logger.warning(f"GetCoinCotacaoEmUSD: método 1 (yahoo_fin) falhou para {coin}: {e}")
                     try: # Try second method
                         data = web.get_data_yahoo(coin+"USD=X", start=start_date) # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                         cotacao = round(data["Close"][-1],8)
-                    except:
-                        print("Erro na recuperação da cotação do ativo "+coin+".\nFunção geradora do erro: GetCoinCotacaoEmUSD em YahooFinance.py")
+                    except Exception as e:
+                        logger.warning(f"GetCoinCotacaoEmUSD: erro na recuperação da cotação do ativo {coin}: {e}")
             else:
                 try: # Try first method
                     start_date = datetime.strptime((datetime.now()-timedelta(hours=2)).strftime("%Y/%m/%d %H:%M:%S"), "%Y/%m/%d %H:%M:%S")
                     data = get_data(coin+"-USD", start_date=start_date)
                     cotacao = round(data["close"][-1],8)
-                except:
+                except Exception as e:
+                    logger.warning(f"GetCoinCotacaoEmUSD: método 1 (yahoo_fin) falhou para {coin}: {e}")
                     try: # Try second method
                         data = web.get_data_yahoo(coin+"-USD", start=start_date) # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                         cotacao = round(data["Close"][-1],8)
-                    except:
-                        print("Erro na recuperação da cotação do ativo "+coin+".\nFunção geradora do erro: GetCoinCotacaoEmUSD em YahooFinance.py")
+                    except Exception as e:
+                        logger.warning(f"GetCoinCotacaoEmUSD: erro na recuperação da cotação do ativo {coin}: {e}")
             return round(cotacao, 8)
 
         def GetDolarCotacao_EmDataEspecifica(currency, date): # Usei requests pq funciona melhor pra cotação do dólar, dá menos problema
@@ -363,7 +365,7 @@ class YahooFinance(object):
                     raise RuntimeError("Binance indisponível")
                 dados = binance.get_historical_klines("USDT"+currency, interval="1m", start_str=start_date,end_str=end_date)
                 Cotacao = float(dados[-1][4]) # Fechamento
-            except: print("Erro na recuperação da cotação do dólar.\nFunção geradora do erro: GetCotacaoCripto_EmDataEspecifica, GetDolarCotacao em YahooFinance.py")
+            except Exception as e: logger.warning(f"GetDolarCotacao_EmDataEspecifica: erro na recuperação da cotação do dólar: {e}")
             finally: return round(Cotacao, 3)
 
         def GetCoinCotacaoEmUSD_EmDataEspecifica(coin, date):
@@ -377,22 +379,24 @@ class YahooFinance(object):
                 try:
                     data = get_data(coin+"USD=X", start_date=start_date, end_date=end_date, interval = "1m")
                     cotacao = round(data["close"][-1],8)
-                except:
+                except Exception as e:
+                    logger.warning(f"GetCoinCotacaoEmUSD_EmDataEspecifica: método 1 (yahoo_fin) falhou para {coin}: {e}")
                     try: # Try second method
                         data = web.get_data_yahoo(coin+"USD=X", start=start_date, end=end_date, interval = "1m") # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                         cotacao = round(data["Close"][-1],8)
-                    except:
-                        print("Erro na recuperação da cotação do ativo "+coin+".\nFunção geradora do erro: GetCoinCotacaoEmUSD em YahooFinance.py")
+                    except Exception as e:
+                        logger.warning(f"GetCoinCotacaoEmUSD_EmDataEspecifica: erro na recuperação da cotação do ativo {coin}: {e}")
             else:
                 try: # Try first method
                     data = get_data(coin+"-USD", start_date=start_date, end_date=end_date, interval = "1m")
                     cotacao = round(data["close"][-1],8)
-                except:
+                except Exception as e:
+                    logger.warning(f"GetCoinCotacaoEmUSD_EmDataEspecifica: método 1 (yahoo_fin) falhou para {coin}: {e}")
                     try: # Try second method
                         data = web.get_data_yahoo(coin+"-USD", start=start_date, end=end_date, interval = "1m") # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                         cotacao = round(data["Close"][-1],8)
-                    except:
-                        print("Erro na recuperação da cotação do ativo "+coin+".\nFunção geradora do erro: GetCotacaoCripto_EmDataEspecifica, GetCoinCotacaoEmUSD em YahooFinance.py")
+                    except Exception as e:
+                        logger.warning(f"GetCoinCotacaoEmUSD_EmDataEspecifica: erro na recuperação da cotação do ativo {coin}: {e}")
             return round(cotacao, 8)
 
         CotacaoCoinEmCurrency = 0.
@@ -442,22 +446,26 @@ class YahooFinance(object):
             data = get_data(ShareToBeChecked+".SA", start_date=start_date)
             cotacaoTeste = float(data["close"][-1])
             IsShare = True
-        except:
+        except Exception as e:
+            logger.warning(f"isShare: método 1 (yahoo_fin, .SA) falhou para {ShareToBeChecked}: {e}")
             try:
                 data = web.get_data_yahoo(ShareToBeChecked+".SA", start=start_date) # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                 cotacaoTeste = float(data["Close"][-1])
                 IsShare = True
-            except:
+            except Exception as e:
+                logger.warning(f"isShare: método 2 (pandas_datareader, .SA) falhou para {ShareToBeChecked}: {e}")
                 try:
                     data = get_data(ShareToBeChecked, start_date=start_date)
                     cotacaoTeste = float(data["close"][-1])
                     IsShare = True
-                except:
+                except Exception as e:
+                    logger.warning(f"isShare: método 3 (yahoo_fin, sem .SA) falhou para {ShareToBeChecked}: {e}")
                     try:
                         data = web.get_data_yahoo(ShareToBeChecked, start=start_date) # Não funciona bem, apresenta BUGs em momentos aleatórios, mas pode ser uma solução
                         cotacaoTeste = float(data["Close"][-1])
                         IsShare = True
-                    except:
+                    except Exception as e:
+                        logger.warning(f"isShare: método 4 (pandas_datareader, sem .SA) falhou para {ShareToBeChecked}: {e}")
                         cotacaoTeste = 0
                         IsShare = False
         finally:
