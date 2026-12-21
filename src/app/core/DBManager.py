@@ -824,7 +824,8 @@ class DBManager:
                 self.ModifyDB("UPDATE Cotações SET Cotação = (?) Where Ativo = (?)", [(float(Valor)), ativo])
                 self.ModifyDB("UPDATE Cotações SET DataDeAtualização = (?) Where Ativo = (?)", [(Data), ativo])
 
-        except:
+        except (AttributeError, TypeError, ValueError) as e:
+            logger.warning("UpdateCotacao falhou para %s (%s): %s", ativo, BolsaOuCripto, e)
             if BolsaOuCripto == "Cripto":
                 self.AddRowInCurrentDB('Cotações', [('Modo', "Auto"),
                                                     ('DataDeAtualização', Data),
@@ -1271,7 +1272,9 @@ class DBManager:
                             Ativos.append(head.replace("PreçoMédioDe¨",""))
                 else:
                     Ativos = []
-            except: Ativos = []
+            except (TypeError, AttributeError) as e:
+                logger.debug("GetAtivos Cripto sem tabela Refinado em %s: %s", corretora, e)
+                Ativos = []
         Ativos = list(map(lambda x: x.replace("_"," "), Ativos))
         return sorted(Ativos)
 
@@ -1339,7 +1342,8 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨Bolsa¨Bruto")
                     estoque_ativo += retorno[-1][8]
-                except: pass # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretora, e)
             cotacao_ativo = self.GetCustoAtivo(ativo, "Bolsa")
             Volume.append(estoque_ativo * cotacao_ativo)
 
@@ -1416,7 +1420,9 @@ class DBManager:
                 CustoDaOperacao = Corretagem + TaxaB3
                 if CustoDaOperacao == "NULL":
                     CustoDaOperacao = 0
-            except: CustoDaOperacao = 0
+            except (IndexError, TypeError, ValueError) as e:
+                logger.debug("Sem dados para %s em %s (%s): %s", ativo, corretora, BolsaOuCripto, e)
+                CustoDaOperacao = 0
         return CustoDaOperacao
 
     def GetCustoDeOperacao(self, BolsaOuCripto: str, corretora: str, ativo: str, idx_operação = -1): # Alguém vai precisar disso?
@@ -1449,7 +1455,9 @@ class DBManager:
                     estoque = retorno[-1][8]
                     if estoque == "NULL":
                         estoque = 0.
-                except: estoque = 0.
+                except (IndexError, TypeError, ValueError) as e:
+                    logger.debug("Sem dados para %s em %s (%s): %s", ativo, corretora, BolsaOuCripto, e)
+                    estoque = 0.
 
         elif BolsaOuCripto == "Cripto":
             try:
@@ -1509,7 +1517,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                     custo = retorno[-1][10]
-                except: custo = 0.
+                except (IndexError, TypeError, ValueError) as e:
+                    logger.debug("Sem dados para %s em %s (%s): %s", ativo, corretora, BolsaOuCripto, e)
+                    custo = 0.
 
         elif BolsaOuCripto == "Cripto":
             try:
@@ -1518,7 +1528,9 @@ class DBManager:
                 headers = list(map(lambda x: x[0], description))
                 column = headers.index("CustoDe¨"+ativo)
                 custo = retorno[-1][column]
-            except: custo = 0.
+            except (IndexError, TypeError, ValueError) as e:
+                logger.debug("Sem dados para %s em %s (%s): %s", ativo, corretora, BolsaOuCripto, e)
+                custo = 0.
         return custo
 
     def GetCustoAtivo(self, ativo: str, BolsaOuCripto: str): # É a soma do custo do ativo em todas as corretoras
@@ -1531,7 +1543,8 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                     custo += retorno[-1][10]
-                except: pass # Corretora não tem esse ativo
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretora, e)
 
         elif BolsaOuCripto == "Cripto":
             for corretora in corretorasCripto:
@@ -1542,7 +1555,8 @@ class DBManager:
                     headers = list(map(lambda x: x[0], description))
                     column = headers.index("CustoDe¨"+ativo)
                     custo += retorno[-1][column]
-                except: pass # Corretora não tem esse ativo
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretora, e)
         return custo
 
     def GetPrecoMedio(self, ativo: str, corretora: str, BolsaOuCripto: str):
@@ -1555,7 +1569,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                     PM = retorno[-1][11]
-                except: PM = 0.
+                except (IndexError, TypeError, ValueError) as e:
+                    logger.debug("Sem dados para %s em %s (%s): %s", ativo, corretora, BolsaOuCripto, e)
+                    PM = 0.
 
         elif BolsaOuCripto == "Cripto":
             try:
@@ -1564,7 +1580,9 @@ class DBManager:
                 headers = list(map(lambda x: x[0], description))
                 column = headers.index("PreçoMédioDe¨"+ativo)
                 PM = retorno[-1][column]
-            except: PM = 0.
+            except (IndexError, TypeError, ValueError) as e:
+                logger.debug("Sem dados para %s em %s (%s): %s", ativo, corretora, BolsaOuCripto, e)
+                PM = 0.
         return PM
 
     def GetAllOperacoes(self, BolsaOuCripto: str, corretora: str | None, ativo: str | None, DTeST: str):
@@ -1596,7 +1614,8 @@ class DBManager:
                     if not len(retorno)>0: retorno = [('00-00-0000 00:00:00','VAZIO','0','0','0','0','0',' ')]
                 else: retorno = [('00-00-0000 00:00:00','VAZIO','0','0','0','0','0',' ')]
                 return retorno
-            except:
+            except Exception as e:
+                logger.warning("GetAllOperacoes Bolsa falhou (%s em %s): %s", ativo, corretora, e)
                 return [('00-00-0000 00:00:00','VAZIO','0','0','0','0','0',' ')]
 
         elif BolsaOuCripto == "Cripto":
@@ -1880,7 +1899,9 @@ class DBManager:
                     #                                          corretora,
                     #                                          BolsaOuCripto,
                     #                                          )
-            except: Patrimonio = -2
+            except Exception as e:
+                logger.warning("GetPatrimonioTotalCorretora Bolsa falhou em %s: %s", corretora, e)
+                Patrimonio = -2
 
         elif BolsaOuCripto == "Cripto":
             try:
@@ -1891,7 +1912,9 @@ class DBManager:
                     else: Cotacao = self.GetCotacao(ativo)
                     if Cotacao == -1: return -1
                     Patrimonio += Estoque*Cotacao
-            except: Patrimonio = -2
+            except Exception as e:
+                logger.warning("GetPatrimonioTotalCorretora Cripto falhou em %s: %s", corretora, e)
+                Patrimonio = -2
         return round(Patrimonio, 2)
 
     def GetTotalInvestidoEmCorretora(self, corretora, BolsaOuCripto):
@@ -2441,7 +2464,8 @@ class DBManager:
                         Volume = -1.
                         break
                     Volume += Estoque * Cotacao
-                except:pass # Não tem essa moeda nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
             Volume_Coins.append((coin,Volume))
             if Volume == -1.:
                 Volume_Coins = []
@@ -2490,7 +2514,8 @@ class DBManager:
                         Volume = -1.
                         break
                     Volume += Estoque * Cotacao
-                except:pass # Não tem essa moeda nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
             Label_Coins.append((coin,Volume))
             if Volume == -1.:
                 Label_Coins = []
@@ -2542,7 +2567,8 @@ class DBManager:
                     VolumeTrade += EstoqueTrade * Cotacao
                     VolumeHold += EstoqueHold * Cotacao
                     VolumeStake += EstoqueStake * Cotacao
-                except:pass # Não tem essa moeda nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
             Volume_Coins.append((coin,(VolumeTrade,VolumeHold,VolumeStake)))
             if flag == -1.:
                 Volume_Coins = []
@@ -2583,7 +2609,8 @@ class DBManager:
                 Volume = EstoqueTrade * Cotacao
                 Volume += EstoqueHold * Cotacao
                 Volume += EstoqueStake * Cotacao
-            except:pass # Não tem essa moeda nessa corretora
+            except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
             Volumes.append(Volume)
 
         if flag == -1.:
@@ -2625,7 +2652,8 @@ class DBManager:
                         flag = -1.
                         break
                     Volume += CustoDe
-                except:pass # Não tem essa moeda nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
             Volumes.append(Volume)
 
             if flag == -1.:
@@ -2659,7 +2687,8 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretoraBolsa+"¨Bruto")
                     estoque += retorno[-1][8]
-                except:pass # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_BDR.append(estoque*cotacao)
@@ -2671,7 +2700,8 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretoraBolsa+"¨Bruto")
                     estoque += retorno[-1][8]
-                except:pass # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque*cotacao)
@@ -2742,8 +2772,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_RF.append(estoque * cotacao)
@@ -2758,8 +2789,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_TDTP.append(estoque * cotacao)
@@ -2774,8 +2806,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_PP.append(estoque * cotacao)
@@ -2790,8 +2823,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_COE.append(estoque * cotacao)
@@ -2806,8 +2840,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque * cotacao)
@@ -2894,8 +2929,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_Terrenos.append(estoque * cotacao)
@@ -2909,8 +2945,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_Construcoes.append(estoque * cotacao)
@@ -2924,8 +2961,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque * cotacao)
@@ -2986,8 +3024,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_AN.append(estoque * cotacao)
@@ -3000,8 +3039,9 @@ class DBManager:
                 try:
                     retorno, _ = self.GetDataDB("SELECT * FROM OPs¨" + ativo + "¨" + corretoraBolsa + "¨Bruto")
                     estoque += retorno[-1][8]
-                except:
-                    pass  # Não tem esse ativo nessa corretora
+                except (IndexError, TypeError, ValueError) as e:
+                    # Não tem esse ativo nessa corretora
+                    logger.debug("Sem dados de %s em %s: %s", ativo, corretoraBolsa, e)
             cotacao = self.GetCotacao(ativo)
             if cotacao > 0 and estoque >= 0:
                 Values_Fundos.append(estoque * cotacao)
@@ -3050,7 +3090,8 @@ class DBManager:
                     flag = -1.
                     break
                 Volume = Estoque * Cotacao
-            except:pass # Não tem essa moeda nessa corretora
+            except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
+                logger.debug("Sem dados de %s em %s: %s", ativo, corretora, e)
             Volumes.append(Volume)
 
         if flag == -1.:
@@ -4093,7 +4134,8 @@ class DBManager:
             # Consideração da Taxa para qualquer tipo de operação
             try:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[MoedaDaTaxa_idx][1]][0]
-            except:
+            except IndexError:
+                logger.warning("Taxa em moeda sem estoque: %s em %s", row[MoedaDaTaxa_idx][1], TableNameBruto)
                 raise ValueError("Há uma operação cobrando taxa em uma moeda que não há em estoque.\nVerifique em ",TableNameBruto," a operação no dia ",row[Data_idx][1])
             Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
             if not row[Estoque_idx][1] - row[Taxa_idx][1] < 0:

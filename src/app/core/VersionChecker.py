@@ -4,6 +4,7 @@ Created on Sun Sep  5 01:44:04 2021
 @author: Caio Moreira Porta
 """
 from core.BackgroundProcesses import WorkerThread
+from src.app.core.logger_setup import logger
 
 import os
 import re
@@ -153,7 +154,10 @@ class VersionChecker(object):
                         os.remove(new_ARCAzip_path)
                         download = "success"
                     downloading = False
-                except:
+                except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, RuntimeError) as e:
+                    # Download ainda incompleto/corrompido: espera e tenta
+                    # de novo (comportamento anterior, agora logado).
+                    logger.warning("Extração da atualização ainda não foi possível: %s", e)
                     time.sleep(0.5)
             self.Progress = 100
             browser.close()
@@ -197,7 +201,9 @@ class VersionChecker(object):
                     print("Tentando remover ARCA.exe do desktop pelo caminho: ", desktop + '/ARCA.exe')
                     os.remove(desktop + '/ARCA.exe')
                     print("Remoção feita COM sucesso")
-                except: print("Remoção feita SEM sucesso")
+                except OSError as e:
+                    logger.warning("Remoção de ARCA.exe do desktop falhou: %s", e)
+                    print("Remoção feita SEM sucesso")
                 self.Progress += passo
 
                 print("Criando atalho de ARCA.exe")
