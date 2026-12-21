@@ -375,11 +375,18 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
     bruto_depois = len(operacoes_bruto(window))
     refinado_depois = refinado(window)
     if bruto_depois != bruto_anterior + 1 or not refinado_depois:
+        try:
+            erro_pagina = texto_rotulo(window, "Label_Erro1")
+        except RuntimeError:
+            erro_pagina = None
         raise AssertionError(
-            "Operação não registrada no banco: "
+            "Operacao nao registrada no banco: "
             f"{tipo} {par} em {data_utc_3}; linhas no Bruto "
-            f"{bruto_anterior} -> {bruto_depois}; colunas atuais "
-            f"do Refinado: {colunas_refinado(window)}; "
+            f"{bruto_anterior} -> {bruto_depois}; "
+            f"erro na pagina: {erro_pagina!r}; "
+            f"formulario: {estado_formulario(window)}; "
+            f"colunas atuais do Refinado: "
+            f"{colunas_refinado(window)}; "
             f"Refinado anterior: {db_anterior}")
     return {
         "db_anterior": db_anterior,
