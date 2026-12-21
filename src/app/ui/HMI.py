@@ -100,6 +100,12 @@ class IHMmain(HMI_PageNavigation, HMI_Presentation, HMI_PageBuilders, HMI_Events
         self.setLayout(self.GLayout)
 
         self.installEventFilter(self)
+        # Botão voltar do mouse (botão 4) em qualquer widget da
+        # janela principal: o filtro precisa estar na aplicação,
+        # senão o clique num filho não chega à janela.
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self)
 
         # Inicialização do programa
         self.F_GLayout = [] # GridLayouts que ficam dentro do GLayout

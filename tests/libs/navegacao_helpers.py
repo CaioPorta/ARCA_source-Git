@@ -8,6 +8,7 @@ em test_nav_trades_bolsa_bancos.py, duplicado).
 """
 from datetime import datetime
 
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication
 
 import tests.libs.ui_helpers as ui
@@ -112,6 +113,38 @@ def _pressionar(window, qtbot, tecla, for_visual_check):
     qtbot.keyClick(window, tecla)
     QApplication.instance().processEvents()
     ui.visual_sleep(for_visual_check)
+
+
+def _pressionar_botao_mouse(window, qtbot, botao, alvo,
+                            for_visual_check):
+    """Pressionar um botão lateral do mouse sobre um widget.
+
+    O alvo é o nome do atributo do widget que recebe o clique,
+    para provar que o atalho vale em qualquer ponto da janela,
+    não só sobre o botão Return.
+    """
+    qtbot.mouseClick(getattr(window, alvo), botao)
+    QApplication.instance().processEvents()
+    ui.visual_sleep(for_visual_check)
+
+
+def _pressionar_botao_voltar_mouse(window, qtbot, alvo,
+                                   for_visual_check):
+    """Pressionar o botão voltar do mouse (botão 4)."""
+    _pressionar_botao_mouse(window, qtbot, Qt.BackButton, alvo,
+                            for_visual_check)
+
+
+def _pressionar_botao_avancar_mouse(window, qtbot, alvo,
+                                    for_visual_check):
+    """Pressionar o botão avançar do mouse (botão 5)."""
+    _pressionar_botao_mouse(window, qtbot, Qt.ForwardButton, alvo,
+                            for_visual_check)
+
+
+def _desativar_botao_return(window):
+    """Desabilitar o botão Return do header."""
+    window.Button_Return.setEnabled(False)
 
 
 def _seed_bolsa(window):
