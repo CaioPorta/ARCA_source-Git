@@ -748,7 +748,7 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Obs_text="",
     )
     assert result is True
-    # A second operation in the same second is accepted.
+    # A second operation on the same date must be rejected.
     result, _ = window.DBManager.AddOperacao_Bolsa(
         Corretora="XP",
         data=data,
@@ -760,8 +760,8 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Corretagem_text="2.50",
         Obs_text="",
     )
-    assert result is True
-    logger.info("[OK] Both operations succeed.")
+    assert result is False
+    logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
 # %% AddOperacao_Cripto
