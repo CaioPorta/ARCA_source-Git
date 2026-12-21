@@ -289,12 +289,14 @@ with the context that triggers it. Reproduction tests live in
 `tests/unit/test_crash_risks_core.py`: 15 of the 21 tests **fail on
 purpose** in CI, confirming the crashes below, until each case is fixed
 or marked as a known defect by the maintainer (no `defect` marker was
-applied automatically); the other 6 passed (3 contexts that never crashed, the withdrawal case fixed here, and its 2 dedicated tests) (combined tax tables with
-different month counts, login with an empty `Perfil`, short version
-strings, and the three crypto-volume tests whose fix removed that item
-from this list), so those contexts are not listed as crashes and their
-tests stay as regression guards. Nothing below was fixed in the same
-change that added the tests.
+applied automatically); the other 6 passed: 3 contexts that never crashed (combined tax
+tables with different month counts, login with an empty `Perfil`,
+short version strings, and the three crypto-volume tests whose fix removed that item
+from this list), the withdrawal case fixed here, and its 2
+dedicated tests; the non-crashing contexts are not listed below and
+their tests
+stay as regression guards. Nothing below was fixed in the same change
+that added the tests.
 
 - **[HIGH] Day trade parcial (`DBManager.SepararDTeST`):** same-day buy
   larger than the sell (e.g. buy 10 in the morning, sell 5 in the
