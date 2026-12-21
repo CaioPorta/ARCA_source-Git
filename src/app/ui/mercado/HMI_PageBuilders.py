@@ -4,17 +4,19 @@ Mercado behaviour split into a single concern.
 HMI_PageBuilders - pagebuilders helpers (inherited by the composition root).
 """
 from PyQt5.QtGui import (QBrush, QColor, QCursor, QFont, QMovie)
-from PyQt5.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QListWidget,
+from PyQt5.QtWidgets import (QCheckBox, QGridLayout, QHBoxLayout, QLabel, QListWidget,
                              QListWidgetItem, QPushButton, QSpinBox,
-                             QInputDialog, QLineEdit, QMessageBox, QTabWidget, QToolTip,
+                             QInputDialog, QLineEdit, QMessageBox, QSizePolicy, QTabWidget, QToolTip,
                              QVBoxLayout, QWidget)
 from PyQt5.QtCore import (QSize, Qt, QThread, pyqtSignal)
 from PyQt5 import sip
 
 from matplotlib.figure import Figure
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.backends.backend_qt5agg import (FigureCanvasQTAgg as FigureCanvas,
+    NavigationToolbar2QT as NavigationToolbar)
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.cm import ScalarMappable
+import matplotlib.dates as mdates
 import pandas as pd
 
 from ui.pages import (PAGE_BY_NAME)
@@ -293,6 +295,53 @@ class HMI_PageBuilders:
                                            layout='constrained')
         self.HMI.Figura_Mercado53.patch.set_facecolor('black')
         self.HMI.GraphWidget_Mercado53 = FigureCanvas(self.HMI.Figura_Mercado53)
+        # Grafico dinamico, mesmo conteudo: toolbar padrao do
+        # matplotlib (zoom retangular, pan, voltar/avancar, home,
+        # salvar imagem) + checkboxes pra mostrar/ocultar cada
+        # elemento. Roda do mouse = zoom no cursor, duplo clique
+        # = volta a vista inteira, passar o mouse mostra os valores.
+        self.HMI.Toolbar_Grafico53 = NavigationToolbar(
+            self.HMI.GraphWidget_Mercado53, self.HMI.Painel_Grafico53)
+        self.HMI.Toolbar_Grafico53.setStyleSheet(
+            'background-color: black; color: white')
+        self.HMI.Toolbar_Grafico53.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.HMI.GraphWidget_Mercado53.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.HMI.GraphWidget_Mercado53.mpl_connect(
+            'scroll_event', self._ZoomRoda_Mercado53)
+        self.HMI.GraphWidget_Mercado53.mpl_connect(
+            'button_press_event', self._DuploClique_Mercado53)
+        self.HMI.GraphWidget_Mercado53.mpl_connect(
+            'motion_notify_event', self._Hover_Mercado53)
+        self.Artistas_Grafico53 = self.HMI.Artistas_Grafico53 = {}
+        self.DadosHover_Grafico53 = None
+        layout_mostrar = QHBoxLayout()
+        rotulo_mostrar = QLabel('Mostrar:')
+        rotulo_mostrar.setStyleSheet('color: white')
+        rotulo_mostrar.setFont(self.HMI.font14)
+        layout_mostrar.addWidget(rotulo_mostrar)
+        self.HMI.Checkboxes_Grafico53 = {}
+        for chave, texto in (('emprego', 'Emprego'),
+                             ('ibovespa', 'Ibovespa'),
+                             ('cruzamentos', 'Cruzamentos'),
+                             ('eventos', 'Eventos'),
+                             ('legenda', 'Legenda'),
+                             ('grade', 'Grade')):
+            caixa = QCheckBox(texto)
+            caixa.setChecked(True)
+            caixa.setStyleSheet('color: white')
+            caixa.setFont(self.HMI.font14)
+            caixa.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            caixa.toggled.connect(
+                lambda _marcado, c=chave: self._AplicarVisibilidade53(c))
+            self.HMI.Checkboxes_Grafico53[chave] = caixa
+            layout_mostrar.addWidget(caixa)
+        layout_mostrar.addStretch(1)
+        dica = QLabel('roda = zoom | duplo clique = vista inteira')
+        dica.setStyleSheet('color: gray')
+        dica.setFont(self.HMI.font14)
+        layout_mostrar.addWidget(dica)
 
         # Gif de loading sobre o gráfico enquanto a coleta/análise
         # roda na thread, mesmo padrão do botão de atualizar cotações
@@ -313,7 +362,9 @@ class HMI_PageBuilders:
         grade_grafico.addWidget(self.HMI.GraphWidget_Mercado53, 0, 0)
         grade_grafico.addWidget(self.HMI.Gif_Loading_Mercado53, 0, 0,
                                 Qt.AlignmentFlag.AlignCenter)
-        layout_painel.addLayout(grade_grafico)
+        layout_painel.addWidget(self.HMI.Toolbar_Grafico53)
+        layout_painel.addLayout(layout_mostrar)
+        layout_painel.addLayout(grade_grafico, 1)
 
         # Explicação/status do gráfico dentro do painel, para ficar
         # alinhada à coluna do gráfico (2/3 da página) e não
@@ -329,6 +380,53 @@ class HMI_PageBuilders:
 
         self.Recalcular_Mercado53()
         return self.HMI.Painel_Grafico53
+
+    def _AplicarVisibilidade53(self, chave=None):
+        """Mostra/oculta artistas conforme os checkboxes.
+
+        Sem chave, reaplica todos (depois de replotar, pra escolha
+        do usuario sobreviver ao Recalcular). A colorbar acompanha
+        os cruzamentos; a legenda e um artista unico.
+        """
+        caixas = getattr(self.HMI, 'Checkboxes_Grafico53', {})
+        for nome, caixa in caixas.items():
+            if chave is not None and nome != chave:
+                continue
+            for artista in self.Artistas_Grafico53.get(nome, []):
+                artista.set_visible(caixa.isChecked())
+        canvas = getattr(self.HMI, 'GraphWidget_Mercado53', None)
+        if canvas is not None:
+            canvas.draw_idle()
+
+    def _ZoomRoda_Mercado53(self, evento):
+        eixo = evento.inaxes
+        if eixo is None or evento.xdata is None:
+            return
+        fator = 0.8 if evento.button == 'up' else 1.25
+        for obter, definir, centro in (
+                (eixo.get_xlim, eixo.set_xlim, evento.xdata),
+                (eixo.get_ylim, eixo.set_ylim, evento.ydata)):
+            minimo, maximo = obter()
+            definir(centro - (centro - minimo) * fator,
+                    centro + (maximo - centro) * fator)
+        self.HMI.GraphWidget_Mercado53.draw_idle()
+
+    def _DuploClique_Mercado53(self, evento):
+        if evento.dblclick and evento.inaxes is not None:
+            self.HMI.Toolbar_Grafico53.home()
+
+    def _Hover_Mercado53(self, evento):
+        dados = getattr(self, 'DadosHover_Grafico53', None)
+        if dados is None or evento.inaxes is None or evento.xdata is None:
+            return
+        datas, emprego, ibov = dados
+        posicao = min(range(len(datas)),
+                      key=lambda i: abs(mdates.date2num(datas[i])
+                                        - evento.xdata))
+        self.HMI.Toolbar_Grafico53.set_message(
+            '%s | Emprego z=%+.2f | Ibovespa z=%+.2f'
+            % (datas[posicao].strftime('%m/%Y'),
+               emprego[posicao], ibov[posicao]))
 
     def _PainelRecomendacoes_Mercado53(self):
         """Painel: Top 10 Compra / Top 10 Venda por fonte + lista completa."""
@@ -570,13 +668,13 @@ class HMI_PageBuilders:
         # (direto, sem inverter) subindo. As duas sobem juntas em
         # tempos bons e caem juntas em crise.
         curva_emprego = -df['z_derivada']
-        eixo.plot(df.index, curva_emprego, color='#e74c3c', lw=2,
+        linha_emprego, = eixo.plot(df.index, curva_emprego, color='#e74c3c', lw=2,
                   label=('Emprego formal melhorando ↑ / piorando ↓\n'
                          '(variação da razão admissões/demissões, '
                          'MM%d)' % mm))
         # Ibovespa direto (não invertido), na defasagem pedida.
         curva_ibov = df['z_ibov'].shift(-defasagem)
-        eixo.plot(df.index, curva_ibov,
+        linha_ibov, = eixo.plot(df.index, curva_ibov,
                   color='#5dade2', lw=2,
                   label=('Bolsa subindo ↑ / caindo ↓ (Ibovespa,\n'
                          'variação em 12 meses, MM%d, defasado %+d mês)'
@@ -601,6 +699,7 @@ class HMI_PageBuilders:
                 'descendo': 'Razão cruza o Ibovespa pra baixo ↓ '
                             '(borda vermelha)',
             }
+            bolinhas_cruzamentos = []
             for sentido in ('subindo', 'descendo'):
                 grupo = [c for c in cruzamentos
                          if c['direcao'] == sentido]
@@ -614,12 +713,13 @@ class HMI_PageBuilders:
                     datas.append(df.index[indice]
                                  + fracao * (df.index[indice + 1]
                                              - df.index[indice]))
-                eixo.scatter(
+                bolinhas = eixo.scatter(
                     datas, [c['y'] for c in grupo],
                     c=[c['cor'] for c in grupo], s=90, zorder=5,
                     edgecolors=AnaliseMercadoCaio
                     .COR_BORDA_CRUZAMENTO[sentido],
                     linewidths=2.0, label=rotulos[sentido])
+                bolinhas_cruzamentos.append(bolinhas)
             # Colorbar na faixa real de ângulos (0 ao máximo global),
             # com as mesmas cores normalizadas do preenchimento.
             mapa_cores = LinearSegmentedColormap.from_list(
@@ -641,13 +741,15 @@ class HMI_PageBuilders:
             barra.ax.tick_params(colors='white')
             barra.outline.set_edgecolor('white')
         eventos = AnaliseMercadoCaio.EVENTOS_CATACLISMICOS
+        faixas_eventos = []
+        barra_cruzamentos = locals().get('barra')
         for indice, (_nome, inicio, fim, _peso) in enumerate(eventos):
-            eixo.axvspan(
+            faixas_eventos.append(eixo.axvspan(
                 pd.Timestamp(inicio), pd.Timestamp(fim),
                 color='orange', alpha=0.15,
                 label=('Eventos cataclísmicos (peso reduzido): '
                        + ', '.join(nome for nome, _i, _f, _p in eventos)
-                       ) if indice == 0 else None)
+                       ) if indice == 0 else None))
         eixo.axhline(0, color='gray', ls='--')
         eixo.grid(alpha=0.3)
         eixo.set_ylabel('desvios-padrão da média (z ponderado)',
@@ -665,6 +767,24 @@ class HMI_PageBuilders:
         legenda.get_frame().set_facecolor('black')
         for texto in legenda.get_texts():
             texto.set_color('white')
+        # Registro p/ checkboxes/hover; reaplica a escolha atual.
+        cruzamentos_artistas = list(locals().get('bolinhas_cruzamentos', []))
+        if barra_cruzamentos is not None:
+            cruzamentos_artistas.append(barra_cruzamentos.ax)
+        self.Artistas_Grafico53 = self.HMI.Artistas_Grafico53 = {
+            'emprego': [linha_emprego],
+            'ibovespa': [linha_ibov],
+            'cruzamentos': cruzamentos_artistas,
+            'eventos': faixas_eventos,
+            'legenda': [legenda],
+            'grade': eixo.get_xgridlines() + eixo.get_ygridlines(),
+        }
+        self.DadosHover_Grafico53 = (
+            list(df.index), list(curva_emprego), list(curva_ibov))
+        self._AplicarVisibilidade53()
+        # Vista inteira vira o "home" da toolbar/duplo clique.
+        self.HMI.Toolbar_Grafico53._nav_stack.clear()
+        self.HMI.Toolbar_Grafico53.push_current()
         self.HMI.GraphWidget_Mercado53.draw()
 
         aviso = resultado.get('aviso')
