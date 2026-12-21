@@ -1649,7 +1649,7 @@ class DBManager:
         elif BolsaOuCripto == "Cripto":
             try:
                 if len(corretora)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):  # "" é o modo Brutos da HMI
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux:

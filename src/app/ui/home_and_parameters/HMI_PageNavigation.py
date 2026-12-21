@@ -1534,11 +1534,9 @@ class HMI_PageNavigation:
                                     Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
                                     data = self.Selecao_Dia+"/"+self.Selecao_Mes+"/"+self.Selecao_Ano+" "+self.Selecao_Hora+":"+self.Selecao_Minuto+":"+self.Selecao_Segundo
                                     data = datetime.strptime(data, '%d/%m/%Y %H:%M:%S')
-                                    TaxaB3_text = self.TextBox_TaxaB3.text()
                                     Qqt_text = self.TextBox_Qqt.text()
                                     Preco_text = self.TextBox_Preco.text()
                                     TipoDeOperacao = self.TipoDeOperacao
-                                    Corretagem_text = self.TextBox_Corretagem.text()
                                     Obs_text = self.TextBox_Obs.text()
                                     Taxa_text = self.TextBox_Taxa.text()
                                     MoedaDaTaxa_text = self.TextBox_MoedaDaTaxa.text()
