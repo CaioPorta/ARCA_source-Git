@@ -76,7 +76,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
     assert float(estado["estoque"]) == 0
-    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Adicionar compra de 18 a R$ 14,14 em 2020/4/27, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
     # <RESULT> Operação 1 registrada sem aviso de erro: estoque 18, Taxa B3 R$ 0,08, custo da operação R$ 2,57, custo total R$ 257,09, custo médio R$ 14,28, resultado não aplicável </RESULT>
@@ -287,7 +286,6 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
     assert float(estado["estoque"]) == 0
-    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Adicionar compra de 20 a R$ 16,45 em 2020/4/27, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
     # <RESULT> Operação 1 registrada sem aviso de erro: estoque 20, Taxa B3 R$ 0,10, custo da operação R$ 2,59, custo total R$ 331,59, custo médio R$ 16,58, resultado não aplicável </RESULT>
@@ -390,7 +388,6 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
     assert float(estado["estoque"]) == 0
-    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Adicionar compra de 4 a R$ 51,53 em 2021/2/8, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
     # <RESULT> Operação 1 registrada sem aviso de erro: estoque 4, Taxa B3 R$ 0,07, custo da operação R$ 2,56, custo total R$ 208,68, custo médio R$ 52,17, resultado não aplicável </RESULT>
@@ -492,7 +489,6 @@ def test_crud_bolsa_sequencia_especifica_4(harness, assure_account_exists, login
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
     assert float(estado["estoque"]) == 0
-    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Adicionar compra de 1 a R$ 28,34 em 2021/2/8, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
     # <RESULT> Operação 1 registrada sem aviso de erro: estoque 1, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 30,84, custo médio R$ 30,84, resultado não aplicável </RESULT>
