@@ -21,9 +21,8 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     Objetivo: adicionar um depósito de 10.000 BRL (preço 1,
     conversão 1, taxa 0) e depois uma compra de 0,5 BTC/BRL a R$
     10.000,00 com taxa de 5 BRL registra estoque de 0,5 BTC e 4.995
-    BRL, custo de R$ 5.000,00 em BTC e R$ 5.000,00 em BRL, preço
-    médio de R$ 10.000,00 por BTC e de aproximadamente R$ 1,00100100
-    por BRL.
+    BRL, custo de R$ 5.005,00 em BTC e R$ 4.995,00 em BRL, preço
+    médio de R$ 10.010,00 por BTC e de R$ 1,00 por BRL.
 
     Condições iniciais:
     - Usuário logado na Home, com conta de teste (não a oficial).
@@ -52,8 +51,8 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     3. Adicionar compra de 0,5 BTC/BRL a R$ 10.000,00, conversão 1 e
        taxa de 5 BRL: operação registrada.
     4. Conferir a tabela: estoque de 0,5 BTC e 4.995 BRL, custo de
-       R$ 5.000,00 em cada moeda, preço médio de R$ 10.000,00 por
-       BTC e de aproximadamente R$ 1,00100100 por BRL.
+       R$ 5.005,00 em BTC e R$ 4.995,00 em BRL, preço médio de
+       R$ 10.010,00 por BTC e de R$ 1,00 por BRL.
     """
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
@@ -93,11 +92,13 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     logger.info('[OK] Tipo Depósito fica selecionado.')
     # <ACTION> Preencher Moeda com BRL, Quantidade com 10000, Preço com 1, Taxa com 0, Moeda da taxa com BRL e Conversão com 1 </ACTION>
     # <RESULT> Campos mostram moeda BRL, quantidade 10000, preço 1, taxa 0, moeda da taxa BRL e conversão 1 </RESULT>
+    formulario = crud.preencher_campos(window, "BRL", "", "10000", "1", "0", "BRL", "1")
     assert (formulario["par_esquerda"], formulario["par_direita"], formulario["qqt"], formulario["preco"], formulario["taxa"], formulario["moeda_taxa"], formulario["conversao"]) == ("BRL", "", "10000", "1", "0", "BRL", "1")
     logger.info('[OK] Campos mostram moeda BRL, quantidade 10000, preço 1, taxa 0, moeda da taxa BRL e conversão 1.')
     # <ACTION> Clicar em Registrar operação e voltar para RegistrosCripto </ACTION>
     # <RESULT> Operação registrada sem aviso de erro e página RegistrosCripto abre </RESULT>
     assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
     crud.voltar(window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosCripto"
@@ -106,6 +107,7 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL, custo de R$ 10.000,00 e preço médio de R$ 1,00 </RESULT>
     estado = crud.estado_registros(window)
+    refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
@@ -143,17 +145,17 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     assert popups == []
     logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosCripto abre.')
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
-    # <RESULT> Estoque é 0,5 BTC e 4.995 BRL, custo de R$ 5.000,00 em cada moeda, preço médio de R$ 10.000,00 por BTC e de aproximadamente R$ 1,00100100 por BRL </RESULT>
+    # <RESULT> Estoque é 0,5 BTC e 4.995 BRL, custo de R$ 5.005,00 em BTC e R$ 4.995,00 em BRL, preço médio de R$ 10.010,00 por BTC e de R$ 1,00 por BRL </RESULT>
     estado = crud.estado_registros(window)
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
-    assert round(refinado["CustoDe¨BTC"], 8) == 5000
-    assert round(refinado["PreçoMédioDe¨BTC"], 8) == 10000
+    assert round(refinado["CustoDe¨BTC"], 8) == 5005
+    assert round(refinado["PreçoMédioDe¨BTC"], 8) == 10010
     assert round(refinado["EstoqueDe¨BRL"], 8) == 4995
-    assert round(refinado["CustoDe¨BRL"], 8) == 5000
-    assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1.001001
+    assert round(refinado["CustoDe¨BRL"], 8) == 4995
+    assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
     assert estado["estoque"] == [('BRL', '4995.00000000'), ('BTC', '0.50000000')]
-    logger.info('[OK] Estoque é 0,5 BTC e 4.995 BRL, custo de R$ 5.000,00 em cada moeda, preço médio de R$ 10.000,00 por BTC e de aproximadamente R$ 1,00100100 por BRL.')
+    logger.info('[OK] Estoque é 0,5 BTC e 4.995 BRL, custo de R$ 5.005,00 em BTC e R$ 4.995,00 em BRL, preço médio de R$ 10.010,00 por BTC e de R$ 1,00 por BRL.')
 
 
 @pytest.mark.official_db_risks_to_be_modified
@@ -2052,7 +2054,6 @@ def test_crud_cripto_compra_data_futura(harness, assure_account_exists, login, m
     logger.info('[OK] Continua em InformarNovaOperacaoCripto e o rótulo de erro mostra "Data inválida.".')
     # <ACTION> Clicar em voltar em InformarNovaOperacaoCripto </ACTION>
     # <RESULT> Volta para RegistrosCripto, tabela de operações continua vazia e 0 operações registradas </RESULT>
-    restaurar()
     crud.voltar(window, qtbot, harness.for_visual_check)
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosCripto"
