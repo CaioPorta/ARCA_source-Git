@@ -26,6 +26,32 @@ def caminho_config():
     return caminho_dados_locais() / 'config.toml'
 
 
+# Balisas do config.example.toml, vazias, para o arquivo local inicial.
+CONFIG_INICIAL = '''[email]
+smtp_server = ""
+port = 0
+sender_email = ""
+password = ""
+'''
+
+
+def garantir_config_local(caminho=None):
+    """Cria ``~/.arca/config.toml`` vazio se ele ainda não existir.
+
+    Chamado na abertura do app, invisível para o usuário (sem popup):
+    falha de escrita só vira log, nunca impede o app de abrir.
+    """
+    caminho = Path(caminho) if caminho is not None else caminho_config()
+    try:
+        if caminho.exists():
+            return caminho
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        caminho.write_text(CONFIG_INICIAL, encoding='utf-8')
+    except OSError:
+        logger.exception('Não foi possível criar %s', caminho)
+    return caminho
+
+
 def carregar_config(caminho=None):
     caminho = Path(caminho) if caminho is not None else caminho_config()
     try:

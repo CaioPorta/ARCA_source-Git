@@ -23,7 +23,7 @@ Requirements: **Windows** and **Python 3.11**. The dependency ranges in `require
 
 Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`).
 
-The confirmation-email configuration lives in `~/.arca/config.toml`: copy `config.example.toml` there and fill in the password locally. Without it, email confirmation stays unavailable and logs why. The filled file must never be committed (it is gitignored as `config.toml`). The chromedriver path is the constant `src/chromedriver.exe`, and the update download link is public, so it stays in the code.
+The confirmation-email configuration lives in `~/.arca/config.toml`: on startup the app silently creates it with empty tags if missing; fill it in locally (see `config.example.toml`). While empty, email confirmation stays unavailable and logs why. The filled file must never be committed (it is gitignored as `config.toml`). The chromedriver path is the constant `src/chromedriver.exe`, and the update download link is public, so it stays in the code.
 
 # Project Guide
 

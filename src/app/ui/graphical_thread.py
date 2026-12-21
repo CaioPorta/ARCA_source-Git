@@ -14,6 +14,7 @@ from PyQt5.QtWidgets import QApplication
 from PyQt5.QtCore import QCoreApplication
 
 from core import DBManager
+from core.Config import garantir_config_local
 from ui.HMI import IHMmain
 
 
@@ -25,6 +26,7 @@ class graphical_thread:
         self.AtualizarCotacoes_is_running = False
 
     def run(self,):
+        garantir_config_local()
         self.app = QApplication(sys.argv)
         self.app.setStyle("fusion")
         try:
