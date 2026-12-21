@@ -19,14 +19,28 @@ import pandas_datareader.data as web
 import traceback
 
 from binance.client import Client
-try:
-    # O Client faz ping na Binance já na criação (import deste módulo).
-    # Sem timeout, uma rede lenta/restrita trava a importação — e com ela
-    # a suíte de testes na CI. 5s é o mesmo timeout dos requests.get abaixo.
-    client = Client("", "", requests_params={"timeout": 5})
-except Exception as e:
-    logger.warning(f"Binance indisponível na inicialização: {e}")
-    client = None
+
+# Cliente Binance preguiçoso: o Client faz ping já na criação, então ele
+# só nasce no primeiro uso real (cotação histórica em data específica).
+# Importar este módulo não toca a rede nem imprime traceback quando a
+# Binance está indisponível/restrita na localização.
+_binance_client = None
+
+
+def get_binance_client():
+    """Retorna o cliente Binance, criando-o uma única vez no 1º uso.
+
+    Falha de criação (rede/restrição) vira warning e None; quem chama
+    trata None como indisponível e uma chamada futura pode tentar de novo.
+    """
+    global _binance_client
+    if _binance_client is None:
+        try:
+            # 5s é o mesmo timeout dos requests.get abaixo.
+            _binance_client = Client("", "", requests_params={"timeout": 5})
+        except Exception as e:
+            logger.warning(f"Binance indisponível: {e}")
+    return _binance_client
 
 from datetime import datetime
 from datetime import timedelta
@@ -81,6 +95,58 @@ Descrição:
        fig.show()
 '''
 
+# --- Lista de tickers: fontes frágeis com cache local -------------------
+# Os helpers tickers_* do yahoo_fin raspam páginas externas e podem
+# responder 403 (anti-bot) ou quebrar quando a página muda. Em vez de
+# depender deles a cada abertura, a lista completa fica em cache local
+# (~/.arca/, mesmo lugar do cache do Modelo Cabrero e do token brapi):
+# cache fresco dispensa a rede; fonte que falha não derruba as outras;
+# falha total usa o cache vencido; sem cache e sem fonte, a lista já
+# gravada no banco é preservada (nunca sobrescrita com lista vazia).
+FONTES_TICKERS = (
+    "tickers_dow", "tickers_ftse100", "tickers_ftse250",
+    "tickers_ibovespa", "tickers_nasdaq", "tickers_nifty50",
+    "tickers_niftybank", "tickers_other", "tickers_sp500",
+)
+CAMINHO_CACHE_TICKERS = Path.home() / ".arca" / "all_tickers_cache.json"
+VALIDADE_CACHE_TICKERS_SEGUNDOS = 7 * 24 * 60 * 60
+
+
+def _normalizar_tickers(tickers):
+    """Tickers válidos: texto não vazio, sem espaços nas bordas, únicos."""
+    return {
+        ticker.strip() for ticker in tickers
+        if isinstance(ticker, str) and ticker.strip()
+    }
+
+
+def _ler_cache_tickers():
+    """(tickers, timestamp) do cache; ([], None) se ausente/corrompido."""
+    try:
+        dados = json.loads(CAMINHO_CACHE_TICKERS.read_text(encoding="utf-8"))
+        return sorted(_normalizar_tickers(dados["tickers"])), float(dados["timestamp"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return [], None
+
+
+def _salvar_cache_tickers(tickers, timestamp):
+    """Grava o cache (escrita atômica); falha de disco só vira warning."""
+    try:
+        CAMINHO_CACHE_TICKERS.parent.mkdir(parents=True, exist_ok=True)
+        temporario = CAMINHO_CACHE_TICKERS.with_suffix(".tmp")
+        temporario.write_text(
+            json.dumps({"timestamp": timestamp, "tickers": tickers}),
+            encoding="utf-8")
+        temporario.replace(CAMINHO_CACHE_TICKERS)
+    except OSError as e:
+        logger.warning(f"Não foi possível gravar o cache de tickers: {e}")
+
+
+def _cache_tickers_fresco(timestamp):
+    return (timestamp is not None
+            and time.time() - timestamp < VALIDADE_CACHE_TICKERS_SEGUNDOS)
+
+
 class YahooFinance(object):
     def __init__(self, HMI, QuoteRequest=None):
         super().__init__()
@@ -127,29 +193,51 @@ class YahooFinance(object):
             logger.exception("Erro ao iniciar a thread GetAllTickers")
 
     def GetAllTickers(self): # Thread
-        df1 = pd.DataFrame(tickers_dow())
-        df2 = pd.DataFrame(tickers_ftse100())
-        df3 = pd.DataFrame(tickers_ftse250())
-        df4 = pd.DataFrame(tickers_ibovespa())
-        df5 = pd.DataFrame(tickers_nasdaq())
-        df6 = pd.DataFrame(tickers_nifty50())
-        df7 = pd.DataFrame(tickers_niftybank())
-        df8 = pd.DataFrame(tickers_other())
-        df9 = pd.DataFrame(tickers_sp500())
-        df_AllTickers = pd.concat([df1, df2, df3, df4, df5, df6, df7, df8, df9])
-        # Só descarta entradas vazias ou não-texto (ex.: cabeçalho/NaN das
-        # fontes). O primeiro ticker válido nunca é removido.
-        List_AllTickers = sorted({
-            ticker.strip() for ticker in df_AllTickers[0].values.tolist()
-            if isinstance(ticker, str) and ticker.strip()
-        })
+        """Atualiza a lista de tickers conhecidos, com cache local.
 
-        try:self.HMI.DBManager.SetAllTickers(List_AllTickers)
-        except:pass
+        Cache fresco: usa o cache, sem rede. Cache vencido/ausente:
+        consulta cada fonte isolada (403/erro numa não derruba as
+        outras); sucesso total substitui a lista e renova o cache;
+        sucesso parcial une o obtido ao cache anterior sem renovar a
+        validade (a próxima abertura tenta de novo); falha total usa
+        o cache vencido; sem cache, preserva a lista do banco.
+        """
+        cache, timestamp = _ler_cache_tickers()
+        if cache and _cache_tickers_fresco(timestamp):
+            List_AllTickers = cache
+        else:
+            obtidos = set()
+            fontes_com_falha = []
+            for nome in FONTES_TICKERS:
+                try:
+                    obtidos |= _normalizar_tickers(globals()[nome]())
+                except Exception as e:
+                    fontes_com_falha.append(nome)
+                    logger.warning(
+                        f"Fonte de tickers indisponível ({nome}): {e}")
+            if obtidos and not fontes_com_falha:
+                List_AllTickers = sorted(obtidos)
+                _salvar_cache_tickers(List_AllTickers, time.time())
+            elif obtidos:
+                # Parcial: não perde os tickers das fontes que falharam.
+                List_AllTickers = sorted(obtidos | set(cache))
+                if timestamp is not None:
+                    _salvar_cache_tickers(List_AllTickers, timestamp)
+            elif cache:
+                logger.warning(
+                    "Fontes de tickers indisponíveis; usando cache vencido.")
+                List_AllTickers = cache
+            else:
+                logger.warning(
+                    "Fontes de tickers indisponíveis e sem cache; "
+                    "mantendo a lista já gravada no banco.")
+                return []
 
-        # self.HMI.ThreadLock.acquire()
-        # print(List_AllTickers)
-        # self.HMI.ThreadLock.release()
+        try:
+            self.HMI.DBManager.SetAllTickers(List_AllTickers)
+        except Exception:
+            logger.exception("Erro ao gravar a lista de tickers no banco")
+        return List_AllTickers
 
     def GetSetoresBasicos(self):
         return self.SetoresOffline
@@ -270,7 +358,10 @@ class YahooFinance(object):
                 end_date = date
                 end_date_dt = datetime.strptime(date, "%Y/%m/%d %H:%M:%S")
                 start_date = (end_date_dt - timedelta(minutes=4)).strftime("%Y/%m/%d %H:%M:%S")
-                dados = client.get_historical_klines("USDT"+currency, interval="1m", start_str=start_date,end_str=end_date)
+                binance = get_binance_client()
+                if binance is None:
+                    raise RuntimeError("Binance indisponível")
+                dados = binance.get_historical_klines("USDT"+currency, interval="1m", start_str=start_date,end_str=end_date)
                 Cotacao = float(dados[-1][4]) # Fechamento
             except: print("Erro na recuperação da cotação do dólar.\nFunção geradora do erro: GetCotacaoCripto_EmDataEspecifica, GetDolarCotacao em YahooFinance.py")
             finally: return round(Cotacao, 3)
