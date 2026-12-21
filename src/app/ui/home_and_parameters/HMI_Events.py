@@ -1188,7 +1188,9 @@ class HMI_Events:
                     and botao_return.isEnabled()):
                 botao_return.click()
                 return True
-        if event.type() == QEvent.Resize:
+        # O filtro está na aplicação (botão voltar do mouse),
+        # mas o redimensionamento continua sendo só da janela.
+        if event.type() == QEvent.Resize and obj is self:
             try:
                 if self.PageIDAux== PAGE_BY_NAME['Perfil'].page_id:
                     self.Button_ProfilePhoto.setFixedSize(int(self.frameGeometry().width()/8),int(self.frameGeometry().width()/8))
