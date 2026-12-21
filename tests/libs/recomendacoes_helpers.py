@@ -141,3 +141,8 @@ def criar_analisar_bloqueado(liberar):
         liberar.wait(timeout=30)
         return _resultado_minimo(defasagem, dados_brutos)
     return analisar_bloqueado
+
+
+def gravar_cache_tradingview(registros, timestamp):
+    """Grava o cache do TradingView no caminho (isolado) atual."""
+    Rec._salvar_cache_tradingview(registros, timestamp)

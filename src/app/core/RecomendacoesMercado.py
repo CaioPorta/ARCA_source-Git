@@ -23,6 +23,7 @@ tendência longa, não como recomendação de investimento.
 """
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 
@@ -43,6 +44,12 @@ TIMEFRAME_TRADINGVIEW = '|1M'
 # Universo brapi: N ativos de maior volume (respeita limites da API).
 BRAPI_TOP_VOLUME = 100
 BRAPI_LOTE = 10  # tickers por requisição de histórico
+
+# Cache local do TradingView (~/.arca/, junto do cache do gráfico e
+# do token brapi): sinal mensal não muda a cada abertura da página.
+# Fresco dispensa a rede; vencido tenta rede e, se falhar, usa o
+# cache vencido em vez de deixar o painel sem TradingView.
+VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS = 24 * 60 * 60
 
 LIMIAR = 0.1  # |score| <= 0.1 -> Neutro (mesmos buckets do TradingView)
 
@@ -94,7 +101,53 @@ def normalizar_tradingview(payload):
     return registros
 
 
+def caminho_cache_tradingview():
+    return os.path.join(os.path.expanduser('~'), '.arca',
+                        'tradingview_cache.json')
+
+
+def _ler_cache_tradingview():
+    """(registros, timestamp); ([], None) se ausente/corrompido."""
+    try:
+        with open(caminho_cache_tradingview(), encoding='utf-8') as arquivo:
+            dados = json.load(arquivo)
+        registros = [_registro(r['ticker'], FONTE_TRADINGVIEW,
+                               float(r['score']), r.get('preco'))
+                     for r in dados['registros']]
+        return registros, float(dados['timestamp'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return [], None
+
+
+def _salvar_cache_tradingview(registros, timestamp):
+    """Grava o cache (escrita atômica); falha de disco não derruba a coleta."""
+    caminho = caminho_cache_tradingview()
+    try:
+        os.makedirs(os.path.dirname(caminho), exist_ok=True)
+        temporario = caminho + '.tmp'
+        with open(temporario, 'w', encoding='utf-8') as arquivo:
+            json.dump({'timestamp': timestamp, 'registros': registros},
+                      arquivo)
+        os.replace(temporario, caminho)
+    except OSError:
+        pass
+
+
 def coletar_tradingview():
+    cache, timestamp = _ler_cache_tradingview()
+    if cache and time.time() - timestamp < VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS:
+        return cache
+    try:
+        registros = _coletar_tradingview_rede()
+    except ErroFonte:
+        if cache:
+            return cache
+        raise
+    _salvar_cache_tradingview(registros, time.time())
+    return registros
+
+
+def _coletar_tradingview_rede():
     payload = {
         'filter': [
             {'left': 'type', 'operation': 'equal', 'right': 'stock'},
