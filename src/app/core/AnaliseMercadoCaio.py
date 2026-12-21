@@ -184,6 +184,9 @@ def coletar_dados(timeout=60):
 # avisa que podem estar desatualizados. O botão "Atualizar dados"
 # tenta coletar de novo e, conseguindo, sobrescreve o cache.
 # ARCA_ANALISE_MERCADO_CACHE permite apontar outro caminho (testes).
+# Cache fresco (24 h) dispensa a rede; vencido tenta rede e, sem
+# rede, é usado com aviso. "Atualizar dados" força a coleta.
+VALIDADE_CACHE_SEGUNDOS = 24 * 60 * 60
 def caminho_cache():
     return os.environ.get("ARCA_ANALISE_MERCADO_CACHE") or os.path.join(
         os.path.expanduser("~"), ".arca", "analise_mercado_caio.csv")
@@ -379,6 +382,13 @@ def analisar(defasagem=DEFASAGEM_PADRAO, timeout=60, dados_brutos=None,
     defasagem = _validar_inteiro(
         defasagem, "defasagem", -DEFASAGEM_MAXIMA, DEFASAGEM_MAXIMA)
     fonte_dados, coletado_em, aviso = "memoria", None, None
+    if dados_brutos is None and not forcar_coleta:
+        dados_cache, coletado_cache = carregar_cache(caminho_do_cache)
+        if dados_cache is not None and coletado_cache is not None and \
+                (datetime.datetime.now() - coletado_cache).total_seconds() \
+                < VALIDADE_CACHE_SEGUNDOS:
+            dados_brutos, coletado_em = dados_cache, coletado_cache
+            fonte_dados = "cache"
     if dados_brutos is None or forcar_coleta:
         try:
             dados_brutos = coletar_dados(timeout=timeout)

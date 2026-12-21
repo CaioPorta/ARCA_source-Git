@@ -10,6 +10,7 @@ teste não depender de rede (Ipeadata) — o que se exercita é a
 interface respondendo, usando as fixtures existentes (harness/login)
 e as helpers de tests/libs/ui_helpers.py.
 """
+import datetime
 import threading
 
 from PyQt5.QtGui import QMovie
@@ -152,8 +153,9 @@ def test_modelo_cabrero_offline_com_cache(harness, assure_account_exists,
     """
     cache = tmp_path / "analise_mercado_caio.csv"
     monkeypatch.setenv("ARCA_ANALISE_MERCADO_CACHE", str(cache))
-    AnaliseMercadoCaio.salvar_cache(_dados_brutos_sinteticos(),
-                                    caminho=str(cache))
+    AnaliseMercadoCaio.salvar_cache(
+        _dados_brutos_sinteticos(), caminho=str(cache),
+        coletado_em=datetime.datetime.now() - datetime.timedelta(days=2))
 
     monkeypatch.setattr(AnaliseMercadoCaio, "coletar_dados",
                         coletar_sem_rede)

@@ -3,6 +3,8 @@
 Mercado behaviour split into a single concern.
 HMI_PageBuilders - pagebuilders helpers (inherited by the composition root).
 """
+import datetime
+
 from PyQt5.QtGui import (QBrush, QColor, QCursor, QFont, QMovie)
 from PyQt5.QtWidgets import (QCheckBox, QGridLayout, QHBoxLayout, QLabel, QListWidget,
                              QListWidgetItem, QPushButton, QSpinBox,
@@ -578,10 +580,20 @@ class HMI_PageBuilders:
         # que as fontes estão indisponíveis, em vez de fingir sucesso.
         tem_registros = any(dados.get('registros')
                             for dados in por_fonte.values())
+        aquisicoes = []
+        for fonte in Recomendacoes.FONTES:
+            timestamp = por_fonte.get(fonte, {}).get('coletado_em')
+            if timestamp:
+                aquisicoes.append('%s: %s' % (
+                    fonte, datetime.datetime.fromtimestamp(
+                        timestamp).strftime('%d/%m/%Y %H:%M')))
+        texto_aquisicoes = ('\nÚltima aquisição — ' + ' | '.join(aquisicoes)
+                            if aquisicoes else '')
         if tem_registros:
             self.HMI.Label_Recomendacoes53.setText(
                 'Recomendações (sinal mensal, horizonte para além de 6 meses)\n'
-                '★ = convergente (2 fontes ou mais concordam)')
+                '★ = convergente (2 fontes ou mais concordam)'
+                + texto_aquisicoes)
         else:
             self.HMI.Label_Recomendacoes53.setText(
                 'Recomendações indisponíveis\n'
@@ -787,11 +799,19 @@ class HMI_PageBuilders:
         self.HMI.Toolbar_Grafico53.push_current()
         self.HMI.GraphWidget_Mercado53.draw()
 
+        if resultado.get('coletado_em') is not None:
+            self.ColetadoEm_Mercado53 = resultado['coletado_em']
+        coletado_em = getattr(self, 'ColetadoEm_Mercado53', None)
+        texto_aquisicao = (
+            'Última aquisição dos dados (CAGED/Ibovespa): %s. '
+            % coletado_em.strftime('%d/%m/%Y %H:%M')
+            if coletado_em is not None else '')
         aviso = resultado.get('aviso')
         self.HMI.Label_Status_Mercado53.setStyleSheet(
             'color: orange' if aviso else 'color: white')
         self.HMI.Label_Status_Mercado53.setText(
-            (aviso + ' ' if aviso else '')
+            texto_aquisicao
+            + (aviso + ' ' if aviso else '')
             + 'Razão admissões/desligamentos (CAGED, 12m) x Ibovespa (var. 12m). '
             'MM%d escolhida por varredura de MM%d-MM%d meses na '
             'defasagem de %+d meses (o r forma um platô entre janelas '

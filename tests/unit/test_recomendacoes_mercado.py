@@ -9,6 +9,7 @@ simulada no urlopen, sem depender de serviço externo no CI.
 """
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 
@@ -20,6 +21,7 @@ import core.RecomendacoesMercado as Rec
 from tests.libs.recomendacoes_helpers import (
     _RespostaFake, _urlopen_brapi, _urlopen_falha, _urlopen_ok,
     _urlopen_proibido, _urlopen_sem_internet,
+    gravar_cache_brapi, gravar_cache_tradingview,
     registro_recomendacao)
 
 # Token da brapi isolado em tmp em todos os testes deste arquivo
@@ -551,3 +553,176 @@ def test_token_brapi_salvar_carregar_remover(_token_isolado):
         Rec.salvar_token_brapi('com espaço')
     with pytest.raises(ValueError):
         Rec.salvar_token_brapi('   ')
+
+
+def test_cache_tradingview_fresco_dispensa_rede(monkeypatch):
+    """
+    Cache fresco do TradingView dispensa a rede.
+
+    Condições iniciais:
+    - Cache do TradingView gravado agora.
+
+    Aspectos técnicos:
+    - Cache do TradingView em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache fresco e proibir a rede.
+    2 - Coletar e conferir os registros do cache.
+    """
+    # <ACTION> Gravar cache fresco, proibir a rede e coletar </ACTION>
+    gravar_cache_tradingview(
+        [registro_recomendacao('PETR4', Rec.FONTE_TRADINGVIEW, 0.65, preco=38.9)],
+        time.time())
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_proibido)
+    registros = Rec.coletar_tradingview()
+    # <RESULT> Conferir os registros vindos do cache </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+    assert registros[0]['recomendacao'] == Rec.COMPRA
+
+
+def test_cache_tradingview_vencido_renova_na_rede(monkeypatch):
+    """
+    Cache vencido do TradingView é renovado pela rede.
+
+    Condições iniciais:
+    - Cache do TradingView vencido e resposta da rede disponível.
+
+    Aspectos técnicos:
+    - Cache do TradingView em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache vencido e simular a resposta do scanner.
+    2 - Coletar e conferir registros novos e cache renovado.
+    """
+    # <ACTION> Gravar cache vencido, simular a rede e coletar </ACTION>
+    gravar_cache_tradingview(
+        [registro_recomendacao('VALE3', Rec.FONTE_TRADINGVIEW, -0.42, preco=54.6)],
+        time.time() - Rec.VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS - 1)
+    payload = {'data': [{'s': 'BMFBOVESPA:PETR4', 'd': ['PETR4', 38.9, 0.65]}]}
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_ok(payload))
+    registros = Rec.coletar_tradingview()
+    # <RESULT> Conferir registros novos e cache renovado </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+    cache, timestamp = Rec._ler_cache_tradingview()
+    assert [r['ticker'] for r in cache] == ['PETR4']
+    assert time.time() - timestamp < Rec.VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS
+
+
+def test_cache_tradingview_vencido_sem_rede_usa_cache(monkeypatch):
+    """
+    Cache vencido do TradingView é usado quando a rede falha.
+
+    Condições iniciais:
+    - Cache do TradingView vencido e rede indisponível.
+
+    Aspectos técnicos:
+    - Cache do TradingView em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache vencido e simular a rede indisponível.
+    2 - Coletar e conferir os registros do cache vencido.
+    """
+    # <ACTION> Gravar cache vencido, simular falha de rede e coletar </ACTION>
+    gravar_cache_tradingview(
+        [registro_recomendacao('PETR4', Rec.FONTE_TRADINGVIEW, 0.65, preco=38.9)],
+        time.time() - Rec.VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS - 1)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_sem_internet)
+    registros = Rec.coletar_tradingview()
+    # <RESULT> Conferir os registros do cache vencido </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+
+
+def test_cache_brapi_fresco_dispensa_rede(monkeypatch):
+    """
+    Cache fresco da brapi dispensa a rede.
+
+    Condições iniciais:
+    - Cache da brapi gravado agora.
+
+    Aspectos técnicos:
+    - Caches em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache fresco e proibir a rede.
+    2 - Coletar e conferir os registros e a data de aquisição.
+    """
+    # <ACTION> Gravar cache fresco, proibir a rede e coletar </ACTION>
+    agora = time.time()
+    gravar_cache_brapi(
+        [registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.65, preco=38.9)],
+        agora)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_proibido)
+    registros = Rec.coletar_brapi()
+    # <RESULT> Conferir registros do cache e data de aquisição </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+    assert Rec.ultima_aquisicao(Rec.FONTE_BRAPI) == agora
+
+
+def test_cache_brapi_vencido_sem_rede_usa_cache(monkeypatch):
+    """
+    Cache vencido da brapi é usado quando a rede falha.
+
+    Condições iniciais:
+    - Cache da brapi vencido, token configurado e rede indisponível.
+
+    Aspectos técnicos:
+    - Caches em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache vencido e simular a rede indisponível.
+    2 - Coletar e conferir os registros e a data de aquisição.
+    """
+    # <ACTION> Gravar cache vencido, simular falha e coletar </ACTION>
+    vencido = time.time() - Rec.VALIDADE_CACHE_BRAPI_SEGUNDOS - 1
+    gravar_cache_brapi(
+        [registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.65, preco=38.9)],
+        vencido)
+    Rec.salvar_token_brapi('token-de-teste')
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_sem_internet)
+    registros = Rec.coletar_brapi()
+    # <RESULT> Conferir registros do cache vencido </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+    assert Rec.ultima_aquisicao(Rec.FONTE_BRAPI) == vencido
