@@ -497,7 +497,7 @@ class HMI_Presentation:
 
             if not col8 >= len(max(coluna[8], key=len))*10:
                 self.Table_Operacoes_RealizadasHeader.setColumnWidth(8, col8)
-                col8 = len(max(coluna[8], key=len))*8.5
+                col8 = int(len(max(coluna[8], key=len))*8.5)
             else:
                 self.Table_Operacoes_RealizadasHeader.setColumnWidth(8, col8)
 
@@ -684,17 +684,6 @@ class HMI_Presentation:
             os.startfile(currdir + "\\ARCA.exe")
             sys.exit()
             QCoreApplication.quit()
-
-        # Para os GIFs da página que sai: os QMovie não têm pai e
-        # nenhum era parado, então cada recriação de página deixava
-        # os movies antigos rodando em labels escondidos, decodificando
-        # frames para sempre. Acumulando, os GIFs visíveis ficam cada
-        # vez mais lentos. O header recria o Movie_AttCotacoes e o
-        # religa se a atualização de cotações estiver em andamento.
-        for label in self.findChildren(QLabel):
-            movie = label.movie()
-            if movie is not None:
-                movie.stop()
 
         try: # Cabeçalho
             self.Button_Return.deleteLater()
