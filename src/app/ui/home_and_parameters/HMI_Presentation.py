@@ -497,7 +497,7 @@ class HMI_Presentation:
 
             if not col8 >= len(max(coluna[8], key=len))*10:
                 self.Table_Operacoes_RealizadasHeader.setColumnWidth(8, col8)
-                col8 = len(max(coluna[8], key=len))*8.5
+                col8 = int(len(max(coluna[8], key=len))*8.5)
             else:
                 self.Table_Operacoes_RealizadasHeader.setColumnWidth(8, col8)
 
