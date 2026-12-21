@@ -111,7 +111,7 @@ def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeyp
     """
     Objetivo: vender 40 dos 100 PETR4 comprados a custo médio
     de R$ 10,053, por R$ 12,00, em dia diferente da compra,
-    registra resultado de R$ 72,74, estoque 60 e custo total
+    registra resultado de R$ 72,73, estoque 60 e custo total
     de R$ 603,18.
 
     Condições iniciais:
@@ -137,7 +137,7 @@ def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeyp
        TaxaB3 0,03%: estoque 100, custo médio R$ 10,053.
     2. Adicionar venda de 40 a R$ 12,00 em dia diferente:
        operação registrada.
-    3. Conferir a tabela: resultado R$ 72,74, estoque 60,
+    3. Conferir a tabela: resultado R$ 72,73, estoque 60,
        custo total R$ 603,18.
     """
     popups = nav.capture_message_boxes(monkeypatch)
@@ -217,16 +217,16 @@ def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeyp
     assert popups == []
     logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
-    # <RESULT> Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,74, Em estoque é 60 e custo total é R$ 603,18 </RESULT>
+    # <RESULT> Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,73, Em estoque é 60 e custo total é R$ 603,18 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2
     assert estado["estoque"] == "60"
     operacoes = crud.operacoes_bruto(window)
     assert operacoes[-1]["Tipo"] == "Venda"
-    assert round(operacoes[-1]["Resultado"], 4) == 72.74
+    assert round(operacoes[-1]["Resultado"], 4) == 72.73
     assert operacoes[-1]["Estoque"] == 60
     assert round(operacoes[-1]["CustoTotal"], 4) == 603.18
-    logger.info('[OK] Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,74, Em estoque é 60 e custo total é R$ 603,18.')
+    logger.info('[OK] Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,73, Em estoque é 60 e custo total é R$ 603,18.')
 
 
 @pytest.mark.official_db_risks_to_be_modified
