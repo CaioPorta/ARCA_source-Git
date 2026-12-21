@@ -21,7 +21,8 @@ import core.RecomendacoesMercado as Rec
 from tests.libs.recomendacoes_helpers import (
     _RespostaFake, _urlopen_brapi, _urlopen_falha, _urlopen_ok,
     _urlopen_proibido, _urlopen_sem_internet,
-    gravar_cache_tradingview, registro_recomendacao)
+    gravar_cache_brapi, gravar_cache_tradingview,
+    registro_recomendacao)
 
 # Token da brapi isolado em tmp em todos os testes deste arquivo
 # (fixture em tests/unit/conftest.py; antes era autouse aqui).
@@ -656,3 +657,72 @@ def test_cache_tradingview_vencido_sem_rede_usa_cache(monkeypatch):
     registros = Rec.coletar_tradingview()
     # <RESULT> Conferir os registros do cache vencido </RESULT>
     assert [r['ticker'] for r in registros] == ['PETR4']
+
+
+def test_cache_brapi_fresco_dispensa_rede(monkeypatch):
+    """
+    Cache fresco da brapi dispensa a rede.
+
+    Condições iniciais:
+    - Cache da brapi gravado agora.
+
+    Aspectos técnicos:
+    - Caches em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache fresco e proibir a rede.
+    2 - Coletar e conferir os registros e a data de aquisição.
+    """
+    # <ACTION> Gravar cache fresco, proibir a rede e coletar </ACTION>
+    agora = time.time()
+    gravar_cache_brapi(
+        [registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.65, preco=38.9)],
+        agora)
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_proibido)
+    registros = Rec.coletar_brapi()
+    # <RESULT> Conferir registros do cache e data de aquisição </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+    assert Rec.ultima_aquisicao(Rec.FONTE_BRAPI) == agora
+
+
+def test_cache_brapi_vencido_sem_rede_usa_cache(monkeypatch):
+    """
+    Cache vencido da brapi é usado quando a rede falha.
+
+    Condições iniciais:
+    - Cache da brapi vencido, token configurado e rede indisponível.
+
+    Aspectos técnicos:
+    - Caches em arquivo temporário (`_token_isolado`; `~/.arca` intocado); sem HMI/internet real.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1 - Gravar cache vencido e simular a rede indisponível.
+    2 - Coletar e conferir os registros e a data de aquisição.
+    """
+    # <ACTION> Gravar cache vencido, simular falha e coletar </ACTION>
+    vencido = time.time() - Rec.VALIDADE_CACHE_BRAPI_SEGUNDOS - 1
+    gravar_cache_brapi(
+        [registro_recomendacao('PETR4', Rec.FONTE_BRAPI, 0.65, preco=38.9)],
+        vencido)
+    Rec.salvar_token_brapi('token-de-teste')
+    monkeypatch.setattr(Rec.urllib.request, 'urlopen', _urlopen_sem_internet)
+    registros = Rec.coletar_brapi()
+    # <RESULT> Conferir registros do cache vencido </RESULT>
+    assert [r['ticker'] for r in registros] == ['PETR4']
+    assert Rec.ultima_aquisicao(Rec.FONTE_BRAPI) == vencido

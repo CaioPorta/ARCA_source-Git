@@ -19,4 +19,6 @@ def _token_isolado(tmp_path, monkeypatch):
     monkeypatch.setattr(Rec, 'caminho_token_brapi', lambda: caminho)
     cache = str(tmp_path / 'tradingview_cache.json')
     monkeypatch.setattr(Rec, 'caminho_cache_tradingview', lambda: cache)
+    cache_brapi = str(tmp_path / 'brapi_cache.json')
+    monkeypatch.setattr(Rec, 'caminho_cache_brapi', lambda: cache_brapi)
     return caminho

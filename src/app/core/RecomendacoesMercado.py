@@ -50,6 +50,8 @@ BRAPI_LOTE = 10  # tickers por requisição de histórico
 # Fresco dispensa a rede; vencido tenta rede e, se falhar, usa o
 # cache vencido em vez de deixar o painel sem TradingView.
 VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS = 24 * 60 * 60
+VALIDADE_CACHE_BRAPI_SEGUNDOS = 24 * 60 * 60
+_ULTIMA_AQUISICAO = {}  # fonte -> timestamp da última aquisição
 
 LIMIAR = 0.1  # |score| <= 0.1 -> Neutro (mesmos buckets do TradingView)
 
@@ -106,12 +108,17 @@ def caminho_cache_tradingview():
                         'tradingview_cache.json')
 
 
-def _ler_cache_tradingview():
+def caminho_cache_brapi():
+    return os.path.join(os.path.expanduser('~'), '.arca',
+                        'brapi_cache.json')
+
+
+def _ler_cache(caminho, fonte):
     """(registros, timestamp); ([], None) se ausente/corrompido."""
     try:
-        with open(caminho_cache_tradingview(), encoding='utf-8') as arquivo:
+        with open(caminho, encoding='utf-8') as arquivo:
             dados = json.load(arquivo)
-        registros = [_registro(r['ticker'], FONTE_TRADINGVIEW,
+        registros = [_registro(r['ticker'], fonte,
                                float(r['score']), r.get('preco'))
                      for r in dados['registros']]
         return registros, float(dados['timestamp'])
@@ -119,9 +126,16 @@ def _ler_cache_tradingview():
         return [], None
 
 
-def _salvar_cache_tradingview(registros, timestamp):
+def _ler_cache_tradingview():
+    return _ler_cache(caminho_cache_tradingview(), FONTE_TRADINGVIEW)
+
+
+def _ler_cache_brapi():
+    return _ler_cache(caminho_cache_brapi(), FONTE_BRAPI)
+
+
+def _salvar_cache(caminho, registros, timestamp):
     """Grava o cache (escrita atômica); falha de disco não derruba a coleta."""
-    caminho = caminho_cache_tradingview()
     try:
         os.makedirs(os.path.dirname(caminho), exist_ok=True)
         temporario = caminho + '.tmp'
@@ -133,17 +147,34 @@ def _salvar_cache_tradingview(registros, timestamp):
         pass
 
 
+def _salvar_cache_tradingview(registros, timestamp):
+    _salvar_cache(caminho_cache_tradingview(), registros, timestamp)
+
+
+def _salvar_cache_brapi(registros, timestamp):
+    _salvar_cache(caminho_cache_brapi(), registros, timestamp)
+
+
+def ultima_aquisicao(fonte):
+    """Timestamp da última aquisição da fonte, ou None."""
+    return _ULTIMA_AQUISICAO.get(fonte)
+
+
 def coletar_tradingview():
     cache, timestamp = _ler_cache_tradingview()
     if cache and time.time() - timestamp < VALIDADE_CACHE_TRADINGVIEW_SEGUNDOS:
+        _ULTIMA_AQUISICAO[FONTE_TRADINGVIEW] = timestamp
         return cache
     try:
         registros = _coletar_tradingview_rede()
     except ErroFonte:
         if cache:
+            _ULTIMA_AQUISICAO[FONTE_TRADINGVIEW] = timestamp
             return cache
         raise
-    _salvar_cache_tradingview(registros, time.time())
+    agora = time.time()
+    _salvar_cache_tradingview(registros, agora)
+    _ULTIMA_AQUISICAO[FONTE_TRADINGVIEW] = agora
     return registros
 
 
@@ -267,6 +298,24 @@ def remover_token_brapi():
 
 
 def coletar_brapi(token=None):
+    cache, timestamp = _ler_cache_brapi()
+    if cache and time.time() - timestamp < VALIDADE_CACHE_BRAPI_SEGUNDOS:
+        _ULTIMA_AQUISICAO[FONTE_BRAPI] = timestamp
+        return cache
+    try:
+        registros = _coletar_brapi_rede(token=token)
+    except ErroFonte:
+        if cache:
+            _ULTIMA_AQUISICAO[FONTE_BRAPI] = timestamp
+            return cache
+        raise
+    agora = time.time()
+    _salvar_cache_brapi(registros, agora)
+    _ULTIMA_AQUISICAO[FONTE_BRAPI] = agora
+    return registros
+
+
+def _coletar_brapi_rede(token=None):
     # A brapi exige token (gratuito) para histórico fora dos tickers de
     # teste (PETR4/MGLU3/VALE3/...): sem ele a API responde 401.
     token = token or carregar_token_brapi()
@@ -306,12 +355,16 @@ def coletar_todas():
     resultado = {}
     for fonte in FONTES:
         try:
-            resultado[fonte] = {'registros': COLETORES[fonte](), 'erro': None}
+            resultado[fonte] = {'registros': COLETORES[fonte](),
+                                'erro': None,
+                                'coletado_em': ultima_aquisicao(fonte)}
         except ErroFonte as erro:
-            resultado[fonte] = {'registros': [], 'erro': str(erro)}
+            resultado[fonte] = {'registros': [], 'erro': str(erro),
+                                'coletado_em': None}
         except Exception as erro:  # rede/serviço fora do ar etc.
             resultado[fonte] = {'registros': [],
-                                'erro': 'erro inesperado: %s' % erro}
+                                'erro': 'erro inesperado: %s' % erro,
+                                'coletado_em': None}
     return resultado
 
 

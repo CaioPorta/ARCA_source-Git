@@ -146,3 +146,8 @@ def criar_analisar_bloqueado(liberar):
 def gravar_cache_tradingview(registros, timestamp):
     """Grava o cache do TradingView no caminho (isolado) atual."""
     Rec._salvar_cache_tradingview(registros, timestamp)
+
+
+def gravar_cache_brapi(registros, timestamp):
+    """Grava o cache da brapi no caminho (isolado) atual."""
+    Rec._salvar_cache_brapi(registros, timestamp)
