@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CRUD funcional das tabelas de trade da Bolsa — Test Case.
+"""CRUD funcional das tabelas de trade da Bolsa — Python Test.
 
 Objetivo: adicionar, alterar e deletar operações de Bolsa pela
 HMI verdadeira, conferindo estoque, custo total, custo médio e
@@ -8,12 +8,14 @@ resultado com números precisos, incluindo lógica errada
 """
 import pytest
 
+import tests.libs.crud_bolsa_helpers as crud
+import tests.libs.ui_nav_helpers as nav
+from tests.libs.logger_setup import logger
 
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_compra():
+def test_crud_bolsa_compra(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: adicionar uma compra de 100 PETR4 a R$ 10,00 com
     corretagem de R$ 5,00 e TaxaB3 de 0,03% registra estoque
@@ -45,35 +47,67 @@ def test_crud_bolsa_compra():
     3. Conferir a tabela: estoque 100, TaxaB3 R$ 0,30, custo
        total R$ 1.005,30, custo médio R$ 10,053.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
+    # <RESULT> Tabela tem 1 operação de compra de 100 a R$ 10,00 com Taxa B3 de R$ 0,30; Em estoque é 100, custo total R$ 1.005,30 e custo médio R$ 10,053 </RESULT>
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 1
+    assert estado["linhas"][0][1:7] == ("Compra", "100", "10.00", "5.00", "0.03", "0.30")
+    assert estado["estoque"] == "100"
+    operacoes = crud.operacoes_bruto(window)
+    assert len(operacoes) == 1
+    assert operacoes[0]["TaxaB3"] == 0.30
+    assert operacoes[0]["Estoque"] == 100
+    assert round(operacoes[0]["CustoTotal"], 4) == 1005.30
+    assert round(operacoes[0]["CustoMedio"], 4) == 10.053
+    logger.info('[OK] Tabela tem 1 operação de compra de 100 a R$ 10,00 com Taxa B3 de R$ 0,30; Em estoque é 100, custo total R$ 1.005,30 e custo médio R$ 10,053.')
 
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
 
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a linha registrada e o campo Em estoque em RegistrosBolsa </ACTION>
-    # <RESULT> Tabela tem 1 operação de compra de 100 a R$ 10,00, corretagem R$ 5,00, Taxa B3 0,03% e Taxa B3 de R$ 0,30; Em estoque é 100, custo total R$ 1.005,30 e custo médio R$ 10,053 </RESULT>
-    pass
-
-
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_venda_parcial():
+def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: vender 40 dos 100 PETR4 comprados a custo médio
     de R$ 10,053, por R$ 12,00, em dia diferente da compra,
@@ -106,53 +140,97 @@ def test_crud_bolsa_venda_parcial():
     3. Conferir a tabela: resultado R$ 72,74, estoque 60,
        custo total R$ 603,18.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 e custo médio é R$ 10,053 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo VENDA </ACTION>
-    # <RESULT> Tipo VENDA fica selecionado </RESULT>
+    # <RESULT> Tipo Venda fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Venda"), "Button_Venda"
+    crud.clicar(window, qtbot, "Button_Venda", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Venda"
+    logger.info('[OK] Tipo Venda fica selecionado.')
+    # <ACTION> Preencher Quantidade com 40, Preço com 12.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 40, preço 12.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "40", "12.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('40', '12.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 40, preço 12.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
+    # <RESULT> Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,74, Em estoque é 60 e custo total é R$ 603,18 </RESULT>
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 2
+    assert estado["estoque"] == "60"
+    operacoes = crud.operacoes_bruto(window)
+    assert operacoes[-1]["Tipo"] == "Venda"
+    assert round(operacoes[-1]["Resultado"], 4) == 72.74
+    assert operacoes[-1]["Estoque"] == 60
+    assert round(operacoes[-1]["CustoTotal"], 4) == 603.18
+    logger.info('[OK] Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,74, Em estoque é 60 e custo total é R$ 603,18.')
 
-    # <ACTION> Preencher Quantidade com 40, Preço com 12,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 40, preço 12,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
 
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a linha da venda e o campo Em estoque em RegistrosBolsa </ACTION>
-    # <RESULT> Tabela tem 2 operações; a venda de 40 a R$ 12,00 em 2026/01/06 registra resultado de R$ 72,74, Em estoque é 60 e custo total é R$ 603,18 </RESULT>
-    pass
-
-
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_desdobramento():
+def test_crud_bolsa_desdobramento(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: desdobramento 2:1 sobre 100 PETR4 com custo
     total de R$ 1.005,30 registra estoque 200, custo total
@@ -183,65 +261,134 @@ def test_crud_bolsa_desdobramento():
     3. Conferir a tabela: estoque 200, custo total
        R$ 1.005,30, custo médio R$ 5,0265.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 e custo total é R$ 1.005,30 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo VENDA e depois em Desdobramento </ACTION>
-    # <RESULT> Tipo VENDA fica selecionado, a observação passa a começar com "Desdobramento;" e Quantidade, Preço, Corretagem e Taxa B3 são preenchidos com 100, R$ 10,053, 0 e 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro e Em estoque é 0 </RESULT>
-
+    # <RESULT> Tipo Venda fica selecionado e a observação começa com "Desdobramento;" </RESULT>
+    assert nav.is_clickable(window, "Button_Venda"), "Button_Venda"
+    crud.clicar(window, qtbot, "Button_Venda", harness.for_visual_check)
+    assert nav.is_clickable(window, "Button_Desdobramento"), "Button_Desdobramento"
+    crud.clicar(window, qtbot, "Button_Desdobramento", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Venda"
+    assert formulario["obs"].startswith("Desdobramento;")
+    logger.info('[OK] Tipo Venda fica selecionado e a observação começa com "Desdobramento;".')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.053, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.053, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.053", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.053', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.053, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:01:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:01:00 </RESULT>
-
-    # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado e a observação passa a começar com "Desdobramento;" </RESULT>
-
-    # <ACTION> Preencher Quantidade com 200, Preço com 5,0265, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 200, preço 5,0265, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir as linhas do desdobramento e o campo Em estoque em RegistrosBolsa </ACTION>
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:01:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:01:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 1)
+    assert data_hora == ("2026/1/6", "10:01:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:01:00.')
+    # <ACTION> Clicar no tipo COMPRA e depois em Desdobramento </ACTION>
+    # <RESULT> Tipo Compra fica selecionado e a observação começa com "Desdobramento;" </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    assert nav.is_clickable(window, "Button_Desdobramento"), "Button_Desdobramento"
+    crud.clicar(window, qtbot, "Button_Desdobramento", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    assert formulario["obs"].startswith("Desdobramento;")
+    logger.info('[OK] Tipo Compra fica selecionado e a observação começa com "Desdobramento;".')
+    # <ACTION> Preencher Quantidade com 200, Preço com 5.0265, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 200, preço 5.0265, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "200", "5.0265", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('200', '5.0265', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 200, preço 5.0265, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 3 operações; Em estoque é 200, custo total é R$ 1.005,30 e custo médio é R$ 5,0265 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 3
+    assert estado["estoque"] == "200"
+    operacoes = crud.operacoes_bruto(window)
+    assert operacoes[-1]["Estoque"] == 200
+    assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30
+    assert round(operacoes[-1]["CustoMedio"], 4) == 5.0265
+    logger.info('[OK] Tabela tem 3 operações; Em estoque é 200, custo total é R$ 1.005,30 e custo médio é R$ 5,0265.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_grupamento():
+def test_crud_bolsa_grupamento(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: grupamento 5:1 sobre 100 PETR4 com custo total
     de R$ 1.005,30 registra estoque 20, custo total de
@@ -272,65 +419,134 @@ def test_crud_bolsa_grupamento():
     3. Conferir a tabela: estoque 20, custo total
        R$ 1.005,30, custo médio R$ 50,265.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 e custo total é R$ 1.005,30 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo VENDA e depois em Grupamento </ACTION>
-    # <RESULT> Tipo VENDA fica selecionado, a observação passa a começar com "Grupamento;" e Quantidade, Preço, Corretagem e Taxa B3 são preenchidos com 100, R$ 10,053, 0 e 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro e Em estoque é 0 </RESULT>
-
+    # <RESULT> Tipo Venda fica selecionado e a observação começa com "Grupamento;" </RESULT>
+    assert nav.is_clickable(window, "Button_Venda"), "Button_Venda"
+    crud.clicar(window, qtbot, "Button_Venda", harness.for_visual_check)
+    assert nav.is_clickable(window, "Button_Grupamento"), "Button_Grupamento"
+    crud.clicar(window, qtbot, "Button_Grupamento", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Venda"
+    assert formulario["obs"].startswith("Grupamento;")
+    logger.info('[OK] Tipo Venda fica selecionado e a observação começa com "Grupamento;".')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.053, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.053, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.053", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.053', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.053, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:01:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:01:00 </RESULT>
-
-    # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado e a observação passa a começar com "Grupamento;" </RESULT>
-
-    # <ACTION> Preencher Quantidade com 20, Preço com 50,265, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 20, preço 50,265, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir as linhas do grupamento e o campo Em estoque em RegistrosBolsa </ACTION>
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:01:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:01:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 1)
+    assert data_hora == ("2026/1/6", "10:01:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:01:00.')
+    # <ACTION> Clicar no tipo COMPRA e depois em Grupamento </ACTION>
+    # <RESULT> Tipo Compra fica selecionado e a observação começa com "Grupamento;" </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    assert nav.is_clickable(window, "Button_Grupamento"), "Button_Grupamento"
+    crud.clicar(window, qtbot, "Button_Grupamento", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    assert formulario["obs"].startswith("Grupamento;")
+    logger.info('[OK] Tipo Compra fica selecionado e a observação começa com "Grupamento;".')
+    # <ACTION> Preencher Quantidade com 20, Preço com 50.265, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 20, preço 50.265, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "20", "50.265", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('20', '50.265', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 20, preço 50.265, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 3 operações; Em estoque é 20, custo total é R$ 1.005,30 e custo médio é R$ 50,265 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 3
+    assert estado["estoque"] == "20"
+    operacoes = crud.operacoes_bruto(window)
+    assert operacoes[-1]["Estoque"] == 20
+    assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30
+    assert round(operacoes[-1]["CustoMedio"], 4) == 50.265
+    logger.info('[OK] Tabela tem 3 operações; Em estoque é 20, custo total é R$ 1.005,30 e custo médio é R$ 50,265.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_bonificacao():
+def test_crud_bolsa_bonificacao(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: bonificação de 10 PETR4 a R$ 0,00 sobre 100 com
     custo total de R$ 1.005,30 registra estoque 110, custo
@@ -362,53 +578,100 @@ def test_crud_bolsa_bonificacao():
     3. Conferir a tabela: estoque 110, custo total
        R$ 1.005,30, custo médio aproximadamente R$ 9,1391.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 e custo total é R$ 1.005,30 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
-    # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado e a observação passa a começar com "Bonificação;" </RESULT>
-
-    # <ACTION> Preencher Quantidade com 10, Preço com 0, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 10, preço 0, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a linha da bonificação e o campo Em estoque em RegistrosBolsa </ACTION>
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
+    # <ACTION> Clicar no tipo COMPRA e depois em Bonificação </ACTION>
+    # <RESULT> Tipo Compra fica selecionado e a observação começa com "Bonificação;" </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    assert nav.is_clickable(window, "Button_Bonificacao"), "Button_Bonificacao"
+    crud.clicar(window, qtbot, "Button_Bonificacao", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    assert formulario["obs"].startswith("Bonificação;")
+    logger.info('[OK] Tipo Compra fica selecionado e a observação começa com "Bonificação;".')
+    # <ACTION> Preencher Quantidade com 10, Preço com 0, Corretagem com 0 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 10, preço 0, corretagem 0 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "10", "0", "0", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('10', '0', '0', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 10, preço 0, corretagem 0 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 2 operações; a bonificação de 10 a R$ 0,00 registra Em estoque igual a 110, custo total de R$ 1.005,30 e custo médio de aproximadamente R$ 9,1391 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 2
+    assert estado["estoque"] == "110"
+    operacoes = crud.operacoes_bruto(window)
+    assert operacoes[-1]["Obs"].startswith("Bonificação;")
+    assert operacoes[-1]["Estoque"] == 110
+    assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30
+    assert round(operacoes[-1]["CustoMedio"], 4) == 9.1391
+    logger.info('[OK] Tabela tem 2 operações; a bonificação de 10 a R$ 0,00 registra Em estoque igual a 110, custo total de R$ 1.005,30 e custo médio de aproximadamente R$ 9,1391.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_alterar_preco_compra():
+def test_crud_bolsa_alterar_preco_compra(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: alterar o preço da compra de 100 PETR4 de
     R$ 10,00 para R$ 11,00, com corretagem de R$ 5,00 e
@@ -441,50 +704,92 @@ def test_crud_bolsa_alterar_preco_compra():
     3. Conferir a tabela: TaxaB3 R$ 0,33, custo total
        R$ 1.105,33, custo médio R$ 11,0533.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Custo total é R$ 1.005,30 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Selecionar a linha da compra de 100 na tabela de operações </ACTION>
-    # <RESULT> Linha da compra fica selecionada e os botões Alterar operação e Deletar operação ficam habilitados </RESULT>
-
+    # <RESULT> Linha da compra fica selecionada e Alterar operação e Deletar operação estão clicáveis </RESULT>
+    selecionadas = crud.selecionar_linha(window, qtbot, 0, harness.for_visual_check)
+    assert selecionadas == [0]
+    assert nav.is_clickable(window, "Button_AlterarOperacao"), "Button_AlterarOperacao"
+    assert nav.is_clickable(window, "Button_DeletarOperacao"), "Button_DeletarOperacao"
+    logger.info('[OK] Linha da compra fica selecionada e Alterar operação e Deletar operação estão clicáveis.')
     # <ACTION> Clicar em Alterar operação </ACTION>
-    # <RESULT> Página AlterarOperacoesBolsa abre mostrando a alteração na operação 1 de 1, com quantidade 100, preço R$ 10,00, corretagem R$ 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Alterar o campo Preço de 10,00 para 11,00, sem mexer nos outros campos </ACTION>
-    # <RESULT> Campo Preço mostra 11,00 e os demais campos continuam como estavam </RESULT>
-
+    # <RESULT> Página AlterarOperacoesBolsa abre na operação 1 de 1, com quantidade 100, preço 10.0, corretagem 5.0 e Taxa B3 0.03% </RESULT>
+    crud.clicar(window, qtbot, "Button_AlterarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "AlterarOperacoesBolsa"
+    assert crud.texto_rotulo(window, "Label_Msg1") == "Alteração na operação 1 de 1"
+    formulario = crud.estado_formulario(window)
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ("100", "10.0", "5.0", "0.03%")
+    logger.info('[OK] Página AlterarOperacoesBolsa abre na operação 1 de 1, com quantidade 100, preço 10.0, corretagem 5.0 e Taxa B3 0.03%.')
+    # <ACTION> Alterar o campo Preço de 10.0 para 11.00, sem mexer nos outros campos </ACTION>
+    # <RESULT> Campo Preço mostra 11.00 e os demais campos continuam como estavam </RESULT>
+    formulario = crud.alterar_preco(window, "11.00")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ("100", "11.00", "5.0", "0.03%")
+    logger.info('[OK] Campo Preço mostra 11.00 e os demais campos continuam como estavam.')
     # <ACTION> Clicar em Registrar operação </ACTION>
     # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a linha alterada e o campo Em estoque em RegistrosBolsa </ACTION>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Volta para RegistrosBolsa sem aviso de erro.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 1 operação de compra de 100 a R$ 11,00 com Taxa B3 de R$ 0,33; Em estoque é 100, custo total é R$ 1.105,33 e custo médio é R$ 11,0533 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 1
+    assert estado["estoque"] == "100"
+    operacoes = crud.operacoes_bruto(window)
+    assert operacoes[0]["Preco"] == 11.00
+    assert operacoes[0]["TaxaB3"] == 0.33
+    assert round(operacoes[0]["CustoTotal"], 4) == 1105.33
+    assert round(operacoes[0]["CustoMedio"], 4) == 11.0533
+    logger.info('[OK] Tabela tem 1 operação de compra de 100 a R$ 11,00 com Taxa B3 de R$ 0,33; Em estoque é 100, custo total é R$ 1.105,33 e custo médio é R$ 11,0533.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_deletar_compra():
+def test_crud_bolsa_deletar_compra(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: deletar a compra de 50 PETR4 a R$ 12,00,
     restando a compra de 100 a R$ 10,00 sem taxas, registra
@@ -518,65 +823,118 @@ def test_crud_bolsa_deletar_compra():
     4. Conferir a tabela: estoque 100, custo total
        R$ 1.000,00, custo médio R$ 10,00.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a primeira compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 e custo total é R$ 1.000,00 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 50, Preço com 12,00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 50, preço 12,00, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir as duas compras registradas em RegistrosBolsa </ACTION>
-    # <RESULT> Tabela tem 2 operações e Em estoque é 150 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 50, Preço com 12.00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 50, preço 12.00, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "50", "12.00", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('50', '12.00', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 50, preço 12.00, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Selecionar a linha da compra de 50 a R$ 12,00 na tabela de operações </ACTION>
-    # <RESULT> Linha da compra de 50 fica selecionada e os botões Alterar operação e Deletar operação ficam habilitados </RESULT>
-
+    # <RESULT> Linha da compra de 50 a R$ 12,00 fica selecionada e Alterar operação e Deletar operação estão clicáveis </RESULT>
+    selecionadas = crud.selecionar_linha(window, qtbot, 0, harness.for_visual_check)
+    assert selecionadas == [0]
+    assert nav.is_clickable(window, "Button_AlterarOperacao"), "Button_AlterarOperacao"
+    assert nav.is_clickable(window, "Button_DeletarOperacao"), "Button_DeletarOperacao"
+    logger.info('[OK] Linha da compra de 50 a R$ 12,00 fica selecionada e Alterar operação e Deletar operação estão clicáveis.')
     # <ACTION> Clicar em Deletar operação </ACTION>
-    # <RESULT> Página DeletarOperacoesBolsa abre mostrando somente a compra de 50 a R$ 12,00 selecionada para ser deletada </RESULT>
-
+    # <RESULT> Página DeletarOperacoesBolsa abre mostrando somente a operação da compra de 50 a R$ 12,00 selecionada para ser deletada </RESULT>
+    crud.clicar(window, qtbot, "Button_DeletarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "DeletarOperacoesBolsa"
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 1
+    logger.info('[OK] Página DeletarOperacoesBolsa abre mostrando somente a operação da compra de 50 a R$ 12,00 selecionada para ser deletada.')
     # <ACTION> Clicar em Deletar operações </ACTION>
     # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a tabela e o campo Em estoque em RegistrosBolsa </ACTION>
+    assert nav.is_clickable(window, "Button_DeletarOperacoes"), "Button_DeletarOperacoes"
+    crud.clicar(window, qtbot, "Button_DeletarOperacoes", harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Volta para RegistrosBolsa sem aviso de erro.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 1 operação, a compra de 100 a R$ 10,00; Em estoque é 100, custo total é R$ 1.000,00 e custo médio é R$ 10,00 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 1
+    assert estado["estoque"] == "100"
+    operacoes = crud.operacoes_bruto(window)
+    assert len(operacoes) == 1
+    assert operacoes[0]["Qqt"] == 100
+    assert round(operacoes[0]["CustoTotal"], 4) == 1000.00
+    assert round(operacoes[0]["CustoMedio"], 4) == 10.00
+    logger.info('[OK] Tabela tem 1 operação, a compra de 100 a R$ 10,00; Em estoque é 100, custo total é R$ 1.000,00 e custo médio é R$ 10,00.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_deletar_compra_que_sustenta_venda():
+def test_crud_bolsa_deletar_compra_que_sustenta_venda(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: deletar a compra de 100 PETR4 a R$ 10,00 que
     sustenta a venda de 60 a R$ 12,00 gera lógica errada
@@ -611,65 +969,119 @@ def test_crud_bolsa_deletar_compra_que_sustenta_venda():
        R$ -720,00, custo médio R$ 12,00, aviso de ESTOQUE
        NEGATIVO.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo VENDA </ACTION>
-    # <RESULT> Tipo VENDA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 60, Preço com 12,00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 60, preço 12,00, corretagem 0 e Taxa B3 0 </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a venda registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Tabela tem 2 operações e Em estoque é 40 </RESULT>
-
+    # <RESULT> Tipo Venda fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Venda"), "Button_Venda"
+    crud.clicar(window, qtbot, "Button_Venda", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Venda"
+    logger.info('[OK] Tipo Venda fica selecionado.')
+    # <ACTION> Preencher Quantidade com 60, Preço com 12.00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 60, preço 12.00, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "60", "12.00", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('60', '12.00', '0', '0')
+    logger.info('[OK] Campos mostram quantidade 60, preço 12.00, corretagem 0 e Taxa B3 0.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Selecionar a linha da compra de 100 a R$ 10,00 na tabela de operações </ACTION>
-    # <RESULT> Linha da compra de 100 fica selecionada e os botões Alterar operação e Deletar operação ficam habilitados </RESULT>
-
+    # <RESULT> Linha da compra de 100 a R$ 10,00 fica selecionada e Alterar operação e Deletar operação estão clicáveis </RESULT>
+    selecionadas = crud.selecionar_linha(window, qtbot, 1, harness.for_visual_check)
+    assert selecionadas == [1]
+    assert nav.is_clickable(window, "Button_AlterarOperacao"), "Button_AlterarOperacao"
+    assert nav.is_clickable(window, "Button_DeletarOperacao"), "Button_DeletarOperacao"
+    logger.info('[OK] Linha da compra de 100 a R$ 10,00 fica selecionada e Alterar operação e Deletar operação estão clicáveis.')
     # <ACTION> Clicar em Deletar operação </ACTION>
-    # <RESULT> Página DeletarOperacoesBolsa abre mostrando somente a compra de 100 a R$ 10,00 selecionada para ser deletada </RESULT>
-
+    # <RESULT> Página DeletarOperacoesBolsa abre mostrando somente a operação da compra de 100 a R$ 10,00 selecionada para ser deletada </RESULT>
+    crud.clicar(window, qtbot, "Button_DeletarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "DeletarOperacoesBolsa"
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 1
+    logger.info('[OK] Página DeletarOperacoesBolsa abre mostrando somente a operação da compra de 100 a R$ 10,00 selecionada para ser deletada.')
     # <ACTION> Clicar em Deletar operações </ACTION>
-    # <RESULT> Aviso "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!" aparece e, ao fechar o aviso, volta para RegistrosBolsa </RESULT>
-
-    # <ACTION> Conferir a tabela e o campo Em estoque em RegistrosBolsa </ACTION>
+    # <RESULT> Aviso "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!" aparece e volta para RegistrosBolsa </RESULT>
+    assert nav.is_clickable(window, "Button_DeletarOperacoes"), "Button_DeletarOperacoes"
+    crud.clicar(window, qtbot, "Button_DeletarOperacoes", harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert ("about", "Aviso", "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!") in popups
+    logger.info('[OK] Aviso "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!" aparece e volta para RegistrosBolsa.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 1 operação, a venda de 60 a R$ 12,00; Em estoque é -60, custo total é R$ -720,00 e custo médio é R$ 12,00 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 1
+    assert estado["estoque"] == "-60"
+    operacoes = crud.operacoes_bruto(window)
+    assert len(operacoes) == 1
+    assert operacoes[0]["Tipo"] == "Venda"
+    assert operacoes[0]["Estoque"] == -60
+    assert round(operacoes[0]["CustoTotal"], 4) == -720.00
+    assert round(operacoes[0]["CustoMedio"], 4) == 12.00
+    logger.info('[OK] Tabela tem 1 operação, a venda de 60 a R$ 12,00; Em estoque é -60, custo total é R$ -720,00 e custo médio é R$ 12,00.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_venda_maior_que_estoque():
+def test_crud_bolsa_venda_maior_que_estoque(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: vender 150 PETR4 com estoque de 100 comprados
     a custo médio de R$ 10,053, por R$ 12,00, gera lógica
@@ -702,53 +1114,96 @@ def test_crud_bolsa_venda_maior_que_estoque():
     3. Conferir a tabela: resultado R$ 286,51, estoque -50,
        custo total R$ -502,65, aviso de ESTOQUE NEGATIVO.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/05, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/05 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/5, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 5, 10, 0)
+    assert data_hora == ("2026/1/5", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/5 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
-    # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Volta para RegistrosBolsa sem aviso de erro </RESULT>
-
-    # <ACTION> Conferir a compra registrada em RegistrosBolsa </ACTION>
-    # <RESULT> Em estoque é 100 e custo médio é R$ 10,053 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('100', '10.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 5.00 e Taxa B3 0.03%.')
+    # <ACTION> Clicar em Registrar operação e voltar para RegistrosBolsa </ACTION>
+    # <RESULT> Operação registrada sem aviso de erro e página RegistrosBolsa abre </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert popups == []
+    logger.info('[OK] Operação registrada sem aviso de erro e página RegistrosBolsa abre.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2026/01/06, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2026/01/06 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Abrir o calendário e selecionar a data 2026/1/6, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
+    # <RESULT> Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.selecionar_data_hora(harness, 2026, 1, 6, 10, 0)
+    assert data_hora == ("2026/1/6", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2026/1/6 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo VENDA </ACTION>
-    # <RESULT> Tipo VENDA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 150, Preço com 12,00, Corretagem com 5,00 e Taxa B3 com 0,03% </ACTION>
-    # <RESULT> Campos mostram quantidade 150, preço 12,00, corretagem 5,00 e Taxa B3 0,03% </RESULT>
-
+    # <RESULT> Tipo Venda fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Venda"), "Button_Venda"
+    crud.clicar(window, qtbot, "Button_Venda", harness.for_visual_check)
+    formulario = crud.estado_formulario(window)
+    assert formulario["tipo"] == "Venda"
+    logger.info('[OK] Tipo Venda fica selecionado.')
+    # <ACTION> Preencher Quantidade com 150, Preço com 12.00, Corretagem com 5.00 e Taxa B3 com 0.03% </ACTION>
+    # <RESULT> Campos mostram quantidade 150, preço 12.00, corretagem 5.00 e Taxa B3 0.03% </RESULT>
+    formulario = crud.preencher_campos(window, "150", "12.00", "5.00", "0.03%")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ('150', '12.00', '5.00', '0.03%')
+    logger.info('[OK] Campos mostram quantidade 150, preço 12.00, corretagem 5.00 e Taxa B3 0.03%.')
     # <ACTION> Clicar em Registrar operação </ACTION>
-    # <RESULT> Aviso "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!" aparece e, ao fechar o aviso, volta para RegistrosBolsa </RESULT>
-
-    # <ACTION> Conferir a linha da venda e o campo Em estoque em RegistrosBolsa </ACTION>
+    # <RESULT> Aviso "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!" aparece ao voltar para RegistrosBolsa </RESULT>
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    assert nav.page_name(window) == "RegistrosBolsa"
+    assert ("about", "Aviso", "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!") in popups
+    logger.info('[OK] Aviso "ESTOQUE NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!" aparece ao voltar para RegistrosBolsa.')
+    # <ACTION> Conferir a tabela, o campo Em estoque e os valores calculados </ACTION>
     # <RESULT> Tabela tem 2 operações; a venda de 150 a R$ 12,00 registra resultado de R$ 286,51, Em estoque é -50 e custo total é R$ -502,65 </RESULT>
-    pass
+    estado = crud.estado_registros(window)
+    assert len(estado["linhas"]) == 2
+    assert estado["estoque"] == "-50"
+    operacoes = crud.operacoes_bruto(window)
+    assert round(operacoes[-1]["Resultado"], 4) == 286.51
+    assert operacoes[-1]["Estoque"] == -50
+    assert round(operacoes[-1]["CustoTotal"], 4) == -502.65
+    logger.info('[OK] Tabela tem 2 operações; a venda de 150 a R$ 12,00 registra resultado de R$ 286,51, Em estoque é -50 e custo total é R$ -502,65.')
 
 
-@pytest.mark.skip("Test under development: only Test Case written")
 @pytest.mark.official_db_risks_to_be_modified
-def test_crud_bolsa_compra_data_futura():
+def test_crud_bolsa_compra_data_futura(harness, assure_account_exists, login, monkeypatch):
     """
     Objetivo: adicionar compra de 100 PETR4 com data futura
     de 2099-01-01 é recusada e nenhuma operação fica
@@ -778,27 +1233,53 @@ def test_crud_bolsa_compra_data_futura():
        2099-01-01: operação recusada.
     3. Conferir a tabela: 0 operações registradas.
     """
-    # <ACTION> Abrir Negociações a partir da Home e depois Bolsa </ACTION>
-    # <RESULT> Página EdicaoNegociacoesBolsa abre, com a corretora de Bolsa selecionada </RESULT>
+    popups = nav.capture_message_boxes(monkeypatch)
+    window, qtbot = harness.window, harness.qtbot
 
-    # <ACTION> Clicar em alterar operações da Bolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela de operações vazia e campo Em estoque igual a 0 </RESULT>
-
+    # <ACTION> Abrir Negociações a partir da Home, depois Bolsa e Registros </ACTION>
+    # <RESULT> Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.abrir_registros_bolsa(harness)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["ativo"] == "PETR4"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
     # <RESULT> Página InformarNovaOperacaoBolsa abre para PETR4 </RESULT>
-
-    # <ACTION> Abrir o calendário e selecionar a data 2099/01/01, e abrir o relógio e selecionar a hora 10:00:00 </ACTION>
-    # <RESULT> Botão de calendário mostra 2099/01/01 e botão de relógio mostra 10:00:00 </RESULT>
-
+    assert nav.is_clickable(window, "Button_AddOperacao"), "Button_AddOperacao"
+    crud.clicar(window, qtbot, "Button_AddOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    logger.info('[OK] Página InformarNovaOperacaoBolsa abre para PETR4.')
+    # <ACTION> Definir a data futura 2099/1/1 e a hora 10:00:00, que o calendário não deixa selecionar </ACTION>
+    # <RESULT> Botão de calendário mostra 2099/1/1 e botão de relógio mostra 10:00:00 </RESULT>
+    data_hora = crud.definir_data_futura(window, 2099, 1, 1, 10, 0)
+    assert data_hora == ("2099/1/1", "10:00:00")
+    logger.info('[OK] Botão de calendário mostra 2099/1/1 e botão de relógio mostra 10:00:00.')
     # <ACTION> Clicar no tipo COMPRA </ACTION>
-    # <RESULT> Tipo COMPRA fica selecionado </RESULT>
-
-    # <ACTION> Preencher Quantidade com 100, Preço com 10,00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
-    # <RESULT> Campos mostram quantidade 100, preço 10,00, corretagem 0 e Taxa B3 0 </RESULT>
-
+    # <RESULT> Tipo Compra fica selecionado </RESULT>
+    assert nav.is_clickable(window, "Button_Compra"), "Button_Compra"
+    crud.clicar(window, qtbot, "Button_Compra", harness.for_visual_check)
+    assert crud.estado_formulario(window)["tipo"] == "Compra"
+    logger.info('[OK] Tipo Compra fica selecionado.')
+    # <ACTION> Preencher Quantidade com 100, Preço com 10.00, Corretagem com 0 e Taxa B3 com 0 </ACTION>
+    # <RESULT> Campos mostram quantidade 100, preço 10.00, corretagem 0 e Taxa B3 0 </RESULT>
+    formulario = crud.preencher_campos(window, "100", "10.00", "0", "0")
+    assert (formulario["qqt"], formulario["preco"], formulario["corretagem"], formulario["taxa_b3"]) == ("100", "10.00", "0", "0")
+    logger.info('[OK] Campos mostram quantidade 100, preço 10.00, corretagem 0 e Taxa B3 0.')
     # <ACTION> Clicar em Registrar operação </ACTION>
     # <RESULT> Continua em InformarNovaOperacaoBolsa e o rótulo de erro mostra "Data inválida." </RESULT>
-
+    assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
+    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
+    assert nav.page_name(window) == "InformarNovaOperacaoBolsa"
+    assert crud.texto_rotulo(window, "Label_Erro1") == "Data inválida."
+    logger.info('[OK] Continua em InformarNovaOperacaoBolsa e o rótulo de erro mostra "Data inválida.".')
     # <ACTION> Clicar em voltar em InformarNovaOperacaoBolsa </ACTION>
-    # <RESULT> Página RegistrosBolsa abre com a tabela com 0 operações registradas e Em estoque igual a 0 </RESULT>
-    pass
+    # <RESULT> Página RegistrosBolsa abre com a tabela vazia e Em estoque igual a 0 </RESULT>
+    crud.voltar(window, qtbot, harness.for_visual_check)
+    estado = crud.estado_registros(window)
+    assert estado["pagina"] == "RegistrosBolsa"
+    assert estado["estoque"] == "0.0"
+    assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
+    logger.info('[OK] Página RegistrosBolsa abre com a tabela vazia e Em estoque igual a 0.')
+

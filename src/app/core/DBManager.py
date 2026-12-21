@@ -1182,11 +1182,13 @@ class DBManager:
                 if 'Fundos Imobiliários' != self.GetSubtipoDeAtivoDeAtivo(ativo):
                     self.SepararDTeST(TableName, AcabouDeAdd = False)
                     # Calcular todas as células automatizadas e fazer update pra cada célula
+                    self.CalcularCelsAutomatizadas(TableNameBruto)
                     self.CalcularCelsAutomatizadas(TableNameDT)
                     self.CalcularCelsAutomatizadas(TableNameST)
                 else:
                     self.CopiarBrutoPraDT(ativo)
                     # Calcular todas as células automatizadas e fazer update pra cada célula
+                    self.CalcularCelsAutomatizadas(TableNameBruto)
                     self.CalcularCelsAutomatizadas(TableNameDT)
                 
                 need_CalcularTributacao = True
@@ -1621,7 +1623,7 @@ class DBManager:
         if BolsaOuCripto == "Bolsa":
             try:
                 if len(ativo)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):  # "" é o modo Brutos da HMI
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux: retorno.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]))
@@ -1649,7 +1651,7 @@ class DBManager:
         elif BolsaOuCripto == "Cripto":
             try:
                 if len(corretora)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):  # "" é o modo Brutos da HMI
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux:
@@ -3756,7 +3758,7 @@ class DBManager:
                 if row[1] == "Compra":
                     if i == 0:
                         Estoque = row[2]
-                        CustoTotal = row[9]
+                        CustoTotal = round(row[4]+row[6],2)
                         if not "Bonificação;" in row[7]: CustoTotal += row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
@@ -3775,7 +3777,7 @@ class DBManager:
                                         ('Resultado', Resultado)])
                     else:
                         Estoque = content[i-1][8][1]+row[2]
-                        CustoTotal = content[i-1][10][1]+row[9]+row[2]*row[3]
+                        CustoTotal = content[i-1][10][1]+round(row[4]+row[6],2)+row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
                         content.append([('Data', row[0]),
@@ -3794,7 +3796,7 @@ class DBManager:
                 else: # Venda
                     if i == 0: # Nunca deve acontecer
                         Estoque = -row[2]
-                        CustoTotal = row[9]-row[2]*row[3]
+                        CustoTotal = round(row[4]+row[6],2)-row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
                         content.append([('Data', row[0]),
@@ -3814,7 +3816,7 @@ class DBManager:
                         Estoque = content[i-1][8][1]-row[2]
                         CustoTotal = content[i-1][10][1]-row[2]*content[i-1][11][1]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
-                        Resultado = row[2]*(row[3]-content[i-1][11][1])-row[9]
+                        Resultado = row[2]*(row[3]-content[i-1][11][1])-round(row[4]+row[6],2)
                         content.append([('Data', row[0]),
                                         ('Tipo', row[1]),
                                         ('Qqt', row[2]),
