@@ -187,7 +187,6 @@ class HMI_Events:
             if len(Datas) > 0:
                 return datetime.strptime(min(Datas), '%Y-%m-%d %H:%M:%S').replace(day=1, hour=0, minute=0, second=0, microsecond=0) # Retorna a menor data em datetime
             return datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        # Sem cursor direto em DBManager.conn: leitura/escrita só via GetDataDB/ModifyDB (ThreadLock).
         # Definir tabelas de tributação
         retorno, cursor = self.HMI.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
         retorno = list(map(lambda x: x[0],retorno))
