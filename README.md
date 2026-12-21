@@ -58,8 +58,9 @@ Have good trades ;)
 - **Brazilian tax engine** – automatically separates *Day Trades* and *Swing Trades* and computes owed taxes/loss carry-forward per B3 rules.
 - **Performance tracking** – portfolio returns over time, both nominal and percentage.
 - **Market analysis** – sector exposure breakdown and market indicators.
-- **Live quotes** – prices for stocks, FIIs, and fiat/crypto fetched from Yahoo Finance / yahoo_fin and Binance.
-- **Modelo Cabrero (Análise do Mercado)** – Some tools Cabrero analyses the market and how to buy/sell stuff.
+- **Live quotes** – prices for stocks, FIIs, and fiat/crypto fetched from Yahoo Finance / yahoo_fin and Binance. The ticker list is cached locally (`~/.arca/all_tickers_cache.json`, 7-day validity) so a Yahoo 403 does not lose it.
+- **Modelo Cabrero (Análise do Mercado)** – long-horizon market analysis (employment ratio vs. Ibovespa, dynamic chart with zoom/pan and show/hide toggles for curves, crossings, events, legend and grid) plus Top 10 buy/sell recommendations (TradingView monthly + calculated brapi score, >6-month horizon).
+- **Navigation** – the mouse back button (button 4) triggers the Return button when it is available.
 - **Security & portability** – password-protected profiles, email-based recovery, and the ability to store the SQLite database anywhere (vault, external drive) plus manual backups.
 
 ## Planned features
@@ -129,7 +130,8 @@ ARCA_source-Git/
 │   │   │   ├── RecomendacoesMercado.py                  # TradingView + brapi buy/sell scores
 │   │   │   ├── QuoteRequests.py                         # Qt-signal bus decoupling core from GUI
 │   │   │   ├── logger_setup.py                          # logging configuration
-│   │   │   └── VersionChecker.py                        # online version check
+│   │   │   ├── VersionChecker.py                        # online version check
+│   │   │   └── Config.py                                # local config (~/.arca/config.toml)
 │   │   ├── ui/                                          # PyQt5 front-end (package)
 │   │   │   ├── HMI.py                                   # entry point + composed IHMmain window (see "IHMmain composition")
 │   │   │   ├── pages.py                                 # PAGE_BY_NAME / PAGE_BY_ID registry
@@ -176,9 +178,10 @@ ARCA_source-Git/
 │   │   │       ├── RelogioWindow.py
 │   │   │       └── OperacaoRegistradaComSucesso.py
 │   │   └── assets/                                      # images, sounds
-├── tests/                  # pytest suite (core, db_management, ui, libs, assets)
+├── tests/                  # pytest suite (unit, functional/db, functional/ui, libs, assets)
 ├── scripts/
-│   └── report_charts.py    # test-results dashboard generator (CI artifact)
+│   ├── report_charts.py    # test-results dashboard generator (CI artifact)
+│   └── ci_partitions.py    # CI test partitions (Testes básicos / UI completa / DB completa)
 ├── requirements.txt        # app + test dependencies (Python 3.11, Windows)
 ├── requirements-ci.txt     # minimal dependencies for GitHub Actions
 ├── pytest.ini              # pytest config, incl. the `defect` marker
@@ -217,6 +220,7 @@ All modules below live in `src/app/core/` (backend) or `src/app/ui/` (frontend).
 | `AnaliseMercadoCaio.py` | Backend - Modelo Cabrero: Ipeadata CAGED/Ibovespa collection, ratio/derivative/variation series, lag + moving-average scan, weighted z-scores, local CSV cache. No GUI imports |
 | `RecomendacoesMercado.py` | Backend - Buy/neutral/sell scores per source (TradingView monthly scanner, calculated brapi score), >6-month horizon |
 | `VersionChecker.py` | Backend - Online version check / update |
+| `Config.py` | Backend - Local configuration from `~/.arca/config.toml` (confirmation email); created silently with empty tags on startup if missing |
 
 ### Data model
 
@@ -241,7 +245,7 @@ pyinstaller ARCA.spec
 
 ## Tests & CI
 
-The pytest suite lives in `tests/` (`core/`, `db_management/`, `ui/`, shared helpers in `libs/`, fixtures/assets in `assets/`). `requirements.txt` already includes the test dependencies (pytest, pytest-qt, pytest-html, pytest-timeout), so after installing it:
+The pytest suite lives in `tests/` (`unit/`, `functional/db/`, `functional/ui/`, shared helpers in `libs/`, fixtures/assets in `assets/`). `requirements.txt` already includes the test dependencies (pytest, pytest-qt, pytest-html, pytest-timeout), so after installing it:
 
 ```powershell
 python -m pytest tests -v
@@ -251,7 +255,7 @@ Test-writing standards for this repo (deterministic tests with no `if` branching
 
 Known app defects found by tests are marked with `@pytest.mark.defect("DEFECT-TODO: ...")`: the test still executes; if it fails it is reported in a **Defect** category (separate from Failed and Skipped, without turning CI red), and if it passes it is reported as Passed. Defect numbers are assigned by the maintainer only.
 
-GitHub Actions (`.github/workflows/tests.yml`) runs the full suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`. Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
+GitHub Actions (`.github/workflows/tests.yml`) runs the suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`, in three parallel partitions defined in `scripts/ci_partitions.py`: **Testes básicos** (the files listed in `TESTES_BASICOS`, required check on `develop`), **Testes de UI completa** and **Testes de DB completa**, plus a final aggregated report. Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
 
 ## Development resources
 
@@ -271,7 +275,7 @@ F: Tributação
 The list below is my own static review of the source. Items are grouped by file and tagged with severity. Where possible, the exact location and root cause are given so they can be turned into real issues/PRs.
 
 ### Existing tracker items
-- **03 – Functional CRUD tests for the trade tables:** today the trade tests only navigate, open the submit pages/popups and cancel; creating, editing and deleting Bolsa/Cripto operations (and checking the database afterwards) is not asserted yet. Add functional tests for the full create/edit/delete cycle on the trade tables.
+- **03 – Functional CRUD tests for the trade tables:** in progress — Bolsa (#78) and Cripto (#81) Python tests implement the full create/edit/delete cycle with precise numbers, including specific real-world sequences in the Testes básicos partition; this item closes when both merge.
 - **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
 - **02 – Cybersecurity:** encontrar solução pro e-mail de recuperação de senha.
 
@@ -281,10 +285,10 @@ The list below is my own static review of the source. Items are grouped by file 
 ### Security issues
 - **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.
 - **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
-- ~~**[LOW] Module-level side effect (`YahooFinance.py`):** Binance `Client("", "")` at import time.~~ Fixed: the client is created lazily on first use (`get_binance_client()`), once, with a 5s timeout; failure logs a warning and returns `None`.
+- ~~**[LOW] Module-level side effect (`YahooFinance.py`):** Binance `Client("", "")` at import time.~~ Fixed: the client is created lazily on first use (`get_binance_client()`), with a 5s timeout; failure logs a warning and returns `None`.
 
 ### Fragile external data sources
 - ~~**`yahoo_fin` ticker helpers** (`tickers_dow`, `tickers_ibovespa`, …) fragile / 403 anti-bot responses.~~ Mitigated with a local cache (`~/.arca/all_tickers_cache.json`, 7-day validity): a fresh cache skips the network, each source is isolated (one 403 does not lose the others), partial success merges with the previous cache without renewing its validity, total failure falls back to the stale cache, and with no cache the ticker list already stored in the database is preserved instead of being overwritten empty. The helpers themselves remain the source when the cache expires.
 
 ### Cross-cutting code-quality TODOs
-- **Bare `except:` remaining in `YahooFinance.py`** (21 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log (together with the fragile-external-sources item above, which rewrites that file).
+- **Bare `except:` remaining in `YahooFinance.py`** (20 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log.
