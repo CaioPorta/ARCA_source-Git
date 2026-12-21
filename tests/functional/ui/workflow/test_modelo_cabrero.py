@@ -12,7 +12,6 @@ e as helpers de tests/libs/ui_helpers.py.
 """
 import threading
 
-from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QMovie
 
 import pytest
