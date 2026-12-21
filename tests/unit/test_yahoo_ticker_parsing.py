@@ -315,7 +315,6 @@ def test_cliente_binance_so_nasce_no_primeiro_uso(monkeypatch):
     capturado = {}
     monkeypatch.setattr(YF, 'Client', criar_cliente_binance_falso(capturado))
     monkeypatch.setattr(YF, '_binance_client', None)
-    monkeypatch.setattr(YF, '_binance_client_tentado', False)
     # <ACTION> Pedir o cliente Binance duas vezes </ACTION>
     primeiro = YF.get_binance_client()
     segundo = YF.get_binance_client()
@@ -328,7 +327,7 @@ def test_cliente_binance_so_nasce_no_primeiro_uso(monkeypatch):
 @pytest.mark.cotacao_sem_stub
 def test_cliente_binance_indisponivel_retorna_none(monkeypatch):
     """
-    Falha ao criar o cliente Binance vira None, sem tentar de novo.
+    Falha ao criar o cliente Binance vira None e pode tentar de novo.
 
     Condições iniciais:
     - Cliente Binance ainda não criado.
@@ -348,17 +347,16 @@ def test_cliente_binance_indisponivel_retorna_none(monkeypatch):
 
     Main test steps:
     1 - Pedir o cliente Binance duas vezes com a criação falhando.
-    2 - Conferir None nas duas e uma única tentativa.
+    2 - Conferir None nas duas e uma tentativa em cada chamada.
     """
     capturado = {}
     monkeypatch.setattr(YF, 'Client',
                         criar_cliente_binance_que_falha(capturado))
     monkeypatch.setattr(YF, '_binance_client', None)
-    monkeypatch.setattr(YF, '_binance_client_tentado', False)
     # <ACTION> Pedir o cliente Binance duas vezes </ACTION>
     primeiro = YF.get_binance_client()
     segundo = YF.get_binance_client()
-    # <RESULT> None nas duas, com uma única tentativa de criação </RESULT>
+    # <RESULT> None nas duas, com uma tentativa de criação em cada chamada </RESULT>
     assert primeiro is None
     assert segundo is None
-    assert capturado['criacoes'] == 1
+    assert capturado['criacoes'] == 2

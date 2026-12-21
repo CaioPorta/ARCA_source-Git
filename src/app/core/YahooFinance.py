@@ -25,24 +25,21 @@ from binance.client import Client
 # Importar este módulo não toca a rede nem imprime traceback quando a
 # Binance está indisponível/restrita na localização.
 _binance_client = None
-_binance_client_tentado = False
 
 
 def get_binance_client():
     """Retorna o cliente Binance, criando-o uma única vez no 1º uso.
 
-    Falha de criação (rede/restrição) vira warning e None, sem nova
-    tentativa a cada chamada: quem chama trata None como indisponível.
+    Falha de criação (rede/restrição) vira warning e None; quem chama
+    trata None como indisponível e uma chamada futura pode tentar de novo.
     """
-    global _binance_client, _binance_client_tentado
-    if not _binance_client_tentado:
-        _binance_client_tentado = True
+    global _binance_client
+    if _binance_client is None:
         try:
             # 5s é o mesmo timeout dos requests.get abaixo.
             _binance_client = Client("", "", requests_params={"timeout": 5})
         except Exception as e:
             logger.warning(f"Binance indisponível: {e}")
-            _binance_client = None
     return _binance_client
 
 from datetime import datetime
