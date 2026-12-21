@@ -169,6 +169,9 @@ def clicar(window, qtbot, attr, for_visual_check):
 
 def voltar(window, qtbot, for_visual_check):
     nav.click_return(window, qtbot, for_visual_check)
+    # Registros recria as tabelas ao abrir; esperar a página
+    # assentar antes de o teste ler o estado.
+    qtbot.wait(500)
 
 
 def texto_rotulo(window, attr):

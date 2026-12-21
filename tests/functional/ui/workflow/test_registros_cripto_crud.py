@@ -108,11 +108,11 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL, custo de R$ 10.000,00 e preço médio de R$ 1,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '10000.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '10000.00000000')]
     logger.info('[OK] Estoque é 10.000 BRL, custo de R$ 10.000,00 e preço médio de R$ 1,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -148,7 +148,6 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 4.995 BRL, custo de R$ 5.000,00 em cada moeda, preço médio de R$ 10.000,00 por BTC e de aproximadamente R$ 1,00100100 por BRL </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '4995.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -156,6 +155,7 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     assert round(refinado["EstoqueDe¨BRL"], 8) == 4995
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1.001001
+    assert estado["estoque"] == [('BRL', '4995.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 4.995 BRL, custo de R$ 5.000,00 em cada moeda, preço médio de R$ 10.000,00 por BTC e de aproximadamente R$ 1,00100100 por BRL.')
 
 
@@ -253,11 +253,11 @@ def test_crud_cripto_venda_parcial(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL e custo de R$ 10.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '10000.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '10000.00000000')]
     logger.info('[OK] Estoque é 10.000 BRL e custo de R$ 10.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -293,7 +293,6 @@ def test_crud_cripto_venda_parcial(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -301,6 +300,7 @@ def test_crud_cripto_venda_parcial(harness, assure_account_exists, login, monkey
     assert round(refinado["EstoqueDe¨BRL"], 8) == 5000
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -336,7 +336,6 @@ def test_crud_cripto_venda_parcial(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,3 BTC e 7.400 BRL, custo de R$ 3.000,00 em BTC e R$ 7.000,00 em BRL, preço médio de R$ 10.000,00 por BTC e de aproximadamente R$ 0,94594595 por BRL, resultado 0 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '7400.00000000'), ('BTC', '0.30000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.3
     assert round(refinado["CustoDe¨BTC"], 8) == 3000
@@ -345,6 +344,7 @@ def test_crud_cripto_venda_parcial(harness, assure_account_exists, login, monkey
     assert round(refinado["CustoDe¨BRL"], 8) == 7000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 0.94594595
     assert round(refinado["Resultado"], 8) == 0
+    assert estado["estoque"] == [('BRL', '7400.00000000'), ('BTC', '0.30000000')]
     logger.info('[OK] Estoque é 0,3 BTC e 7.400 BRL, custo de R$ 3.000,00 em BTC e R$ 7.000,00 em BRL, preço médio de R$ 10.000,00 por BTC e de aproximadamente R$ 0,94594595 por BRL, resultado 0.')
 
 
@@ -434,11 +434,11 @@ def test_crud_cripto_deposito(harness, assure_account_exists, login, monkeypatch
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 2 BTC, custo de R$ 600.000,00 e preço médio de R$ 300.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '2.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 2
     assert round(refinado["CustoDe¨BTC"], 8) == 600000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 300000
+    assert estado["estoque"] == [('BTC', '2.00000000')]
     logger.info('[OK] Estoque é 2 BTC, custo de R$ 600.000,00 e preço médio de R$ 300.000,00.')
 
 
@@ -529,11 +529,11 @@ def test_crud_cripto_saque_parcial(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 2 BTC e custo de R$ 600.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '2.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 2
     assert round(refinado["CustoDe¨BTC"], 8) == 600000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 300000
+    assert estado["estoque"] == [('BTC', '2.00000000')]
     logger.info('[OK] Estoque é 2 BTC e custo de R$ 600.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -569,12 +569,12 @@ def test_crud_cripto_saque_parcial(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1,5 BTC, custo de R$ 450.000,00, preço médio de R$ 300.000,00 e resultado 0 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1.5
     assert round(refinado["CustoDe¨BTC"], 8) == 450000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 300000
     assert round(refinado["Resultado"], 8) == 0
+    assert estado["estoque"] == [('BTC', '1.50000000')]
     logger.info('[OK] Estoque é 1,5 BTC, custo de R$ 450.000,00, preço médio de R$ 300.000,00 e resultado 0.')
 
 
@@ -665,11 +665,11 @@ def test_crud_cripto_drop(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1 BTC, custo de R$ 200.000,00 e preço médio de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 1 BTC, custo de R$ 200.000,00 e preço médio de R$ 200.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -705,11 +705,11 @@ def test_crud_cripto_drop(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1,25 BTC, custo de R$ 200.000,00 e preço médio de R$ 160.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.25000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1.25
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 160000
+    assert estado["estoque"] == [('BTC', '1.25000000')]
     logger.info('[OK] Estoque é 1,25 BTC, custo de R$ 200.000,00 e preço médio de R$ 160.000,00.')
 
 
@@ -802,11 +802,11 @@ def test_crud_cripto_burn(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 1 BTC e custo de R$ 200.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -842,12 +842,12 @@ def test_crud_cripto_burn(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,75 BTC, custo de R$ 150.000,00, preço médio de R$ 200.000,00 e resultado de -R$ 50.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '0.75000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.75
     assert round(refinado["CustoDe¨BTC"], 8) == 150000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 200000
     assert round(refinado["Resultado"], 8) == -50000
+    assert estado["estoque"] == [('BTC', '0.75000000')]
     logger.info('[OK] Estoque é 0,75 BTC, custo de R$ 150.000,00, preço médio de R$ 200.000,00 e resultado de -R$ 50.000,00.')
 
 
@@ -940,11 +940,11 @@ def test_crud_cripto_stake_unstake(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 1 BTC e custo de R$ 200.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -980,11 +980,11 @@ def test_crud_cripto_stake_unstake(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,6 BTC, stake de 0,4 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.6
     assert round(refinado["StakeDe¨BTC"], 8) == 0.4
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 0,6 BTC, stake de 0,4 BTC e custo de R$ 200.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1020,11 +1020,11 @@ def test_crud_cripto_stake_unstake(harness, assure_account_exists, login, monkey
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1 BTC, stake de 0 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1
     assert round(refinado["StakeDe¨BTC"], 8) == 0
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 1 BTC, stake de 0 BTC e custo de R$ 200.000,00.')
 
 
@@ -1117,11 +1117,11 @@ def test_crud_cripto_hold_unhold(harness, assure_account_exists, login, monkeypa
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 1 BTC e custo de R$ 200.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1157,11 +1157,11 @@ def test_crud_cripto_hold_unhold(harness, assure_account_exists, login, monkeypa
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,7 BTC, hold de 0,3 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.7
     assert round(refinado["HoldDe¨BTC"], 8) == 0.3
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 0,7 BTC, hold de 0,3 BTC e custo de R$ 200.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1197,11 +1197,11 @@ def test_crud_cripto_hold_unhold(harness, assure_account_exists, login, monkeypa
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 1 BTC, hold de 0 BTC e custo de R$ 200.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BTC', '1.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 1
     assert round(refinado["HoldDe¨BTC"], 8) == 0
     assert round(refinado["CustoDe¨BTC"], 8) == 200000
+    assert estado["estoque"] == [('BTC', '1.00000000')]
     logger.info('[OK] Estoque é 1 BTC, hold de 0 BTC e custo de R$ 200.000,00.')
 
 
@@ -1298,11 +1298,11 @@ def test_crud_cripto_alterar_preco_compra(harness, assure_account_exists, login,
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL e custo de R$ 10.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '10000.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '10000.00000000')]
     logger.info('[OK] Estoque é 10.000 BRL e custo de R$ 10.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1338,7 +1338,6 @@ def test_crud_cripto_alterar_preco_compra(harness, assure_account_exists, login,
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -1346,6 +1345,7 @@ def test_crud_cripto_alterar_preco_compra(harness, assure_account_exists, login,
     assert round(refinado["EstoqueDe¨BRL"], 8) == 5000
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda.')
     # <ACTION> Selecionar a linha da compra de 0,5 BTC/BRL a R$ 10.000,00 na tabela de operações </ACTION>
     # <RESULT> Linha da compra fica selecionada e os botões Alterar operação e Deletar operação estão clicáveis </RESULT>
@@ -1377,7 +1377,6 @@ def test_crud_cripto_alterar_preco_compra(harness, assure_account_exists, login,
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 4.000 BRL, custo de R$ 6.000,00 em BTC e R$ 4.000,00 em BRL, preço médio de R$ 12.000,00 por BTC e de R$ 1,00 por BRL </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '4000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 6000
@@ -1385,6 +1384,7 @@ def test_crud_cripto_alterar_preco_compra(harness, assure_account_exists, login,
     assert round(refinado["EstoqueDe¨BRL"], 8) == 4000
     assert round(refinado["CustoDe¨BRL"], 8) == 4000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '4000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 4.000 BRL, custo de R$ 6.000,00 em BTC e R$ 4.000,00 em BRL, preço médio de R$ 12.000,00 por BTC e de R$ 1,00 por BRL.')
 
 
@@ -1483,11 +1483,11 @@ def test_crud_cripto_deletar_compra(harness, assure_account_exists, login, monke
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL e custo de R$ 10.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '10000.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '10000.00000000')]
     logger.info('[OK] Estoque é 10.000 BRL e custo de R$ 10.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1523,7 +1523,6 @@ def test_crud_cripto_deletar_compra(harness, assure_account_exists, login, monke
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -1531,6 +1530,7 @@ def test_crud_cripto_deletar_compra(harness, assure_account_exists, login, monke
     assert round(refinado["EstoqueDe¨BRL"], 8) == 5000
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1566,13 +1566,13 @@ def test_crud_cripto_deletar_compra(harness, assure_account_exists, login, monke
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,75 BTC e 2.000 BRL, custo de R$ 8.000,00 em BTC e R$ 2.000,00 em BRL, preço médio de aproximadamente R$ 10.666,66666667 por BTC </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '2000.00000000'), ('BTC', '0.75000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.75
     assert round(refinado["CustoDe¨BTC"], 8) == 8000
     assert round(refinado["PreçoMédioDe¨BTC"], 8) == 10666.66666667
     assert round(refinado["EstoqueDe¨BRL"], 8) == 2000
     assert round(refinado["CustoDe¨BRL"], 8) == 2000
+    assert estado["estoque"] == [('BRL', '2000.00000000'), ('BTC', '0.75000000')]
     logger.info('[OK] Estoque é 0,75 BTC e 2.000 BRL, custo de R$ 8.000,00 em BTC e R$ 2.000,00 em BRL, preço médio de aproximadamente R$ 10.666,66666667 por BTC.')
     # <ACTION> Selecionar a linha da segunda compra de 0,25 BTC/BRL a R$ 12.000,00 na tabela de operações </ACTION>
     # <RESULT> Linha da segunda compra de 0,25 BTC/BRL a R$ 12.000,00 fica selecionada e os botões Alterar operação e Deletar operação estão clicáveis </RESULT>
@@ -1597,7 +1597,6 @@ def test_crud_cripto_deletar_compra(harness, assure_account_exists, login, monke
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda e preço médio de R$ 10.000,00 por BTC </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -1605,6 +1604,7 @@ def test_crud_cripto_deletar_compra(harness, assure_account_exists, login, monke
     assert round(refinado["EstoqueDe¨BRL"], 8) == 5000
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda e preço médio de R$ 10.000,00 por BTC.')
 
 
@@ -1699,11 +1699,11 @@ def test_crud_cripto_deletar_deposito_que_sustenta_compra(harness, assure_accoun
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL e custo de R$ 10.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '10000.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '10000.00000000')]
     logger.info('[OK] Estoque é 10.000 BRL e custo de R$ 10.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1739,7 +1739,6 @@ def test_crud_cripto_deletar_deposito_que_sustenta_compra(harness, assure_accoun
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -1747,6 +1746,7 @@ def test_crud_cripto_deletar_deposito_que_sustenta_compra(harness, assure_accoun
     assert round(refinado["EstoqueDe¨BRL"], 8) == 5000
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda.')
     # <ACTION> Selecionar a linha do depósito de 10.000 BRL na tabela de operações </ACTION>
     # <RESULT> Linha do depósito de 10.000 BRL fica selecionada e os botões Alterar operação e Deletar operação estão clicáveis </RESULT>
@@ -1771,7 +1771,6 @@ def test_crud_cripto_deletar_deposito_que_sustenta_compra(harness, assure_accoun
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e -5.000 BRL, custo de R$ 0,00 nas duas moedas e preço médio de R$ 0,00 por BTC </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '-5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 0
@@ -1780,6 +1779,7 @@ def test_crud_cripto_deletar_deposito_que_sustenta_compra(harness, assure_accoun
     assert round(refinado["HoldDe¨BRL"], 8) == -5000
     assert round(refinado["CustoDe¨BRL"], 8) == 0
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 0
+    assert estado["estoque"] == [('BRL', '-5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e -5.000 BRL, custo de R$ 0,00 nas duas moedas e preço médio de R$ 0,00 por BTC.')
 
 
@@ -1877,11 +1877,11 @@ def test_crud_cripto_venda_maior_que_estoque(harness, assure_account_exists, log
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL e custo de R$ 10.000,00 </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '10000.00000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '10000.00000000')]
     logger.info('[OK] Estoque é 10.000 BRL e custo de R$ 10.000,00.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1917,7 +1917,6 @@ def test_crud_cripto_venda_maior_que_estoque(harness, assure_account_exists, log
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == 0.5
     assert round(refinado["CustoDe¨BTC"], 8) == 5000
@@ -1925,6 +1924,7 @@ def test_crud_cripto_venda_maior_que_estoque(harness, assure_account_exists, log
     assert round(refinado["EstoqueDe¨BRL"], 8) == 5000
     assert round(refinado["CustoDe¨BRL"], 8) == 5000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
+    assert estado["estoque"] == [('BRL', '5000.00000000'), ('BTC', '0.50000000')]
     logger.info('[OK] Estoque é 0,5 BTC e 5.000 BRL, custo de R$ 5.000,00 em cada moeda.')
     # <ACTION> Clicar em Adicionar operação em RegistrosCripto </ACTION>
     # <RESULT> Página InformarNovaOperacaoCripto abre </RESULT>
@@ -1960,7 +1960,6 @@ def test_crud_cripto_venda_maior_que_estoque(harness, assure_account_exists, log
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é -0,25 BTC e 14.000 BRL, custo de -R$ 2.500,00 em BTC e R$ 12.500,00 em BRL, preço médio de R$ 0,00 por BTC e de aproximadamente R$ 0,89285714 por BRL </RESULT>
     estado = crud.estado_registros(window)
-    assert estado["estoque"] == [('BRL', '14000.00000000'), ('BTC', '-0.25000000')]
     refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BTC"], 8) == -0.25
     assert round(refinado["CustoDe¨BTC"], 8) == -2500
@@ -1968,6 +1967,7 @@ def test_crud_cripto_venda_maior_que_estoque(harness, assure_account_exists, log
     assert round(refinado["EstoqueDe¨BRL"], 8) == 14000
     assert round(refinado["CustoDe¨BRL"], 8) == 12500
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 0.89285714
+    assert estado["estoque"] == [('BRL', '14000.00000000'), ('BTC', '-0.25000000')]
     logger.info('[OK] Estoque é -0,25 BTC e 14.000 BRL, custo de -R$ 2.500,00 em BTC e R$ 12.500,00 em BRL, preço médio de R$ 0,00 por BTC e de aproximadamente R$ 0,89285714 por BRL.')
 
 
