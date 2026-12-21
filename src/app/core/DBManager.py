@@ -15,6 +15,22 @@ import sqlite3
 import traceback
 
 from threading import RLock, Thread
+from functools import wraps
+
+
+def _com_thread_lock(funcao):
+    """Serializa a sequência inteira no ThreadLock do DBManager.
+
+    O lock é reentrante (RLock): métodos compostos que chamam
+    GetDataDB/ModifyDB/ConnectToDB/Disconnect seguram o lock do
+    início ao fim, então outra thread não troca o slot ativo
+    (self.conn) nem fecha a conexão no meio da sequência.
+    """
+    @wraps(funcao)
+    def wrapper(self, *args, **kwargs):
+        with self.ThreadLock:
+            return funcao(self, *args, **kwargs)
+    return wrapper
 
 from PyQt5.QtGui import *
 from PyQt5.QtCore import *
@@ -76,11 +92,14 @@ class DBManager:
                logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
                return False
 
-        if chk_conn(self.conn): return "Conectado a base de dados: " + str(self.User) + ".db"
+        with self.ThreadLock:
+            conectado = chk_conn(self.conn)
+        if conectado: return "Conectado a base de dados: " + str(self.User) + ".db"
         else: return "Nenhuma base de dados conectada"
 
     #%% Sobre o Usuário
 
+    @_com_thread_lock
     def CriarNovoPerfil(self, user, senha, email, moedacorrente, userpath=''): # Cria e conecta
         try:
             if len(user)==0 or len(senha)==0 or len(email)==0 or len(moedacorrente)==0: 
@@ -152,6 +171,7 @@ class DBManager:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return e, traceback.format_exception(None, e, e.__traceback__)
 
+    @_com_thread_lock
     def CheckIfEmailExists(self, EmailToCheck):
         Exists = False
         EmailToCheck = EmailToCheck.lower()
@@ -171,6 +191,7 @@ class DBManager:
             if conn is not None: conn.close()
         return Exists
 
+    @_com_thread_lock
     def CheckIfUserExists(self, UserToCheck):
         Exists = False
         conn = None
@@ -204,6 +225,7 @@ class DBManager:
             return self.ModifyDB("UPDATE Perfil SET Email = (?)", [(NewEmail)])
         return False
 
+    @_com_thread_lock
     def GetUserPathByUserName(self, user):
         currdir = os.getcwd()
         self.ConnectToDB(currdir+'\\Users.db')
@@ -215,6 +237,7 @@ class DBManager:
             return None
         return retorno[0][0]
 
+    @_com_thread_lock
     def GoodPassword(self, user, senha):
         UserPath = self.GetUserPathByUserName(user)
         if UserPath is None:
@@ -228,6 +251,7 @@ class DBManager:
             self.Disconnect()
             return False
 
+    @_com_thread_lock
     def DeleteUserDB(self):
         # Retorna True quando a conta foi deletada (sucesso). Nao e o
         # estado de login (LoggedIn): apos deletar, o chamador deve
@@ -244,6 +268,7 @@ class DBManager:
         self.Disconnect()
         return True
 
+    @_com_thread_lock
     def ConnectTo(self, user, senha):
         # Se senha correta, connect
         resposta = self.CheckIfUserExists(user)
@@ -261,6 +286,7 @@ class DBManager:
                 return True
         return False
 
+    @_com_thread_lock
     def ConnectToDB(self, DB):
         # Não permitir múltiplas conexões de banco de usuário na mesma
         # instância de DBManager: se já está conectado neste banco, mantém
@@ -296,6 +322,7 @@ class DBManager:
         # self.PersistenceDB() # ideia abandonada
         return True
 
+    @_com_thread_lock
     def Disconnect(self): # Só será desconectada se a CalcularTributacao_is_running estiver em FALSE, condição imposta lá na thread principal
         # Fecha a conexão ativa; se o outro slot (Users.db em paralelo, ou
         # o banco do usuário) ainda estiver aberto, ele volta a ser o ativo.
@@ -811,6 +838,7 @@ class DBManager:
     def Update_MesesDeReserva(self, Valor):
         self.ModifyDB("UPDATE Perfil SET MesesDeReserva = (?)", [(Valor)])
 
+    @_com_thread_lock
     def UpdateCotacao(self, ativo, Valor, BolsaOuCripto):
         def AtivoIsStillInDB(ativo):
             retorno, _ = self.GetDataDB("SELECT Ativo FROM Cotações Where Ativo = (?)",[(ativo)])
@@ -2061,6 +2089,7 @@ class DBManager:
 
         return ativos, datas, cotacoes
 
+    @_com_thread_lock
     def GetEmailByUser(self, User):
         Email = ""
         try:
@@ -2075,6 +2104,7 @@ class DBManager:
             conn.close()
             return Email
 
+    @_com_thread_lock
     def GetUserByEmail(self, Email):
         User = ""
         try:
@@ -2089,6 +2119,7 @@ class DBManager:
             conn.close()
             return User
 
+    @_com_thread_lock
     def GetPasswdByUser(self, User):
         Passwd = ""
         conn = None
@@ -3160,6 +3191,7 @@ class DBManager:
             ListOfTuples = [(ticker,) for ticker in AllTickers]
             cursor = self.conn.cursor()
             cursor.executemany('INSERT INTO Tickers VALUES(?);', ListOfTuples)
+            self.conn.commit()
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: self.ThreadLock.release()
@@ -3167,6 +3199,7 @@ class DBManager:
 
     #%% Funções auxiliares
 
+    @_com_thread_lock
     def CriarDB(self, DB):
         conn = sqlite3.connect(DB)
         conn.close()
@@ -4294,6 +4327,10 @@ class DBManager:
 
     def GetDataDB(self, command, params=''):
         data, description = [], None
+        with self.ThreadLock:
+            return self._get_data_db_locked(command, params, data, description)
+
+    def _get_data_db_locked(self, command, params, data, description):
         if self.conn is None:
             # WARNING: sem conexão é estado esperado antes do login
             # (retorna vazio de forma graciosa); não é ERROR do app.
@@ -4302,7 +4339,6 @@ class DBManager:
             logger.warning("GetDataDB sem conexão ativa: %s", command)
             return data, description
         try:
-            self.ThreadLock.acquire()
             cursor = self.conn.cursor()
             if params=='': data = list(cursor.execute(command))
             else: data = list(cursor.execute(command, params))
@@ -4314,10 +4350,13 @@ class DBManager:
             # silenciosa: fica registrada com comando e causa.
             logger.warning("Erro GetDataDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", e, command, params)
             data, description = [], None
-        finally: self.ThreadLock.release()
         return data, description
 
     def ModifyDB(self, command, params=''):
+        with self.ThreadLock:
+            return self._modify_db_locked(command, params)
+
+    def _modify_db_locked(self, command, params):
         if self.conn is None:
             # WARNING, idem GetDataDB: escrita sem conexão retorna
             # False de forma graciosa e fica registrada no log, sem
@@ -4325,7 +4364,6 @@ class DBManager:
             logger.warning("ModifyDB sem conexão ativa: %s", command)
             return False
         try:
-            self.ThreadLock.acquire()
             cursor = self.conn.cursor()
             logger.debug("%s %s", command, params)
             if params=='': cursor.execute(command)
@@ -4336,4 +4374,3 @@ class DBManager:
             logger.error("Erro ModifyDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", str(e), command, params)
             logger.error("%s\n%s", e, traceback.format_exception(None, e, e.__traceback__))
             return False
-        finally: self.ThreadLock.release()

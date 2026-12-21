@@ -41,7 +41,7 @@ class HMI_Events:
                 return datetime.strptime(min(Datas), '%Y-%m-%d %H:%M:%S').replace(day=1, hour=0, minute=0, second=0, microsecond=0) # Retorna a menor data em datetime
             return datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         self.HMI.LW.Label_Titulo.setText("Calculando tributação.\nPor favor aguarde...")
-        cursor = self.HMI.DBManager.conn.cursor()
+        # Sem cursor direto em DBManager.conn: leitura/escrita só via GetDataDB/ModifyDB (ThreadLock).
         # Definir tabelas de tributação
         retorno, cursor = self.HMI.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
         retorno = list(map(lambda x: x[0],retorno))
@@ -157,9 +157,12 @@ class HMI_Events:
                                 ('ImpostoDevido', round(ImpostoDevido,2)),
                                 ('ResultadoLíquido', round(ResultadoLiquido,2))])
             # print(TabelaTibutacao_Nome, ":\n", content) # Debug
-            self.HMI.DBManager.ModifyDB("DELETE FROM "+TabelaTibutacao_Nome)
-            for row in content: # Overwrite Tables
-                self.HMI.DBManager.AddRowInCurrentDB(TabelaTibutacao_Nome, row)
+            # Sobrescrita atômica: DELETE + INSERTs sob o mesmo
+            # ThreadLock, sem outra thread ler a tabela vazia no meio.
+            with self.HMI.DBManager.ThreadLock:
+                self.HMI.DBManager.ModifyDB("DELETE FROM "+TabelaTibutacao_Nome)
+                for row in content: # Overwrite Tables
+                    self.HMI.DBManager.AddRowInCurrentDB(TabelaTibutacao_Nome, row)
             self.HMI.LW.pbar.setValue(100)
         self.HMI.CalcularTributacao_is_running = False
 
@@ -185,7 +188,7 @@ class HMI_Events:
             if len(Datas) > 0:
                 return datetime.strptime(min(Datas), '%Y-%m-%d %H:%M:%S').replace(day=1, hour=0, minute=0, second=0, microsecond=0) # Retorna a menor data em datetime
             return datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        cursor = self.HMI.DBManager.conn.cursor()
+        # Sem cursor direto em DBManager.conn: leitura/escrita só via GetDataDB/ModifyDB (ThreadLock).
         # Definir tabelas de tributação
         retorno, cursor = self.HMI.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
         retorno = list(map(lambda x: x[0],retorno))
@@ -289,9 +292,12 @@ class HMI_Events:
                                 ('ImpostoDevido', round(ImpostoDevido,2)),
                                 ('ResultadoLíquido', round(ResultadoLiquido,2))])
             # print(TabelaTibutacao_Nome, ":\n", content) # Debug
-            self.HMI.DBManager.ModifyDB("DELETE FROM "+TabelaTibutacao_Nome)
-            for row in content: # Overwrite Tables
-                self.HMI.DBManager.AddRowInCurrentDB(TabelaTibutacao_Nome, row)
+            # Sobrescrita atômica: DELETE + INSERTs sob o mesmo
+            # ThreadLock, sem outra thread ler a tabela vazia no meio.
+            with self.HMI.DBManager.ThreadLock:
+                self.HMI.DBManager.ModifyDB("DELETE FROM "+TabelaTibutacao_Nome)
+                for row in content: # Overwrite Tables
+                    self.HMI.DBManager.AddRowInCurrentDB(TabelaTibutacao_Nome, row)
         self.HMI.CalcularTributacao_is_running = False
 
 

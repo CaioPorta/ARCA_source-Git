@@ -333,12 +333,18 @@ class HMI_Events:
 
         elif ButtonPressed == "Change UserPath":
             def UpdateUserPath(UserName, PathNovo):
-                currdir = os.getcwd()
-                conn = sqlite3.connect(currdir+'\\Users.db')
-                cursor = conn.cursor()
-                cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
-                conn.commit()
-                conn.close()
+                # Conexão direta ao Users.db: sob o ThreadLock do
+                # DBManager, que pode ter o Users.db aberto no slot
+                # paralelo.
+                with self.DBManager.ThreadLock:
+                    currdir = os.getcwd()
+                    conn = sqlite3.connect(currdir+'\\Users.db')
+                    try:
+                        cursor = conn.cursor()
+                        cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
+                        conn.commit()
+                    finally:
+                        conn.close()
             if not self.filedialogIsOpen:
                 root = tkinter.Tk()
                 root.withdraw() # Used to hide tkinter window
@@ -414,7 +420,7 @@ class HMI_Events:
                         agora = datetime.now().strftime("%Y %m %d")
                         FileName = self.User+"_database_"+agora+'.xlsx'
                         workbook = xlsxwriter.Workbook(DB_Path+"/"+FileName)
-                        conn = sqlite3.connect(self.User+'.db')
+                        # Sem conexão direta: a leitura é pelo DBManager (ThreadLock).
                         tables, _description = self.DBManager.GetDataDB("SELECT name FROM sqlite_master WHERE type='table';")
                         tables = list(map(lambda x: x[0], tables))
                         for table in tables[1:]:
@@ -479,12 +485,18 @@ class HMI_Events:
                 self.DBManager.ModifyDB("UPDATE Usuários SET Email = (?) Where Email = (?)", [(EmailNovo), EmailVelho])
 
             def UpdateUserPath(UserName, PathNovo):
-                currdir = os.getcwd()
-                conn = sqlite3.connect(currdir+'/Users.db')
-                cursor = conn.cursor()
-                cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
-                conn.commit()
-                conn.close()
+                # Conexão direta ao Users.db: sob o ThreadLock do
+                # DBManager, que pode ter o Users.db aberto no slot
+                # paralelo.
+                with self.DBManager.ThreadLock:
+                    currdir = os.getcwd()
+                    conn = sqlite3.connect(currdir+'/Users.db')
+                    try:
+                        cursor = conn.cursor()
+                        cursor.execute("UPDATE Usuários SET Path = (?) Where Usuário = (?)", [(PathNovo), UserName])
+                        conn.commit()
+                    finally:
+                        conn.close()
 
             root = tkinter.Tk()
             root.withdraw() # use to hide tkinter window
