@@ -19,11 +19,11 @@ No third-party dependencies: parsing is stdlib, charts are inline SVG.
 Usage:
     python scripts/report_charts.py PR260.html -o report_charts.html --open
 
-Several reports can be given at once (the CI runs the suite in three
+Several reports can be given at once (the CI runs the suite in five
 parallel partitions and aggregates them here): their tests are merged
 into one dashboard, and a test present in two reports is an error —
 the partitions must not overlap.
-    python scripts/report_charts.py basicos.html ui.html db.html -o report_charts.html
+    python scripts/report_charts.py basicos.html db-funcional.html db-unitario.html ui-funcional.html ui-unitario.html -o report_charts.html
 """
 
 from __future__ import annotations
