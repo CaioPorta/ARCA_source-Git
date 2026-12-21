@@ -222,7 +222,7 @@ Each user gets a dedicated SQLite database (`<UserPath>\<User>.db`) with tables 
 
 ### Threading model
 
-Long-running tasks (fetching tickers, updating quotes, computing taxes) run on background threads so the GUI stays responsive. Shared state is guarded by a `threading.Lock` (`ThreadLock`) in both `HMI.py` and `DBManager.py`.
+Long-running tasks (fetching tickers, updating quotes, computing taxes) run on background threads so the GUI stays responsive. All SQLite access through `DBManager` is serialized by its reentrant `ThreadLock` (`threading.RLock`): single statements (`GetDataDB`/`ModifyDB`), connection-slot switches (`ConnectToDB`/`Disconnect`) and compound sequences that switch databases or read-then-write (login, profile creation/deletion, quote updates, tax-table overwrite) hold the lock for the whole sequence, so a background thread cannot have the active connection swapped or closed under it. The few direct `sqlite3.connect` calls outside `DBManager` (updating `Users.db` path, reading an imported `.db`) either run under the same lock or touch a separate file. `check_same_thread=False` remains necessary because the shared connection is used from background threads; the lock is what makes that safe.
 
 ## Building an executable
 
@@ -287,4 +287,3 @@ The list below is my own static review of the source. Items are grouped by file 
 ### Cross-cutting code-quality TODOs
 - **Bare `except:` remaining in `YahooFinance.py`** (21 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log (together with the fragile-external-sources item above, which rewrites that file).
 - **Hardcoded paths & credentials:** `chromedriver.exe` path, Google-scrape URL with a fixed timestamp (`YahooFinance.py:220`), and any email/token config should be externalized, not hardcoded/committed.
-- **Thread-safety:** the README claims shared state is guarded by `ThreadLock`, but `check_same_thread=False` on the SQLite connection (`DBManager.py:243`) plus scattered direct DB access means races are still possible — audit every read/write path against the lock.
