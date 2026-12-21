@@ -12,6 +12,7 @@ import copy
 from datetime import datetime, timedelta
 import pandas as pd
 import sqlite3
+import math
 import traceback
 
 from threading import RLock, Thread
@@ -553,7 +554,7 @@ class DBManager:
             
             if "%" in TaxaB3_text:
                 TaxaB3Per = float(TaxaB3_text.replace("%",""))
-                TaxaB3 = round(TaxaB3Per/100*int(Qqt_text)*float(Preco_text),2)
+                TaxaB3 = math.ceil(round(TaxaB3Per/100*int(Qqt_text)*float(Preco_text),10)*100)/100  # Taxa B3 arredonda para cima no centavo
             else:
                 TaxaB3 = float(TaxaB3_text)
                 TaxaB3Per = round(TaxaB3/int(Qqt_text)/float(Preco_text)*100,2)
