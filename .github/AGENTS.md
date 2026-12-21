@@ -785,6 +785,10 @@ Esta é a distinção mais importante do processo.
 - Não mergear PR sem pedido explícito. Corpo da PR atualizado sempre que o
   estado que ele descreve muda (passo manual feito, trigger mudado, checklist
   do não coberto).
+- **README conferido/atualizado em todo push/PR**: se a mudança conclui um
+  item da lista de TODOs do README, **remover o item** — não manter nem
+  riscar (`~~...~~ Fixed:`). Se uma seção ficar vazia com a remoção, remover
+  a seção também.
 
 ---
 
@@ -815,3 +819,4 @@ Esta é a distinção mais importante do processo.
 - [ ] Diálogo de arquivo e e-mail mockados; aceitar/cancelar e código
       certo/errado em casos separados
 - [ ] PR com base/head corretos, corpo atualizado, sem merge sem pedido
+- [ ] README conferido; TODO concluído removido (não riscado)
