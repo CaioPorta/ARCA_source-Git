@@ -57,6 +57,37 @@ def _manager_banco_vazio(tmp_path):
     return manager
 
 
+def _manager_cripto_btc_so_numa_corretora(tmp_path):
+    """Manager com BTC (estoque 1, cotação manual 100) numa
+    corretora cripto e uma segunda corretora sem a moeda."""
+    manager = _manager_banco_vazio(tmp_path)
+    manager.CreateTableInCurrentDB(
+        'Perfil', [('Usuário', 'TEXT'), ('MoedaCorrente', 'TEXT')])
+    manager.AddRowInCurrentDB(
+        'Perfil', [('Usuário', 'tester'), ('MoedaCorrente', 'BRL')])
+    manager.CreateTableInCurrentDB(
+        'Cotações', [('Modo', 'TEXT'), ('DataDeAtualização', 'DATETIME'),
+                     ('Ativo', 'TEXT'), ('Cotação', 'REAL')])
+    manager.AddRowInCurrentDB(
+        'Cotações', [('Modo', 'Manual'),
+                     ('DataDeAtualização', '2026-01-01 00:00:00'),
+                     ('Ativo', 'BTC'), ('Cotação', 100.0)])
+    manager.CreateTableInCurrentDB(
+        'OPs¨Binance¨Cripto¨Refinado',
+        [('ParEsquerdo', 'TEXT'), ('ParDireito', 'TEXT'),
+         ('EstoqueDe¨BTC', 'REAL'), ('HoldDe¨BTC', 'REAL'),
+         ('StakeDe¨BTC', 'REAL')])
+    manager.AddRowInCurrentDB(
+        'OPs¨Binance¨Cripto¨Refinado',
+        [('ParEsquerdo', 'BTC'), ('ParDireito', 'BRL'),
+         ('EstoqueDe¨BTC', 1.0), ('HoldDe¨BTC', 0.0),
+         ('StakeDe¨BTC', 0.0)])
+    manager.CreateTableInCurrentDB(
+        'OPs¨Outra¨Cripto¨Refinado',
+        [('ParEsquerdo', 'TEXT'), ('ParDireito', 'TEXT')])
+    return manager
+
+
 def _record(mensagem, nivel=logging.ERROR):
     return logging.LogRecord(
         "APP", nivel, __file__, 1, mensagem, (), None)
@@ -175,3 +206,30 @@ def criar_cliente_binance_que_falha(capturado):
             capturado['criacoes'] = capturado.get('criacoes', 0) + 1
             raise RuntimeError('Binance indisponivel')
     return ClienteQueFalha
+
+
+def _manager_cripto_saque_sem_estoque(tmp_path, taxa):
+    """Manager com corretora cripto em BRL e um único saque de
+    1 BTC sem estoque anterior, com a taxa dada em BTC."""
+    manager = _manager_banco_vazio(tmp_path)
+    manager.CreateTableInCurrentDB(
+        'Corretoras', [('Corretora', 'TEXT'), ('MoedaCorrente', 'TEXT'),
+                       ('ContaCorrente', 'REAL')])
+    manager.AddRowInCurrentDB(
+        'Corretoras', [('Corretora', 'Binance¨Cripto'),
+                       ('MoedaCorrente', 'BRL'), ('ContaCorrente', 0.0)])
+    manager.CreateTableInCurrentDB(
+        'OPs¨Binance¨Cripto¨Bruto',
+        [('Observação', 'TEXT'), ('Data', 'DATETIME'), ('Tipo', 'TEXT'),
+         ('ParEsquerdo', 'TEXT'), ('ParDireito', 'TEXT'),
+         ('Preço', 'REAL'), ('Qqt', 'REAL'), ('Taxa', 'REAL'),
+         ('MoedaDaTaxa', 'TEXT'), ('Conversão', 'REAL')])
+    manager.AddRowInCurrentDB(
+        'OPs¨Binance¨Cripto¨Bruto',
+        [('Observação', ' '), ('Data', '2026-01-05 10:00:00'),
+         ('Tipo', 'Saque'), ('ParEsquerdo', 'BTC'), ('ParDireito', ''),
+         ('Preço', 1.0), ('Qqt', 1.0), ('Taxa', taxa),
+         ('MoedaDaTaxa', 'BTC'), ('Conversão', 1.0)])
+    manager.CreateTableInCurrentDB(
+        'OPs¨Binance¨Cripto¨Refinado', [('Observação', 'TEXT')])
+    return manager
