@@ -5,14 +5,12 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'app'))
 
+from unittest.mock import Mock
+
 from core import Config
+from tests.libs.config_helpers import escrever_config
 
 
-
-def _escrever(tmp_path, texto):
-    caminho = tmp_path / 'config.toml'
-    caminho.write_text(texto, encoding='utf-8')
-    return str(caminho)
 
 
 def test_sem_config_email_indisponivel(tmp_path):
@@ -69,7 +67,7 @@ def test_config_email_completa(tmp_path):
     1 - Pedir a configuração de e-mail.
     2 - Conferir os quatro valores lidos do arquivo.
     """
-    caminho = _escrever(tmp_path, '[email]\n'
+    caminho = escrever_config(tmp_path, '[email]\n'
                         'smtp_server = "smtp.exemplo.com"\n'
                         'port = 2525\n'
                         'sender_email = "remetente@exemplo.com"\n'
@@ -109,7 +107,7 @@ def test_config_email_sem_senha_indisponivel(tmp_path):
     1 - Pedir a configuração de e-mail.
     2 - Conferir que ela é None.
     """
-    caminho = _escrever(tmp_path, '[email]\n'
+    caminho = escrever_config(tmp_path, '[email]\n'
                         'sender_email = "remetente@exemplo.com"\n')
     # <ACTION> Pedir a configuração de e-mail incompleta </ACTION>
     resultado = Config.configuracao_email(caminho)
@@ -175,7 +173,7 @@ def test_chromedriver_configurado(tmp_path):
     2 - Conferir o caminho configurado.
     """
     esperado = str(tmp_path / 'meu-chromedriver.exe')
-    caminho = _escrever(
+    caminho = escrever_config(
         tmp_path, '[paths]\nchromedriver = "%s"\n' % esperado.replace('\\', '/'))
     # <ACTION> Pedir o caminho do chromedriver configurado </ACTION>
     resultado = Config.caminho_chromedriver(caminho)
@@ -207,14 +205,14 @@ def test_url_atualizacao_configurada(tmp_path):
     1 - Pedir a URL de atualização.
     2 - Conferir a URL configurada.
     """
-    caminho = _escrever(tmp_path, '[updates]\nurl = "https://exemplo.com/pacote"\n')
+    caminho = escrever_config(tmp_path, '[updates]\nurl = "https://exemplo.com/pacote"\n')
     # <ACTION> Pedir a URL de atualização </ACTION>
     resultado = Config.url_atualizacao(caminho)
     # <RESULT> A URL configurada é devolvida </RESULT>
     assert resultado == 'https://exemplo.com/pacote'
 
 
-def test_config_invalida_nao_quebra(tmp_path):
+def test_config_invalida_nao_quebra(tmp_path, monkeypatch):
     """
     Config.toml inválido é logado e tratado como ausente.
 
@@ -238,7 +236,8 @@ def test_config_invalida_nao_quebra(tmp_path):
     1 - Carregar a configuração inválida.
     2 - Conferir dicionário vazio, sem exceção.
     """
-    caminho = _escrever(tmp_path, '[email\nsem fechar\n')
+    caminho = escrever_config(tmp_path, '[email\nsem fechar\n')
+    monkeypatch.setattr(Config, 'logger', Mock())
     # <ACTION> Carregar o config.toml inválido </ACTION>
     resultado = Config.carregar_config(caminho)
     # <RESULT> Configuração vazia, sem quebrar o app </RESULT>
