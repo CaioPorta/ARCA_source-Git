@@ -5,6 +5,7 @@ Created on Sat Sep 18 22:54:52 2021
 @author: Caio Moreira Porta
 """
 from datetime import datetime
+import math
 import traceback
 
 from PyQt5.QtGui import (
@@ -266,7 +267,7 @@ class HMI_Events:
                     Corretagem = float(self.HMI.TextBox_Corretagem.text().replace(",","."))
                     if "%" in self.HMI.TextBox_TaxaB3.text():
                         TaxaB3Per = float(self.HMI.TextBox_TaxaB3.text().replace("%","").replace(",","."))
-                        TaxaB3 = round(TaxaB3Per/100*Qqt*Preco,2)
+                        TaxaB3 = math.ceil(round(TaxaB3Per/100*Qqt*Preco,10)*100)/100  # Taxa B3 arredonda para cima no centavo
                     else:
                         TaxaB3 = float(self.HMI.TextBox_TaxaB3.text().replace(",","."))
                         TaxaB3Per = round(TaxaB3/Qqt/Preco*100,2)

@@ -169,3 +169,25 @@ def operacoes_bruto(window):
 def texto_rotulo(window, attr):
     rotulo = getattr(window, attr, None)
     return rotulo.text() if rotulo is not None else None
+
+
+def adicionar_operacao(harness, ano, mes, dia, hora, tipo, qqt, preco):
+    """Adicionar uma operação pela HMI, de RegistrosBolsa a RegistrosBolsa.
+
+    Corretagem fixa de R$ 2,49 e Taxa B3 de 0,03% (valores das
+    sequências específicas pedidas em revisão). Sem asserts:
+    quem confere é o teste.
+    """
+    window, qtbot = harness.window, harness.qtbot
+    clicar(window, qtbot, "Button_AddOperacao",
+           harness.for_visual_check)
+    selecionar_data_hora(harness, ano, mes, dia, hora, 0)
+    clicar(window, qtbot,
+           "Button_Compra" if tipo == "Compra" else "Button_Venda",
+           harness.for_visual_check)
+    preencher_campos(window, str(qqt), preco, "2.49", "0.03%")
+    clicar(window, qtbot, "Button_RegistrarOperacao",
+           harness.for_visual_check)
+    voltar(window, qtbot, harness.for_visual_check)
+    return {"estado": estado_registros(window),
+            "operacoes": operacoes_bruto(window)}
