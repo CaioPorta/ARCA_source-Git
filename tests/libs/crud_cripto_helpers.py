@@ -2,25 +2,18 @@
 """Helpers dos testes CRUD das tabelas de trade de Cripto.
 
 Interações reais com a HMI verdadeira (cliques via qtbot, popup
-de calendário e popup de relógio de verdade, reusados dos
-helpers de Bolsa) e leitura do estado resultante (tabela de
+de calendário e popup de relógio de verdade) e leitura do
+estado resultante (tabela de
 operações, tabela de estoque visível e última linha da tabela
 Refinado, onde ficam estoque, hold, stake, custo e preço médio
 por moeda e o resultado, que a página não mostra). Sem asserts
 aqui: quem confere o resultado é o teste.
 """
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import QDate, Qt
 from PyQt5.QtWidgets import QApplication
 
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
-from tests.libs.crud_bolsa_helpers import (
-    clicar,
-    definir_data_futura,
-    selecionar_data_hora,
-    texto_rotulo,
-    voltar,
-)
 
 __all__ = [
     "abrir_edicao_cripto",
@@ -168,3 +161,78 @@ def refinado(window):
         return {}
     colunas = [coluna[0] for coluna in descricao]
     return dict(zip(colunas, linhas[-1]))
+
+
+def clicar(window, qtbot, attr, for_visual_check):
+    nav.click(window, qtbot, attr, for_visual_check)
+
+
+def voltar(window, qtbot, for_visual_check):
+    nav.click_return(window, qtbot, for_visual_check)
+
+
+def texto_rotulo(window, attr):
+    rotulo = getattr(window, attr, None)
+    return rotulo.text() if rotulo is not None else None
+
+
+def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
+    """Selecionar data e hora nos popups reais da página.
+
+    O calendário não aceita data futura (máximo é hoje): o caso
+    de data futura usa definir_data_futura, que injeta a seleção
+    que o popup não deixa escolher, para exercitar a validação
+    de registro.
+    """
+    window, qtbot = harness.window, harness.qtbot
+    nav.click(window, qtbot, "Button_Calendario",
+              harness.for_visual_check)
+    qtbot.wait(300)
+    popup = nav.open_popup(window)
+    popup.calendar.setSelectedDate(QDate(ano, mes, dia))
+    nav.close_popup_button(popup, qtbot, harness.for_visual_check,
+                           attr="Button_SelecionarData")
+    qtbot.wait(300)
+    nav.click(window, qtbot, "Button_Relogio",
+              harness.for_visual_check)
+    qtbot.wait(300)
+    popup = nav.open_popup(window)
+    # Botões de subir/descer, não digitação: a hora inicial vem
+    # sem zero à esquerda ("7") e digitar quebra o keyPressEvent
+    # do relógio, que indexa o segundo caractere.
+    qtbot.mouseClick(popup.Button_HoraUp, Qt.LeftButton)
+    qtbot.mouseClick(popup.Button_HoraDown, Qt.LeftButton)
+    QApplication.instance().processEvents()
+    while int(popup.Selecao_Hora) != hora:
+        botao = (popup.Button_HoraUp
+                 if (hora - int(popup.Selecao_Hora)) % 24 <= 12
+                 else popup.Button_HoraDown)
+        qtbot.mouseClick(botao, Qt.LeftButton)
+        QApplication.instance().processEvents()
+    while int(popup.Selecao_Minuto) != minuto:
+        botao = (popup.Button_MinutoUp
+                 if (minuto - int(popup.Selecao_Minuto)) % 60 <= 30
+                 else popup.Button_MinutoDown)
+        qtbot.mouseClick(botao, Qt.LeftButton)
+        QApplication.instance().processEvents()
+    nav.close_popup_button(popup, qtbot, harness.for_visual_check,
+                           attr="Button_SelecionarData")
+    qtbot.wait(300)
+    return (window.Button_Calendario.text(),
+            window.Button_Relogio.text())
+
+
+def definir_data_futura(window, ano, mes, dia, hora, minuto):
+    """Injetar seleção futura que o calendário não deixa escolher."""
+    window.Selecao_Ano = str(ano)
+    window.Selecao_Mes = str(mes)
+    window.Selecao_Dia = str(dia)
+    window.Selecao_Hora = "%02d" % hora
+    window.Selecao_Minuto = "%02d" % minuto
+    window.Selecao_Segundo = "00"
+    window.Button_Calendario.setText(
+        "%d/%d/%d" % (ano, mes, dia))
+    window.Button_Relogio.setText(
+        "%02d:%02d:00" % (hora, minuto))
+    return (window.Button_Calendario.text(),
+            window.Button_Relogio.text())
