@@ -8,7 +8,9 @@ Enquanto o app não for corrigido, estes testes FALHAM de propósito:
 a falha é a evidência do crash, para o mantenedor decidir entre
 corrigir o app ou marcar como defeito conhecido. Nenhum marker
 `defect` foi aplicado automaticamente. Ver a seção
-"TODOs & Known Bugs" do README.
+"TODOs & Known Bugs" do README. Exceção: os três testes de
+volume cripto com a moeda só numa corretora já foram corrigidos
+e passam como guarda de regressão.
 """
 import io
 import os
@@ -26,7 +28,9 @@ import core.Config as Config
 import core.RecomendacoesMercado as Rec
 import core.VersionChecker as VersionChecker
 import core.YahooFinance as YF
-from tests.libs.core_helpers import _manager_banco_vazio, _manager_sem_conexao
+from tests.libs.core_helpers import (
+    _manager_banco_vazio, _manager_cripto_btc_so_numa_corretora,
+    _manager_sem_conexao)
 
 _FLAGS = """
     Flags:
@@ -320,35 +324,66 @@ def test_get_data_for_criptomoedas_moeda_so_numa_corretora(tmp_path):
     2 - Ler os volumes de criptomoedas.
     3 - Conferir Top1 igual a 100.
     """
-    manager = _manager_banco_vazio(tmp_path)
-    manager.CreateTableInCurrentDB(
-        'Perfil', [('Usuário', 'TEXT'), ('MoedaCorrente', 'TEXT')])
-    manager.AddRowInCurrentDB(
-        'Perfil', [('Usuário', 'tester'), ('MoedaCorrente', 'BRL')])
-    manager.CreateTableInCurrentDB(
-        'Cotações', [('Modo', 'TEXT'), ('DataDeAtualização', 'DATETIME'),
-                     ('Ativo', 'TEXT'), ('Cotação', 'REAL')])
-    manager.AddRowInCurrentDB(
-        'Cotações', [('Modo', 'Manual'),
-                     ('DataDeAtualização', '2026-01-01 00:00:00'),
-                     ('Ativo', 'BTC'), ('Cotação', 100.0)])
-    manager.CreateTableInCurrentDB(
-        'OPs¨Binance¨Cripto¨Refinado',
-        [('ParEsquerdo', 'TEXT'), ('ParDireito', 'TEXT'),
-         ('EstoqueDe¨BTC', 'REAL'), ('HoldDe¨BTC', 'REAL'),
-         ('StakeDe¨BTC', 'REAL')])
-    manager.AddRowInCurrentDB(
-        'OPs¨Binance¨Cripto¨Refinado',
-        [('ParEsquerdo', 'BTC'), ('ParDireito', 'BRL'),
-         ('EstoqueDe¨BTC', 1.0), ('HoldDe¨BTC', 0.0),
-         ('StakeDe¨BTC', 0.0)])
-    manager.CreateTableInCurrentDB(
-        'OPs¨Outra¨Cripto¨Refinado',
-        [('ParEsquerdo', 'TEXT'), ('ParDireito', 'TEXT')])
+    manager = _manager_cripto_btc_so_numa_corretora(tmp_path)
     # <ACTION> Ler volumes com BTC só numa corretora </ACTION>
     volumes = manager.GetDataForCriptomoedas()
     # <RESULT> Top1 100 e demais zerados, sem crash </RESULT>
     assert volumes == (100.0, 0.0, 0.0, 0.0)
+    manager.Disconnect()
+
+
+def test_get_data_labels_for_criptomoedas_moeda_so_numa_corretora(tmp_path):
+    """
+    Objetivo: moeda presente numa corretora cripto e ausente
+    noutra (duas corretoras, BTC só numa) não crasha os labels
+    da página ARCA com NameError no log do except.
+
+    Condições iniciais:
+    - BTC com estoque 1 e cotação 100 na primeira corretora.
+    - Segunda corretora sem a moeda.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - SQLite temporário em tmp_path.
+""" + _FLAGS + """
+    Main test steps:
+    1 - Criar Perfil, Cotações e os dois Refinados.
+    2 - Ler os labels de criptomoedas.
+    3 - Conferir Top1 igual a BTC e demais vazios.
+    """
+    manager = _manager_cripto_btc_so_numa_corretora(tmp_path)
+    # <ACTION> Ler labels com BTC só numa corretora </ACTION>
+    labels = manager.GetDataLabelsForCriptomoedas()
+    # <RESULT> Top1 BTC e demais vazios, sem crash </RESULT>
+    assert labels == ('BTC', '', '')
+    manager.Disconnect()
+
+
+def test_get_detailed_data_for_criptomoedas_moeda_so_numa_corretora(tmp_path):
+    """
+    Objetivo: moeda presente numa corretora cripto e ausente
+    noutra (duas corretoras, BTC só numa) não crasha o detalhe
+    de criptomoedas com NameError no log do except.
+
+    Condições iniciais:
+    - BTC com estoque 1 e cotação 100 na primeira corretora.
+    - Segunda corretora sem a moeda.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - SQLite temporário em tmp_path.
+""" + _FLAGS + """
+    Main test steps:
+    1 - Criar Perfil, Cotações e os dois Refinados.
+    2 - Ler o detalhe de criptomoedas.
+    3 - Conferir BRL zerado e BTC com volume 100.
+    """
+    manager = _manager_cripto_btc_so_numa_corretora(tmp_path)
+    # <ACTION> Ler detalhe com BTC só numa corretora </ACTION>
+    labels, volumes = manager.GetDetailedDataForCriptomoedas()
+    # <RESULT> BRL zerado e BTC 100, sem crash </RESULT>
+    assert labels == ['BRL', 'BTC']
+    assert volumes == [(0.0, 0.0, 0.0), (100.0, 0.0, 0.0)]
     manager.Disconnect()
 
 

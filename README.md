@@ -286,26 +286,21 @@ The list below is my own static review of the source. Items are grouped by file 
 
 Static review of `src/app/core/` (plus spot checks in the UI), each item
 with the context that triggers it. Reproduction tests live in
-`tests/unit/test_crash_risks_core.py`: 16 of the 19 tests **fail on
+`tests/unit/test_crash_risks_core.py`: 15 of the 21 tests **fail on
 purpose** in CI, confirming the crashes below, until each case is fixed
 or marked as a known defect by the maintainer (no `defect` marker was
-applied automatically); the other 3 passed (combined tax tables with
+applied automatically); the other 6 passed (combined tax tables with
 different month counts, login with an empty `Perfil`, short version
-strings), so those contexts are not listed as crashes and their tests
-stay as regression guards. Nothing below was fixed in the same change
-that added the tests.
+strings, and the three crypto-volume tests whose fix removed that item
+from this list), so those contexts are not listed as crashes and their
+tests stay as regression guards. Nothing below was fixed in the same
+change that added the tests.
 
 - **[HIGH] Day trade parcial (`DBManager.SepararDTeST`):** same-day buy
   larger than the sell (e.g. buy 10 in the morning, sell 5 in the
   afternoon) hits `logger.debug(f"{Split}")` — `Split` does not exist,
   `NameError`. `AddOperacao_Bolsa` catches it and returns `False`, but
   the operation was already inserted in Bruto/ST, leaving partial state.
-- **[HIGH] Crypto volume with a coin in only one broker
-  (`DBManager.GetDataForCriptomoedas` and the `GetDataLabels…` /
-  `GetDetailedDataForCriptomoedas…` siblings):** the `except` handler
-  logs an undefined `corretora` variable, so the expected "coin not in
-  this broker" path raises `NameError` instead of skipping the broker.
-  Context: two crypto brokers, BTC held in only one, ARCA page.
 - **[HIGH] Crypto withdrawal with no prior stock
   (`DBManager.CalcularCelsAutomatizadas_CriptoRefinado`, `Saque`):**
   cost recalculation divides by the previous stock; a first operation
