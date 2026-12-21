@@ -2496,7 +2496,7 @@ class DBManager:
                         break
                     Volume += Estoque * Cotacao
                 except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
-                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
+                    logger.debug("Sem dados de %s em %s: %s", coin, TableName, e)
             Volume_Coins.append((coin,Volume))
             if Volume == -1.:
                 Volume_Coins = []
@@ -2546,7 +2546,7 @@ class DBManager:
                         break
                     Volume += Estoque * Cotacao
                 except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
-                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
+                    logger.debug("Sem dados de %s em %s: %s", coin, TableName, e)
             Label_Coins.append((coin,Volume))
             if Volume == -1.:
                 Label_Coins = []
@@ -2599,7 +2599,7 @@ class DBManager:
                     VolumeHold += EstoqueHold * Cotacao
                     VolumeStake += EstoqueStake * Cotacao
                 except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
-                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
+                    logger.debug("Sem dados de %s em %s: %s", coin, TableName, e)
             Volume_Coins.append((coin,(VolumeTrade,VolumeHold,VolumeStake)))
             if flag == -1.:
                 Volume_Coins = []
