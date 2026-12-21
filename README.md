@@ -285,6 +285,6 @@ The list below is my own static review of the source. Items are grouped by file 
 - **`yahoo_fin`:** ticker helpers (`tickers_dow`, `tickers_ibovespa`, …) are fragile; the reported 403s come from Yahoo's anti-bot responses. Consider a stable data source / caching + proper error handling instead of the current retry ladder.
 
 ### Cross-cutting code-quality TODOs
-- **Pervasive bare `except:` / `except:pass`** across `core/` swallow all errors (including `KeyboardInterrupt`, `SystemExit`). Replace with specific exceptions and always log.
+- **Bare `except:` remaining in `YahooFinance.py`** (21 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log (together with the fragile-external-sources item above, which rewrites that file).
 - **Hardcoded paths & credentials:** `chromedriver.exe` path, Google-scrape URL with a fixed timestamp (`YahooFinance.py:220`), and any email/token config should be externalized, not hardcoded/committed.
 - **Thread-safety:** the README claims shared state is guarded by `ThreadLock`, but `check_same_thread=False` on the SQLite connection (`DBManager.py:243`) plus scattered direct DB access means races are still possible — audit every read/write path against the lock.
