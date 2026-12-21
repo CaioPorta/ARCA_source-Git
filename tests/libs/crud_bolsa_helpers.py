@@ -61,15 +61,20 @@ def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
     window, qtbot = harness.window, harness.qtbot
     nav.click(window, qtbot, "Button_Calendario",
               harness.for_visual_check)
-    qtbot.wait(300)
+    # Esperar o popup aparecer (sem espera fixa: no runner da CI
+    # 300 ms pode nao bastar, e sobra na maioria das vezes).
+    qtbot.waitUntil(lambda: nav.open_popup(window) is not None,
+                    timeout=5000)
     popup = nav.open_popup(window)
     popup.calendar.setSelectedDate(QDate(ano, mes, dia))
     nav.close_popup_button(popup, qtbot, harness.for_visual_check,
                            attr="Button_SelecionarData")
-    qtbot.wait(300)
+    qtbot.waitUntil(lambda: nav.open_popup(window) is None,
+                    timeout=5000)
     nav.click(window, qtbot, "Button_Relogio",
               harness.for_visual_check)
-    qtbot.wait(300)
+    qtbot.waitUntil(lambda: nav.open_popup(window) is not None,
+                    timeout=5000)
     popup = nav.open_popup(window)
     # Botões de subir/descer, não digitação: a hora inicial vem
     # sem zero à esquerda ("7") e digitar quebra o keyPressEvent
@@ -91,7 +96,8 @@ def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
         QApplication.instance().processEvents()
     nav.close_popup_button(popup, qtbot, harness.for_visual_check,
                            attr="Button_SelecionarData")
-    qtbot.wait(300)
+    qtbot.waitUntil(lambda: nav.open_popup(window) is None,
+                    timeout=5000)
     return (window.Button_Calendario.text(),
             window.Button_Relogio.text())
 

@@ -56,7 +56,7 @@ def test_crud_bolsa_compra(harness, assure_account_exists, login, monkeypatch):
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -96,7 +96,7 @@ def test_crud_bolsa_compra(harness, assure_account_exists, login, monkeypatch):
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1
     assert estado["linhas"][0][1:7] == ("Compra", "100", "10.00", "5.00", "0.03", "0.30")
-    assert estado["estoque"] == "100"
+    assert float(estado["estoque"]) == 100
     operacoes = crud.operacoes_bruto(window)
     assert len(operacoes) == 1
     assert operacoes[0]["TaxaB3"] == 0.30
@@ -149,7 +149,7 @@ def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeyp
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -220,7 +220,7 @@ def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeyp
     # <RESULT> Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,73, Em estoque é 60 e custo total é R$ 603,18 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2
-    assert estado["estoque"] == "60"
+    assert float(estado["estoque"]) == 60
     operacoes = crud.operacoes_bruto(window)
     assert operacoes[-1]["Tipo"] == "Venda"
     assert round(operacoes[-1]["Resultado"], 4) == 72.73
@@ -270,7 +270,7 @@ def test_crud_bolsa_desdobramento(harness, assure_account_exists, login, monkeyp
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -379,7 +379,7 @@ def test_crud_bolsa_desdobramento(harness, assure_account_exists, login, monkeyp
     # <RESULT> Tabela tem 3 operações; Em estoque é 200, custo total é R$ 1.005,30 e custo médio é R$ 5,0265 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 3
-    assert estado["estoque"] == "200"
+    assert float(estado["estoque"]) == 200
     operacoes = crud.operacoes_bruto(window)
     assert operacoes[-1]["Estoque"] == 200
     assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30
@@ -428,7 +428,7 @@ def test_crud_bolsa_grupamento(harness, assure_account_exists, login, monkeypatc
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -537,7 +537,7 @@ def test_crud_bolsa_grupamento(harness, assure_account_exists, login, monkeypatc
     # <RESULT> Tabela tem 3 operações; Em estoque é 20, custo total é R$ 1.005,30 e custo médio é R$ 50,265 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 3
-    assert estado["estoque"] == "20"
+    assert float(estado["estoque"]) == 20
     operacoes = crud.operacoes_bruto(window)
     assert operacoes[-1]["Estoque"] == 20
     assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30
@@ -587,7 +587,7 @@ def test_crud_bolsa_bonificacao(harness, assure_account_exists, login, monkeypat
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -661,7 +661,7 @@ def test_crud_bolsa_bonificacao(harness, assure_account_exists, login, monkeypat
     # <RESULT> Tabela tem 2 operações; a bonificação de 10 a R$ 0,00 registra Em estoque igual a 110, custo total de R$ 1.005,30 e custo médio de aproximadamente R$ 9,1391 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2
-    assert estado["estoque"] == "110"
+    assert float(estado["estoque"]) == 110
     operacoes = crud.operacoes_bruto(window)
     assert operacoes[-1]["Obs"].startswith("Bonificação;")
     assert operacoes[-1]["Estoque"] == 110
@@ -713,7 +713,7 @@ def test_crud_bolsa_alterar_preco_compra(harness, assure_account_exists, login, 
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -779,7 +779,7 @@ def test_crud_bolsa_alterar_preco_compra(harness, assure_account_exists, login, 
     # <RESULT> Tabela tem 1 operação de compra de 100 a R$ 11,00 com Taxa B3 de R$ 0,33; Em estoque é 100, custo total é R$ 1.105,33 e custo médio é R$ 11,0533 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1
-    assert estado["estoque"] == "100"
+    assert float(estado["estoque"]) == 100
     operacoes = crud.operacoes_bruto(window)
     assert operacoes[0]["Preco"] == 11.00
     assert operacoes[0]["TaxaB3"] == 0.33
@@ -832,7 +832,7 @@ def test_crud_bolsa_deletar_compra(harness, assure_account_exists, login, monkey
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -924,7 +924,7 @@ def test_crud_bolsa_deletar_compra(harness, assure_account_exists, login, monkey
     # <RESULT> Tabela tem 1 operação, a compra de 100 a R$ 10,00; Em estoque é 100, custo total é R$ 1.000,00 e custo médio é R$ 10,00 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1
-    assert estado["estoque"] == "100"
+    assert float(estado["estoque"]) == 100
     operacoes = crud.operacoes_bruto(window)
     assert len(operacoes) == 1
     assert operacoes[0]["Qqt"] == 100
@@ -978,7 +978,7 @@ def test_crud_bolsa_deletar_compra_que_sustenta_venda(harness, assure_account_ex
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -1070,7 +1070,7 @@ def test_crud_bolsa_deletar_compra_que_sustenta_venda(harness, assure_account_ex
     # <RESULT> Tabela tem 1 operação, a venda de 60 a R$ 12,00; Em estoque é -60, custo total é R$ -720,00 e custo médio é R$ 12,00 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1
-    assert estado["estoque"] == "-60"
+    assert float(estado["estoque"]) == -60
     operacoes = crud.operacoes_bruto(window)
     assert len(operacoes) == 1
     assert operacoes[0]["Tipo"] == "Venda"
@@ -1123,7 +1123,7 @@ def test_crud_bolsa_venda_maior_que_estoque(harness, assure_account_exists, logi
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
@@ -1194,7 +1194,7 @@ def test_crud_bolsa_venda_maior_que_estoque(harness, assure_account_exists, logi
     # <RESULT> Tabela tem 2 operações; a venda de 150 a R$ 12,00 registra resultado de R$ 286,51, Em estoque é -50 e custo total é R$ -502,65 </RESULT>
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2
-    assert estado["estoque"] == "-50"
+    assert float(estado["estoque"]) == -50
     operacoes = crud.operacoes_bruto(window)
     assert round(operacoes[-1]["Resultado"], 4) == 286.51
     assert operacoes[-1]["Estoque"] == -50
@@ -1242,7 +1242,7 @@ def test_crud_bolsa_compra_data_futura(harness, assure_account_exists, login, mo
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosBolsa"
     assert estado["ativo"] == "PETR4"
-    assert estado["estoque"] == "0.0"
+    assert float(estado["estoque"]) == 0
     assert estado["linhas"] == [("00-00-0000 00:00:00", "VAZIO", "0", "0", "0", "0", "0", " ")]
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
     # <ACTION> Clicar em Adicionar operação em RegistrosBolsa </ACTION>
