@@ -163,6 +163,15 @@ def refinado(window):
     return dict(zip(colunas, linhas[-1]))
 
 
+def colunas_refinado(window):
+    """Nomes das colunas atuais da tabela Refinado da Binance."""
+    _, descricao = window.DBManager.GetDataDB(
+        "SELECT * FROM OPs¨Binance¨Cripto¨Refinado")
+    if descricao is None:
+        return []
+    return [coluna[0] for coluna in descricao]
+
+
 def clicar(window, qtbot, attr, for_visual_check):
     nav.click(window, qtbot, attr, for_visual_check)
 
@@ -353,6 +362,7 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
             esquerda, direita = par[:-len(moeda)], moeda
             break
     db_anterior = refinado(window)
+    bruto_anterior = len(operacoes_bruto(window))
     data_hora = datetime.datetime.strptime(
         data_utc_3, "%Y-%m-%d %H:%M:%S")
     selecionar_data_hora_rapido(harness, data_hora)
@@ -362,9 +372,18 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
     window.TextBox_Obs.setText(observacao)
     clicar(window, qtbot, "Button_RegistrarOperacao",
            harness.for_visual_check)
+    bruto_depois = len(operacoes_bruto(window))
+    refinado_depois = refinado(window)
+    if bruto_depois != bruto_anterior + 1 or not refinado_depois:
+        raise AssertionError(
+            "Operação não registrada no banco: "
+            f"{tipo} {par} em {data_utc_3}; linhas no Bruto "
+            f"{bruto_anterior} -> {bruto_depois}; colunas atuais "
+            f"do Refinado: {colunas_refinado(window)}; "
+            f"Refinado anterior: {db_anterior}")
     return {
         "db_anterior": db_anterior,
-        "refinado": refinado(window),
+        "refinado": refinado_depois,
         "linha_ui_esperada": (
             data_utc_3,
             esquerda + ("/" + direita if direita else ""),
