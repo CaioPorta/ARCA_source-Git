@@ -164,7 +164,7 @@ def test_crud_bolsa_bonificacao():
     """
     Objetivo: bonificação de 10 PETR4 a R$ 0,00 sobre 100 com
     custo total de R$ 1.005,30 registra estoque 110, custo
-    total de R$ 1.005,30 e custo médio de R$ 1.005,30/110.
+    total de R$ 1.005,30 e custo médio de aproximadamente R$ 9,1391.
 
     Condições iniciais:
     - Usuário logado na Home, com conta de teste (não a oficial).
@@ -190,7 +190,7 @@ def test_crud_bolsa_bonificacao():
     2. Adicionar bonificação de 10 a R$ 0,00: operação
        registrada.
     3. Conferir a tabela: estoque 110, custo total
-       R$ 1.005,30, custo médio R$ 1.005,30/110.
+       R$ 1.005,30, custo médio aproximadamente R$ 9,1391.
     """
     pass
 
