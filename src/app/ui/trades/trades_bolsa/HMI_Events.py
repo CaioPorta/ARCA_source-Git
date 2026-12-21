@@ -272,7 +272,7 @@ class HMI_Events:
                         TaxaB3Per = round(TaxaB3/Qqt/Preco*100,2)
                     Obs = self.HMI.TextBox_Obs.text().replace("ST; ","").replace("DT; ","")
                     Item = len(self.HMI.HMI_Trades.HMI_Trades_Bolsa.data_23_1)-self.HMI.HMI_Trades.HMI_Trades_Bolsa.Operacoes[self.HMI.HMI_Trades.HMI_Trades_Bolsa.item]-1
-                    ativo = self.ComboBox_Ativos.currentText()
+                    ativo = self.HMI.ComboBox_Ativos.currentText()
                     Corretora = self.HMI.ComboBox_Corretoras.currentText()
                     if self.HMI.DBManager.AlterOperacao(self.HMI.BolsaOuCripto,
                                                         Corretora,
@@ -289,7 +289,7 @@ class HMI_Events:
                                                         ):
                         # self.CalcularTributacao() # Via thread
                         self.HMI.HMI_Tributacao.CalcularTributacao_SemThread() # Via sequencial
-                        self.UpdatePatrimonioRendimento()
+                        self.HMI.UpdatePatrimonioRendimento()
                         self.HMI.HMI_ARCA.Flag_RecalcularGraficos = True
                         if self.HMI.HMI_Trades.HMI_Trades_Bolsa.item+1 >= len(self.HMI.HMI_Trades.HMI_Trades_Bolsa.Operacoes):
                             self.HMI.CreatePage(PAGE_BY_NAME['RegistrosBolsa'].page_id) # Última alteração da lista
