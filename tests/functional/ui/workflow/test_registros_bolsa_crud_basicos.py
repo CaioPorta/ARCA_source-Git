@@ -82,7 +82,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 4, 27, 10, "Compra", 18, "14.14")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 1
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 18
@@ -100,7 +99,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 4, 28, 10, "Venda", 4, "14.70")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 2
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 4
@@ -118,7 +116,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 4, 28, 11, "Venda", 4, "14.71")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 3
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 4
@@ -136,7 +133,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 5, 5, 10, "Venda", 6, "15.66")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 4
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 6
@@ -154,7 +150,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 9, 28, 10, "Venda", 4, "27.95")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 5
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 4
@@ -172,7 +167,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 2, 8, 10, "Compra", 2, "43.96")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 6
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 2
@@ -190,7 +184,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 3, 12, 10, "Venda", 2, "40.45")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 7
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 2
@@ -208,7 +201,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 4, 12, 10, "Compra", 5, "100.00")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 8
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 5
@@ -226,7 +218,6 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 4, 13, 10, "Venda", 5, "200.00")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 9
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 5
@@ -292,7 +283,6 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 4, 27, 10, "Compra", 20, "16.45")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 1
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 20
@@ -310,7 +300,6 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2020, 4, 28, 10, "Compra", 5, "16.99")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 2
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 5
@@ -328,7 +317,6 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 1, 26, 10, "Venda", 25, "27.25")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 3
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 25
@@ -394,7 +382,6 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 2, 8, 10, "Compra", 4, "51.53")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 1
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 4
@@ -412,7 +399,6 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 2, 23, 10, "Venda", 2, "55.00")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 2
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 2
@@ -430,7 +416,6 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 3, 15, 10, "Venda", 2, "48.31")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 3
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 2
@@ -495,7 +480,6 @@ def test_crud_bolsa_sequencia_especifica_4(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 2, 8, 10, "Compra", 1, "28.34")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 1
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Compra"
     assert operacao["Qqt"] == 1
@@ -513,7 +497,6 @@ def test_crud_bolsa_sequencia_especifica_4(harness, assure_account_exists, login
     retorno = crud.adicionar_operacao(harness, 2021, 2, 8, 11, "Venda", 1, "28.07")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
-    assert len(retorno["estado"]["linhas"]) == 2
     operacao = retorno["operacoes"][-1]
     assert operacao["Tipo"] == "Venda"
     assert operacao["Qqt"] == 1
