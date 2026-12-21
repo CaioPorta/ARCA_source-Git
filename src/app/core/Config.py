@@ -69,12 +69,28 @@ def _secao(config, nome):
     return secao if isinstance(secao, dict) else {}
 
 
+# Remetente esperado, o mesmo do config.example.toml.
+REMETENTE_EMAIL_CONFIRMACAO = 'confirmacaodeemailfinancas@gmail.com'
+
+
 def configuracao_email(caminho=None):
-    """SMTP do e-mail de confirmação, ou None sem remetente/senha."""
+    """SMTP do e-mail de confirmação, ou None sem remetente/senha.
+
+    O remetente tem que ser o do config.example.toml; outro remetente
+    é recusado (log de erro e None), para não enviar confirmação de
+    uma conta qualquer por engano de preenchimento.
+    """
     email = _secao(carregar_config(caminho), 'email')
     remetente = str(email.get('sender_email') or '').strip()
     senha = str(email.get('password') or '')
     if not remetente or not senha:
+        return None
+    if remetente != REMETENTE_EMAIL_CONFIRMACAO:
+        logger.error(
+            'Remetente do e-mail de confirmação inesperado em %s: %s '
+            '(esperado %s, como no config.example.toml)',
+            caminho or caminho_config(), remetente,
+            REMETENTE_EMAIL_CONFIRMACAO)
         return None
     return {
         'smtp_server': str(email.get('smtp_server') or 'smtp.gmail.com'),
