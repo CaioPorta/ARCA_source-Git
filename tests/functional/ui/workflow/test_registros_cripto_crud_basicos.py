@@ -13,6 +13,8 @@ import tests.libs.ui_nav_helpers as nav
 from tests.libs.logger_setup import logger
 
 
+# 227 operações pela UI: acima do timeout padrão de 90s no runner.
+@pytest.mark.timeout(300)
 @pytest.mark.official_db_risks_to_be_modified
 def test_crud_cripto_sequencia_especifica_1(harness, assure_account_exists, login, monkeypatch):
     """
