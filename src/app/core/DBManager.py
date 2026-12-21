@@ -1182,11 +1182,13 @@ class DBManager:
                 if 'Fundos Imobiliários' != self.GetSubtipoDeAtivoDeAtivo(ativo):
                     self.SepararDTeST(TableName, AcabouDeAdd = False)
                     # Calcular todas as células automatizadas e fazer update pra cada célula
+                    self.CalcularCelsAutomatizadas(TableNameBruto)
                     self.CalcularCelsAutomatizadas(TableNameDT)
                     self.CalcularCelsAutomatizadas(TableNameST)
                 else:
                     self.CopiarBrutoPraDT(ativo)
                     # Calcular todas as células automatizadas e fazer update pra cada célula
+                    self.CalcularCelsAutomatizadas(TableNameBruto)
                     self.CalcularCelsAutomatizadas(TableNameDT)
                 
                 need_CalcularTributacao = True
@@ -3757,7 +3759,7 @@ class DBManager:
                 if row[1] == "Compra":
                     if i == 0:
                         Estoque = row[2]
-                        CustoTotal = row[9]
+                        CustoTotal = round(row[4]+row[6],2)
                         if not "Bonificação;" in row[7]: CustoTotal += row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
@@ -3776,7 +3778,7 @@ class DBManager:
                                         ('Resultado', Resultado)])
                     else:
                         Estoque = content[i-1][8][1]+row[2]
-                        CustoTotal = content[i-1][10][1]+row[9]+row[2]*row[3]
+                        CustoTotal = content[i-1][10][1]+round(row[4]+row[6],2)+row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
                         content.append([('Data', row[0]),
@@ -3795,7 +3797,7 @@ class DBManager:
                 else: # Venda
                     if i == 0: # Nunca deve acontecer
                         Estoque = -row[2]
-                        CustoTotal = row[9]-row[2]*row[3]
+                        CustoTotal = round(row[4]+row[6],2)-row[2]*row[3]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
                         Resultado = "NULL"
                         content.append([('Data', row[0]),
@@ -3815,7 +3817,7 @@ class DBManager:
                         Estoque = content[i-1][8][1]-row[2]
                         CustoTotal = content[i-1][10][1]-row[2]*content[i-1][11][1]
                         CustoMedio = CustoTotal/Estoque if not Estoque == 0 else 0
-                        Resultado = row[2]*(row[3]-content[i-1][11][1])-row[9]
+                        Resultado = row[2]*(row[3]-content[i-1][11][1])-round(row[4]+row[6],2)
                         content.append([('Data', row[0]),
                                         ('Tipo', row[1]),
                                         ('Qqt', row[2]),
