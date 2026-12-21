@@ -286,10 +286,14 @@ The list below is my own static review of the source. Items are grouped by file 
 
 Static review of `src/app/core/` (plus spot checks in the UI), each item
 with the context that triggers it. Reproduction tests live in
-`tests/unit/test_crash_risks_core.py` and **fail on purpose** until each
-case is fixed or marked as a known defect by the maintainer (no `defect`
-marker was applied automatically). Nothing below was fixed in the same
-change that added the tests.
+`tests/unit/test_crash_risks_core.py`: 16 of the 19 tests **fail on
+purpose** in CI, confirming the crashes below, until each case is fixed
+or marked as a known defect by the maintainer (no `defect` marker was
+applied automatically); the other 3 passed (combined tax tables with
+different month counts, login with an empty `Perfil`, short version
+strings), so those contexts are not listed as crashes and their tests
+stay as regression guards. Nothing below was fixed in the same change
+that added the tests.
 
 - **[HIGH] Day trade parcial (`DBManager.SepararDTeST`):** same-day buy
   larger than the sell (e.g. buy 10 in the morning, sell 5 in the
@@ -308,15 +312,11 @@ change that added the tests.
   that is a withdrawal (or a repeated withdrawal after emptying the
   stock) raises `ZeroDivisionError`. The Bruto row is already saved and
   the Refinado was already dropped/recreated when it blows up.
-- **[MEDIUM] Tax tables with different month counts
-  (`DBManager.GetAllTributacoes`):** combining Bolsa + Cripto sums the
-  tables row by row by index; if crypto started later (fewer months),
-  `IndexError`. Context: combined ST/DT tax page.
-- **[MEDIUM] Empty `Perfil` row (`DBManager.GoodPassword`,
-  `GetTaxaB3Per`, `GetMesesDeReserva`, `GetGastoMensal`):** a truncated
-  or imported user DB whose `Perfil` table exists but has no row raises
-  `IndexError` at login / when reading profile values, instead of
-  refusing the login or using defaults.
+- **[MEDIUM] Empty `Perfil` row (`DBManager.GetTaxaB3Per`,
+  `GetMesesDeReserva`, `GetGastoMensal`):** a truncated or imported user
+  DB whose `Perfil` table exists but has no row raises `IndexError`
+  when reading profile values, instead of using defaults. (Login itself
+  already refuses correctly: `GoodPassword` returns `False`.)
 - **[MEDIUM] Renaming/updating a missing entity (`DBManager`
   `RenameCorretora`, `RenameBanco`, `UpdateContaCorrente`,
   `UpdateContaCorrente_Banco`, `UpdateContaCorrente_Cripto`):** the
@@ -362,11 +362,11 @@ change that added the tests.
   raises `ValueError` and loses the whole source instead of skipping
   the bad record. `coletar_todas` contains it per source, so the page
   survives with an error note.
-- **[LOW] Short version strings (`VersionChecker.HigherVersion`):**
-  fewer than 6 numeric groups (online version format changed or
-  truncated) raises `IndexError`; comparison is also lexicographic
-  (`"9" > "10"`), so two-digit components compare wrong. Contained by
-  `CheckVersion`'s handler, so it only disables the update notice.
+- **[LOW] Version comparison is lexicographic
+  (`VersionChecker.HigherVersion`):** components compare as text
+  (`"9" > "10"`), so two-digit components compare wrong and an update
+  can be missed or offered backwards. Short version strings themselves
+  do not crash (covered by a passing test).
 - **[LOW, not covered by a test] UI numeric fields:** several page
   builders do `float(self.HMI.TextBox_Msg2.text())` on a field that can
   contain `"Erro"` (from `Calcular.Rendimento`) or be empty, which
