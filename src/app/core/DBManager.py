@@ -4059,8 +4059,9 @@ class DBManager:
                 # 4.2.1)
                 row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Estoque
                 # 4.2.2)
-                row[Custo_idx] = (row[Custo_idx][0], round(row[Custo_idx][1] - (EstoqueAnterior - row[Estoque_idx][1]) / EstoqueAnterior * row[Custo_idx][1], 8)) # Custo
-                #### Arrumar o 4.2.2) ??
+                if EstoqueAnterior != 0:
+                    row[Custo_idx] = (row[Custo_idx][0], round(row[Custo_idx][1] - (EstoqueAnterior - row[Estoque_idx][1]) / EstoqueAnterior * row[Custo_idx][1], 8)) # Custo
+                # Sem estoque anterior não há custo pra retirar: o custo fica como está.
                 # 4.2.3)
                 if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
                     row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]), 8)) # Preço Médio
@@ -4171,11 +4172,13 @@ class DBManager:
                 logger.warning("Taxa em moeda sem estoque: %s em %s", row[MoedaDaTaxa_idx][1], TableNameBruto)
                 raise ValueError("Há uma operação cobrando taxa em uma moeda que não há em estoque.\nVerifique em ",TableNameBruto," a operação no dia ",row[Data_idx][1])
             Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
-            if not row[Estoque_idx][1] - row[Taxa_idx][1] < 0:
+            if row[Estoque_idx][1] >= row[Taxa_idx][1]:
                 row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Taxa_idx][1], 8))
             else: # Se não tem o suficiente no estoque padrão pra taxa, tira do Hold pra pagar a taxa
-                row[Hold_idx] = (row[Hold_idx][0], round(row[Hold_idx][1] + row[Estoque_idx][1] - row[Taxa_idx][1], 8))
-                row[Estoque_idx] = (row[Estoque_idx][0], round(0, 8))
+                # Só a parte positiva do estoque paga a taxa: estoque já negativo continua
+                # negativo (visível pro aviso de estoque negativo), não é escondido no Hold.
+                row[Hold_idx] = (row[Hold_idx][0], round(row[Hold_idx][1] - (row[Taxa_idx][1] - max(row[Estoque_idx][1], 0)), 8))
+                row[Estoque_idx] = (row[Estoque_idx][0], round(min(row[Estoque_idx][1], 0), 8))
             # Recalcula o Preço Médio da moeda que foi usada na Taxa
             if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
                 row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]), 8)) # Preço Médio

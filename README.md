@@ -289,24 +289,20 @@ with the context that triggers it. Reproduction tests live in
 `tests/unit/test_crash_risks_core.py`: 15 of the 21 tests **fail on
 purpose** in CI, confirming the crashes below, until each case is fixed
 or marked as a known defect by the maintainer (no `defect` marker was
-applied automatically); the other 6 passed (combined tax tables with
-different month counts, login with an empty `Perfil`, short version
-strings, and the three crypto-volume tests whose fix removed that item
-from this list), so those contexts are not listed as crashes and their
-tests stay as regression guards. Nothing below was fixed in the same
-change that added the tests.
+applied automatically); the other 6 passed: 3 contexts that never crashed (combined tax
+tables with different month counts, login with an empty `Perfil`,
+short version strings, and the three crypto-volume tests whose fix removed that item
+from this list), the withdrawal case fixed here, and its 2
+dedicated tests; the non-crashing contexts are not listed below and
+their tests
+stay as regression guards. Nothing below was fixed in the same change
+that added the tests.
 
 - **[HIGH] Day trade parcial (`DBManager.SepararDTeST`):** same-day buy
   larger than the sell (e.g. buy 10 in the morning, sell 5 in the
   afternoon) hits `logger.debug(f"{Split}")` — `Split` does not exist,
   `NameError`. `AddOperacao_Bolsa` catches it and returns `False`, but
   the operation was already inserted in Bruto/ST, leaving partial state.
-- **[HIGH] Crypto withdrawal with no prior stock
-  (`DBManager.CalcularCelsAutomatizadas_CriptoRefinado`, `Saque`):**
-  cost recalculation divides by the previous stock; a first operation
-  that is a withdrawal (or a repeated withdrawal after emptying the
-  stock) raises `ZeroDivisionError`. The Bruto row is already saved and
-  the Refinado was already dropped/recreated when it blows up.
 - **[MEDIUM] Empty `Perfil` row (`DBManager.GetTaxaB3Per`,
   `GetMesesDeReserva`, `GetGastoMensal`):** a truncated or imported user
   DB whose `Perfil` table exists but has no row raises `IndexError`
