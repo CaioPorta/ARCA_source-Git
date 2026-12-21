@@ -23,7 +23,7 @@ Requirements: **Windows** and **Python 3.11**. The dependency ranges in `require
 
 Some market-data features need internet access (quotes, ticker lists, the Modelo Cabrero analysis and buy/sell recommendations). The brapi.dev recommendations use a token entered in the app's own interface (stored locally in `~/.arca/brapi_token`).
 
-Local secrets and machine-specific paths live in `~/.arca/config.toml`, never in the repository: copy `config.example.toml` there and fill in the confirmation-email SMTP account (`[email]`), an optional chromedriver path override (`[paths]`, default `src/chromedriver.exe`) and the update download URL (`[updates]`). Without it, email confirmation and the in-app update stay unavailable and log why. The filled file must never be committed (it is gitignored as `config.toml`).
+The confirmation-email configuration lives in `~/.arca/config.toml`: copy `config.example.toml` there and fill in the password locally. Without it, email confirmation stays unavailable and logs why. The filled file must never be committed (it is gitignored as `config.toml`). The chromedriver path is the constant `src/chromedriver.exe`, and the update download link is public, so it stays in the code.
 
 # Project Guide
 
@@ -273,6 +273,7 @@ The list below is my own static review of the source. Items are grouped by file 
 ### Existing tracker items
 - **03 – Functional CRUD tests for the trade tables:** today the trade tests only navigate, open the submit pages/popups and cancel; creating, editing and deleting Bolsa/Cripto operations (and checking the database afterwards) is not asserted yet. Add functional tests for the full create/edit/delete cycle on the trade tables.
 - **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
+- **02 – Cybersecurity:** encontrar solução pro e-mail de recuperação de senha.
 
 ### Crashes / hard errors
 - **[MEDIUM] `ModifyDB` failure ignored by most callers:** `ModifyDB` itself logs the error and returns `False` (and `ChangePassword`/`ChangeEmail` propagate it), but most internal callers still ignore the return value and report success even when the row was not written — dangerous for a financial ledger. Propagating it through every caller (trades, renames, deletes) remains to be done.

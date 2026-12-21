@@ -1,17 +1,21 @@
 # -*- coding: utf-8 -*-
 """Configuração local do ARCA, fora do repositório.
 
-Segredos e caminhos específicos da máquina ficam em
-``~/.arca/config.toml`` (ver ``config.example.toml`` na raiz do repo),
-nunca no código versionado. Sem o arquivo, cada recurso que depende
-dele fica indisponível com log claro, em vez de usar um valor
-hardcoded.
+A configuração do e-mail de confirmação fica em
+``~/.arca/config.toml`` (ver ``config.example.toml`` na raiz do repo).
+Sem o arquivo, o recurso fica indisponível com log claro, em vez de
+usar um valor hardcoded.
 """
-import os
 import tomllib
 from pathlib import Path
 
 from core.logger_setup import logger
+
+
+# O chromedriver sempre fica neste caminho relativo ao repositório.
+CAMINHO_RELATIVO_CHROMEDRIVER = Path('src') / 'chromedriver.exe'
+CAMINHO_CHROMEDRIVER = (
+    Path(__file__).resolve().parents[3] / CAMINHO_RELATIVO_CHROMEDRIVER)
 
 
 def caminho_dados_locais():
@@ -54,20 +58,10 @@ def configuracao_email(caminho=None):
     }
 
 
-def caminho_chromedriver(caminho=None):
-    """Chromedriver configurado, ou o ``src/chromedriver.exe`` do repo.
+def caminho_chromedriver():
+    """Caminho constante do ``src/chromedriver.exe`` do repositório.
 
-    O padrão é resolvido a partir deste arquivo, não do diretório de
-    trabalho: lançar o app de outra pasta não muda o caminho.
+    Resolvido a partir deste arquivo, não do diretório de trabalho:
+    lançar o app de outra pasta não muda o caminho.
     """
-    configurado = _secao(carregar_config(caminho), 'paths').get('chromedriver')
-    if configurado:
-        return str(Path(os.path.expandvars(
-            os.path.expanduser(str(configurado)))))
-    return str(Path(__file__).resolve().parents[2] / 'chromedriver.exe')
-
-
-def url_atualizacao(caminho=None):
-    """URL de download da atualização, ou None se não configurada."""
-    url = str(_secao(carregar_config(caminho), 'updates').get('url') or '')
-    return url.strip() or None
+    return str(CAMINHO_CHROMEDRIVER)

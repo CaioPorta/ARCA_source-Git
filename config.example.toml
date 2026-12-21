@@ -1,16 +1,10 @@
-# Copie para ~/.arca/config.toml e preencha localmente.
-# Nunca commite o arquivo preenchido: ele contém segredos.
+# Copie para ~/.arca/config.toml e preencha a senha localmente.
+# Nunca commite o arquivo preenchido: ele contém segredo.
+# Valores originais mantidos por enquanto para não perder informação;
+# retirar do repositório / encontrar outra solução caso a caso depois.
 
 [email]
 smtp_server = "smtp.gmail.com"
 port = 587
-sender_email = "remetente@exemplo.com"
-password = "senha-de-app"
-
-[paths]
-# Opcional. Sem isto, o app usa src/chromedriver.exe do repositório.
-# chromedriver = "C:/caminho/para/chromedriver.exe"
-
-[updates]
-# URL de download do pacote de atualização (link de compartilhamento).
-url = ""
+sender_email = "confirmacaodeemailfinancas@gmail.com"
+password = ""

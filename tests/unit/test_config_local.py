@@ -115,12 +115,11 @@ def test_config_email_sem_senha_indisponivel(tmp_path):
     assert resultado is None
 
 
-def test_chromedriver_padrao_fora_do_cwd(tmp_path, monkeypatch):
+def test_chromedriver_constante_fora_do_cwd(tmp_path, monkeypatch):
     """
-    Sem caminho configurado, o chromedriver é o do repositório.
+    O chromedriver é a constante src/chromedriver.exe do repositório.
 
     Condições iniciais:
-    - Nenhum caminho de chromedriver configurado.
     - App lançado de uma pasta qualquer.
     - Sem internet necessária.
 
@@ -142,74 +141,11 @@ def test_chromedriver_padrao_fora_do_cwd(tmp_path, monkeypatch):
     """
     monkeypatch.chdir(tmp_path)
     # <ACTION> Pedir o caminho do chromedriver de outra pasta </ACTION>
-    resultado = Config.caminho_chromedriver(str(tmp_path / 'config.toml'))
+    resultado = Config.caminho_chromedriver()
     # <RESULT> Caminho do repo, independente do diretório atual </RESULT>
+    assert resultado == str(Config.CAMINHO_CHROMEDRIVER)
     assert resultado.endswith(os.path.join('src', 'chromedriver.exe'))
     assert not resultado.startswith(str(tmp_path))
-
-
-def test_chromedriver_configurado(tmp_path):
-    """
-    Caminho de chromedriver do config.toml tem prioridade.
-
-    Condições iniciais:
-    - Caminho de chromedriver configurado localmente.
-    - Sem internet necessária.
-
-    Aspectos técnicos:
-    - Arquivo temporário com caminho fictício.
-
-    Flags:
-    - `--visual-check`: não compatível.
-      - Nenhuma janela nem pausa; só desliga as proteções de
-        modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: compatível.
-      - Sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: não compatível.
-      - Sem efeito neste teste (sem janela).
-
-    Main test steps:
-    1 - Pedir o caminho do chromedriver.
-    2 - Conferir o caminho configurado.
-    """
-    esperado = str(tmp_path / 'meu-chromedriver.exe')
-    caminho = escrever_config(
-        tmp_path, '[paths]\nchromedriver = "%s"\n' % esperado.replace('\\', '/'))
-    # <ACTION> Pedir o caminho do chromedriver configurado </ACTION>
-    resultado = Config.caminho_chromedriver(caminho)
-    # <RESULT> O caminho local configurado é usado </RESULT>
-    assert resultado == esperado
-
-
-def test_url_atualizacao_configurada(tmp_path):
-    """
-    URL de atualização vem do config.toml, não do código.
-
-    Condições iniciais:
-    - URL de atualização configurada localmente.
-    - Sem internet necessária.
-
-    Aspectos técnicos:
-    - Arquivo temporário com URL fictícia.
-
-    Flags:
-    - `--visual-check`: não compatível.
-      - Nenhuma janela nem pausa; só desliga as proteções de
-        modal/cotação, sem efeito neste teste.
-    - `--use-official-db`: compatível.
-      - Sem efeito: o banco oficial não é tocado.
-    - `--no-teardown`: não compatível.
-      - Sem efeito neste teste (sem janela).
-
-    Main test steps:
-    1 - Pedir a URL de atualização.
-    2 - Conferir a URL configurada.
-    """
-    caminho = escrever_config(tmp_path, '[updates]\nurl = "https://exemplo.com/pacote"\n')
-    # <ACTION> Pedir a URL de atualização </ACTION>
-    resultado = Config.url_atualizacao(caminho)
-    # <RESULT> A URL configurada é devolvida </RESULT>
-    assert resultado == 'https://exemplo.com/pacote'
 
 
 def test_config_invalida_nao_quebra(tmp_path, monkeypatch):

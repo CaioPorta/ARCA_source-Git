@@ -4,8 +4,7 @@ Created on Sun Sep  5 01:44:04 2021
 @author: Caio Moreira Porta
 """
 from core.BackgroundProcesses import WorkerThread
-from core.Config import caminho_chromedriver, url_atualizacao
-from core.logger_setup import logger
+from core.Config import CAMINHO_RELATIVO_CHROMEDRIVER, caminho_chromedriver
 
 import os
 import re
@@ -20,6 +19,10 @@ import traceback
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
+
+
+# Link público de download do pacote de atualização.
+URL_ATUALIZACAO = "https://1drv.ms/u/s!AnVbpyqr6k2ijJFb8WbILnlp2Mbwew?e=Y2ITSc"
 
 
 class VersionChecker(object):
@@ -98,10 +101,7 @@ class VersionChecker(object):
             self.HMI.LW.show()
             download = ""
             self.Progress += passo
-            url = url_atualizacao()
-            if not url:
-                logger.error('URL de atualização não configurada em ~/.arca/config.toml ([updates] url)')
-                return
+            url = URL_ATUALIZACAO
             self.Progress += passo
             currdir = os.getcwd()
             self.Progress += passo
@@ -174,7 +174,7 @@ class VersionChecker(object):
                 self.Progress += passo
                 os.startfile(destination + "/ChromeSetup.exe")
                 print('startfile ChromeSetup')
-                source = os.path.join(new_ARCA_path, "src", "chromedriver.exe")
+                source = os.path.join(new_ARCA_path, CAMINHO_RELATIVO_CHROMEDRIVER)
                 print('source chromedriver ', source)
                 shutil.copyfile(source, caminho_chromedriver())
                 self.Progress += passo
