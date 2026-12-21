@@ -3830,7 +3830,7 @@ class DBManager:
                                         ('CustoDaOperação', round(row[4]+row[6],2)),
                                         ('CustoTotal', CustoTotal),
                                         ('CustoMédio', CustoMedio),
-                                        ('Resultado', round(Resultado, 2))])
+                                        ('Resultado', math.trunc(round(Resultado, 10)*100)/100)])  # Resultado trunca no centavo (TRONQUE)
             logger.debug(TableName) # Debug
             for row in content:
                 logger.debug(row) # Debug

@@ -1291,21 +1291,20 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     Objetivo: registrar a sequência específica 2 pedida em
     revisão (corretagem de R$ 2,49 e Taxa B3 de 0,03% em todas
     as operações, Taxa B3 arredondada para cima no centavo) e
-    Nota: a tabela de origem mostra resultado de R$ 52,13 na
-    venda de 2020/9/28, mas o cálculo exato dá R$ 52,14
-    (4 x (27,95 - 257,09/18) - 2,53 = 52,1388...); vale o
-    valor calculado, divergência reportada em revisão.
+    O resultado trunca no centavo: na venda de 2020/9/28,
+    4 x (27,95 - 257,09/18) - 2,53 = 52,1388..., registrado
+    como R$ 52,13.
     conferir estoque, Taxa B3, custo da operação, custo total,
     custo médio e resultado de cada operação:
-    - 2020/4/27 compra de 18 a R$ 14,14: estoque 18, Taxa B3 R$ 0,08, custo da operação R$ 2,57, custo total R$ 257,09, custo médio R$ 14,28, resultado não aplicável.
-    - 2020/4/28 venda de 4 a R$ 14,70: estoque 14, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 199,96, custo médio R$ 14,28, resultado R$ -0,84.
-    - 2020/4/28 venda de 4 a R$ 14,71: estoque 10, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 142,83, custo médio R$ 14,28, resultado R$ -0,80.
-    - 2020/5/5 venda de 6 a R$ 15,66: estoque 4, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 57,13, custo médio R$ 14,28, resultado R$ 5,74.
-    - 2020/9/28 venda de 4 a R$ 27,95: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,14.
-    - 2021/2/8 compra de 2 a R$ 43,96: estoque 2, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 90,44, custo médio R$ 45,22, resultado não aplicável.
-    - 2021/3/12 venda de 2 a R$ 40,45: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -12,06.
-    - 2021/4/12 compra de 5 a R$ 100,00: estoque 5, Taxa B3 R$ 0,15, custo da operação R$ 2,64, custo total R$ 502,64, custo médio R$ 100,53, resultado não aplicável.
-    - 2021/4/13 venda de 5 a R$ 200,00: estoque 0, Taxa B3 R$ 0,30, custo da operação R$ 2,79, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 494,57.
+    - 2020/4/27 compra de 18 a R$ 14,14, corretagem de 2,49: estoque 18, Taxa B3 R$ 0,08, custo da operação R$ 2,57, custo total R$ 257,09, custo médio R$ 14,28, resultado não aplicável.
+    - 2020/4/28 venda de 4 a R$ 14,70, corretagem de 2,49: estoque 14, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 199,96, custo médio R$ 14,28, resultado R$ -0,84.
+    - 2020/4/28 venda de 4 a R$ 14,71, corretagem de 2,49: estoque 10, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 142,83, custo médio R$ 14,28, resultado R$ -0,80.
+    - 2020/5/5 venda de 6 a R$ 15,66, corretagem de 2,49: estoque 4, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 57,13, custo médio R$ 14,28, resultado R$ 5,74.
+    - 2020/9/28 venda de 4 a R$ 27,95, corretagem de 2,49: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,13.
+    - 2021/2/8 compra de 2 a R$ 43,96, corretagem de 2,49: estoque 2, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 90,44, custo médio R$ 45,22, resultado não aplicável.
+    - 2021/3/12 venda de 2 a R$ 40,45, corretagem de 2,49: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -12,06.
+    - 2021/4/12 compra de 5 a R$ 100,00, corretagem de 2,49: estoque 5, Taxa B3 R$ 0,15, custo da operação R$ 2,64, custo total R$ 502,64, custo médio R$ 100,53, resultado não aplicável.
+    - 2021/4/13 venda de 5 a R$ 200,00, corretagem de 2,49: estoque 0, Taxa B3 R$ 0,30, custo da operação R$ 2,79, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 494,57.
 
     Condições iniciais:
     - Usuário logado na Home, com conta de teste (não a oficial).
@@ -1421,7 +1420,7 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert round(operacao["Resultado"], 2) == 5.74
     logger.info('[OK] Operação 4 registrada sem aviso de erro: estoque 4, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 57,13, custo médio R$ 14,28, resultado R$ 5,74.')
     # <ACTION> Adicionar venda de 4 a R$ 27,95 em 2020/9/28, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
-    # <RESULT> Operação 5 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,14 </RESULT>
+    # <RESULT> Operação 5 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,13 </RESULT>
     retorno = crud.adicionar_operacao(harness, 2020, 9, 28, 10, "Venda", 4, "27.95")
     assert popups == []
     assert retorno["estado"]["pagina"] == "RegistrosBolsa"
@@ -1436,8 +1435,8 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert round(operacao["CustoDaOperacao"], 2) == 2.53
     assert round(operacao["CustoTotal"], 2) == 0.00
     assert round(operacao["CustoMedio"], 2) == 0.00
-    assert round(operacao["Resultado"], 2) == 52.14
-    logger.info('[OK] Operação 5 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,14.')
+    assert round(operacao["Resultado"], 2) == 52.13
+    logger.info('[OK] Operação 5 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,13.')
     # <ACTION> Adicionar compra de 2 a R$ 43,96 em 2021/2/8, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
     # <RESULT> Operação 6 registrada sem aviso de erro: estoque 2, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 90,44, custo médio R$ 45,22, resultado não aplicável </RESULT>
     retorno = crud.adicionar_operacao(harness, 2021, 2, 8, 10, "Compra", 2, "43.96")
@@ -1520,9 +1519,9 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     as operações, Taxa B3 arredondada para cima no centavo) e
     conferir estoque, Taxa B3, custo da operação, custo total,
     custo médio e resultado de cada operação:
-    - 2020/4/27 compra de 20 a R$ 16,45: estoque 20, Taxa B3 R$ 0,10, custo da operação R$ 2,59, custo total R$ 331,59, custo médio R$ 16,58, resultado não aplicável.
-    - 2020/4/28 compra de 5 a R$ 16,99: estoque 25, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 419,06, custo médio R$ 16,76, resultado não aplicável.
-    - 2021/1/26 venda de 25 a R$ 27,25: estoque 0, Taxa B3 R$ 0,21, custo da operação R$ 2,70, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 259,49.
+    - 2020/4/27 compra de 20 a R$ 16,45, corretagem de 2,49: estoque 20, Taxa B3 R$ 0,10, custo da operação R$ 2,59, custo total R$ 331,59, custo médio R$ 16,58, resultado não aplicável.
+    - 2020/4/28 compra de 5 a R$ 16,99, corretagem de 2,49: estoque 25, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 419,06, custo médio R$ 16,76, resultado não aplicável.
+    - 2021/1/26 venda de 25 a R$ 27,25, corretagem de 2,49: estoque 0, Taxa B3 R$ 0,21, custo da operação R$ 2,70, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 259,49.
 
     Condições iniciais:
     - Usuário logado na Home, com conta de teste (não a oficial).
@@ -1623,9 +1622,9 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     as operações, Taxa B3 arredondada para cima no centavo) e
     conferir estoque, Taxa B3, custo da operação, custo total,
     custo médio e resultado de cada operação:
-    - 2021/2/8 compra de 4 a R$ 51,53: estoque 4, Taxa B3 R$ 0,07, custo da operação R$ 2,56, custo total R$ 208,68, custo médio R$ 52,17, resultado não aplicável.
-    - 2021/2/23 venda de 2 a R$ 55,00: estoque 2, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 104,34, custo médio R$ 52,17, resultado R$ 3,13.
-    - 2021/3/15 venda de 2 a R$ 48,31: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -10,24.
+    - 2021/2/8 compra de 4 a R$ 51,53, corretagem de 2,49: estoque 4, Taxa B3 R$ 0,07, custo da operação R$ 2,56, custo total R$ 208,68, custo médio R$ 52,17, resultado não aplicável.
+    - 2021/2/23 venda de 2 a R$ 55,00, corretagem de 2,49: estoque 2, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 104,34, custo médio R$ 52,17, resultado R$ 3,13.
+    - 2021/3/15 venda de 2 a R$ 48,31, corretagem de 2,49: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -10,24.
 
     Condições iniciais:
     - Usuário logado na Home, com conta de teste (não a oficial).
@@ -1727,8 +1726,8 @@ def test_crud_bolsa_sequencia_especifica_4(harness, assure_account_exists, login
     operações, Taxa B3 arredondada para cima no centavo, e
     conferir estoque, Taxa B3, custo da operação, custo total,
     custo médio e resultado de cada operação:
-    - 2021/2/8 compra de 1 a R$ 28,34: estoque 1, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 30,84, custo médio R$ 30,84, resultado não aplicável.
-    - 2021/2/8 venda de 1 a R$ 28,07: estoque 0, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -5,27.
+    - 2021/2/8 compra de 1 a R$ 28,34, corretagem de 2,49: estoque 1, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 30,84, custo médio R$ 30,84, resultado não aplicável.
+    - 2021/2/8 venda de 1 a R$ 28,07, corretagem de 2,49: estoque 0, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -5,27.
 
     Condições iniciais:
     - Usuário logado na Home, com conta de teste (não a oficial).
