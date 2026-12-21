@@ -369,9 +369,3 @@ that added the tests.
 ### Security issues
 - **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.
 - **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
-
-### Fragile external data sources
-- **`yahoo_fin` ticker helpers** (`tickers_dow`, `tickers_ibovespa`, …) remain the source when the local ticker cache expires and can still answer 403 (anti-bot) or break when a page changes; the cache/isolation/fallback mitigation is in place, a stable source is not.
-
-### Cross-cutting code-quality TODOs
-- **Bare `except:` remaining in `YahooFinance.py`** (20 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log.
