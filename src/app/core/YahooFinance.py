@@ -6,6 +6,7 @@ Created on Fri Sep 17 00:16:18 2021
 """
 from core.BackgroundProcesses import BackgroundProcess as BP
 from core.logger_setup import logger
+from core.Config import caminho_chromedriver
 
 import yfinance as yf # To evitando de usar essa
 from yahoo_fin.stock_info import * # Dar preferencia pra usar essa. Da menos BUG
@@ -222,7 +223,9 @@ class YahooFinance(object):
             Cotacao = 0.
             try:
                 headers = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36'}
-                page = requests.get("https://www.google.com/search?q=USD-"+currency+"&sxsrf=AOaemvIRH-J7aELoY_l_QtAqmIz81znBZQ%3A1636483120575&source=hp&ei=MMCKYZfJIK7M1sQPisiX8A4&iflsig=ALs-wAMAAAAAYYrOQM8rnle2rsgfiF4d2bM-_oRvPR16&oq=USD-BRL&gs_lcp=Cgdnd3Mtd2l6EAMyCQgjECcQRhCCAjIECAAQHjIECAAQHjIECAAQHjIECAAQHjIECAAQHjIECAAQHjIECAAQHjIECAAQHjIECAAQHjoHCCMQ6gIQJzoECCMQJzoKCC4QxwEQ0QMQQzoLCC4QgAQQxwEQ0QM6CwguEIAEEMcBEKMCOgUIABCABDoFCC4QgAQ6BAgAEEM6BQgAEJECOgoIABCABBCHAhAUOgYIABAKEB5QghBYrRhgqiBoAXAAeACAAYABiAGSBpIBAzAuN5gBAKABAbABCg&sclient=gws-wiz&ved=0ahUKEwiXodLY9ov0AhUuppUCHQrkBe4Q4dUDCAY&uact=5", headers=headers)
+                page = requests.get('https://www.google.com/search',
+                                    params={'q': 'USD-' + currency},
+                                    headers=headers, timeout=5)
                 soup = BeautifulSoup(page.content, 'html.parser')
                 valor_dolar = soup.find_all("span",class_="DFlfde SwHCTb")[0]
                 Cotacao = float(valor_dolar['data-value'])
@@ -386,7 +389,7 @@ class YahooFinance(object):
             options.add_argument("--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36")
             options.add_argument('--window-size=1280,1024')
             options.add_argument("--incognito")
-            browser = webdriver.Chrome(options=options, service=Service(os.getcwd()+'\\src\\chromedriver.exe'))
+            browser = webdriver.Chrome(options=options, service=Service(caminho_chromedriver()))
             browser.set_window_size(1280, 1024)
             DownloadsPath = str(Path.home() / "Downloads")
             browser.command_executor._commands["send_command"] = ("POST", '/session/$sessionId/chromium/send_command')

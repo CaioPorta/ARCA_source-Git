@@ -29,3 +29,7 @@ webdriver.lock
 .github/copilot-instructions/
 
 /src/app/logs/
+
+# Local config with secrets (see config.example.toml)
+config.toml
+.arca/
