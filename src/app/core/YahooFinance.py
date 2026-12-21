@@ -18,12 +18,16 @@ import pandas as pd
 import pandas_datareader.data as web
 import traceback
 
-from binance.client import Client
-
 # Cliente Binance preguiçoso: o Client faz ping já na criação, então ele
 # só nasce no primeiro uso real (cotação histórica em data específica).
 # Importar este módulo não toca a rede nem imprime traceback quando a
-# Binance está indisponível/restrita na localização.
+# Binance está indisponível/restrita na localização. O import do
+# python-binance também é preguiçoso: importá-lo emite
+# DeprecationWarning do websockets (legacy/WebSocketClientProtocol) e
+# do asyncio.get_event_loop, que apareciam em toda run da CI mesmo sem
+# nenhum uso da Binance. Client fica None até o primeiro uso (os testes
+# substituem este nome por uma classe falsa via monkeypatch).
+Client = None
 _binance_client = None
 
 
@@ -36,8 +40,12 @@ def get_binance_client():
     global _binance_client
     if _binance_client is None:
         try:
+            classe_client = Client
+            if classe_client is None:
+                from binance.client import Client as classe_client
             # 5s é o mesmo timeout dos requests.get abaixo.
-            _binance_client = Client("", "", requests_params={"timeout": 5})
+            _binance_client = classe_client(
+                "", "", requests_params={"timeout": 5})
         except Exception as e:
             logger.warning(f"Binance indisponível: {e}")
     return _binance_client
