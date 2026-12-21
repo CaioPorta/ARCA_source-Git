@@ -167,6 +167,13 @@ class HMI_Events:
 
 
     def CalcularTributacao_SemThread(self):
+        self.HMI.DBManager.iniciar_lote()
+        try:
+            self._calcular_tributacao_sem_thread()
+        finally:
+            self.HMI.DBManager.fechar_lote()
+
+    def _calcular_tributacao_sem_thread(self):
         def GenerateListOfMonthsYears(DataInicial, DataFinal):
             Resposta = [DataInicial]
             UmMes = dateutil.relativedelta.relativedelta(months=1)

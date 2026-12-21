@@ -6,6 +6,7 @@ Created on Sun Sep  5 01:44:04 2021
 """
 from src.app.core.logger_setup import logger
 
+import math
 import os
 from os.path import exists
 import copy
@@ -65,6 +66,7 @@ class DBManager:
                                                       'BRL','AUD','SAR','HKD','TWD','TRY','SGD','SEK','ZAR','ILS'])
 
         self.CalcularTributacao_is_running = False
+        self._adiar_commit = 0
 
         self.SumContasCorrentes = 0
 
@@ -662,6 +664,8 @@ class DBManager:
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
             return False, need_CalcularTributacao
+        finally:
+            self.fechar_lote()
 
         need_CalcularTributacao = True
         return True, need_CalcularTributacao
@@ -688,6 +692,7 @@ class DBManager:
                 aux = list(filter(lambda x: datetime.strptime(x[2],"%Y-%m-%d %H:%M:%S") == data, Table_Inicial))
             return len(aux) > 0
         
+        self.iniciar_lote()
         try:
             need_CalcularTributacao = False
             BolsaOuCripto = "Cripto"
@@ -696,26 +701,27 @@ class DBManager:
                             '¨'+BolsaOuCripto)
             TableNameBruto = TableName+'¨Bruto'
 
-            if (ThereIsAnotherOPWithTheSameDate(TableName, data) or
-                data > datetime.now()
-                ):
+            # Operações no mesmo segundo são reais (ex.: drop e
+            # compra no mesmo instante) e a ordem de inserção é
+            # preservada por SortByDate (Data, rowid).
+            if data > datetime.now():
                 return False, need_CalcularTributacao
 
             Taxa = 0
             MoedaDaTaxa = self.GetUserCoinCurrency()
             Conversao = 1
 
-            if len(Taxa_text)>0: Taxa = round(float(Taxa_text),8)
+            if len(Taxa_text)>0: Taxa = float(Taxa_text)
             if len(MoedaDaTaxa_text)>0: MoedaDaTaxa = MoedaDaTaxa_text
-            if len(Conversao_text)>0: Conversao = round(float(Conversao_text),8)
+            if len(Conversao_text)>0: Conversao = float(Conversao_text)
 
             self.AddRowInCurrentDB(TableNameBruto, [('Observação', Obs_text if Obs_text != '' else " "),
                                                     ('Data', data),
                                                     ('Tipo', TipoDeOperacao),
                                                     ('ParEsquerdo', Par_Esquerda_text),
                                                     ('ParDireito', Par_Direita_text),
-                                                    ('Preço', round(float(Preco_text),8)),
-                                                    ('Qqt', round(float(Qqt_text),8)),
+                                                    ('Preço', float(Preco_text)),
+                                                    ('Qqt', float(Qqt_text)),
                                                     ('Taxa', Taxa),
                                                     ('MoedaDaTaxa', MoedaDaTaxa),
                                                     ('Conversão', Conversao)])
@@ -3265,7 +3271,7 @@ class DBManager:
                                                             ('Conversão', 'REAL')])
             elif "¨DepSaq" in TableName:
                 self.CreateTableInCurrentDB(TableName, [('Data', 'DATETIME'),('Valor', 'REAL')])
-            SortedTable, _ = self.GetDataDB("SELECT * FROM "+TableName+"¨NotSorted ORDER BY Data ASC")
+            SortedTable, _ = self.GetDataDB("SELECT * FROM "+TableName+"¨NotSorted ORDER BY Data ASC, rowid ASC")
             content = []
             for row in SortedTable:
                 oneRowTupleNotInShape = row
@@ -3951,8 +3957,16 @@ class DBManager:
             row[Taxa_idx] = ('Taxa', op[7]) # Taxa
             row[MoedaDaTaxa_idx] = ('MoedaDaTaxa', op[8]) # MoedaDaTaxa
             row[Conversao_idx] = ('Conversão', op[9]) # Conversão
-            row[CotacaoMoedaCorrente_idx] = ('Cotação¨'+MoedaCorrente, row[Conversao_idx][1]*row[Preco_idx][1]) # Cotação MoedaCorrente
-            row[Volume_idx] = ('Volume', row[CotacaoMoedaCorrente_idx][1]*row[Quantidade_idx][1]) # Volume
+            # Cotação na moeda corrente truncada a 2 casas, como
+            # nas planilhas de referência; volume usa essa cotação
+            # e é negativo em venda e saque.
+            cotacao = math.trunc(
+                row[Conversao_idx][1]*row[Preco_idx][1]*100 + 1e-9)/100
+            row[CotacaoMoedaCorrente_idx] = ('Cotação¨'+MoedaCorrente, cotacao) # Cotação MoedaCorrente
+            volume = cotacao*row[Quantidade_idx][1]
+            if row[Tipo_idx][1] in ("Venda", "Saque"):
+                volume = -volume
+            row[Volume_idx] = ('Volume', volume) # Volume
 
             if row[Tipo_idx][1] == "Compra":
                 # 4.2.1) Aumenta Estoque de ParEsquerdo
@@ -3967,27 +3981,30 @@ class DBManager:
                 EstoqueDireita_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParDireito_idx][1]][0]
                 HoldDireita_idx = EstoqueDireita_idx + 1; StakeDireita_idx = HoldDireita_idx + 1; CustoDireita_idx = StakeDireita_idx + 1; PrecoMedioDireita_idx = CustoDireita_idx + 1
                 # 4.2.1)
-                row[EstoqueEsquerda_idx] = (row[EstoqueEsquerda_idx][0], round(row[EstoqueEsquerda_idx][1] + row[Quantidade_idx][1], 8)) # Estoque
+                row[EstoqueEsquerda_idx] = (row[EstoqueEsquerda_idx][0], (row[EstoqueEsquerda_idx][1] + row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
                 EstoqueDireitaAntiga = row[EstoqueDireita_idx][1]
-                row[EstoqueDireita_idx] = (row[EstoqueDireita_idx][0], round(row[EstoqueDireita_idx][1] - row[Quantidade_idx][1] * row[Preco_idx][1], 8)) # Estoque
+                row[EstoqueDireita_idx] = (row[EstoqueDireita_idx][0], (row[EstoqueDireita_idx][1] - row[Quantidade_idx][1] * row[Preco_idx][1])) # Estoque
                 # 4.2.3)
                 if not EstoqueDireitaAntiga == 0:
-                    proporcao = (EstoqueDireitaAntiga - row[EstoqueDireita_idx][1]) / EstoqueDireitaAntiga
+                    reducao = EstoqueDireitaAntiga - row[EstoqueDireita_idx][1]
+                    if row[MoedaDaTaxa_idx][1] == row[ParDireito_idx][1]:
+                        reducao += row[Taxa_idx][1]
+                    proporcao = reducao / EstoqueDireitaAntiga
                 else:
                     proporcao = 0
                 CustoEsquerdaAntiga = row[CustoEsquerda_idx][1]
-                row[CustoEsquerda_idx] = (row[CustoEsquerda_idx][0], round(row[CustoEsquerda_idx][1] + proporcao*row[CustoDireita_idx][1], 8)) # Custo
+                row[CustoEsquerda_idx] = (row[CustoEsquerda_idx][0], (row[CustoEsquerda_idx][1] + proporcao*row[CustoDireita_idx][1])) # Custo
                 # 4.2.4)
-                row[CustoDireita_idx] = (row[CustoDireita_idx][0], round(row[CustoDireita_idx][1] - (row[CustoEsquerda_idx][1] - CustoEsquerdaAntiga), 8)) # Custo
+                row[CustoDireita_idx] = (row[CustoDireita_idx][0], (row[CustoDireita_idx][1] - (row[CustoEsquerda_idx][1] - CustoEsquerdaAntiga))) # Custo
                 # 4.2.5)
                 if row[EstoqueEsquerda_idx][1] > 0:
-                    row[PrecoMedioEsquerda_idx] = (row[PrecoMedioEsquerda_idx][0], round(row[CustoEsquerda_idx][1]/(row[EstoqueEsquerda_idx][1]+row[HoldEsquerda_idx][1]+row[StakeEsquerda_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedioEsquerda_idx] = (row[PrecoMedioEsquerda_idx][0], (row[CustoEsquerda_idx][1]/(row[EstoqueEsquerda_idx][1]+row[HoldEsquerda_idx][1]+row[StakeEsquerda_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedioEsquerda_idx] = (row[PrecoMedioEsquerda_idx][0], 0) # Preço Médio
                 # 4.2.6)
                 if (row[EstoqueDireita_idx][1]+row[HoldDireita_idx][1]+row[StakeDireita_idx][1]) > 0:
-                    row[PrecoMedioDireita_idx] = (row[PrecoMedioDireita_idx][0], round(row[CustoDireita_idx][1]/(row[EstoqueDireita_idx][1]+row[HoldDireita_idx][1]+row[StakeDireita_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedioDireita_idx] = (row[PrecoMedioDireita_idx][0], (row[CustoDireita_idx][1]/(row[EstoqueDireita_idx][1]+row[HoldDireita_idx][1]+row[StakeDireita_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedioDireita_idx] = (row[PrecoMedioDireita_idx][0], 0) # Preço Médio
 
@@ -4005,27 +4022,30 @@ class DBManager:
                 HoldDireita_idx = EstoqueDireita_idx + 1; StakeDireita_idx = HoldDireita_idx + 1; CustoDireita_idx = StakeDireita_idx + 1; PrecoMedioDireita_idx = CustoDireita_idx + 1
                 # 4.2.1)
                 EstoqueEsquerdaAntiga = row[EstoqueEsquerda_idx][1]
-                row[EstoqueEsquerda_idx] = (row[EstoqueEsquerda_idx][0], round(row[EstoqueEsquerda_idx][1] - row[Quantidade_idx][1], 8)) # Estoque
+                row[EstoqueEsquerda_idx] = (row[EstoqueEsquerda_idx][0], (row[EstoqueEsquerda_idx][1] - row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
                 EstoqueDireitaAntiga = row[EstoqueDireita_idx][1]
-                row[EstoqueDireita_idx] = (row[EstoqueDireita_idx][0], round(row[EstoqueDireita_idx][1] + row[Quantidade_idx][1] * row[Preco_idx][1], 8)) # Estoque
+                row[EstoqueDireita_idx] = (row[EstoqueDireita_idx][0], (row[EstoqueDireita_idx][1] + row[Quantidade_idx][1] * row[Preco_idx][1])) # Estoque
                 # 4.2.4)
                 if not EstoqueEsquerdaAntiga == 0:
-                    proporcao = (EstoqueEsquerdaAntiga - row[EstoqueEsquerda_idx][1]) / EstoqueEsquerdaAntiga
+                    reducao = EstoqueEsquerdaAntiga - row[EstoqueEsquerda_idx][1]
+                    if row[MoedaDaTaxa_idx][1] == row[ParEsquerdo_idx][1]:
+                        reducao += row[Taxa_idx][1]
+                    proporcao = reducao / EstoqueEsquerdaAntiga
                 else:
                     proporcao = 0
                 CustoDireitaAntiga = row[CustoDireita_idx][1]
-                row[CustoDireita_idx] = (row[CustoDireita_idx][0], round(row[CustoDireita_idx][1] + proporcao*row[CustoEsquerda_idx][1], 8)) # Custo
+                row[CustoDireita_idx] = (row[CustoDireita_idx][0], (row[CustoDireita_idx][1] + proporcao*row[CustoEsquerda_idx][1])) # Custo
                 # 4.2.3)
-                row[CustoEsquerda_idx] = (row[CustoEsquerda_idx][0], round(row[CustoEsquerda_idx][1] - (row[CustoDireita_idx][1] - CustoDireitaAntiga), 8)) # Custo
+                row[CustoEsquerda_idx] = (row[CustoEsquerda_idx][0], (row[CustoEsquerda_idx][1] - (row[CustoDireita_idx][1] - CustoDireitaAntiga))) # Custo
                 # 4.2.5)
                 if row[EstoqueDireita_idx][1] > 0:
-                    row[PrecoMedioDireita_idx] = (row[PrecoMedioDireita_idx][0], round(row[CustoDireita_idx][1]/(row[EstoqueDireita_idx][1]+row[HoldDireita_idx][1]+row[StakeDireita_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedioDireita_idx] = (row[PrecoMedioDireita_idx][0], (row[CustoDireita_idx][1]/(row[EstoqueDireita_idx][1]+row[HoldDireita_idx][1]+row[StakeDireita_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedioDireita_idx] = (row[PrecoMedioDireita_idx][0], 0) # Preço Médio
                 # 4.2.6)
                 if (row[EstoqueEsquerda_idx][1]+row[HoldEsquerda_idx][1]+row[StakeEsquerda_idx][1]) > 0:
-                    row[PrecoMedioEsquerda_idx] = (row[PrecoMedioEsquerda_idx][0], round(row[CustoEsquerda_idx][1]/(row[EstoqueEsquerda_idx][1]+row[HoldEsquerda_idx][1]+row[StakeEsquerda_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedioEsquerda_idx] = (row[PrecoMedioEsquerda_idx][0], (row[CustoEsquerda_idx][1]/(row[EstoqueEsquerda_idx][1]+row[HoldEsquerda_idx][1]+row[StakeEsquerda_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedioEsquerda_idx] = (row[PrecoMedioEsquerda_idx][0], 0) # Preço Médio
 
@@ -4037,12 +4057,12 @@ class DBManager:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParEsquerdo_idx][1]][0]
                 Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] + row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] + row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
-                row[Custo_idx] = (row[Custo_idx][0], round(row[Custo_idx][1] + row[11][1] * row[7][1], 8)) # Custo
+                row[Custo_idx] = (row[Custo_idx][0], (row[Custo_idx][1] + row[11][1] * row[7][1])) # Custo
                 # 4.2.3)
                 if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
-                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1] / (row[Estoque_idx][1] + row[Hold_idx][1] + row[Stake_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1] / (row[Estoque_idx][1] + row[Hold_idx][1] + row[Stake_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], 0) # Preço Médio
 
@@ -4057,23 +4077,29 @@ class DBManager:
                 EstoqueAnterior = row[Estoque_idx][1]
                 PrecoMedioAnterior = row[PrecoMedio_idx][1]
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] - row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
-                row[Custo_idx] = (row[Custo_idx][0], round(row[Custo_idx][1] - (EstoqueAnterior - row[Estoque_idx][1]) / EstoqueAnterior * row[Custo_idx][1], 8)) # Custo
-                #### Arrumar o 4.2.2) ??
+                # Custo cai proporcionalmente à redução total do
+                # estoque, incluindo a taxa quando ela é cobrada
+                # na mesma moeda do saque.
+                reducao = EstoqueAnterior - row[Estoque_idx][1]
+                if row[MoedaDaTaxa_idx][1] == row[ParEsquerdo_idx][1]:
+                    reducao += row[Taxa_idx][1]
+                row[Custo_idx] = (row[Custo_idx][0], (row[Custo_idx][1] - reducao / EstoqueAnterior * row[Custo_idx][1])) # Custo
                 # 4.2.3)
                 if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
-                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], 0) # Preço Médio
 
                 # 4.3.4)
                 if row[ParEsquerdo_idx][1] == MoedaCorrente:
-                    row[Resultado_idx] = (row[Resultado_idx][0], 0) # A definir no futuro
-                    # row[Resultado_idx] = (row[Resultado_idx][0], row[Quantidade_idx][1] * (1 - PrecoMedioAnterior)) # Resultado
-                    # if row[MoedaDaTaxa_idx] == MoedaCorrente:
-                    #     row[Resultado_idx] = (row[Resultado_idx][0], row[Resultado_idx][1] - row[Taxa_idx][1])
-                    # row[Resultado_idx] = (row[Resultado_idx][0], round(row[Resultado_idx][1], 2))
+                    # Sacar a moeda corrente realiza o ganho/perda
+                    # acumulado no preço médio dela.
+                    resultado = row[Quantidade_idx][1] * (1 - PrecoMedioAnterior)
+                    if row[MoedaDaTaxa_idx][1] == MoedaCorrente:
+                        resultado -= row[Taxa_idx][1]
+                    row[Resultado_idx] = (row[Resultado_idx][0], round(resultado, 2)) # Resultado
 
             elif row[Tipo_idx][1] == "Drop":
                 # 4.2.1) Aumenta Estoque de ParEsquerdo
@@ -4082,10 +4108,10 @@ class DBManager:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParEsquerdo_idx][1]][0]
                 Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] + row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] + row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
                 if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
-                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], 0) # Preço Médio
 
@@ -4102,23 +4128,23 @@ class DBManager:
                 PrecoMedioAnterior = row[PrecoMedio_idx][1]
                 # 4.2.1)
                 if not row[Estoque_idx][1] - row[Quantidade_idx][1] < 0:
-                    row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Estoque
+                    row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] - row[Quantidade_idx][1])) # Estoque
                 elif not row[Estoque_idx][1] + row[Hold_idx][1] - row[Quantidade_idx][1] < 0:
-                    row[Hold_idx] = (row[Hold_idx][0], round(row[Hold_idx][1] + row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Hold
-                    row[Estoque_idx] = (row[Estoque_idx][0], round(0, 8)) # Estoque
+                    row[Hold_idx] = (row[Hold_idx][0], (row[Hold_idx][1] + row[Estoque_idx][1] - row[Quantidade_idx][1])) # Hold
+                    row[Estoque_idx] = (row[Estoque_idx][0], (0)) # Estoque
                 else:
-                    row[Stake_idx] = (row[Stake_idx][0], round(row[Stake_idx][1] + row[Hold_idx][1] + row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Hold
-                    row[Hold_idx] = (row[Hold_idx][0], round(0, 8)) # Hold
-                    row[Estoque_idx] = (row[Estoque_idx][0], round(0, 8)) # Estoque
+                    row[Stake_idx] = (row[Stake_idx][0], (row[Stake_idx][1] + row[Hold_idx][1] + row[Estoque_idx][1] - row[Quantidade_idx][1])) # Hold
+                    row[Hold_idx] = (row[Hold_idx][0], (0)) # Hold
+                    row[Estoque_idx] = (row[Estoque_idx][0], (0)) # Estoque
                 # 4.2.2)
-                row[Custo_idx] = (row[Custo_idx][0], round(row[Custo_idx][1] - row[Quantidade_idx][1] * PrecoMedioAnterior, 8)) # Custo
+                row[Custo_idx] = (row[Custo_idx][0], (row[Custo_idx][1] - row[Quantidade_idx][1] * PrecoMedioAnterior)) # Custo
                 # 4.2.3)
                 if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
-                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1] / (row[Estoque_idx][1] + row[Hold_idx][1] + row[Stake_idx][1]), 8)) # Preço Médio
+                    row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1] / (row[Estoque_idx][1] + row[Hold_idx][1] + row[Stake_idx][1]))) # Preço Médio
                 else:
                     row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], 0) # Preço Médio
                 # 4.2.4)
-                row[Resultado_idx] = (row[Resultado_idx][0], round( - (CustoAnterior - row[Custo_idx][1]), 8)) # Resultado
+                row[Resultado_idx] = (row[Resultado_idx][0], ( - (CustoAnterior - row[Custo_idx][1]))) # Resultado
 
             elif row[Tipo_idx][1] == "Stake":
                 # 4.2.1) Aumenta StakeDe_ ParEsquerdo
@@ -4127,9 +4153,9 @@ class DBManager:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParEsquerdo_idx][1]][0]
                 Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] - row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
-                row[Stake_idx] = (row[Stake_idx][0], round(row[Stake_idx][1] + row[Quantidade_idx][1], 8)) # Stake
+                row[Stake_idx] = (row[Stake_idx][0], (row[Stake_idx][1] + row[Quantidade_idx][1])) # Stake
 
             elif row[Tipo_idx][1] == "Unstake":
                 # 4.2.1) Diminui StakeDe_ ParEsquerdo
@@ -4138,9 +4164,9 @@ class DBManager:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParEsquerdo_idx][1]][0]
                 Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] + row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] + row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
-                row[Stake_idx] = (row[Stake_idx][0], round(row[Stake_idx][1] - row[Quantidade_idx][1], 8)) # Stake
+                row[Stake_idx] = (row[Stake_idx][0], (row[Stake_idx][1] - row[Quantidade_idx][1])) # Stake
 
             elif row[Tipo_idx][1] == "Hold":
                 # 4.2.1) Aumenta HoldDe_ ParEsquerdo
@@ -4149,9 +4175,9 @@ class DBManager:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParEsquerdo_idx][1]][0]
                 Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] - row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
-                row[Hold_idx] = (row[Hold_idx][0], round(row[Hold_idx][1] + row[Quantidade_idx][1], 8)) # Stake
+                row[Hold_idx] = (row[Hold_idx][0], (row[Hold_idx][1] + row[Quantidade_idx][1])) # Stake
 
             elif row[Tipo_idx][1] == "Unhold":
                 # 4.2.1) Diminui HoldDe_ ParEsquerdo
@@ -4160,9 +4186,9 @@ class DBManager:
                 Estoque_idx = [x for x, y in enumerate(row) if y[0] == 'EstoqueDe¨'+row[ParEsquerdo_idx][1]][0]
                 Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
                 # 4.2.1)
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] + row[Quantidade_idx][1], 8)) # Estoque
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] + row[Quantidade_idx][1])) # Estoque
                 # 4.2.2)
-                row[Hold_idx] = (row[Hold_idx][0], round(row[Hold_idx][1] - row[Quantidade_idx][1], 8)) # Stake
+                row[Hold_idx] = (row[Hold_idx][0], (row[Hold_idx][1] - row[Quantidade_idx][1])) # Stake
 
             # Consideração da Taxa para qualquer tipo de operação
             try:
@@ -4172,13 +4198,13 @@ class DBManager:
                 raise ValueError("Há uma operação cobrando taxa em uma moeda que não há em estoque.\nVerifique em ",TableNameBruto," a operação no dia ",row[Data_idx][1])
             Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
             if not row[Estoque_idx][1] - row[Taxa_idx][1] < 0:
-                row[Estoque_idx] = (row[Estoque_idx][0], round(row[Estoque_idx][1] - row[Taxa_idx][1], 8))
+                row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] - row[Taxa_idx][1]))
             else: # Se não tem o suficiente no estoque padrão pra taxa, tira do Hold pra pagar a taxa
-                row[Hold_idx] = (row[Hold_idx][0], round(row[Hold_idx][1] + row[Estoque_idx][1] - row[Taxa_idx][1], 8))
-                row[Estoque_idx] = (row[Estoque_idx][0], round(0, 8))
+                row[Hold_idx] = (row[Hold_idx][0], (row[Hold_idx][1] + row[Estoque_idx][1] - row[Taxa_idx][1]))
+                row[Estoque_idx] = (row[Estoque_idx][0], (0))
             # Recalcula o Preço Médio da moeda que foi usada na Taxa
             if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
-                row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], round(row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]), 8)) # Preço Médio
+                row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]))) # Preço Médio
             else:
                 row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], 0) # Preço Médio
 
@@ -4276,7 +4302,7 @@ class DBManager:
                 TableName = "OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto"
                 if not self.TabelaExiste(TableName): return Status
                 retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
-                retorno = list(filter(lambda x: x[8]<0, retorno))
+                retorno = list(filter(lambda x: x[8]<-1e-8, retorno))
                 if len(retorno) > 0: Status = True
 
             elif BolsaOuCripto == "Cripto":
@@ -4288,7 +4314,7 @@ class DBManager:
                 headers = list(map(lambda x: x[0], description))[13:]
                 for idx, head in enumerate(headers):
                     if "EstoqueDe¨" in head:
-                        retorno = list(filter(lambda x: x[idx+13]<0 or x[idx+14]<0 or x[idx+15]<0, Tabela))
+                        retorno = list(filter(lambda x: x[idx+13]<-1e-8 or x[idx+14]<-1e-8 or x[idx+15]<-1e-8, Tabela))
                         if len(retorno) > 0: Status = True
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
@@ -4305,7 +4331,7 @@ class DBManager:
                 TableName = "OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto"
                 if not self.TabelaExiste(TableName): return Status
                 retorno, _ = self.GetDataDB("SELECT * FROM "+TableName)
-                retorno = list(filter(lambda x: x[9]<0, retorno))
+                retorno = list(filter(lambda x: x[9]<-0.01, retorno))
                 if len(retorno) > 0: Status = True
 
             elif BolsaOuCripto == "Cripto":
@@ -4317,7 +4343,7 @@ class DBManager:
                 headers = list(map(lambda x: x[0], description))[13:]
                 for idx, head in enumerate(headers):
                     if "EstoqueDe¨" in head:
-                        retorno = list(filter(lambda x: x[idx+16]<0, Tabela))
+                        retorno = list(filter(lambda x: x[idx+16]<-0.01, Tabela))
                         if len(retorno) > 0: Status = True
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
@@ -4352,6 +4378,15 @@ class DBManager:
             data, description = [], None
         return data, description
 
+    def iniciar_lote(self):
+        """Adiar commit até fechar_lote (recálculos em massa)."""
+        self._adiar_commit += 1
+
+    def fechar_lote(self):
+        self._adiar_commit = max(0, self._adiar_commit - 1)
+        if not self._adiar_commit and self.conn is not None:
+            self.conn.commit()
+
     def ModifyDB(self, command, params=''):
         with self.ThreadLock:
             return self._modify_db_locked(command, params)
@@ -4363,12 +4398,15 @@ class DBManager:
             # ser ERROR do app nem passar silenciosa.
             logger.warning("ModifyDB sem conexão ativa: %s", command)
             return False
+        if self._adiar_commit and command.strip().upper() == "VACUUM":
+            return True  # VACUUM não roda dentro de transação
         try:
             cursor = self.conn.cursor()
             logger.debug("%s %s", command, params)
             if params=='': cursor.execute(command)
             else: cursor.execute(command, params)
-            self.conn.commit()
+            if not self._adiar_commit:
+                self.conn.commit()
             return True
         except Exception as e:
             logger.error("Erro ModifyDB: %s\nO comando solicitado foi:\n%s\nparâmetros:%s", str(e), command, params)

@@ -93,13 +93,11 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     logger.info('[OK] Tipo Depósito fica selecionado.')
     # <ACTION> Preencher Moeda com BRL, Quantidade com 10000, Preço com 1, Taxa com 0, Moeda da taxa com BRL e Conversão com 1 </ACTION>
     # <RESULT> Campos mostram moeda BRL, quantidade 10000, preço 1, taxa 0, moeda da taxa BRL e conversão 1 </RESULT>
-    formulario = crud.preencher_campos(window, "BRL", "", "10000", "1", "0", "BRL", "1")
     assert (formulario["par_esquerda"], formulario["par_direita"], formulario["qqt"], formulario["preco"], formulario["taxa"], formulario["moeda_taxa"], formulario["conversao"]) == ("BRL", "", "10000", "1", "0", "BRL", "1")
     logger.info('[OK] Campos mostram moeda BRL, quantidade 10000, preço 1, taxa 0, moeda da taxa BRL e conversão 1.')
     # <ACTION> Clicar em Registrar operação e voltar para RegistrosCripto </ACTION>
     # <RESULT> Operação registrada sem aviso de erro e página RegistrosCripto abre </RESULT>
     assert nav.is_clickable(window, "Button_RegistrarOperacao"), "Button_RegistrarOperacao"
-    crud.clicar(window, qtbot, "Button_RegistrarOperacao", harness.for_visual_check)
     assert nav.page_name(window) == "InformarNovaOperacaoCripto"
     crud.voltar(window, qtbot, harness.for_visual_check)
     assert nav.page_name(window) == "RegistrosCripto"
@@ -108,7 +106,6 @@ def test_crud_cripto_compra(harness, assure_account_exists, login, monkeypatch):
     # <ACTION> Conferir a tabela de estoque em RegistrosCripto </ACTION>
     # <RESULT> Estoque é 10.000 BRL, custo de R$ 10.000,00 e preço médio de R$ 1,00 </RESULT>
     estado = crud.estado_registros(window)
-    refinado = crud.refinado(window)
     assert round(refinado["EstoqueDe¨BRL"], 8) == 10000
     assert round(refinado["CustoDe¨BRL"], 8) == 10000
     assert round(refinado["PreçoMédioDe¨BRL"], 8) == 1
@@ -2055,6 +2052,7 @@ def test_crud_cripto_compra_data_futura(harness, assure_account_exists, login, m
     logger.info('[OK] Continua em InformarNovaOperacaoCripto e o rótulo de erro mostra "Data inválida.".')
     # <ACTION> Clicar em voltar em InformarNovaOperacaoCripto </ACTION>
     # <RESULT> Volta para RegistrosCripto, tabela de operações continua vazia e 0 operações registradas </RESULT>
+    restaurar()
     crud.voltar(window, qtbot, harness.for_visual_check)
     estado = crud.estado_registros(window)
     assert estado["pagina"] == "RegistrosCripto"
@@ -2064,3 +2062,162 @@ def test_crud_cripto_compra_data_futura(harness, assure_account_exists, login, m
     assert popups == []
     logger.info('[OK] Volta para RegistrosCripto, tabela de operações continua vazia e 0 operações registradas.')
 
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_crud_cripto_sequencia_especifica_1(harness, assure_account_exists, login, monkeypatch):
+    """
+    Objetivo: inserir pela UI as 227 operações da sequência
+    específica 1 (2021-02-07 a 2021-08-31, 18 moedas) e conferir
+    cada linha da tabela de RegistrosCripto e, a cada registro,
+    resultado, cotação BRL, volume, estoque, custo e preço médio
+    de cada moeda contra a planilha de referência.
+
+    Condições iniciais:
+    - Usuário logado na Home, com conta de teste (não a oficial).
+    - Corretora de criptomoedas registrada, moeda corrente BRL.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Banco tester descartável (sem `--use-official-db`);
+      cotações simuladas; dados em
+      `tests/assets/cripto_sequencia_especifica.csv`.
+    - Usuário insere data (UTC-3), par, tipo, preço, quantidade,
+      taxa e moeda da taxa; harness insere conversão e
+      observação.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e
+        cotação reais podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - Operações são adicionadas.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais
+        teardowns rodam.
+
+    Main test steps:
+    1. Inserir as 227 operações pela UI, conferindo o Refinado
+       a cada registro: sem divergência da planilha.
+    2. Voltar a RegistrosCripto: cada linha da tabela da UI é
+       a operação correspondente da planilha.
+    """
+    popups = nav.capture_message_boxes(monkeypatch)
+    # <ACTION> Inserir as 227 operações da sequência específica 1 pela UI, conferindo o Refinado a cada registro </ACTION>
+    # <RESULT> Nenhuma divergência da planilha em resultado, cotação BRL, volume, estoque, custo e preço médio </RESULT>
+    resultado = crud.executar_sequencia_especifica(
+        harness, "cripto_sequencia_especifica.csv")
+    assert resultado["operacoes"] == 227
+    assert resultado["divergencias"] == [], resultado["divergencias"][:30]
+    logger.info('[OK] Nenhuma divergência da planilha em resultado, cotação BRL, volume, estoque, custo e preço médio.')
+    # <ACTION> Conferir cada linha da tabela de operações em RegistrosCripto </ACTION>
+    # <RESULT> Cada linha da UI é a operação correspondente da planilha, sem popup de erro </RESULT>
+    assert resultado["linhas_ui"] == resultado["esperado_ui"]
+    assert popups == []
+    logger.info('[OK] Cada linha da UI é a operação correspondente da planilha, sem popup de erro.')
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_crud_cripto_sequencia_especifica_2(harness, assure_account_exists, login, monkeypatch):
+    """
+    Objetivo: inserir pela UI as 10 operações da sequência
+    específica 2 (drops de BAT, ADA e BCH) e conferir cada linha
+    da tabela de RegistrosCripto e, a cada registro, resultado,
+    cotação BRL, volume, estoque, custo e preço médio de cada
+    moeda contra a planilha de referência.
+
+    Condições iniciais:
+    - Usuário logado na Home, com conta de teste (não a oficial).
+    - Corretora de criptomoedas registrada, moeda corrente BRL.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Banco tester descartável (sem `--use-official-db`);
+      cotações simuladas; dados em
+      `tests/assets/cripto_sequencia_especifica_2.csv`.
+    - Usuário insere data (UTC-3), par, tipo, preço, quantidade,
+      taxa e moeda da taxa; harness insere conversão e
+      observação.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e
+        cotação reais podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - Operações são adicionadas.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais
+        teardowns rodam.
+
+    Main test steps:
+    1. Inserir as 10 operações pela UI, conferindo o Refinado a
+       cada registro: sem divergência da planilha.
+    2. Voltar a RegistrosCripto: cada linha da tabela da UI é
+       a operação correspondente da planilha.
+    """
+    popups = nav.capture_message_boxes(monkeypatch)
+    # <ACTION> Inserir as 10 operações da sequência específica 2 pela UI, conferindo o Refinado a cada registro </ACTION>
+    # <RESULT> Nenhuma divergência da planilha em resultado, cotação BRL, volume, estoque, custo e preço médio </RESULT>
+    resultado = crud.executar_sequencia_especifica(
+        harness, "cripto_sequencia_especifica_2.csv")
+    assert resultado["operacoes"] == 10
+    assert resultado["divergencias"] == [], resultado["divergencias"][:30]
+    logger.info('[OK] Nenhuma divergência da planilha em resultado, cotação BRL, volume, estoque, custo e preço médio.')
+    # <ACTION> Conferir cada linha da tabela de operações em RegistrosCripto </ACTION>
+    # <RESULT> Cada linha da UI é a operação correspondente da planilha, sem popup de erro </RESULT>
+    assert resultado["linhas_ui"] == resultado["esperado_ui"]
+    assert popups == []
+    logger.info('[OK] Cada linha da UI é a operação correspondente da planilha, sem popup de erro.')
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_crud_cripto_sequencia_especifica_3(harness, assure_account_exists, login, monkeypatch):
+    """
+    Objetivo: inserir pela UI as 25 operações da sequência
+    específica 3 (BCH, DOT, ETC, IOTA, DCR, LINK, ETH e BTC) e
+    conferir cada linha da tabela de RegistrosCripto e, a cada
+    registro, resultado, cotação BRL, volume, estoque, custo e
+    preço médio de cada moeda contra a planilha de referência.
+
+    Condições iniciais:
+    - Usuário logado na Home, com conta de teste (não a oficial).
+    - Corretora de criptomoedas registrada, moeda corrente BRL.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Banco tester descartável (sem `--use-official-db`);
+      cotações simuladas; dados em
+      `tests/assets/cripto_sequencia_especifica_3.csv`.
+    - Usuário insere data (UTC-3), par, tipo, preço, quantidade,
+      taxa e moeda da taxa; harness insere conversão e
+      observação.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível com pausa a cada transição; modal e
+        cotação reais podem aparecer/buscar na internet.
+    - `--use-official-db`: não compatível.
+      - Operações são adicionadas.
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais
+        teardowns rodam.
+
+    Main test steps:
+    1. Inserir as 25 operações pela UI, conferindo o Refinado a
+       cada registro: sem divergência da planilha.
+    2. Voltar a RegistrosCripto: cada linha da tabela da UI é
+       a operação correspondente da planilha.
+    """
+    popups = nav.capture_message_boxes(monkeypatch)
+    # <ACTION> Inserir as 25 operações da sequência específica 3 pela UI, conferindo o Refinado a cada registro </ACTION>
+    # <RESULT> Nenhuma divergência da planilha em resultado, cotação BRL, volume, estoque, custo e preço médio </RESULT>
+    resultado = crud.executar_sequencia_especifica(
+        harness, "cripto_sequencia_especifica_3.csv")
+    assert resultado["operacoes"] == 25
+    assert resultado["divergencias"] == [], resultado["divergencias"][:30]
+    logger.info('[OK] Nenhuma divergência da planilha em resultado, cotação BRL, volume, estoque, custo e preço médio.')
+    # <ACTION> Conferir cada linha da tabela de operações em RegistrosCripto </ACTION>
+    # <RESULT> Cada linha da UI é a operação correspondente da planilha, sem popup de erro </RESULT>
+    assert resultado["linhas_ui"] == resultado["esperado_ui"]
+    assert popups == []
+    logger.info('[OK] Cada linha da UI é a operação correspondente da planilha, sem popup de erro.')
