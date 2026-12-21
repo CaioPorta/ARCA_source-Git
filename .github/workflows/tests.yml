@@ -1,13 +1,20 @@
 name: Tests
 
-# Três runs em paralelo (scripts/ci_partitions.py define a partição):
-#   - "Testes básicos": só TESTES_BASICOS (hoje test_workflow.py).
-#     É o check obrigatório na branch protection: falhou, não mergeia.
-#   - "Testes de UI completa": tests/ui menos os básicos.
-#   - "Testes de DB completa": tests/db_management + tests/core menos os básicos.
-# Um job final agrega os três relatórios num dashboard só.
+# Cinco runs em paralelo (scripts/ci_partitions.py define a partição):
+#   - "Testes Funcionais básicos": só TESTES_BASICOS (hoje
+#     test_workflow.py). É o check obrigatório na branch protection:
+#     falhou, não mergeia.
+#   - "Testes de DB Funcionais completa": tests/functional/db.
+#   - "Testes de DB Unitários completa": tests/unit menos tests/unit/ui.
+#   - "Testes de UI Funcionais completa": tests/functional/ui menos
+#     os básicos.
+#   - "Testes de UI Unitários completa": tests/unit/ui (ainda vazio,
+#     roda com relatório vazio).
+# Um job final agrega os cinco relatórios num dashboard só.
 # Runner Windows porque o ARCA é um app Windows/PyQt5 e importa módulos
 # exclusivos do Windows (win32com/pywin32) já no carregamento da UI.
+# Gatilhos: PRs para main/develop e push direto nessas branches (inclusive
+# o push gerado pelo merge de uma PR), pra validar o resultado já integrado.
 on:
   pull_request:
     branches: [main, develop]
@@ -25,16 +32,20 @@ jobs:
     timeout-minutes: 10
     strategy:
       # Uma partição falhando não cancela as outras: o relatório final
-      # precisa dos três runs.
+      # precisa dos cinco runs.
       fail-fast: false
       matrix:
         include:
           - particao: basicos
-            nome: Testes básicos
-          - particao: ui
-            nome: Testes de UI completa
-          - particao: db
-            nome: Testes de DB completa
+            nome: Testes Funcionais básicos (blocker)
+          - particao: ui-funcional
+            nome: Testes de UI Funcionais completa exceto básicos
+          - particao: ui-unitario
+            nome: Testes de UI Unitários completa
+          - particao: db-funcional
+            nome: Testes de DB Funcionais completa
+          - particao: db-unitario
+            nome: Testes de DB Unitários completa
     env:
       # Qt sem display: os testes já forçam offscreen via tests/conftest.py,
       # mas deixamos explícito aqui também.
@@ -82,7 +93,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Baixar os relatórios das três partições
+      - name: Baixar os relatórios das cinco partições
         uses: actions/download-artifact@v8
         with:
           pattern: test-results-*
@@ -95,8 +106,10 @@ jobs:
         run: |
           python scripts/report_charts.py \
             relatorios/test_results_basicos.html \
-            relatorios/test_results_ui.html \
-            relatorios/test_results_db.html \
+            relatorios/test_results_db-funcional.html \
+            relatorios/test_results_db-unitario.html \
+            relatorios/test_results_ui-funcional.html \
+            relatorios/test_results_ui-unitario.html \
             -o relatorios/report_charts.html
 
       - name: Publicar relatório final
@@ -106,7 +119,9 @@ jobs:
           name: test-results-final
           path: |
             relatorios/test_results_basicos.html
-            relatorios/test_results_ui.html
-            relatorios/test_results_db.html
+            relatorios/test_results_db-funcional.html
+            relatorios/test_results_db-unitario.html
+            relatorios/test_results_ui-funcional.html
+            relatorios/test_results_ui-unitario.html
             relatorios/report_charts.html
           if-no-files-found: warn

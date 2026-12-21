@@ -1,8 +1,8 @@
-"""Testes da partição da CI em 3 runs (scripts/ci_partitions.py).
+"""Testes da partição da CI em 5 runs (scripts/ci_partitions.py).
 
 Objetivo: garantir que nenhum arquivo de teste some da CI nem roda em
-dois runs quando a suíte é dividida em básicos / UI completa / DB
-completa, e que a agregação dos relatórios acusa sobreposição.
+dois runs quando a suíte é dividida em básicos / DB funcional / DB unitário / UI funcional /
+UI unitário, e que a agregação dos relatórios acusa sobreposição.
 """
 
 from pathlib import Path
@@ -114,7 +114,7 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
     2. Conferir que todo caminho é absoluto e que a UI exclui cada
        básico que está dentro de tests/functional/ui.
     """
-    # <ACTION> Pedir os argumentos das três partições. </ACTION>
+    # <ACTION> Pedir os argumentos das cinco partições. </ACTION>
     argumentos = {
         particao: ci_partitions.argumentos_pytest(particao)
         for particao in ci_partitions.PARTICOES
@@ -128,8 +128,58 @@ def test_argumentos_pytest_excluem_basicos_com_caminho_absoluto():
             assert Path(caminho).is_absolute(), (
                 f"{particao}: caminho relativo {arg!r} não exclui "
                 "nada depois do chdir do conftest")
-    ignores_ui = [a for a in argumentos["ui"]
+    ignores_ui = [a for a in argumentos["ui-funcional"]
                   if a.startswith("--ignore=")]
     for basico in ci_partitions.TESTES_BASICOS:
         if basico.startswith("tests/functional/ui/"):
             assert f"--ignore={REPO_ROOT / basico}" in ignores_ui
+
+
+def test_particoes_sao_as_cinco_da_ci():
+    """
+    Objetivo: as partições são exatamente as cinco apresentadas na CI,
+    na ordem, e um arquivo em tests/unit/ui é UI unitário (não DB
+    unitário, embora esteja dentro de tests/unit).
+
+    Condições iniciais:
+    - Divisão da CI definida, sem executar teste nenhum.
+    - Sem internet necessária.
+
+    Aspectos técnicos:
+    - Só lê a definição das partições.
+
+    Flags:
+    - `--visual-check`: não compatível.
+      - Nenhuma janela nem pausa; só desliga as proteções de
+        modal/cotação, sem efeito neste teste.
+    - `--use-official-db`: compatível.
+      - Sem efeito: o banco oficial não é tocado.
+    - `--no-teardown`: não compatível.
+      - Sem efeito neste teste (sem janela).
+
+    Main test steps:
+    1. Conferir a lista de partições.
+    2. Classificar um arquivo de cada pasta.
+    """
+    # <ACTION> Conferir partições e classificação por pasta. </ACTION>
+    classificacao = {
+        caminho: ci_partitions.particao_do_arquivo(caminho)
+        for caminho in [
+            "tests/functional/db/test_x.py",
+            "tests/unit/test_x.py",
+            "tests/functional/ui/test_x.py",
+            "tests/unit/ui/test_x.py",
+        ]
+    }
+
+    # <RESULT> Cinco partições na ordem e cada pasta na sua. </RESULT>
+    assert ci_partitions.PARTICOES == [
+        "basicos", "db-funcional", "db-unitario",
+        "ui-funcional", "ui-unitario",
+    ]
+    assert classificacao == {
+        "tests/functional/db/test_x.py": "db-funcional",
+        "tests/unit/test_x.py": "db-unitario",
+        "tests/functional/ui/test_x.py": "ui-funcional",
+        "tests/unit/ui/test_x.py": "ui-unitario",
+    }

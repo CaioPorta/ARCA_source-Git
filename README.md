@@ -181,7 +181,7 @@ ARCA_source-Git/
 ├── tests/                  # pytest suite (unit, functional/db, functional/ui, libs, assets)
 ├── scripts/
 │   ├── report_charts.py    # test-results dashboard generator (CI artifact)
-│   └── ci_partitions.py    # CI test partitions (Testes básicos / UI completa / DB completa)
+│   └── ci_partitions.py    # CI test partitions (Funcionais básicos / DB Funcional / DB Unitário / UI Funcional / UI Unitário)
 ├── requirements.txt        # app + test dependencies (Python 3.11, Windows)
 ├── requirements-ci.txt     # minimal dependencies for GitHub Actions
 ├── pytest.ini              # pytest config, incl. the `defect` marker
@@ -255,7 +255,7 @@ Test-writing standards for this repo (deterministic tests with no `if` branching
 
 Known app defects found by tests are marked with `@pytest.mark.defect("DEFECT-TODO: ...")`: the test still executes; if it fails it is reported in a **Defect** category (separate from Failed and Skipped, without turning CI red), and if it passes it is reported as Passed. Defect numbers are assigned by the maintainer only.
 
-GitHub Actions (`.github/workflows/tests.yml`) runs the suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`, in three parallel partitions defined in `scripts/ci_partitions.py`: **Testes básicos** (the files listed in `TESTES_BASICOS`, required check on `develop`), **Testes de UI completa** and **Testes de DB completa**, plus a final aggregated report. Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
+GitHub Actions (`.github/workflows/tests.yml`) runs the suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`, in five parallel partitions defined in `scripts/ci_partitions.py`: **Testes Funcionais básicos** (the files listed in `TESTES_BASICOS`, required check on `develop`), **Testes de DB Funcionais completa**, **Testes de DB Unitários completa**, **Testes de UI Funcionais completa** (minus the básicos) and **Testes de UI Unitários completa** (`tests/unit/ui/`, still empty — the partition runs with an empty report until the first UI unit test lands there), plus a final aggregated report (**Relatório final**). Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
 
 ## Development resources
 
@@ -275,7 +275,7 @@ F: Tributação
 The list below is my own static review of the source. Items are grouped by file and tagged with severity. Where possible, the exact location and root cause are given so they can be turned into real issues/PRs.
 
 ### Existing tracker items
-- **03 – Functional CRUD tests for the trade tables:** in progress — Bolsa (#78) and Cripto (#81) Python tests implement the full create/edit/delete cycle with precise numbers, including specific real-world sequences in the Testes básicos partition; this item closes when both merge.
+- **03 – Functional CRUD tests for the trade tables:** in progress — Bolsa (#78) and Cripto (#81) Python tests implement the full create/edit/delete cycle with precise numbers, including specific real-world sequences in the Testes Funcionais básicos partition; this item closes when both merge.
 - **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
 - **02 – Cybersecurity:** encontrar solução pro e-mail de recuperação de senha.
 
