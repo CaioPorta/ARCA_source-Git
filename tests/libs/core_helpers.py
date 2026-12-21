@@ -150,3 +150,28 @@ def _manager_ativo_bolsa(tipo, subtipo, ativo="PETR4", cotacao=0,
     manager.GetDataDB = get_data_db
     manager.GetCotacao = lambda ativo_lido: cotacao
     return manager
+
+
+def criar_fonte_tickers_que_falha():
+    """Fonte tickers_* falsa que falha como um 403 da fonte externa."""
+    def fonte():
+        raise RuntimeError('403 Forbidden')
+    return fonte
+
+
+def criar_cliente_binance_falso(capturado):
+    """Classe Client falsa: conta criações em capturado['criacoes']."""
+    class ClienteFalso:
+        def __init__(self, api_key, api_secret, requests_params=None):
+            capturado['criacoes'] = capturado.get('criacoes', 0) + 1
+            capturado['requests_params'] = requests_params
+    return ClienteFalso
+
+
+def criar_cliente_binance_que_falha(capturado):
+    """Classe Client falsa cuja criação falha (rede/restrição)."""
+    class ClienteQueFalha:
+        def __init__(self, api_key, api_secret, requests_params=None):
+            capturado['criacoes'] = capturado.get('criacoes', 0) + 1
+            raise RuntimeError('Binance indisponivel')
+    return ClienteQueFalha

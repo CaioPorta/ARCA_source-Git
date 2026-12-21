@@ -281,10 +281,10 @@ The list below is my own static review of the source. Items are grouped by file 
 ### Security issues
 - **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.
 - **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
-- **[LOW] Module-level side effect (`YahooFinance.py:17-20`):** `Client("", "")` runs at import time and prints a full traceback on every launch — noisy and reveals that credentials are expected to be empty here.
+- ~~**[LOW] Module-level side effect (`YahooFinance.py`):** Binance `Client("", "")` at import time.~~ Fixed: the client is created lazily on first use (`get_binance_client()`), once, with a 5s timeout; failure logs a warning and returns `None`.
 
 ### Fragile external data sources
-- **`yahoo_fin`:** ticker helpers (`tickers_dow`, `tickers_ibovespa`, …) are fragile; the reported 403s come from Yahoo's anti-bot responses. Consider a stable data source / caching + proper error handling instead of the current retry ladder.
+- ~~**`yahoo_fin` ticker helpers** (`tickers_dow`, `tickers_ibovespa`, …) fragile / 403 anti-bot responses.~~ Mitigated with a local cache (`~/.arca/all_tickers_cache.json`, 7-day validity): a fresh cache skips the network, each source is isolated (one 403 does not lose the others), partial success merges with the previous cache without renewing its validity, total failure falls back to the stale cache, and with no cache the ticker list already stored in the database is preserved instead of being overwritten empty. The helpers themselves remain the source when the cache expires.
 
 ### Cross-cutting code-quality TODOs
 - **Bare `except:` remaining in `YahooFinance.py`** (21 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log (together with the fragile-external-sources item above, which rewrites that file).
