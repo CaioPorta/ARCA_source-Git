@@ -241,17 +241,6 @@ def definir_data_futura(window, ano, mes, dia, hora, minuto):
             window.Button_Relogio.text())
 
 
-def carregar_sequencia_especifica(nome="cripto_sequencia_especifica.csv"):
-    """Linhas do asset da sequência específica de Cripto."""
-    import csv
-    import os
-    caminho = os.path.join(
-        os.path.dirname(__file__), "..", "assets",
-        nome)
-    with open(caminho, newline="", encoding="utf-8") as arquivo:
-        return list(csv.DictReader(arquivo))
-
-
 def preparar_moedas_conhecidas(window, moedas):
     """Registrar moedas como conhecidas (cotação manual)."""
     cotacoes, _ = window.DBManager.GetDataDB(
@@ -310,114 +299,88 @@ def silenciar_debug_app():
     return lambda: logger_app.setLevel(anterior)
 
 
-def executar_sequencia_especifica(harness, nome_asset):
-    """Inserir sequência específica pela UI e conferir cada linha.
+def preparar_sequencia_especifica(harness, moedas):
+    """Abrir a edição de Cripto para uma sequência específica.
 
-    Usuário insere via UI: data (UTC-3, como está na planilha),
-    par, tipo, preço, quantidade, taxa e moeda da taxa. O
-    harness insere a conversão e a observação. Depois de cada
-    registro, a última linha do Refinado é conferida contra a
-    planilha (resultado, cotação BRL, volume, estoque, custo e
-    preço médio de cada moeda), com tolerância de arredondamento
-    do app (estoque/custo/preço médio são arredondados a 8 casas
-    a cada operação; a planilha tem precisão total). No fim,
-    volta a RegistrosCripto e devolve as linhas da tabela da UI
-    e as linhas esperadas, para o teste conferir cada uma.
+    Registra as moedas da sequência como conhecidas e abre o
+    formulário de nova operação, onde cada operação da sequência
+    é registrada uma a uma pelo teste.
     """
-    import datetime
     window, qtbot = harness.window, harness.qtbot
-    linhas = carregar_sequencia_especifica(nome_asset)
-    moedas = [nome.split(" ", 1)[1] for nome in linhas[0]
-              if nome.startswith("Estoque ")]
     abrir_edicao_cripto(harness)
     preparar_moedas_conhecidas(window, moedas)
     clicar(window, qtbot, "Button_AlterarOPCriptomoedas",
            harness.for_visual_check)
     clicar(window, qtbot, "Button_AddOperacao",
            harness.for_visual_check)
+    # Sequência longa: cada registro loga cada INSERT do
+    # recálculo em DEBUG e o log domina o tempo. ERROR continua
+    # passando para o teardown conferir.
+    return silenciar_debug_app()
+
+
+def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
+                                  preco, qtt, taxa, moeda_da_taxa,
+                                  conversao, observacao):
+    """Registrar uma operação da sequência específica pela UI.
+
+    Usuário insere via UI: data (UTC-3, como está na planilha),
+    par, tipo, preço, quantidade, taxa e moeda da taxa. O
+    harness insere a conversão e a observação. Devolve o
+    Refinado antes e depois do registro e a linha esperada na
+    tabela de RegistrosCripto; quem confere os valores é o
+    teste, operação a operação, como nas sequências específicas
+    de Bolsa — a primeira divergência para o teste, sem acumular
+    divergências para conferir no fim.
+    """
+    import datetime
+    window, qtbot = harness.window, harness.qtbot
     botoes = {"BUY": "Button_Compra", "SELL": "Button_Venda",
               "RECEIVE": "Button_Deposito", "SEND": "Button_Saque",
               "DROP": "Button_Drop"}
     tipos = {"BUY": "Compra", "SELL": "Venda",
              "RECEIVE": "Depósito", "SEND": "Saque",
              "DROP": "Drop"}
-    divergencias = []
-    esperado_ui = []
-    restaurar = silenciar_debug_app()
-    try:
-        for indice, linha in enumerate(linhas[1:], start=3):
-            par = linha["Par"]
-            esquerda, direita = par, ""
-            for moeda in sorted(moedas, key=len, reverse=True):
-                if (par.endswith(moeda)
-                        and par[:-len(moeda)] in moedas):
-                    esquerda, direita = par[:-len(moeda)], moeda
-                    break
-            data_hora = datetime.datetime.strptime(
-                linha["Data (UTC-3)"], "%Y-%m-%d %H:%M:%S")
-            selecionar_data_hora_rapido(harness, data_hora)
-            clicar(window, qtbot, botoes[linha["Tipo"]],
-                   harness.for_visual_check)
-            preencher_campos(
-                window, esquerda, direita, linha["Qtt"],
-                linha["Preço"], linha["Taxa"],
-                linha["Moeda da Taxa"], linha["Conversão"])
-            window.TextBox_Obs.setText(linha["Observação"])
-            clicar(window, qtbot, "Button_RegistrarOperacao",
-                   harness.for_visual_check)
-            esperado_ui.append((
-                linha["Data (UTC-3)"],
-                esquerda + ("/" + direita if direita else ""),
-                tipos[linha["Tipo"]],
-                "%.8f" % float(linha["Preço"]),
-                "%.8f" % float(linha["Qtt"]),
-                "%.8f" % float(linha["Taxa"]),
-                linha["Moeda da Taxa"],
-                "%.8f" % float(linha["Conversão"]),
-                linha["Observação"] or " "))
-            refinado_atual = refinado(window)
-            esperado = {"Resultado": linha["Resultado"],
-                        "Cotação¨BRL": linha["Cotação BRL"],
-                        "Volume": linha["Volume"]}
-            for moeda in moedas:
-                esperado["EstoqueDe¨" + moeda] = (
-                    linha["Estoque " + moeda])
-                esperado["CustoDe¨" + moeda] = (
-                    linha["Custo de " + moeda])
-                esperado["PreçoMédioDe¨" + moeda] = (
-                    linha["Preço Médio " + moeda])
-            for coluna, texto in esperado.items():
-                # Resultado das linhas 138/144 da sequência 1 não
-                # fecha com qtt*(1-PM anterior)-taxa (diferenças de
-                # R$ 1,74 e R$ 37,68): incoerência da planilha,
-                # registrada para revisão, não do app.
-                if (nome_asset == "cripto_sequencia_especifica.csv"
-                        and coluna == "Resultado"
-                        and indice in (138, 144)):
-                    continue
-                obtido = float(refinado_atual.get(coluna, 0))
-                valor = float(texto)
-                if coluna == "Volume":
-                    obtido, valor = abs(obtido), abs(valor)
-                tolerancia = max(1e-6, abs(valor) * 2e-4)
-                if coluna == "Resultado":
-                    tolerancia = max(tolerancia, 0.15)
-                if coluna.startswith("CustoDe"):
-                    tolerancia = max(tolerancia, 0.02)
-                if coluna.startswith("PreçoMédioDe") and valor == 0:
-                    # Estoque residual ~0: PM da planilha é 0.
-                    tolerancia = max(tolerancia, abs(obtido))
-                if abs(obtido - valor) > tolerancia:
-                    divergencias.append(
-                        (indice, coluna, texto, obtido))
-    finally:
-        restaurar()
-    voltar(window, qtbot, harness.for_visual_check)
-    estado = estado_registros(window)
+    # Par de moeda única (DROP, depósito, saque) não tem lado
+    # direito; nos pares, o lado direito é a moeda conhecida que
+    # fecha o nome (a mais longa, para BTCUSDT não virar BTCUSD+T).
+    esquerda, direita = par, ""
+    cotacoes, _ = window.DBManager.GetDataDB(
+        "SELECT * FROM Cotações")
+    conhecidas = {linha[2] for linha in cotacoes}
+    for moeda in sorted(conhecidas, key=len, reverse=True):
+        if par.endswith(moeda) and par[:-len(moeda)] in conhecidas:
+            esquerda, direita = par[:-len(moeda)], moeda
+            break
+    db_anterior = refinado(window)
+    data_hora = datetime.datetime.strptime(
+        data_utc_3, "%Y-%m-%d %H:%M:%S")
+    selecionar_data_hora_rapido(harness, data_hora)
+    clicar(window, qtbot, botoes[tipo], harness.for_visual_check)
+    preencher_campos(window, esquerda, direita, qtt, preco, taxa,
+                     moeda_da_taxa, conversao)
+    window.TextBox_Obs.setText(observacao)
+    clicar(window, qtbot, "Button_RegistrarOperacao",
+           harness.for_visual_check)
     return {
-        "divergencias": divergencias,
-        "linhas_ui": estado["linhas"],
-        "esperado_ui": esperado_ui[::-1],
-        "estoque_ui": estado["estoque"],
-        "operacoes": len(linhas) - 1,
+        "db_anterior": db_anterior,
+        "refinado": refinado(window),
+        "linha_ui_esperada": (
+            data_utc_3,
+            esquerda + ("/" + direita if direita else ""),
+            tipos[tipo],
+            "%.8f" % float(preco),
+            "%.8f" % float(qtt),
+            "%.8f" % float(taxa),
+            moeda_da_taxa,
+            "%.8f" % float(conversao),
+            observacao or " "),
     }
+
+
+def finalizar_sequencia_especifica(harness, restaurar):
+    """Voltar a RegistrosCripto e devolver o estado visível."""
+    window, qtbot = harness.window, harness.qtbot
+    restaurar()
+    voltar(window, qtbot, harness.for_visual_check)
+    return estado_registros(window)
