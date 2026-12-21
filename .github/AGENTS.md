@@ -693,8 +693,7 @@ Esta é a distinção mais importante do processo.
 - **Cinco runs em paralelo + relatório final:** a suíte é dividida por
   `scripts/ci_partitions.py` em **Testes Funcionais básicos** (só os
   arquivos de `TESTES_BASICOS`, hoje
-  `tests/functional/ui/workflow/test_workflow.py` e
-  `tests/functional/ui/workflow/test_registros_bolsa_crud_basicos.py`; é o check obrigatório
+  `tests/functional/ui/workflow/test_workflow.py`; é o check obrigatório
   na branch protection — falhou, a PR não mergeia), **Testes de DB
   Funcionais completa** (`tests/functional/db`), **Testes de DB
   Unitários completa** (`tests/unit`, menos `tests/unit/ui`), **Testes
