@@ -4,6 +4,8 @@ Created on Sun Sep  5 01:44:04 2021
 @author: Caio Moreira Porta
 """
 from core.BackgroundProcesses import WorkerThread
+from core.Config import caminho_chromedriver, url_atualizacao
+from core.logger_setup import logger
 
 import os
 import re
@@ -17,6 +19,7 @@ import traceback
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 
 
 class VersionChecker(object):
@@ -52,7 +55,7 @@ class VersionChecker(object):
             options.add_argument('--headless')
             options.add_argument("--user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36")
             options.add_argument('--window-size=1280,1024')
-            browser = webdriver.Chrome(chrome_options=options, executable_path=os.getcwd() + '\\src\\chromedriver.exe')
+            browser = webdriver.Chrome(options=options, service=Service(caminho_chromedriver()))
             browser.set_window_size(1280, 1024)
             DownloadsPath = str(Path.home() / "Downloads")
             browser.command_executor._commands["send_command"] = ("POST", '/session/$sessionId/chromium/send_command')
@@ -95,8 +98,10 @@ class VersionChecker(object):
             self.HMI.LW.show()
             download = ""
             self.Progress += passo
-            # url = "https://github.com/CaioPorta/ARCA/archive/refs/heads/main.zip"
-            url = "https://1drv.ms/u/s!AnVbpyqr6k2ijJFb8WbILnlp2Mbwew?e=Y2ITSc"
+            url = url_atualizacao()
+            if not url:
+                logger.error('URL de atualização não configurada em ~/.arca/config.toml ([updates] url)')
+                return
             self.Progress += passo
             currdir = os.getcwd()
             self.Progress += passo
@@ -117,8 +122,8 @@ class VersionChecker(object):
             options.add_argument('--window-size=1920,1080')
             options.add_argument("--incognito")
             self.Progress += passo
-            browser = webdriver.Chrome(chrome_options=options,
-                                       executable_path=currdir + '\\src\\chromedriver.exe')
+            browser = webdriver.Chrome(options=options,
+                                       service=Service(caminho_chromedriver()))
             self.Progress += passo
             browser.set_window_size(1920,1080)
             self.Progress += passo
@@ -169,11 +174,11 @@ class VersionChecker(object):
                 self.Progress += passo
                 os.startfile(destination + "/ChromeSetup.exe")
                 print('startfile ChromeSetup')
-                source = new_ARCA_path + "src/chromedriver.exe"
+                source = os.path.join(new_ARCA_path, "src", "chromedriver.exe")
                 print('source chromedriver ', source)
-                shutil.copyfile(source, destination)
+                shutil.copyfile(source, caminho_chromedriver())
                 self.Progress += passo
-                os.startfile(destination + "src/chromedriver.exe")
+                os.startfile(caminho_chromedriver())
                 print('startfile chromedriver')
                 source = new_ARCA_path + "src/assets/sounds"
                 print('source ', source)
