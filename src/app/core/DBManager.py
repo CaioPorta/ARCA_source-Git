@@ -2505,7 +2505,7 @@ class DBManager:
                         break
                     Volume += Estoque * Cotacao
                 except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
-                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
+                    logger.debug("Sem dados de %s em %s: %s", coin, TableName, e)
             Volume_Coins.append((coin,Volume))
             if Volume == -1.:
                 Volume_Coins = []
@@ -2555,7 +2555,7 @@ class DBManager:
                         break
                     Volume += Estoque * Cotacao
                 except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
-                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
+                    logger.debug("Sem dados de %s em %s: %s", coin, TableName, e)
             Label_Coins.append((coin,Volume))
             if Volume == -1.:
                 Label_Coins = []
@@ -2608,7 +2608,7 @@ class DBManager:
                     VolumeHold += EstoqueHold * Cotacao
                     VolumeStake += EstoqueStake * Cotacao
                 except (IndexError, TypeError, ValueError) as e:  # Não tem esse ativo/moeda nessa corretora
-                    logger.debug("Sem dados de %s em %s: %s", coin, corretora, e)
+                    logger.debug("Sem dados de %s em %s: %s", coin, TableName, e)
             Volume_Coins.append((coin,(VolumeTrade,VolumeHold,VolumeStake)))
             if flag == -1.:
                 Volume_Coins = []
@@ -4084,11 +4084,13 @@ class DBManager:
                 # 4.2.2)
                 # Custo cai proporcionalmente à redução total do
                 # estoque, incluindo a taxa quando ela é cobrada
-                # na mesma moeda do saque.
-                reducao = EstoqueAnterior - row[Estoque_idx][1]
-                if row[MoedaDaTaxa_idx][1] == row[ParEsquerdo_idx][1]:
-                    reducao += row[Taxa_idx][1]
-                row[Custo_idx] = (row[Custo_idx][0], (row[Custo_idx][1] - reducao / EstoqueAnterior * row[Custo_idx][1])) # Custo
+                # na mesma moeda do saque. Sem estoque anterior
+                # não há custo pra retirar: o custo fica como está.
+                if EstoqueAnterior != 0:
+                    reducao = EstoqueAnterior - row[Estoque_idx][1]
+                    if row[MoedaDaTaxa_idx][1] == row[ParEsquerdo_idx][1]:
+                        reducao += row[Taxa_idx][1]
+                    row[Custo_idx] = (row[Custo_idx][0], (row[Custo_idx][1] - reducao / EstoqueAnterior * row[Custo_idx][1])) # Custo
                 # 4.2.3)
                 if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
                     row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]))) # Preço Médio
@@ -4200,11 +4202,13 @@ class DBManager:
                 logger.warning("Taxa em moeda sem estoque: %s em %s", row[MoedaDaTaxa_idx][1], TableNameBruto)
                 raise ValueError("Há uma operação cobrando taxa em uma moeda que não há em estoque.\nVerifique em ",TableNameBruto," a operação no dia ",row[Data_idx][1])
             Hold_idx = Estoque_idx + 1; Stake_idx = Hold_idx + 1; Custo_idx = Stake_idx + 1; PrecoMedio_idx = Custo_idx + 1
-            if not row[Estoque_idx][1] - row[Taxa_idx][1] < 0:
+            if row[Estoque_idx][1] >= row[Taxa_idx][1]:
                 row[Estoque_idx] = (row[Estoque_idx][0], (row[Estoque_idx][1] - row[Taxa_idx][1]))
             else: # Se não tem o suficiente no estoque padrão pra taxa, tira do Hold pra pagar a taxa
-                row[Hold_idx] = (row[Hold_idx][0], (row[Hold_idx][1] + row[Estoque_idx][1] - row[Taxa_idx][1]))
-                row[Estoque_idx] = (row[Estoque_idx][0], (0))
+                # Só a parte positiva do estoque paga a taxa: estoque já negativo continua
+                # negativo (visível pro aviso de estoque negativo), não é escondido no Hold.
+                row[Hold_idx] = (row[Hold_idx][0], (row[Hold_idx][1] - (row[Taxa_idx][1] - max(row[Estoque_idx][1], 0))))
+                row[Estoque_idx] = (row[Estoque_idx][0], (min(row[Estoque_idx][1], 0)))
             # Recalcula o Preço Médio da moeda que foi usada na Taxa
             if (row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]) > 0:
                 row[PrecoMedio_idx] = (row[PrecoMedio_idx][0], (row[Custo_idx][1]/(row[Estoque_idx][1]+row[Hold_idx][1]+row[Stake_idx][1]))) # Preço Médio

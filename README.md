@@ -58,8 +58,9 @@ Have good trades ;)
 - **Brazilian tax engine** – automatically separates *Day Trades* and *Swing Trades* and computes owed taxes/loss carry-forward per B3 rules.
 - **Performance tracking** – portfolio returns over time, both nominal and percentage.
 - **Market analysis** – sector exposure breakdown and market indicators.
-- **Live quotes** – prices for stocks, FIIs, and fiat/crypto fetched from Yahoo Finance / yahoo_fin and Binance.
-- **Modelo Cabrero (Análise do Mercado)** – Some tools Cabrero analyses the market and how to buy/sell stuff.
+- **Live quotes** – prices for stocks, FIIs, and fiat/crypto fetched from Yahoo Finance / yahoo_fin and Binance. The ticker list is cached locally (`~/.arca/all_tickers_cache.json`, 7-day validity) so a Yahoo 403 does not lose it.
+- **Modelo Cabrero (Análise do Mercado)** – long-horizon market analysis (employment ratio vs. Ibovespa, dynamic chart with zoom/pan and show/hide toggles for curves, crossings, events, legend and grid) plus Top 10 buy/sell recommendations (TradingView monthly + calculated brapi score, >6-month horizon).
+- **Navigation** – the mouse back button (button 4) triggers the Return button when it is available.
 - **Security & portability** – password-protected profiles, email-based recovery, and the ability to store the SQLite database anywhere (vault, external drive) plus manual backups.
 
 ## Planned features
@@ -129,7 +130,8 @@ ARCA_source-Git/
 │   │   │   ├── RecomendacoesMercado.py                  # TradingView + brapi buy/sell scores
 │   │   │   ├── QuoteRequests.py                         # Qt-signal bus decoupling core from GUI
 │   │   │   ├── logger_setup.py                          # logging configuration
-│   │   │   └── VersionChecker.py                        # online version check
+│   │   │   ├── VersionChecker.py                        # online version check
+│   │   │   └── Config.py                                # local config (~/.arca/config.toml)
 │   │   ├── ui/                                          # PyQt5 front-end (package)
 │   │   │   ├── HMI.py                                   # entry point + composed IHMmain window (see "IHMmain composition")
 │   │   │   ├── pages.py                                 # PAGE_BY_NAME / PAGE_BY_ID registry
@@ -176,9 +178,10 @@ ARCA_source-Git/
 │   │   │       ├── RelogioWindow.py
 │   │   │       └── OperacaoRegistradaComSucesso.py
 │   │   └── assets/                                      # images, sounds
-├── tests/                  # pytest suite (core, db_management, ui, libs, assets)
+├── tests/                  # pytest suite (unit, functional/db, functional/ui, libs, assets)
 ├── scripts/
-│   └── report_charts.py    # test-results dashboard generator (CI artifact)
+│   ├── report_charts.py    # test-results dashboard generator (CI artifact)
+│   └── ci_partitions.py    # CI test partitions (Testes básicos / UI completa / DB completa)
 ├── requirements.txt        # app + test dependencies (Python 3.11, Windows)
 ├── requirements-ci.txt     # minimal dependencies for GitHub Actions
 ├── pytest.ini              # pytest config, incl. the `defect` marker
@@ -217,6 +220,7 @@ All modules below live in `src/app/core/` (backend) or `src/app/ui/` (frontend).
 | `AnaliseMercadoCaio.py` | Backend - Modelo Cabrero: Ipeadata CAGED/Ibovespa collection, ratio/derivative/variation series, lag + moving-average scan, weighted z-scores, local CSV cache. No GUI imports |
 | `RecomendacoesMercado.py` | Backend - Buy/neutral/sell scores per source (TradingView monthly scanner, calculated brapi score), >6-month horizon |
 | `VersionChecker.py` | Backend - Online version check / update |
+| `Config.py` | Backend - Local configuration from `~/.arca/config.toml` (confirmation email); created silently with empty tags on startup if missing |
 
 ### Data model
 
@@ -241,7 +245,7 @@ pyinstaller ARCA.spec
 
 ## Tests & CI
 
-The pytest suite lives in `tests/` (`core/`, `db_management/`, `ui/`, shared helpers in `libs/`, fixtures/assets in `assets/`). `requirements.txt` already includes the test dependencies (pytest, pytest-qt, pytest-html, pytest-timeout), so after installing it:
+The pytest suite lives in `tests/` (`unit/`, `functional/db/`, `functional/ui/`, shared helpers in `libs/`, fixtures/assets in `assets/`). `requirements.txt` already includes the test dependencies (pytest, pytest-qt, pytest-html, pytest-timeout), so after installing it:
 
 ```powershell
 python -m pytest tests -v
@@ -251,7 +255,7 @@ Test-writing standards for this repo (deterministic tests with no `if` branching
 
 Known app defects found by tests are marked with `@pytest.mark.defect("DEFECT-TODO: ...")`: the test still executes; if it fails it is reported in a **Defect** category (separate from Failed and Skipped, without turning CI red), and if it passes it is reported as Passed. Defect numbers are assigned by the maintainer only.
 
-GitHub Actions (`.github/workflows/tests.yml`) runs the full suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`. Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
+GitHub Actions (`.github/workflows/tests.yml`) runs the suite on Windows with Python 3.11 for pull requests and pushes targeting `main` or `develop`, installing `requirements-ci.txt`, in three parallel partitions defined in `scripts/ci_partitions.py`: **Testes básicos** (the files listed in `TESTES_BASICOS`, required check on `develop`), **Testes de UI completa** and **Testes de DB completa**, plus a final aggregated report. Each run publishes a `test-results` artifact with the HTML report, the `scripts/report_charts.py` dashboard and the full test log.
 
 ## Development resources
 
@@ -271,20 +275,97 @@ F: Tributação
 The list below is my own static review of the source. Items are grouped by file and tagged with severity. Where possible, the exact location and root cause are given so they can be turned into real issues/PRs.
 
 ### Existing tracker items
-- **03 – Functional CRUD tests for the trade tables:** today the trade tests only navigate, open the submit pages/popups and cancel; creating, editing and deleting Bolsa/Cripto operations (and checking the database afterwards) is not asserted yet. Add functional tests for the full create/edit/delete cycle on the trade tables.
+- **03 – Functional CRUD tests for the trade tables:** in progress — Bolsa (#78) and Cripto (#81) Python tests implement the full create/edit/delete cycle with precise numbers, including specific real-world sequences in the Testes básicos partition; this item closes when both merge.
 - **01 – Cybersecurity:** search for `DBManager` weaknesses, even if the app will run offline. (See concrete findings below.)
 - **02 – Cybersecurity:** encontrar solução pro e-mail de recuperação de senha.
 
 ### Crashes / hard errors
 - **[MEDIUM] `ModifyDB` failure ignored by most callers:** `ModifyDB` itself logs the error and returns `False` (and `ChangePassword`/`ChangeEmail` propagate it), but most internal callers still ignore the return value and report success even when the row was not written — dangerous for a financial ledger. Propagating it through every caller (trades, renames, deletes) remains to be done.
 
+#### Crash risks found by code analysis (2026-12-21, not fixed yet)
+
+Static review of `src/app/core/` (plus spot checks in the UI), each item
+with the context that triggers it. Reproduction tests live in
+`tests/unit/test_crash_risks_core.py`: 15 of the 21 tests **fail on
+purpose** in CI, confirming the crashes below, until each case is fixed
+or marked as a known defect by the maintainer (no `defect` marker was
+applied automatically); the other 6 passed: 3 contexts that never crashed (combined tax
+tables with different month counts, login with an empty `Perfil`,
+short version strings, and the three crypto-volume tests whose fix removed that item
+from this list), the withdrawal case fixed here, and its 2
+dedicated tests; the non-crashing contexts are not listed below and
+their tests
+stay as regression guards. Nothing below was fixed in the same change
+that added the tests.
+
+- **[HIGH] Day trade parcial (`DBManager.SepararDTeST`):** same-day buy
+  larger than the sell (e.g. buy 10 in the morning, sell 5 in the
+  afternoon) hits `logger.debug(f"{Split}")` — `Split` does not exist,
+  `NameError`. `AddOperacao_Bolsa` catches it and returns `False`, but
+  the operation was already inserted in Bruto/ST, leaving partial state.
+- **[MEDIUM] Empty `Perfil` row (`DBManager.GetTaxaB3Per`,
+  `GetMesesDeReserva`, `GetGastoMensal`):** a truncated or imported user
+  DB whose `Perfil` table exists but has no row raises `IndexError`
+  when reading profile values, instead of using defaults. (Login itself
+  already refuses correctly: `GoodPassword` returns `False`.)
+- **[MEDIUM] Renaming/updating a missing entity (`DBManager`
+  `RenameCorretora`, `RenameBanco`, `UpdateContaCorrente`,
+  `UpdateContaCorrente_Banco`, `UpdateContaCorrente_Cripto`):** the
+  local `GetRowId` helpers do `retorno[0][0]` with no empty check;
+  stale screen or double click after deletion raises `IndexError`.
+  `RenameAtivo`/`DeleteCorretora` already catch this.
+- **[MEDIUM] Missing Refinado table
+  (`DBManager.GetAllAtivosPorCorretora_Cripto`):** `description` is
+  `None` when the table does not exist and `list(map(..., description))`
+  raises `TypeError`. Context: newly created or removed crypto broker
+  on the Registros page. (`GetAtivos` already guards this.)
+- **[MEDIUM] Empty Refinado with cost columns
+  (`DBManager.GetTotalInvestidoEmCorretora`, Cripto):** after deleting
+  all operations the Refinado keeps `CustoDe¨…` columns but no rows;
+  `conteudo[-1]` raises `IndexError` in the Rendimento calculation.
+- **[MEDIUM] Invalid edit partially written
+  (`DBManager.AlterOperacao` / `AlterOperacao_Cripto`):** no validation
+  or transaction; an invalid quantity/price/date raises after the
+  earlier `UPDATE`s (date, type, …) were already committed one by one,
+  leaving a half-edited operation.
+- **[MEDIUM] Same-currency crypto quote
+  (`YahooFinance.GetCotacaoCripto`):** `coin == currency` (e.g. BRL in
+  BRL) never assigns `CotacaoUSD`, raising `UnboundLocalError` on
+  return. Related: an invalid `date` raises `ValueError` from
+  `strptime` outside the guarded block in the specific-date helper,
+  and non-`ConnectionError`/`Timeout` request failures (redirects,
+  invalid URL) are not caught by the connectivity probe.
+- **[LOW] Hand-edited local config (`Config.configuracao_email`):**
+  `port = "abc"` (or a list) in `~/.arca/config.toml` raises
+  `ValueError`/`TypeError` instead of disabling the confirmation
+  e-mail with a clear log, like the other invalid-config paths.
+- **[LOW] Short/corrupt market history (`AnaliseMercadoCaio.analisar`,
+  `z_ponderado`, `correlacao_ponderada`, `_serie_ipeadata`):** a
+  truncated cache or partial Ipeadata response (< ~13 months) makes
+  every correlation NaN and `max()` over the empty filter raises
+  `ValueError`; an all-NaN series or all-zero weights (documented
+  `peso = 0` events covering the whole period) raise
+  `ZeroDivisionError` in `np.average`; an unparseable `VALDATA`
+  escapes as a pandas `ValueError` instead of `ErroColetaDados`.
+- **[LOW] Malformed external payloads (`RecomendacoesMercado`
+  `normalizar_tradingview` / `normalizar_brapi`):** a non-numeric
+  score or close (internal TradingView scanner / brapi format change)
+  raises `ValueError` and loses the whole source instead of skipping
+  the bad record. `coletar_todas` contains it per source, so the page
+  survives with an error note.
+- **[LOW] Version comparison is lexicographic
+  (`VersionChecker.HigherVersion`):** components compare as text
+  (`"9" > "10"`), so two-digit components compare wrong and an update
+  can be missed or offered backwards. Short version strings themselves
+  do not crash (covered by a passing test).
+- **[LOW, not covered by a test] UI numeric fields:** several page
+  builders do `float(self.HMI.TextBox_Msg2.text())` on a field that can
+  contain `"Erro"` (from `Calcular.Rendimento`) or be empty, which
+  would raise `ValueError` while building the page; the Excel
+  import/export and `VersionChecker.UpdateVersion` download loop
+  (waits forever for a valid zip, no timeout/abort) deserve the same
+  treatment in a UI-focused pass.
+
 ### Security issues
 - **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.
 - **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
-- ~~**[LOW] Module-level side effect (`YahooFinance.py`):** Binance `Client("", "")` at import time.~~ Fixed: the client is created lazily on first use (`get_binance_client()`), once, with a 5s timeout; failure logs a warning and returns `None`.
-
-### Fragile external data sources
-- ~~**`yahoo_fin` ticker helpers** (`tickers_dow`, `tickers_ibovespa`, …) fragile / 403 anti-bot responses.~~ Mitigated with a local cache (`~/.arca/all_tickers_cache.json`, 7-day validity): a fresh cache skips the network, each source is isolated (one 403 does not lose the others), partial success merges with the previous cache without renewing its validity, total failure falls back to the stale cache, and with no cache the ticker list already stored in the database is preserved instead of being overwritten empty. The helpers themselves remain the source when the cache expires.
-
-### Cross-cutting code-quality TODOs
-- **Bare `except:` remaining in `YahooFinance.py`** (21 occurrences) swallow all errors (including `KeyboardInterrupt`, `SystemExit`); `DBManager.py` and `VersionChecker.py` were converted to specific exceptions with logging. Replace the YahooFinance ones with specific exceptions and always log (together with the fragile-external-sources item above, which rewrites that file).
