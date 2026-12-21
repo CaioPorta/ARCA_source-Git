@@ -282,6 +282,99 @@ The list below is my own static review of the source. Items are grouped by file 
 ### Crashes / hard errors
 - **[MEDIUM] `ModifyDB` failure ignored by most callers:** `ModifyDB` itself logs the error and returns `False` (and `ChangePassword`/`ChangeEmail` propagate it), but most internal callers still ignore the return value and report success even when the row was not written — dangerous for a financial ledger. Propagating it through every caller (trades, renames, deletes) remains to be done.
 
+#### Crash risks found by code analysis (2026-12-21, not fixed yet)
+
+Static review of `src/app/core/` (plus spot checks in the UI), each item
+with the context that triggers it. Reproduction tests live in
+`tests/unit/test_crash_risks_core.py` and **fail on purpose** until each
+case is fixed or marked as a known defect by the maintainer (no `defect`
+marker was applied automatically). Nothing below was fixed in the same
+change that added the tests.
+
+- **[HIGH] Day trade parcial (`DBManager.SepararDTeST`):** same-day buy
+  larger than the sell (e.g. buy 10 in the morning, sell 5 in the
+  afternoon) hits `logger.debug(f"{Split}")` — `Split` does not exist,
+  `NameError`. `AddOperacao_Bolsa` catches it and returns `False`, but
+  the operation was already inserted in Bruto/ST, leaving partial state.
+- **[HIGH] Crypto volume with a coin in only one broker
+  (`DBManager.GetDataForCriptomoedas` and the `GetDataLabels…` /
+  `GetDetailedDataForCriptomoedas…` siblings):** the `except` handler
+  logs an undefined `corretora` variable, so the expected "coin not in
+  this broker" path raises `NameError` instead of skipping the broker.
+  Context: two crypto brokers, BTC held in only one, ARCA page.
+- **[HIGH] Crypto withdrawal with no prior stock
+  (`DBManager.CalcularCelsAutomatizadas_CriptoRefinado`, `Saque`):**
+  cost recalculation divides by the previous stock; a first operation
+  that is a withdrawal (or a repeated withdrawal after emptying the
+  stock) raises `ZeroDivisionError`. The Bruto row is already saved and
+  the Refinado was already dropped/recreated when it blows up.
+- **[MEDIUM] Tax tables with different month counts
+  (`DBManager.GetAllTributacoes`):** combining Bolsa + Cripto sums the
+  tables row by row by index; if crypto started later (fewer months),
+  `IndexError`. Context: combined ST/DT tax page.
+- **[MEDIUM] Empty `Perfil` row (`DBManager.GoodPassword`,
+  `GetTaxaB3Per`, `GetMesesDeReserva`, `GetGastoMensal`):** a truncated
+  or imported user DB whose `Perfil` table exists but has no row raises
+  `IndexError` at login / when reading profile values, instead of
+  refusing the login or using defaults.
+- **[MEDIUM] Renaming/updating a missing entity (`DBManager`
+  `RenameCorretora`, `RenameBanco`, `UpdateContaCorrente`,
+  `UpdateContaCorrente_Banco`, `UpdateContaCorrente_Cripto`):** the
+  local `GetRowId` helpers do `retorno[0][0]` with no empty check;
+  stale screen or double click after deletion raises `IndexError`.
+  `RenameAtivo`/`DeleteCorretora` already catch this.
+- **[MEDIUM] Missing Refinado table
+  (`DBManager.GetAllAtivosPorCorretora_Cripto`):** `description` is
+  `None` when the table does not exist and `list(map(..., description))`
+  raises `TypeError`. Context: newly created or removed crypto broker
+  on the Registros page. (`GetAtivos` already guards this.)
+- **[MEDIUM] Empty Refinado with cost columns
+  (`DBManager.GetTotalInvestidoEmCorretora`, Cripto):** after deleting
+  all operations the Refinado keeps `CustoDe¨…` columns but no rows;
+  `conteudo[-1]` raises `IndexError` in the Rendimento calculation.
+- **[MEDIUM] Invalid edit partially written
+  (`DBManager.AlterOperacao` / `AlterOperacao_Cripto`):** no validation
+  or transaction; an invalid quantity/price/date raises after the
+  earlier `UPDATE`s (date, type, …) were already committed one by one,
+  leaving a half-edited operation.
+- **[MEDIUM] Same-currency crypto quote
+  (`YahooFinance.GetCotacaoCripto`):** `coin == currency` (e.g. BRL in
+  BRL) never assigns `CotacaoUSD`, raising `UnboundLocalError` on
+  return. Related: an invalid `date` raises `ValueError` from
+  `strptime` outside the guarded block in the specific-date helper,
+  and non-`ConnectionError`/`Timeout` request failures (redirects,
+  invalid URL) are not caught by the connectivity probe.
+- **[LOW] Hand-edited local config (`Config.configuracao_email`):**
+  `port = "abc"` (or a list) in `~/.arca/config.toml` raises
+  `ValueError`/`TypeError` instead of disabling the confirmation
+  e-mail with a clear log, like the other invalid-config paths.
+- **[LOW] Short/corrupt market history (`AnaliseMercadoCaio.analisar`,
+  `z_ponderado`, `correlacao_ponderada`, `_serie_ipeadata`):** a
+  truncated cache or partial Ipeadata response (< ~13 months) makes
+  every correlation NaN and `max()` over the empty filter raises
+  `ValueError`; an all-NaN series or all-zero weights (documented
+  `peso = 0` events covering the whole period) raise
+  `ZeroDivisionError` in `np.average`; an unparseable `VALDATA`
+  escapes as a pandas `ValueError` instead of `ErroColetaDados`.
+- **[LOW] Malformed external payloads (`RecomendacoesMercado`
+  `normalizar_tradingview` / `normalizar_brapi`):** a non-numeric
+  score or close (internal TradingView scanner / brapi format change)
+  raises `ValueError` and loses the whole source instead of skipping
+  the bad record. `coletar_todas` contains it per source, so the page
+  survives with an error note.
+- **[LOW] Short version strings (`VersionChecker.HigherVersion`):**
+  fewer than 6 numeric groups (online version format changed or
+  truncated) raises `IndexError`; comparison is also lexicographic
+  (`"9" > "10"`), so two-digit components compare wrong. Contained by
+  `CheckVersion`'s handler, so it only disables the update notice.
+- **[LOW, not covered by a test] UI numeric fields:** several page
+  builders do `float(self.HMI.TextBox_Msg2.text())` on a field that can
+  contain `"Erro"` (from `Calcular.Rendimento`) or be empty, which
+  would raise `ValueError` while building the page; the Excel
+  import/export and `VersionChecker.UpdateVersion` download loop
+  (waits forever for a valid zip, no timeout/abort) deserve the same
+  treatment in a UI-focused pass.
+
 ### Security issues
 - **[HIGH] Plaintext passwords (`DBManager.py:105,209`):** `Senha` is stored as plain TEXT and verified with a direct equality check (`retorno[0][1] == senha`). Hash them (e.g. `bcrypt`/`argon2`) before storing; never compare plaintext.
 - **[HIGH] SQL injection via table names (`DBManager.py:452`, `:4052`, `:4073`, …):** broker/asset names are concatenated directly into SQL identifiers and executed as raw strings (e.g. `'OPs¨'+ativo+'¨'+Corretora+'¨'+BolsaOuCripto`). A malicious or malformed broker name (`'; DROP TABLE ...`) can inject SQL or crash the query. Sanitize/whitelist identifiers before use.
