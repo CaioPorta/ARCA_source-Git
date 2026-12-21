@@ -748,7 +748,7 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Obs_text="",
     )
     assert result is True
-    # A second operation on the same date must be rejected.
+    # A second operation in the same second is accepted.
     result, _ = window.DBManager.AddOperacao_Bolsa(
         Corretora="XP",
         data=data,
@@ -760,8 +760,8 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Corretagem_text="2.50",
         Obs_text="",
     )
-    assert result is False
-    logger.info("[OK] The first succeeds and the duplicate is rejected.")
+    assert result is True
+    logger.info("[OK] Both operations succeed.")
 
 
 # %% AddOperacao_Cripto
@@ -826,10 +826,10 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
 
 
 @pytest.mark.official_db_risks_to_be_modified
-def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no_live_quotes):
+def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no_live_quotes):
     """
-    A second crypto operation on an already-used date is rejected
-    (returns False).
+    A second crypto operation in the same second is accepted
+    (real sequences have same-second operations).
 
     Condições iniciais:
     - Conta de teste existe, sem login.
@@ -860,7 +860,7 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
     data = datetime(2024, 3, 15, 10, 30, 0)
     logger.info("[OK] The broker is stored.")
     # <ACTION> Record two crypto operations on the same date through window.DBManager </ACTION>
-    # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
+    # <RESULT> Both operations succeed </RESULT>
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
         data=data,
@@ -876,7 +876,7 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
         Obs_text="",
     )
     assert result is True
-    # A second operation on the same date must be rejected.
+    # A second operation in the same second is accepted.
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
         data=data,
@@ -891,8 +891,8 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
         Par_Direita_text="USD",
         Obs_text="",
     )
-    assert result is False
-    logger.info("[OK] The first succeeds and the duplicate is rejected.")
+    assert result is True
+    logger.info("[OK] Both operations succeed.")
 
 
 # %% Review: caminhos novos da independência DB/HMI sem cobertura
