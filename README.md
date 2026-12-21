@@ -60,6 +60,10 @@ Have good trades ;)
 - **Modelo Cabrero (Análise do Mercado)** – Some tools Cabrero analyses the market and how to buy/sell stuff.
 - **Security & portability** – password-protected profiles, email-based recovery, and the ability to store the SQLite database anywhere (vault, external drive) plus manual backups.
 
+## Planned features
+
+- **European stock trades** – make the app also useful for trades on European stock exchanges, with an initial focus on France.
+
 ## Architecture
 
 The app follows a layered design: a PyQt5 GUI front-end, a data-access layer over SQLite, a market-data layer, and a background-threading model for non-blocking operations.
