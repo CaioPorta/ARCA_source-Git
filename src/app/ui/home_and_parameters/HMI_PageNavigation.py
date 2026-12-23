@@ -4,6 +4,7 @@ Created on Sun Sep  5 01:44:04 2021
 @author: Caio Moreira Porta
 """
 import os
+import math
 import traceback
 import sys
 from datetime import datetime
@@ -1196,7 +1197,7 @@ class HMI_PageNavigation:
                         if data <= datetime.now():
                             if "%" in self.TextBox_TaxaB3.text():
                                 TaxaB3Per = float(self.TextBox_TaxaB3.text().replace("%",""))
-                                TaxaB3 = round(TaxaB3Per/100*int(self.TextBox_Qqt.text())*float(self.TextBox_Preco.text()),2)
+                                TaxaB3 = math.ceil(round(TaxaB3Per/100*int(self.TextBox_Qqt.text())*float(self.TextBox_Preco.text()),10)*100)/100  # Taxa B3 arredonda para cima no centavo
                             else:
                                 TaxaB3 = float(self.TextBox_TaxaB3.text())
                                 TaxaB3Per = round(TaxaB3/int(self.TextBox_Qqt.text())/float(self.TextBox_Preco.text())*100,2)
@@ -1285,7 +1286,7 @@ class HMI_PageNavigation:
                         if data<=datetime.now():
                             if "%" in self.TextBox_TaxaB3.text():
                                 TaxaB3Per = float(self.TextBox_TaxaB3.text().replace("%",""))
-                                TaxaB3 = round(TaxaB3Per/100*int(self.TextBox_Qqt.text())*float(self.TextBox_Preco.text()),2)
+                                TaxaB3 = math.ceil(round(TaxaB3Per/100*int(self.TextBox_Qqt.text())*float(self.TextBox_Preco.text()),10)*100)/100  # Taxa B3 arredonda para cima no centavo
                             else:
                                 TaxaB3 = float(self.TextBox_TaxaB3.text())
                                 TaxaB3Per = round(TaxaB3/int(self.TextBox_Qqt.text())/float(self.TextBox_Preco.text())*100,2)

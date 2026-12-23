@@ -12,6 +12,7 @@ import copy
 from datetime import datetime, timedelta
 import pandas as pd
 import sqlite3
+import math
 import traceback
 
 from threading import RLock, Thread
@@ -553,7 +554,7 @@ class DBManager:
             
             if "%" in TaxaB3_text:
                 TaxaB3Per = float(TaxaB3_text.replace("%",""))
-                TaxaB3 = round(TaxaB3Per/100*int(Qqt_text)*float(Preco_text),2)
+                TaxaB3 = math.ceil(round(TaxaB3Per/100*int(Qqt_text)*float(Preco_text),10)*100)/100  # Taxa B3 arredonda para cima no centavo
             else:
                 TaxaB3 = float(TaxaB3_text)
                 TaxaB3Per = round(TaxaB3/int(Qqt_text)/float(Preco_text)*100,2)
@@ -1056,6 +1057,7 @@ class DBManager:
         self.ModifyDB("UPDATE "+TableNameBruto+" SET Corretagem = (?) WHERE rowid = "+str(Item), [(float(Corretagem))])
         self.ModifyDB("UPDATE "+TableNameBruto+" SET TaxaB3 = (?) WHERE rowid = "+str(Item), [(float(TaxaB3))])
         self.ModifyDB("UPDATE "+TableNameBruto+" SET TaxaB3Per = (?) WHERE rowid = "+str(Item), [(float(TaxaB3Per))])
+        self.ModifyDB("UPDATE "+TableNameBruto+" SET CustoDaOperação = (?) WHERE rowid = "+str(Item), [(float(Corretagem)+float(TaxaB3))])
         self.ModifyDB("UPDATE "+TableNameBruto+" SET Obs = (?) WHERE rowid = "+str(Item), [(Obs)])
 
         # Separar DT e ST se não for FII. Se for FII fazer só pra DT
@@ -1182,11 +1184,13 @@ class DBManager:
                 if 'Fundos Imobiliários' != self.GetSubtipoDeAtivoDeAtivo(ativo):
                     self.SepararDTeST(TableName, AcabouDeAdd = False)
                     # Calcular todas as células automatizadas e fazer update pra cada célula
+                    self.CalcularCelsAutomatizadas(TableNameBruto)
                     self.CalcularCelsAutomatizadas(TableNameDT)
                     self.CalcularCelsAutomatizadas(TableNameST)
                 else:
                     self.CopiarBrutoPraDT(ativo)
                     # Calcular todas as células automatizadas e fazer update pra cada célula
+                    self.CalcularCelsAutomatizadas(TableNameBruto)
                     self.CalcularCelsAutomatizadas(TableNameDT)
                 
                 need_CalcularTributacao = True
@@ -1621,7 +1625,7 @@ class DBManager:
         if BolsaOuCripto == "Bolsa":
             try:
                 if len(ativo)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):  # "" é o modo Brutos da HMI
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux: retorno.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]))
@@ -1649,7 +1653,7 @@ class DBManager:
         elif BolsaOuCripto == "Cripto":
             try:
                 if len(corretora)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):  # "" é o modo Brutos da HMI
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux:
@@ -3827,7 +3831,7 @@ class DBManager:
                                         ('CustoDaOperação', round(row[4]+row[6],2)),
                                         ('CustoTotal', CustoTotal),
                                         ('CustoMédio', CustoMedio),
-                                        ('Resultado', round(Resultado, 2))])
+                                        ('Resultado', math.trunc(round(Resultado, 10)*100)/100)])  # Resultado trunca no centavo (TRONQUE)
             logger.debug(TableName) # Debug
             for row in content:
                 logger.debug(row) # Debug
