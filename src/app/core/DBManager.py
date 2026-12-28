@@ -1156,13 +1156,41 @@ class DBManager:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         return True
 
+    def _RowIdsDasLinhasSelecionadas(self, TableNameBruto, Items, table_data):
+        # A tabela de registros mostra o Bruto invertido (mais
+        # recente primeiro): a linha i da tela é a i-ésima linha
+        # do Bruto de trás para frente. O rowid dessa linha não é
+        # len(table_data)-i: isso só vale com rowids contíguos
+        # 1..N, e um buraco nos rowids (delete anterior sem
+        # VACUUM/SortByDate, banco importado) faz o delete apagar
+        # outra operação. Buscar os rowids reais, na mesma ordem
+        # em que GetAllOperacoes lê o Bruto, e inverter.
+        retorno, _ = self.GetDataDB(
+            "SELECT rowid FROM "+TableNameBruto+" ORDER BY rowid")
+        rowids = [row[0] for row in retorno][::-1]
+        if len(table_data) != len(rowids):
+            # Tela e banco divergem (ex.: sentinela VAZIO, modo
+            # DTeST, tabela velha): não apagar nada em vez de
+            # apagar a operação errada.
+            logger.warning(
+                "DeleteOperacao abortado: tabela da tela com %s "
+                "linhas, Bruto com %s linhas (%s)",
+                len(table_data), len(rowids), TableNameBruto)
+            return None
+        if any(not 0 <= Item < len(rowids) for Item in Items):
+            logger.warning(
+                "DeleteOperacao abortado: índice selecionado fora "
+                "da tabela (%s de %s linhas, %s)",
+                Items, len(rowids), TableNameBruto)
+            return None
+        return [rowids[Item] for Item in Items]
+
     def DeleteOperacao(self, Items, table_data, Corretora: str, BolsaOuCripto: str, ativo: str | None = None):
         need_CalcularTributacao = False
         if BolsaOuCripto == "Bolsa":
             # Delete linha
             if ativo is None:
                 return False, need_CalcularTributacao
-            Items = list(map(lambda x: len(table_data)-x,Items)) # Items = list(map(lambda x: x+1,Items)) # Debug: Para quando a tabela de registros é mostrada em ordem crescente
             TableName = str('OPs¨'+
                         ativo +
                         '¨'+Corretora+
@@ -1170,6 +1198,10 @@ class DBManager:
             TableNameBruto = TableName+'¨Bruto'
             TableNameDT = TableName+'¨DT'
             TableNameST = TableName+'¨ST'
+            Items = self._RowIdsDasLinhasSelecionadas(
+                TableNameBruto, Items, table_data)
+            if Items is None:
+                return False, need_CalcularTributacao
 
             for Item in Items:
                 self.ModifyDB("DELETE FROM "+TableNameBruto+" WHERE rowid = "+str(Item))
@@ -1208,10 +1240,13 @@ class DBManager:
 
         elif BolsaOuCripto == "Cripto":
             # Delete linha
-            Items = list(map(lambda x: len(table_data)-x,Items)) # Items = list(map(lambda x: x+1,Items)) # Debug: Para quando a tabela de registros é mostrada em ordem crescente
             TableName = str('OPs¨'+Corretora+
                             '¨'+BolsaOuCripto)
             TableNameBruto = TableName+'¨Bruto'
+            Items = self._RowIdsDasLinhasSelecionadas(
+                TableNameBruto, Items, table_data)
+            if Items is None:
+                return False, need_CalcularTributacao
 
             for Item in Items:
                 self.ModifyDB("DELETE FROM "+TableNameBruto+" WHERE rowid = "+str(Item))
