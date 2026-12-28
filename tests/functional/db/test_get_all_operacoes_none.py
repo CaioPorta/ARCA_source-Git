@@ -397,3 +397,115 @@ def test_get_all_operacoes_bolsa_retorna_operacoes(
     assert len(retorno) >= 1
     assert retorno[0][1] == "Compra"
     logger.info("[OK] Bolsa retorna as operações do ativo.")
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_get_all_operacoes_bolsa_dtest_vazio_retorna_brutos(
+        window, assure_account_exists):
+    """
+    Objetivo: GetAllOperacoes bolsa com DTeST vazio retorna as
+    operações brutas, exatamente como a HMI chama ao selecionar
+    "Visualizar Trades Brutos" (a HMI usa DTeST vazio para os
+    brutos, não o texto "Bruto"). Sem isso a tabela de Registros
+    fica vazia e nenhuma linha pode ser selecionada para alterar.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XPNone, ativo PETR4 e uma compra de PETR4 registrados.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Seed da corretora XPNone, do ativo PETR4 e de uma
+       operação de compra.
+    2. Chamar GetAllOperacoes bolsa com DTeST vazio. A
+       operação de compra é retornada.
+    """
+    # <ACTION> Seed da corretora XPNone, do ativo PETR4 e de uma
+    # operação de compra </ACTION>
+    # <Result> A corretora, o ativo e a operação existem no
+    # banco </RESULT>
+    _seed_bolsa_com_operacao(window)
+    logger.info("[OK] A corretora, o ativo e a operação existem no banco.")
+
+    # <ACTION> Chamar GetAllOperacoes bolsa com DTeST vazio
+    # </ACTION>
+    # <Result> A operação de compra de PETR4 é retornada
+    # </RESULT>
+    retorno = window.DBManager.GetAllOperacoes(
+        "Bolsa", "XPNone", "PETR4", "")
+    assert retorno != _VAZIO_BOLSA
+    assert len(retorno) >= 1
+    assert retorno[0][1] == "Compra"
+    logger.info("[OK] Bolsa com DTeST vazio retorna os brutos.")
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_get_all_operacoes_cripto_dtest_vazio_retorna_brutos(
+        window, assure_account_exists, no_live_quotes):
+    """
+    Objetivo: GetAllOperacoes cripto com DTeST vazio retorna as
+    operações brutas, exatamente como a HMI chama ao selecionar
+    "Visualizar Trades Brutos" (a HMI usa DTeST vazio para os
+    brutos, não o texto "Bruto").
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora BinanceNone com exatamente uma compra de BTC, nenhuma
+      operação anterior.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - `QuoteRequest=None` (`no_live_quotes`), sem sinal de cotação ao
+      vivo.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+
+    Main test steps:
+    1. Seed da corretora BinanceNone com uma operação de compra
+       de BTC.
+    2. Chamar GetAllOperacoes cripto com DTeST vazio. A
+       operação de compra de BTC/USD é retornada.
+    """
+    # <ACTION> Seed da corretora BinanceNone com uma operação de
+    # compra de BTC </ACTION>
+    # <Result> A corretora e a operação existem no banco
+    # </RESULT>
+    _seed_cripto_com_operacao(window)
+    logger.info("[OK] A corretora e a operação existem no banco.")
+
+    # <ACTION> Chamar GetAllOperacoes cripto com DTeST vazio
+    # </ACTION>
+    # <Result> A operação de compra do par BTC/USD é retornada
+    # </RESULT>
+    retorno = window.DBManager.GetAllOperacoes(
+        "Cripto", "BinanceNone", None, "")
+    assert len(retorno) == 1
+    assert retorno[0][1] == "BTC/USD"
+    assert retorno[0][2] == "Compra"
+    logger.info("[OK] Cripto com DTeST vazio retorna os brutos.")

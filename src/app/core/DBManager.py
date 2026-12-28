@@ -1622,7 +1622,7 @@ class DBManager:
         if BolsaOuCripto == "Bolsa":
             try:
                 if len(ativo)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+ativo+"¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux: retorno.append((row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]))
@@ -1650,7 +1650,7 @@ class DBManager:
         elif BolsaOuCripto == "Cripto":
             try:
                 if len(corretora)>0:
-                    if DTeST == "Bruto":
+                    if DTeST in ("Bruto", ""):
                         retornoAux, _ = self.GetDataDB("SELECT * FROM OPs¨"+corretora+"¨"+BolsaOuCripto+"¨Bruto")
                         retorno = []
                         for row in retornoAux:
