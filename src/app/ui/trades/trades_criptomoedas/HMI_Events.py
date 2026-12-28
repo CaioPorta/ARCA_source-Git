@@ -1141,9 +1141,7 @@ class HMI_Events:
                             self.HMI.CreatePage(PAGE_BY_NAME['RegistrosCripto'].page_id) # Última alteração da lista
                         else: self.HMI.CreatePage(PAGE_BY_NAME['AlterarOperacaoCripto'].page_id) # Ir pra próxima alteração
                     else:
-                        try: self.HMI.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self.HMI._DeleteLabelErro1()
                         self.HMI.Label_Erro1 = QLabel()
                         self.HMI.Label_Erro1.setStyleSheet('color: red')
                         self.HMI.Label_Erro1.setFont(self.HMI.font12)
@@ -1153,9 +1151,7 @@ class HMI_Events:
                 else:
                     MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
             except:
-                try: self.HMI.Label_Erro1.deleteLater()
-                except Exception as e:
-                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                self.HMI._DeleteLabelErro1()
                 self.HMI.Label_Erro1 = QLabel()
                 self.HMI.Label_Erro1.setStyleSheet('color: red')
                 self.HMI.Label_Erro1.setFont(self.HMI.font12)

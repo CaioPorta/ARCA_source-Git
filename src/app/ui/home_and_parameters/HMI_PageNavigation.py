@@ -52,9 +52,7 @@ class HMI_PageNavigation:
                         if IsShare: self.CreatePage(PAGE_BY_NAME['CotacaoEncontradaBolsa'].page_id)
                         else: self.CreatePage(PAGE_BY_NAME['CotacaoNaoEncontradaBolsa'].page_id)
             else:
-                try: self.Label_Erro1.deleteLater()
-                except Exception as e:
-                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                self._DeleteLabelErro1()
                 self.Label_Erro1 = QLabel()
                 self.Label_Erro1.setStyleSheet('color: red')
                 self.Label_Erro1.setFont(self.font12)
@@ -92,9 +90,7 @@ class HMI_PageNavigation:
                         if IsShare: self.CreatePage(PAGE_BY_NAME['CotacaoEncontradaManualBolsa'].page_id)
                         else: self.CreatePage(PAGE_BY_NAME['CotacaoNaoEncontradaManualBolsa'].page_id)
             else:
-                try: self.Label_Erro1.deleteLater()
-                except Exception as e:
-                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                self._DeleteLabelErro1()
                 self.Label_Erro1 = QLabel()
                 self.Label_Erro1.setStyleSheet('color: red')
                 self.Label_Erro1.setFont(self.font12)
@@ -129,9 +125,7 @@ class HMI_PageNavigation:
                         else:
                             MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                     else:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -183,9 +177,7 @@ class HMI_PageNavigation:
                                     "Recuperação de senha: login falhou "
                                     "para o usuário %s; senha não "
                                     "alterada", self.User)
-                                try: self.Label_Erro1.deleteLater()
-                                except Exception:
-                                    pass
+                                self._DeleteLabelErro1()
                                 self.Label_Erro1 = QLabel()
                                 self.Label_Erro1.setStyleSheet('color: red')
                                 self.Label_Erro1.setFont(self.font12)
@@ -195,9 +187,7 @@ class HMI_PageNavigation:
                                 self.TextBox_NovaSenha1.setFocus()
                     else:
                         if self.TextBox_NovaSenha1.text() != self.TextBox_NovaSenha2.text():
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -206,9 +196,7 @@ class HMI_PageNavigation:
                             self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 13, 0, 1, 1, Qt.AlignmentFlag.AlignCenter)
                             self.TextBox_NovaSenha1.setFocus()
                         elif not len(self.TextBox_NovaSenha1.text())>3:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -255,9 +243,7 @@ class HMI_PageNavigation:
                             self.UpdatePatrimonioRendimento()
                             # self.DBManager.AtualizarCotacoes()
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -267,9 +253,7 @@ class HMI_PageNavigation:
                             # self.TextBox_NomeDeUsuario.setFocus()
                             self.TextBox_CodigoDeConfirmacao.setFocus()
                     else:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -281,9 +265,7 @@ class HMI_PageNavigation:
                     Resposta = self.DBManager.ConnectTo(self.TextBox_NomeDeUsuario.text(), self.TextBox_Senha.text())
                     if Resposta == "Arquivo não existe":
                         self.LoggedIn = False
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -306,9 +288,7 @@ class HMI_PageNavigation:
                         # self.DBManager.AtualizarCotacoes()
                     else:
                         self.LoggedIn = False
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -373,9 +353,7 @@ class HMI_PageNavigation:
                         self.CreatePage6(self.Email, self.User)
                         self.PutHeader()
                     else:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -395,9 +373,7 @@ class HMI_PageNavigation:
                         self.CreatePage6(self.Email, self.User)
                         self.PutHeader()
                     else:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -414,9 +390,7 @@ class HMI_PageNavigation:
                     self.CreatePage7()
                     self.PutHeader()
                 else:
-                    try: self.Label_Erro1.deleteLater()
-                    except Exception as e:
-                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                    self._DeleteLabelErro1()
                     self.Label_Erro1 = QLabel()
                     self.Label_Erro1.setStyleSheet('color: red')
                     self.Label_Erro1.setFont(self.font12)
@@ -446,9 +420,7 @@ class HMI_PageNavigation:
                         self.CreatePage8()
                         self.PutHeader()
                 else:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -525,9 +497,7 @@ class HMI_PageNavigation:
                         self.CreatePage8b()
                         self.PutHeader()
                 else:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -592,9 +562,7 @@ class HMI_PageNavigation:
                     # self.PutHeader()
                     self.OnButtonPressed('ImportFromExcel')
                 else:
-                    try: self.Label_Erro1.deleteLater()
-                    except Exception as e:
-                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                    self._DeleteLabelErro1()
                     self.Label_Erro1 = QLabel()
                     self.Label_Erro1.setStyleSheet('color: red')
                     self.Label_Erro1.setFont(self.font12)
@@ -615,9 +583,7 @@ class HMI_PageNavigation:
                                     self.CreatePage9()
                                     self.PutHeader()
                                 else:
-                                    try: self.Label_Erro1.deleteLater()
-                                    except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                    self._DeleteLabelErro1()
                                     self.Label_Erro1 = QLabel()
                                     self.Label_Erro1.setStyleSheet('color: red')
                                     self.Label_Erro1.setFont(self.font12)
@@ -626,9 +592,7 @@ class HMI_PageNavigation:
                                     self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 13, 0, 1, 1, Qt.AlignmentFlag.AlignCenter)
                                     self.TextBox_Senha2.setFocus()
                             else:
-                                try: self.Label_Erro1.deleteLater()
-                                except Exception as e:
-                                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                                self._DeleteLabelErro1()
                                 self.Label_Erro1 = QLabel()
                                 self.Label_Erro1.setStyleSheet('color: red')
                                 self.Label_Erro1.setFont(self.font12)
@@ -649,10 +613,7 @@ class HMI_PageNavigation:
                                 self.CreatePage9()
                                 self.PutHeader()
                             else:
-                                try:
-                                    self.Label_Erro1.deleteLater()
-                                except:
-                                    pass
+                                self._DeleteLabelErro1()
                                 self.Label_Erro1 = QLabel()
                                 self.Label_Erro1.setStyleSheet('color: red')
                                 self.Label_Erro1.setFont(self.font12)
@@ -747,9 +708,7 @@ class HMI_PageNavigation:
                                     self.HMI_Trades.HMI_Trades_Bolsa.CreatePage18()
                                     self.PutHeader()
                                 else:
-                                    try: self.Label_Erro1.deleteLater()
-                                    except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                    self._DeleteLabelErro1()
                                     self.Label_Erro1 = QLabel()
                                     self.Label_Erro1.setStyleSheet('color: red')
                                     self.Label_Erro1.setFont(self.font12)
@@ -759,9 +718,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -786,9 +743,7 @@ class HMI_PageNavigation:
                                     self.HMI_Trades.HMI_Trades_Bolsa.CreatePage18()
                                     self.PutHeader()
                                 else:
-                                     try: self.Label_Erro1.deleteLater()
-                                     except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                     self._DeleteLabelErro1()
                                      self.Label_Erro1 = QLabel()
                                      self.Label_Erro1.setStyleSheet('color: red')
                                      self.Label_Erro1.setFont(self.font12)
@@ -798,9 +753,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -823,9 +776,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
                         except:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -856,9 +807,7 @@ class HMI_PageNavigation:
                                     self.HMI_Trades.HMI_Trades_Criptomoedas.CreatePage19()
                                     self.PutHeader()
                                 else:
-                                    try: self.Label_Erro1.deleteLater()
-                                    except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                    self._DeleteLabelErro1()
                                     self.Label_Erro1 = QLabel()
                                     self.Label_Erro1.setStyleSheet('color: red')
                                     self.Label_Erro1.setFont(self.font12)
@@ -868,9 +817,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -894,9 +841,7 @@ class HMI_PageNavigation:
                                     self.HMI_Trades.HMI_Trades_Criptomoedas.CreatePage19()
                                     self.PutHeader()
                                 else:
-                                     try: self.Label_Erro1.deleteLater()
-                                     except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                     self._DeleteLabelErro1()
                                      self.Label_Erro1 = QLabel()
                                      self.Label_Erro1.setStyleSheet('color: red')
                                      self.Label_Erro1.setFont(self.font12)
@@ -906,9 +851,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -949,9 +892,7 @@ class HMI_PageNavigation:
                                     self.HMI_Trades.CreatePageBancos()
                                     self.PutHeader()
                                 else:
-                                    try: self.Label_Erro1.deleteLater()
-                                    except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                    self._DeleteLabelErro1()
                                     self.Label_Erro1 = QLabel()
                                     self.Label_Erro1.setStyleSheet('color: red')
                                     self.Label_Erro1.setFont(self.font12)
@@ -961,9 +902,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -986,9 +925,7 @@ class HMI_PageNavigation:
                                     self.HMI_Trades.CreatePageBancos()
                                     self.PutHeader()
                                 else:
-                                     try: self.Label_Erro1.deleteLater()
-                                     except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                     self._DeleteLabelErro1()
                                      self.Label_Erro1 = QLabel()
                                      self.Label_Erro1.setStyleSheet('color: red')
                                      self.Label_Erro1.setFont(self.font12)
@@ -998,9 +935,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -1184,9 +1119,7 @@ class HMI_PageNavigation:
                 self.HMI_Trades.HMI_Trades_Bolsa.CreatePage27()
                 self.PutHeader()
             elif PageID== PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id:
-                try: self.Label_Erro1.deleteLater()
-                except Exception as e:
-                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                self._DeleteLabelErro1()
                 if self.PageID== PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id:
                     # Registrar na DBManager a operação
                     try:
@@ -1241,9 +1174,7 @@ class HMI_PageNavigation:
                                     except Exception as e:
                                         print(e)
                                 else:
-                                    try: self.Label_Erro1.deleteLater()
-                                    except Exception as e:
-                                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                                    self._DeleteLabelErro1()
                                     self.Label_Erro1 = QLabel()
                                     self.Label_Erro1.setStyleSheet('color: red')
                                     self.Label_Erro1.setFont(self.font12)
@@ -1253,9 +1184,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -1263,9 +1192,7 @@ class HMI_PageNavigation:
                             self.Label_Erro1.setText('Data inválida.') # Substitui a string do erro mais provável
                             self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 4, 1, 3, Qt.AlignmentFlag.AlignRight)
                     except:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -1274,9 +1201,7 @@ class HMI_PageNavigation:
                         self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 4, 1, 3, Qt.AlignmentFlag.AlignRight)
 
                 elif self.PageID in [PAGE_BY_NAME['InformarNovaOperacaoManualBolsa'].page_id,PAGE_BY_NAME['AlterarNovaOperacaoManualBolsa'].page_id]:
-                    try: self.Label_Erro1.deleteLater()
-                    except Exception as e:
-                        print(e, traceback.format_exception(None, e, e.__traceback__))
+                    self._DeleteLabelErro1()
                     # Registrar na DBManager o ativo TextBox_NomeNovoAtivo
                     try:
                         # Verificar se os dados inseridos são coerentes e só então registrar na DB
@@ -1368,9 +1293,7 @@ class HMI_PageNavigation:
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -1378,9 +1301,7 @@ class HMI_PageNavigation:
                             self.Label_Erro1.setText('Data inválida.') # Substitui a string do erro mais provável
                             self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 5, 1, 1, Qt.AlignmentFlag.AlignCenter)
                     except:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)
@@ -1511,9 +1432,7 @@ class HMI_PageNavigation:
                                                                 self.ComboBox_Corretoras.currentText(),
                                                                 ativo): MessageBox_Msg1 = QMessageBox.about(self,'Aviso','CUSTO NEGATIVO! VERIFIQUE AS SUAS OPERAÇÕES!')
             elif PageID== PAGE_BY_NAME['InformarNovaOperacaoCripto'].page_id:
-                try: self.Label_Erro1.deleteLater()
-                except Exception as e:
-                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                self._DeleteLabelErro1()
                 if self.PageID== PAGE_BY_NAME['InformarNovaOperacaoCripto'].page_id:
                     # Registrar na DBManager a operação
                     try:
@@ -1572,9 +1491,7 @@ class HMI_PageNavigation:
                                         except Exception as e:
                                             print(e)
                                     else:
-                                        try: self.Label_Erro1.deleteLater()
-                                        except Exception as e:
-                                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                                        self._DeleteLabelErro1()
                                         self.Label_Erro1 = QLabel()
                                         self.Label_Erro1.setStyleSheet('color: red')
                                         self.Label_Erro1.setFont(self.font12)
@@ -1584,9 +1501,7 @@ class HMI_PageNavigation:
                                 else:
                                     MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
                             else:
-                                try: self.Label_Erro1.deleteLater()
-                                except Exception as e:
-                                    print(e, traceback.format_exception(None, e, e.__traceback__))
+                                self._DeleteLabelErro1()
                                 self.Label_Erro1 = QLabel()
                                 self.Label_Erro1.setStyleSheet('color: red')
                                 self.Label_Erro1.setFont(self.font12)
@@ -1594,9 +1509,7 @@ class HMI_PageNavigation:
                                 self.Label_Erro1.setText('As moedas devem ser declaradas.') # Substitui a string do erro mais provável
                                 self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 4, 1, 3, Qt.AlignmentFlag.AlignCenter)
                         else:
-                            try: self.Label_Erro1.deleteLater()
-                            except Exception as e:
-                                print(e, traceback.format_exception(None, e, e.__traceback__))
+                            self._DeleteLabelErro1()
                             self.Label_Erro1 = QLabel()
                             self.Label_Erro1.setStyleSheet('color: red')
                             self.Label_Erro1.setFont(self.font12)
@@ -1604,9 +1517,7 @@ class HMI_PageNavigation:
                             self.Label_Erro1.setText('As moedas nos pares não podem ser iguais.') # Substitui a string do erro mais provável
                             self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 4, 1, 3, Qt.AlignmentFlag.AlignCenter)
                     except:
-                        try: self.Label_Erro1.deleteLater()
-                        except Exception as e:
-                            print(e, traceback.format_exception(None, e, e.__traceback__))
+                        self._DeleteLabelErro1()
                         self.Label_Erro1 = QLabel()
                         self.Label_Erro1.setStyleSheet('color: red')
                         self.Label_Erro1.setFont(self.font12)

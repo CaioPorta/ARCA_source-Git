@@ -21,6 +21,15 @@ class _EmailSendWorker(QObject):
 
 
 class HMI_PageBuilders:
+    def _DeleteLabelErro1(self):
+        label = getattr(self, 'Label_Erro1', None)
+        self.Label_Erro1 = None
+        if label is not None:
+            try:
+                label.deleteLater()
+            except RuntimeError:
+                pass  # widget já deletado pelo Qt
+
     def LimparPage(self):
         if self.PageID in [PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id, PAGE_BY_NAME['AlterarOperacoesBolsa'].page_id, PAGE_BY_NAME['InformarNovaOperacaoManualBolsa'].page_id]:
             self.TextBox_Qqt.setText('')
@@ -30,9 +39,7 @@ class HMI_PageBuilders:
             else: self.TextBox_TaxaB3.setText(self.DBManager.GetTaxaB3Per())
             self.TextBox_Obs.setText('')
             self.TextBox_Qqt.setFocus()
-            try: self.Label_Erro1.deleteLater()
-            except Exception as e:
-                print(e, traceback.format_exception(None, e, e.__traceback__))
+            self._DeleteLabelErro1()
         elif self.PageID in [PAGE_BY_NAME['InformarNovaOperacaoCripto'].page_id]:
             self.TextBox_Par_Esquerda.setText('')
             self.TextBox_Par_Direita.setText('')
@@ -44,9 +51,7 @@ class HMI_PageBuilders:
             self.TextBox_Conversao.setText('1')
             self.TextBox_Obs.setText('')
             self.TextBox_Par_Esquerda.setFocus()
-            try: self.Label_Erro1.deleteLater()
-            except Exception as e:
-                print(e, traceback.format_exception(None, e, e.__traceback__))
+            self._DeleteLabelErro1()
 
     def CreatePage0(self):
         black = 'rgb(0, 0, 0)'
