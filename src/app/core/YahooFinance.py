@@ -117,6 +117,8 @@ FONTES_TICKERS = (
     "tickers_ibovespa", "tickers_nasdaq", "tickers_nifty50",
     "tickers_niftybank", "tickers_other", "tickers_sp500",
 )
+
+
 def tickers_nifty50():
     """Tickers do NIFTY 50, sem o FutureWarning do yahoo_fin.
 
