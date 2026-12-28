@@ -15,6 +15,7 @@ from yahoo_fin.stock_info import * # Dar preferencia pra usar essa. Da menos BUG
 # pandas_datareader (web.get_data_yahoo). Não trocar os kwargs.
 
 import pandas as pd
+from io import StringIO
 import pandas_datareader.data as web
 import traceback
 
@@ -116,6 +117,26 @@ FONTES_TICKERS = (
     "tickers_ibovespa", "tickers_nasdaq", "tickers_nifty50",
     "tickers_niftybank", "tickers_other", "tickers_sp500",
 )
+
+
+def tickers_nifty50():
+    """Tickers do NIFTY 50, sem o FutureWarning do yahoo_fin.
+
+    A versão da biblioteca (stock_info.py:235) passa o HTML literal
+    para pd.read_html, uso depreciado no pandas e removido numa
+    versão futura. Esta cópia local faz a mesma leitura da mesma
+    página, envolvendo o HTML em StringIO; ela sombreia a função
+    importada de yahoo_fin.stock_info (o nome em FONTES_TICKERS
+    resolve para esta). Falha de rede/página sobe como exceção e
+    GetAllTickers a trata como fonte indisponível, como antes.
+    """
+    site = "https://finance.yahoo.com/quote/%5ENSEI/components?p=%5ENSEI"
+    resposta = requests.get(site, headers={"User-agent": "Mozilla/5.0"},
+                            timeout=5)
+    tabela = pd.read_html(StringIO(resposta.text))[0]
+    return sorted(tabela["Symbol"].tolist())
+
+
 CAMINHO_CACHE_TICKERS = Path.home() / ".arca" / "all_tickers_cache.json"
 VALIDADE_CACHE_TICKERS_SEGUNDOS = 7 * 24 * 60 * 60
 
