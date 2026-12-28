@@ -117,6 +117,7 @@ class IHMmain(HMI_PageNavigation, HMI_Presentation, HMI_PageBuilders, HMI_Events
         self.OutraJanelaAberta = False
         self.ClockWindowOpen = False
         self.CalendarWindowOpen = False
+        self.Label_Erro1 = None  # só existe após um erro de validação
         self.VersionUpdate = False
 
     def initialize(self, check_version=True):
