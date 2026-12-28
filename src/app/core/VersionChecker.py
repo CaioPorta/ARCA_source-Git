@@ -40,7 +40,7 @@ class VersionChecker(object):
             self.Thread_CheckVersion = WorkerThread('Thread_CheckVersion', self.HMI)
             self.Thread_CheckVersion.start()
         except Exception as e:
-            print(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
 
     def CheckVersion(self): # Thread_CheckVersion
         try:
@@ -49,7 +49,7 @@ class VersionChecker(object):
             if self.HigherVersion(CurrentVersion, OnlineVersion):
                 self.HMI.VersionUpdate = True
         except Exception as e:
-            print(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
 
     def GetOnlineVersion(self):
         Version = ""
@@ -71,7 +71,7 @@ class VersionChecker(object):
             self.HMI.OnlineVersion = Version
 
         except Exception as error:
-            print("Ocorreu um erro inesperado.\nTente novamente mais tarde.\n", error) # Debug
+            logger.error("Ocorreu um erro inesperado.\nTente novamente mais tarde.\n", error) # Debug
             Version = self.HMI.APPVersion
         finally:
             return Version
@@ -92,7 +92,7 @@ class VersionChecker(object):
             self.Thread_UpdateVersion = WorkerThread('Thread_UpdateVersion', self.HMI)
             self.Thread_UpdateVersion.start()
         except Exception as e:
-            print(e, traceback.format_exception(None, e, e.__traceback__))
+            logger.error(e, traceback.format_exception(None, e, e.__traceback__))
 
     def UpdateVersion(self):
         try:
@@ -162,7 +162,7 @@ class VersionChecker(object):
                 except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError, RuntimeError) as e:
                     # Download ainda incompleto/corrompido: espera e tenta
                     # de novo (comportamento anterior, agora logado).
-                    logger.warning("Extração da atualização ainda não foi possível: %s", e)
+                    logger.error("Extração da atualização ainda não foi possível: %s", e)
                     time.sleep(0.5)
             self.Progress = 100
             browser.close()
@@ -171,53 +171,53 @@ class VersionChecker(object):
             passo = int(100 / 10)
             if download == "success":
                 destination = currdir
-                print('destination ', destination)
+                logger.debug('destination ', destination)
                 source = new_ARCA_path + "src/ChromeSetup.exe"
-                print('source ChromeSetup ', source)
+                logger.debug('source ChromeSetup ', source)
                 shutil.copyfile(source, destination)
                 self.Progress += passo
                 os.startfile(destination + "/ChromeSetup.exe")
-                print('startfile ChromeSetup')
+                logger.debug('startfile ChromeSetup')
                 source = os.path.join(new_ARCA_path, CAMINHO_RELATIVO_CHROMEDRIVER)
-                print('source chromedriver ', source)
+                logger.debug('source chromedriver ', source)
                 shutil.copyfile(source, caminho_chromedriver())
                 self.Progress += passo
                 os.startfile(caminho_chromedriver())
-                print('startfile chromedriver')
+                logger.debug('startfile chromedriver')
                 source = new_ARCA_path + "src/assets/sounds"
-                print('source ', source)
+                logger.debug('source ', source)
                 shutil.copy(source, destination)
                 self.Progress += passo
                 source = new_ARCA_path + "src/assets/images"
-                print('source ', source)
+                logger.debug('source ', source)
                 shutil.copy(source, destination)
                 self.Progress += passo
                 source = new_ARCA_path + "docs/Bonus"
-                print('source ', source)
+                logger.debug('source ', source)
                 shutil.copy(source, destination)
                 self.Progress += passo
                 source = new_ARCA_path + "dist/ARCA.exe"
-                print('source ', source)
+                logger.debug('source ', source)
                 shutil.copyfile(source, destination)
                 self.Progress += passo
 
                 desktop = win32_shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOP, None, 0)
                 try:
-                    print("Tentando remover ARCA.exe do desktop pelo caminho: ", desktop + '/ARCA.exe')
+                    logger.debug("Tentando remover ARCA.exe do desktop pelo caminho: ", desktop + '/ARCA.exe')
                     os.remove(desktop + '/ARCA.exe')
-                    print("Remoção feita COM sucesso")
+                    logger.debug("Remoção feita COM sucesso")
                 except OSError as e:
                     logger.warning("Remoção de ARCA.exe do desktop falhou: %s", e)
-                    print("Remoção feita SEM sucesso")
+                    logger.warning("Remoção feita SEM sucesso")
                 self.Progress += passo
 
-                print("Criando atalho de ARCA.exe")
+                logger.debug("Criando atalho de ARCA.exe")
                 path = os.path.join(desktop, 'ARCA.lnk')
                 target = destination + "/ARCA.exe"
                 icon = destination + "/ARCA.exe"
-                print('path: ', path)
-                print('target: ', target)
-                print('icon: ', icon)
+                logger.debug('path: ', path)
+                logger.debug('target: ', target)
+                logger.debug('icon: ', icon)
                 self.Progress += passo
 
                 shell = win32com.client.Dispatch("WScript.Shell")
@@ -226,12 +226,12 @@ class VersionChecker(object):
                 shortcut.IconLocation = icon
                 shortcut.save()
                 self.Progress += passo
-                print("Renomeando atalho")
+                logger.debug("Renomeando atalho")
                 os.rename(desktop + '/ARCA.exe - Atalho', desktop + '/ARCA.exe')
 
-                print("Removendo pasta: ", downloads_path + "/dist")
+                logger.debug("Removendo pasta: ", downloads_path + "/dist")
                 os.remove(downloads_path + "/dist")
                 self.Progress = 100
 
         except Exception as error:
-            print("Ocorreu um erro inesperado.\nTente novamente mais tarde.\n", error)  # Debug
+            logger.error("Ocorreu um erro inesperado.\nTente novamente mais tarde.\n", error)  # Debug

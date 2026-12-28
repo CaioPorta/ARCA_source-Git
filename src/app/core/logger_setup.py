@@ -109,7 +109,7 @@ log_format = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 date_format = "%H:%M:%S"
 
 logger = logging.getLogger("APP")
-logger.setLevel(logging.DEBUG)
+logger.setLevel(logging.INFO)
 
 if not logger.handlers:
     # File handler: every record (log calls *and* redirected prints) lands here.
