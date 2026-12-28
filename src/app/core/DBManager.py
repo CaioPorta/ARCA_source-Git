@@ -1618,6 +1618,7 @@ class DBManager:
         # sem ativo); corretora=None equivale a nenhuma corretora.
         corretora = (corretora or "").replace(" ","_")
         ativo = (ativo or "").replace(" ","_")
+        retorno = []
         if BolsaOuCripto == "Bolsa":
             try:
                 if len(ativo)>0:
