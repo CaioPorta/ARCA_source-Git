@@ -531,13 +531,9 @@ class HMI_PageBuilders:
         self.HMI.Button_DTeST.setIconSize(QSize(70*3, 35*3))
         self.HMI.Button_DTeST.setStyleSheet('QPushButton {background-color: rgba(0, 0, 0, 0); color: white; border: 1px solid rgba(0, 0, 0, 0); border: none; outline: none;} QToolTip {background-color: black; color: white;border: black solid 1px}')
         self.HMI.Button_DTeST.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        if self.HMI.DTeST == "NotDefined":
-            self.HMI.Button_DTeST.setIcon(QIcon("./images/Visualizar Trades Brutos.png"))
-            self.HMI.DTeST = ""
-        elif self.HMI.DTeST == "": self.HMI.Button_DTeST.setIcon(QIcon("./images/Visualizar Trades Brutos.png"))
-        elif self.HMI.DTeST == "DTeST": self.HMI.Button_DTeST.setIcon(QIcon("./images/Visualizar Day Trades e Swing Trades.png"))
-        elif self.HMI.DTeST == "ST": self.HMI.Button_DTeST.setIcon(QIcon("./images/Visualizar Apenas ST.png"))
-        elif self.HMI.DTeST == "DT": self.HMI.Button_DTeST.setIcon(QIcon("./images/Visualizar Apenas DT.png"))
+        # Seleção padrão ao abrir a página de Registros: Day Trades e Swing Trades
+        self.HMI.DTeST = "DTeST"
+        self.HMI.Button_DTeST.setIcon(QIcon("./images/Visualizar Day Trades e Swing Trades.png"))
 
         self.HMI.Button_AddOperacao = QPushButton('Adicionar operação')
         self.HMI.Button_AddOperacao.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['InformarNovaOperacaoBolsa'].page_id))
@@ -554,6 +550,7 @@ class HMI_PageBuilders:
         self.HMI.Button_AlterarOperacao.setIcon(QIcon("./images/iconeAdjustDB.png"))
         self.HMI.Button_AlterarOperacao.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.Button_AlterarOperacao.setStyleSheet('QPushButton{background-color: rgba(0, 0, 0, 0); color: white; border: 1px solid rgba(0, 0, 0, 0)}')
+        self.HMI.Button_AlterarOperacao.setEnabled(False) # apresentação padrão DTeST: edição desabilitada
 
         self.HMI.Button_DeletarOperacao = QPushButton('Deletar operação')
         self.HMI.Button_DeletarOperacao.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['DeletarOperacoesBolsa'].page_id))
@@ -562,6 +559,7 @@ class HMI_PageBuilders:
         self.HMI.Button_DeletarOperacao.setIcon(QIcon("./images/delete_broker.png"))
         self.HMI.Button_DeletarOperacao.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.HMI.Button_DeletarOperacao.setStyleSheet('QPushButton{background-color: rgba(0, 0, 0, 0); color: white; border: 1px solid rgba(0, 0, 0, 0)}')
+        self.HMI.Button_DeletarOperacao.setEnabled(False) # apresentação padrão DTeST: edição desabilitada
 
         self.HMI.Label_Msg1 = QLabel('Operações realizadas com '+self.HMI.ComboBox_Ativos.currentText())
         self.HMI.Label_Msg1.setStyleSheet('color: white')
