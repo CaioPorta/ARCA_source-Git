@@ -281,7 +281,6 @@ The list below is my own static review of the source. Items are grouped by file 
 
 ### Crashes / hard errors
 - **[MEDIUM] `ModifyDB` failure ignored by most callers:** `ModifyDB` itself logs the error and returns `False` (and `ChangePassword`/`ChangeEmail` propagate it), but most internal callers still ignore the return value and report success even when the row was not written — dangerous for a financial ledger. Propagating it through every caller (trades, renames, deletes) remains to be done.
-- **[HIGH]:** Table in Registros doesn't display the registros.
 
 #### Crash risks found by code analysis (2026-12-21, not fixed yet)
 
