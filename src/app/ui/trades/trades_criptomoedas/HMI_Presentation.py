@@ -79,6 +79,7 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas.verticalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas.horizontalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.HMI.Table_Operacoes_Realizadas.setSelectionMode(QAbstractItemView.MultiSelection)
 
         HHeader = ['Data',
                    'Par',
@@ -110,7 +111,7 @@ class HMI_Presentation:
                 it = self.HMI.Table_Operacoes_Realizadas.item(i, j)
                 it = QTableWidgetItem(text)
                 it.setFlags(it.flags() & ~Qt.ItemIsEditable) # selecionar a linha inteira
-                if not self.HMI.DTeST == "": it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsSelectable))
+                if not self.HMI.DTeST == "": it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable))
                 it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 if "VAZIO" in item: it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsSelectable))
                 if text in ["Compra", "Drop", "Depósito"]: it.setForeground(QBrush(QColor('green')))

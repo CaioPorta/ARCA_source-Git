@@ -91,6 +91,7 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.verticalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.horizontalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.HMI.Table_Operacoes_Realizadas_com_Ativo.setSelectionMode(QAbstractItemView.MultiSelection)
 
         HHeader = ['Data',
                    'Tipo',
@@ -122,7 +123,7 @@ class HMI_Presentation:
                 it = self.HMI.Table_Operacoes_Realizadas_com_Ativo.item(i, j)
                 it = QTableWidgetItem(text)
                 it.setFlags(it.flags() & ~Qt.ItemIsEditable)
-                if not self.HMI.DTeST == "": it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsSelectable))
+                if not self.HMI.DTeST == "": it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable))
                 it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 if "VAZIO" in item: it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsSelectable))
                 if text in ["Compra"]: it.setForeground(QBrush(QColor('green')))
