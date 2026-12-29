@@ -16,7 +16,7 @@ from PyQt5.QtWidgets import (
     QLabel, QPushButton, QLineEdit,
     QComboBox, QHBoxLayout, QVBoxLayout,
     QToolTip, QMessageBox,
-    QTableWidget, QTableWidgetItem,
+    QApplication, QTableWidget, QTableWidgetItem,
     QAbstractScrollArea, QCompleter, QAbstractItemView
 )
 from PyQt5.QtCore import (
@@ -28,6 +28,70 @@ from ui.pages import PAGE_BY_NAME
 
 class HMI_Presentation:
     """Table rendering / presentation helpers (CreateTable*) for HMI_Trades_Bolsa."""
+    # A seleção dos registros é registrada no momento do clique, pelo
+    # conteúdo das linhas selecionadas. Ler selectedIndexes() só na
+    # criação da página seguinte (deletar/alterar) encaminhava a linha
+    # seguinte quando o clique era na célula Obs: entre o clique e a
+    # captura a tabela é fechada/recriada pela navegação e o índice
+    # lido já não corresponde à linha que o usuário viu selecionada.
+    def _RegistrarSelecaoRegistros(self):
+        table = self.HMI.Table_Operacoes_Realizadas_com_Ativo
+        rows = sorted({idx.row() for idx in table.selectedIndexes()})
+        self._SelecaoRegistros = [
+            tuple(table.item(row, col).text() if table.item(row, col) is not None else ''
+                  for col in range(table.columnCount()))
+            for row in rows
+        ]
+
+    def _ForcarLinhaClicadaRegistros(self, row, _col):
+        # Clique simples: a linha clicada é a selecionada, mesmo se a
+        # seleção da tabela apontar para outra (clique na Obs).
+        if QApplication.keyboardModifiers() != Qt.NoModifier:
+            return
+        table = self.HMI.Table_Operacoes_Realizadas_com_Ativo
+        if sorted({idx.row() for idx in table.selectedIndexes()}) != [row]:
+            table.selectRow(row)
+
+    def _IndicesSelecaoRegistros(self, data):
+        table = self.HMI.Table_Operacoes_Realizadas_com_Ativo
+        rows = sorted({idx.row() for idx in table.selectedIndexes()})
+        if not rows:
+            return []
+        selecao = getattr(self, '_SelecaoRegistros', [])
+        if not selecao:
+            return rows
+        indices = []
+        usados = set()
+        for textos in selecao:
+            for i, item in enumerate(data):
+                if i in usados:
+                    continue
+                if self._LinhaRegistrosConfere(textos, item):
+                    indices.append(i)
+                    usados.add(i)
+                    break
+        # Linha selecionada que não existe mais nos dados não é
+        # encaminhada: encaminhar o índice dela mandaria outra operação.
+        return indices
+
+    def _LinhaRegistrosConfere(self, textos, item):
+        for col, valor in enumerate(item):
+            if col >= len(textos):
+                return False
+            texto = textos[col]
+            if texto == '***':
+                continue
+            if isinstance(valor, float):
+                esperado = str('%.2f' % valor)
+            else:
+                esperado = str(valor)
+            if col == len(item) - 1:  # Obs: prefixo DT;/ST; não identifica a operação
+                texto = texto.removeprefix('DT; ').removeprefix('ST; ')
+                esperado = esperado.removeprefix('DT; ').removeprefix('ST; ')
+            if texto != esperado:
+                return False
+        return True
+
     def CreateTable_23_1(self):
         HHeader = ['Data',
                    'Tipo',
@@ -91,6 +155,8 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.verticalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.horizontalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.HMI.Table_Operacoes_Realizadas_com_Ativo.itemSelectionChanged.connect(self._RegistrarSelecaoRegistros, Qt.UniqueConnection)
+        self.HMI.Table_Operacoes_Realizadas_com_Ativo.cellClicked.connect(self._ForcarLinhaClicadaRegistros, Qt.UniqueConnection)
 
         HHeader = ['Data',
                    'Tipo',
@@ -151,9 +217,6 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(5, SizeCol5)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(7, SizeCol7)
-        # Obs longa quebra em varias linhas: a altura da linha acompanha o texto,
-        # senao o comentario transborda para a area da linha seguinte e o clique nele seleciona a linha errada.
-        self.HMI.Table_Operacoes_Realizadas_com_Ativo.resizeRowsToContents()
 
     def CreateTable_24_1(self):
         HHeader = ['Data',
@@ -356,7 +419,6 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(5, SizeCol5)
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(7, SizeCol7)
-        self.HMI.Table_Operacoes_Selecionadas.resizeRowsToContents()
 
     def CreateTable_30_1(self):
         HHeader = ['Data',
@@ -473,6 +535,5 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(5, SizeCol5)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(7, SizeCol7)
-        self.HMI.Table_Operacoes_Realizadas_com_Ativo.resizeRowsToContents()
 
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectAll()

@@ -399,6 +399,7 @@ class HMI_PageBuilders:
 
     def CreatePage40(self): # Registros
         self.item = -1
+        self._SelecaoRegistros = []
 
         black = 'rgb(0, 0, 0)'
         Background_1 = QLabel()
@@ -910,10 +911,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Titulo.setFont(self.HMI.font30)
         self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.Operacoes=[]
-        for idx in self.HMI.Table_Operacoes_Realizadas.selectedIndexes():
-            self.Operacoes.append(idx.row())
-        self.Operacoes = list(dict.fromkeys(self.Operacoes))
+        self.Operacoes = self._IndicesSelecaoRegistros(self.data_40_1)
 
         if len(self.Operacoes) > 0:
 
@@ -1381,10 +1379,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg1.setFont(self.HMI.font24)
         self.HMI.Label_Msg1.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.Operacoes = [] # Será usada para fazer a tabela dessa pagina, com apenas os itens selecionados
-        for idx in self.HMI.Table_Operacoes_Realizadas.selectedIndexes():
-            self.Operacoes.append(idx.row())
-        self.Operacoes = list(dict.fromkeys(self.Operacoes))
+        self.Operacoes = self._IndicesSelecaoRegistros(self.data_40_1) # Será usada para fazer a tabela dessa pagina, com apenas os itens selecionados
 
         self.HMI.Button_Cancelar = QPushButton('Cancelar')
         self.HMI.Button_Cancelar.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['RegistrosCripto'].page_id))
