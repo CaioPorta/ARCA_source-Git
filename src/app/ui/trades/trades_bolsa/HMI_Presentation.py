@@ -151,6 +151,9 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(5, SizeCol5)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(7, SizeCol7)
+        # Obs longa quebra em varias linhas: a altura da linha acompanha o texto,
+        # senao o comentario transborda para a area da linha seguinte e o clique nele seleciona a linha errada.
+        self.HMI.Table_Operacoes_Realizadas_com_Ativo.resizeRowsToContents()
 
     def CreateTable_24_1(self):
         HHeader = ['Data',
@@ -353,6 +356,7 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(5, SizeCol5)
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(7, SizeCol7)
+        self.HMI.Table_Operacoes_Selecionadas.resizeRowsToContents()
 
     def CreateTable_30_1(self):
         HHeader = ['Data',
@@ -469,5 +473,6 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(5, SizeCol5)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.setColumnWidth(7, SizeCol7)
+        self.HMI.Table_Operacoes_Realizadas_com_Ativo.resizeRowsToContents()
 
         self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectAll()
