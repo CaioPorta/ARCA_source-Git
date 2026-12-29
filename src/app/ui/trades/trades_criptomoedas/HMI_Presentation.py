@@ -143,8 +143,15 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Realizadas.verticalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas.horizontalHeader().hide()
         self.HMI.Table_Operacoes_Realizadas.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.HMI.Table_Operacoes_Realizadas.itemSelectionChanged.connect(self._RegistrarSelecaoRegistros, Qt.UniqueConnection)
-        self.HMI.Table_Operacoes_Realizadas.cellClicked.connect(self._ForcarLinhaClicadaRegistros, Qt.UniqueConnection)
+        # CreateTable é chamado de novo na mesma tabela (UpdatePage ao trocar
+        # o ativo): reconectar com UniqueConnection levanta TypeError no PyQt.
+        for signal, slot in ((self.HMI.Table_Operacoes_Realizadas.itemSelectionChanged, self._RegistrarSelecaoRegistros),
+                             (self.HMI.Table_Operacoes_Realizadas.cellClicked, self._ForcarLinhaClicadaRegistros)):
+            try:
+                signal.disconnect(slot)
+            except TypeError:
+                pass
+            signal.connect(slot, Qt.UniqueConnection)
 
         HHeader = ['Data',
                    'Par',
