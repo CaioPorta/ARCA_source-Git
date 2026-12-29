@@ -1173,13 +1173,13 @@ class DBManager:
             # DTeST, tabela velha): não apagar nada em vez de
             # apagar a operação errada.
             logger.warning(
-                "DeleteOperacao abortado: tabela da tela com %s "
-                "linhas, Bruto com %s linhas (%s)",
+                "Delete abortado: tabela da tela com %s "
+                "linhas, banco com %s linhas (%s)",
                 len(table_data), len(rowids), TableNameBruto)
             return None
         if any(not 0 <= Item < len(rowids) for Item in Items):
             logger.warning(
-                "DeleteOperacao abortado: índice selecionado fora "
+                "Delete abortado: índice selecionado fora "
                 "da tabela (%s de %s linhas, %s)",
                 Items, len(rowids), TableNameBruto)
             return None
@@ -1261,9 +1261,14 @@ class DBManager:
         return True, need_CalcularTributacao
 
     def DeleteDepositoOuSaque(self, BolsaOuCripto, Corretora, Items, data_24_1):
-        # Delete linha
-        Items = list(map(lambda x: len(data_24_1)-x, Items)) # Items = list(map(lambda x: x+1,Items)) # Debug: Para quando a tabela de registros é mostrada em ordem crescente
+        # Delete linha: a tabela mostra DepSaq invertido (mais
+        # recente primeiro), então resolver o rowid real de cada
+        # linha selecionada, como em DeleteOperacao.
         TableName = "¨"+Corretora.replace(" ","_")+'¨'+BolsaOuCripto+"¨DepSaq"
+        Items = self._RowIdsDasLinhasSelecionadas(
+            TableName, Items, data_24_1)
+        if Items is None:
+            return False
 
         Table, _ = self.GetDataDB("SELECT * FROM "+TableName)
         if Table:
