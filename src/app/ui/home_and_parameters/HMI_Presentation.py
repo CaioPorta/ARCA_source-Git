@@ -666,7 +666,27 @@ class HMI_Presentation:
         if layout is not None:
             self.F_GLayout[0].removeItem(layout)
 
+    def _SnapshotSelecaoRegistros(self):
+        # O close() dos widgets no fim do ClearPage pode disparar um
+        # selectionChanged falso/durante a destruição e corromper a
+        # seleção da tabela de Registros (linha 0 vira linha 1 ao
+        # clicar na célula Obs). As páginas Alterar/Deletar leem a
+        # seleção depois do ClearPage, então ela é capturada aqui,
+        # antes de qualquer close()/deleteLater().
+        self._SelecaoAntesClearPage = {}
+        for nome in ("Table_Operacoes_Realizadas_com_Ativo",
+                     "Table_Operacoes_Realizadas"):
+            tabela = self.__dict__.get(nome)
+            if tabela is None:
+                continue
+            try:
+                linhas = [idx.row() for idx in tabela.selectedIndexes()]
+            except RuntimeError:
+                continue
+            self._SelecaoAntesClearPage[nome] = list(dict.fromkeys(linhas))
+
     def ClearPage(self):
+        self._SnapshotSelecaoRegistros()
         if self.VersionUpdate:
             self.VersionUpdate = False
             MessageBox_Msg1 = QMessageBox()
@@ -907,6 +927,10 @@ class HMI_Presentation:
                 item = self.F_GLayout[i].takeAt(0)
                 w = item.widget()
                 if w is not None:
+                    # Sem sinais durante a destruição: um
+                    # selectionChanged falso aqui corromperia a
+                    # seleção lida pela página seguinte.
+                    w.blockSignals(True)
                     w.close()
             self.GLayout.removeItem(self.F_GLayout[i]) # Delete each sub Layout
             self.GCount -= 1
@@ -915,6 +939,7 @@ class HMI_Presentation:
             for i in reversed(range(self.GLayout.count())): # Close any remaining direct widget child of the main Layout
                 w = self.GLayout.itemAt(i).widget()
                 if w is not None:
+                    w.blockSignals(True)
                     w.close()
         except:pass
 

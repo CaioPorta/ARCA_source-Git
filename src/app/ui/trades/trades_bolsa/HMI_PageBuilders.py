@@ -1431,8 +1431,15 @@ class HMI_PageBuilders:
         self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.Operacoes=[]
-        for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes():
-            self.Operacoes.append(idx.row())
+        # Seleção capturada antes do ClearPage fechar a tabela de
+        # Registros (o close() corrompe selectedIndexes()); sem
+        # snapshot, lê a tabela como antes.
+        _selecao = getattr(self.HMI, "_SelecaoAntesClearPage", {}).get("Table_Operacoes_Realizadas_com_Ativo")
+        if _selecao is not None:
+            self.Operacoes = list(_selecao)
+        else:
+            for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes():
+                self.Operacoes.append(idx.row())
         self.Operacoes = list(dict.fromkeys(self.Operacoes))
 
         if len(self.Operacoes) > 0:
@@ -1790,8 +1797,15 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg1.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.Operacoes = [] # Será usada para fazer a tabela dessa pagina, com apenas os itens selecionados
-        for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes():
-            self.Operacoes.append(idx.row())
+        # Seleção capturada antes do ClearPage fechar a tabela de
+        # Registros (o close() corrompe selectedIndexes()); sem
+        # snapshot, lê a tabela como antes.
+        _selecao = getattr(self.HMI, "_SelecaoAntesClearPage", {}).get("Table_Operacoes_Realizadas_com_Ativo")
+        if _selecao is not None:
+            self.Operacoes = list(_selecao)
+        else:
+            for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes():
+                self.Operacoes.append(idx.row())
         self.Operacoes = list(dict.fromkeys(self.Operacoes))
 
         self.HMI.Button_Cancelar = QPushButton('Cancelar')
