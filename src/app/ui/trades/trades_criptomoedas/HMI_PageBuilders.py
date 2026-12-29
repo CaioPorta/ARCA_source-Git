@@ -39,6 +39,53 @@ def _ConfigurarCampoDecimal(campo):
     campo.textEdited.connect(_PontoParaVirgula)
 
 class HMI_PageBuilders:
+
+    @staticmethod
+    def _IndicesDasLinhasSelecionadas(table, data, casas_decimais):
+        # O índice da linha selecionada no widget nem sempre é o
+        # índice da mesma operação em data (a ordem exibida pode
+        # divergir da ordem de data): resolver pelo conteúdo
+        # exibido na linha selecionada. Sem casamento, a linha
+        # fica de fora em vez de deletar outra operação.
+        def textos_da_linha(row):
+            textos = []
+            for col in range(table.columnCount()):
+                item = table.item(row, col)
+                textos.append(item.text() if item is not None else '')
+            return textos
+
+        def casa(textos, linha):
+            if len(textos) != len(linha):
+                return False
+            # A observação (última coluna) não identifica a
+            # operação: casar sem ela.
+            for texto, valor in zip(textos[:-1], linha[:-1]):
+                if texto == '***':
+                    continue
+                if isinstance(valor, float):
+                    if texto != ('%.*f' % (casas_decimais, valor)):
+                        return False
+                elif texto != str(valor):
+                    return False
+            return True
+
+        linhas = list(dict.fromkeys(
+            idx.row() for idx in table.selectedIndexes()))
+        indices = []
+        for row in linhas:
+            textos = textos_da_linha(row)
+            candidatos = [i for i, linha in enumerate(data)
+                          if casa(textos, linha)]
+            if not candidatos:
+                continue
+            ocorrencia = sum(
+                1 for outra in range(row + 1)
+                if textos_da_linha(outra)[:-1] == textos[:-1])
+            indice = candidatos[min(ocorrencia, len(candidatos)) - 1]
+            if indice not in indices:
+                indices.append(indice)
+        return indices
+
     def CreatePage19(self): # Edição das negociações em criptomoedas
         self.HMI.BolsaOuCripto = "Cripto" # Variável usada no DBManager
 
@@ -910,10 +957,8 @@ class HMI_PageBuilders:
         self.HMI.Label_Titulo.setFont(self.HMI.font30)
         self.HMI.Label_Titulo.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.Operacoes=[]
-        for idx in self.HMI.Table_Operacoes_Realizadas.selectedIndexes():
-            self.Operacoes.append(idx.row())
-        self.Operacoes = list(dict.fromkeys(self.Operacoes))
+        self.Operacoes = self._IndicesDasLinhasSelecionadas(
+            self.HMI.Table_Operacoes_Realizadas, self.data_40_1, 8)
 
         if len(self.Operacoes) > 0:
 
@@ -1381,10 +1426,8 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg1.setFont(self.HMI.font24)
         self.HMI.Label_Msg1.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.Operacoes = [] # Será usada para fazer a tabela dessa pagina, com apenas os itens selecionados
-        for idx in self.HMI.Table_Operacoes_Realizadas.selectedIndexes():
-            self.Operacoes.append(idx.row())
-        self.Operacoes = list(dict.fromkeys(self.Operacoes))
+        self.Operacoes = self._IndicesDasLinhasSelecionadas(
+            self.HMI.Table_Operacoes_Realizadas, self.data_40_1, 8)
 
         self.HMI.Button_Cancelar = QPushButton('Cancelar')
         self.HMI.Button_Cancelar.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['RegistrosCripto'].page_id))
