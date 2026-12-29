@@ -4,30 +4,21 @@ Created on Sat Nov  6 16:17:33 2021
 
 @author: caiop
 """
-import pandas as pd
-import numpy as np
-
-import sys
-import ctypes
-import time
-
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (
-    QWidget, QLabel, QVBoxLayout
+    QApplication, QWidget, QLabel, QVBoxLayout
 )
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 
-from core.BackgroundProcesses import WorkerThread
 
 class OperacaoRegistradaComSucesso(QWidget):
     def __init__(self, HMI, tempo):
         self.HMI = HMI
         self.tempo = tempo
         super().__init__()
-        user32 = ctypes.windll.user32
-        screensize = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
-        self.screen_height = screensize[1] # FHD
-        self.screen_width = screensize[0] # FHD
+        tela = QApplication.primaryScreen().geometry()
+        self.screen_height = tela.height()
+        self.screen_width = tela.width()
         x_pos = int(self.screen_width/2-int(self.screen_width*0.15))
         y_pos = int(self.screen_height/2+int(self.screen_height*0.15))
         width = int(self.screen_width*0.3)
@@ -50,12 +41,31 @@ class OperacaoRegistradaComSucesso(QWidget):
         self.Label_Titulo.setText("Operação registrada com sucesso")
         self.layout.addWidget(self.Label_Titulo, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         self.show()
-        self.worker = WorkerThread('Thread_EsmaecerMsgSucesso', self.HMI)
-        self.worker.start()
+        self.Esmaecer()
 
     def Esmaecer(self):
-        tempo = self.tempo*10
-        for i in range(tempo):
-            time.sleep(tempo*0.001)
-            self.Label_Titulo.setStyleSheet('color: rgba(20,255,20,'+str((tempo-i)/tempo)+');')
-        self.close()
+        # O fade roda na thread da GUI (QTimer), nunca numa
+        # WorkerThread: mexer em widget Qt fora da thread principal
+        # enquanto o usuário navega (ex.: voltar para Registros logo
+        # após registrar) pode derrubar o app. Mesma cadência de
+        # antes: tempo*10 passos, um a cada tempo*10 ms.
+        self._passos = max(1, int(self.tempo*10))
+        self._passo = 0
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self._EsmaecerPasso)
+        self._timer.start(max(1, int(self.tempo*10)))
+
+    def _EsmaecerPasso(self):
+        self._passo += 1
+        if self._passo >= self._passos:
+            self._timer.stop()
+            self.close()
+            return
+        alfa = (self._passos-self._passo)/self._passos
+        self.Label_Titulo.setStyleSheet('color: rgba(20,255,20,'+str(alfa)+');')
+
+    def closeEvent(self, event):
+        timer = getattr(self, '_timer', None)
+        if timer is not None:
+            timer.stop()
+        super().closeEvent(event)
