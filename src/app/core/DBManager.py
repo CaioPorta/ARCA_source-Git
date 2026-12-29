@@ -1156,34 +1156,78 @@ class DBManager:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         return True
 
-    def _RowIdsDasLinhasSelecionadas(self, TableNameBruto, Items, table_data):
-        # A tabela de registros mostra o Bruto invertido (mais
-        # recente primeiro): a linha i da tela é a i-ésima linha
-        # do Bruto de trás para frente. O rowid dessa linha não é
-        # len(table_data)-i: isso só vale com rowids contíguos
-        # 1..N, e um buraco nos rowids (delete anterior sem
-        # VACUUM/SortByDate, banco importado) faz o delete apagar
-        # outra operação. Buscar os rowids reais, na mesma ordem
-        # em que GetAllOperacoes lê o Bruto, e inverter.
-        retorno, _ = self.GetDataDB(
-            "SELECT rowid FROM "+TableNameBruto+" ORDER BY rowid")
-        rowids = [row[0] for row in retorno][::-1]
-        if len(table_data) != len(rowids):
-            # Tela e banco divergem (ex.: sentinela VAZIO, modo
-            # DTeST, tabela velha): não apagar nada em vez de
-            # apagar a operação errada.
+    def _RowIdsDasLinhasSelecionadas(self, TableNameBruto, Items,
+                                     table_data, BolsaOuCripto):
+        # A posição da linha na tela não identifica a operação:
+        # a tabela de registros é o Bruto invertido, no modo
+        # DTeST é ST+DT concatenado e invertido, e um buraco nos
+        # rowids quebra len(table_data)-índice. Resolver pelo
+        # conteúdo da linha selecionada (table_data[Item]),
+        # casando com a linha do Bruto no mesmo formato que
+        # GetAllOperacoes devolve. Sem casamento, abortar sem
+        # apagar nada em vez de apagar outra operação.
+        if any(not 0 <= Item < len(table_data) for Item in Items):
             logger.warning(
-                "Delete abortado: tabela da tela com %s "
-                "linhas, banco com %s linhas (%s)",
-                len(table_data), len(rowids), TableNameBruto)
-            return None
-        if any(not 0 <= Item < len(rowids) for Item in Items):
-            logger.warning(
-                "Delete abortado: índice selecionado fora "
+                "DeleteOperacao abortado: índice selecionado fora "
                 "da tabela (%s de %s linhas, %s)",
-                Items, len(rowids), TableNameBruto)
+                Items, len(table_data), TableNameBruto)
             return None
-        return [rowids[Item] for Item in Items]
+        retorno, _ = self.GetDataDB(
+            "SELECT rowid, * FROM "+TableNameBruto+" ORDER BY rowid")
+        linhas = []
+        for row in retorno:
+            bruto = row[1:]
+            if BolsaOuCripto == "Bolsa":
+                exibida = tuple(bruto[:8])
+            elif BolsaOuCripto == "DepSaq":
+                exibida = tuple(bruto)
+            else:
+                exibida = (bruto[1],
+                           bruto[3]+"/"+bruto[4] if bruto[4] != ''
+                           else bruto[3],
+                           bruto[2], bruto[5], bruto[6], bruto[7],
+                           bruto[8], bruto[9], bruto[0])
+            linhas.append((row[0], exibida))
+        rowids = []
+        for Item in Items:
+            alvo = list(table_data[Item])
+            # No modo DTeST a observação ganha prefixo DT;/ST;
+            if isinstance(alvo[-1], str):
+                for prefixo in ("DT; ", "ST; "):
+                    if alvo[-1].startswith(prefixo):
+                        alvo[-1] = alvo[-1][len(prefixo):]
+            alvo = tuple(alvo)
+            # A observação não identifica a operação (pode vir
+            # com prefixo DT;/ST; ou divergir entre tela e
+            # Bruto): casar sem a última coluna. Em DepSaq a
+            # última coluna é o valor, então casar a linha toda.
+            if BolsaOuCripto == "DepSaq":
+                candidatos = [rowid for rowid, exibida in linhas
+                              if exibida == alvo]
+            else:
+                candidatos = [rowid for rowid, exibida in linhas
+                              if exibida[:-1] == alvo[:-1]]
+            if not candidatos:
+                logger.warning(
+                    "DeleteOperacao abortado: linha selecionada "
+                    "não encontrada no Bruto (%s, %s)",
+                    alvo, TableNameBruto)
+                return None
+            # Linhas idênticas: a n-ésima ocorrência na tela
+            # (de cima para baixo) é a n-ésima de trás para
+            # frente no Bruto, pois a tela é invertida.
+            if BolsaOuCripto == "DepSaq":
+                ocorrencia = sum(
+                    1 for linha in table_data[:Item+1]
+                    if tuple(linha) == tuple(table_data[Item]))
+            else:
+                ocorrencia = sum(
+                    1 for linha in table_data[:Item+1]
+                    if tuple(linha)[:-1]
+                    == tuple(table_data[Item])[:-1])
+            rowids.append(candidatos[::-1][
+                min(ocorrencia, len(candidatos)) - 1])
+        return rowids
 
     def DeleteOperacao(self, Items, table_data, Corretora: str, BolsaOuCripto: str, ativo: str | None = None):
         need_CalcularTributacao = False
@@ -1199,7 +1243,7 @@ class DBManager:
             TableNameDT = TableName+'¨DT'
             TableNameST = TableName+'¨ST'
             Items = self._RowIdsDasLinhasSelecionadas(
-                TableNameBruto, Items, table_data)
+                TableNameBruto, Items, table_data, BolsaOuCripto)
             if Items is None:
                 return False, need_CalcularTributacao
 
@@ -1244,7 +1288,7 @@ class DBManager:
                             '¨'+BolsaOuCripto)
             TableNameBruto = TableName+'¨Bruto'
             Items = self._RowIdsDasLinhasSelecionadas(
-                TableNameBruto, Items, table_data)
+                TableNameBruto, Items, table_data, BolsaOuCripto)
             if Items is None:
                 return False, need_CalcularTributacao
 
@@ -1266,7 +1310,7 @@ class DBManager:
         # linha selecionada, como em DeleteOperacao.
         TableName = "¨"+Corretora.replace(" ","_")+'¨'+BolsaOuCripto+"¨DepSaq"
         Items = self._RowIdsDasLinhasSelecionadas(
-            TableName, Items, data_24_1)
+            TableName, Items, data_24_1, "DepSaq")
         if Items is None:
             return False
 
