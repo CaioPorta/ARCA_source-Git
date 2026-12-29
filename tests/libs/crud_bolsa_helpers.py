@@ -2,8 +2,8 @@
 """Helpers dos testes CRUD das tabelas de trade da Bolsa.
 
 Interações reais com a HMI verdadeira (cliques via qtbot, popup
-de calendário e popup de relógio de verdade) e leitura do estado
-resultante (tabela de Registros, campo Em estoque e linhas da
+de calendário e popup de relógio de verdade) e leitura dos registros
+resultantes (tabela de Registros, campo Em estoque e linhas da
 tabela Bruto, onde ficam custo total, custo médio e resultado,
 que a tabela da página não mostra). Sem asserts aqui: quem
 confere o resultado é o teste.
@@ -34,7 +34,7 @@ def voltar(window, qtbot, for_visual_check):
     nav.click_return(window, qtbot, for_visual_check)
 
 
-def estado_registros(window):
+def registros_bolsa(window):
     """Página, ativo, Em estoque e linhas visíveis da tabela."""
     tabela = window.Table_Operacoes_Realizadas_com_Ativo
     linhas = []
@@ -50,8 +50,8 @@ def estado_registros(window):
     }
 
 
-def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
-    """Selecionar data e hora nos popups reais da página.
+def selecionar_data(harness, ano, mes, dia):
+    """Selecionar a data no popup de calendário real da página.
 
     O calendário não aceita data futura (máximo é hoje): o caso
     de data futura usa definir_data_futura, que injeta a seleção
@@ -71,6 +71,12 @@ def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
                            attr="Button_SelecionarData")
     qtbot.waitUntil(lambda: nav.open_popup(window) is None,
                     timeout=5000)
+    return window.Button_Calendario.text()
+
+
+def selecionar_hora(harness, hora, minuto):
+    """Selecionar a hora no popup de relógio real da página."""
+    window, qtbot = harness.window, harness.qtbot
     nav.click(window, qtbot, "Button_Relogio",
               harness.for_visual_check)
     qtbot.waitUntil(lambda: nav.open_popup(window) is not None,
@@ -98,8 +104,7 @@ def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
                            attr="Button_SelecionarData")
     qtbot.waitUntil(lambda: nav.open_popup(window) is None,
                     timeout=5000)
-    return (window.Button_Calendario.text(),
-            window.Button_Relogio.text())
+    return window.Button_Relogio.text()
 
 
 def definir_data_futura(window, ano, mes, dia, hora, minuto):
@@ -177,23 +182,38 @@ def texto_rotulo(window, attr):
     return rotulo.text() if rotulo is not None else None
 
 
-def adicionar_operacao(harness, ano, mes, dia, hora, tipo, qqt, preco):
+# Botão de cada tipo de operação da página de nova operação Bolsa.
+BOTOES_TIPO_OPERACAO = {
+    "Compra": "Button_Compra",
+    "Venda": "Button_Venda",
+    "Desdobramento": "Button_Desdobramento",
+    "Grupamento": "Button_Grupamento",
+    "Bonificação": "Button_Bonificacao",
+}
+
+
+def adicionar_operacao(harness, ano, mes, dia, hora, tipo, qqt, preco,
+                       corretagem, taxa_b3):
     """Adicionar uma operação pela HMI, de RegistrosBolsa a RegistrosBolsa.
 
-    Corretagem fixa de R$ 2,49 e Taxa B3 de 0,03% (valores das
-    sequências específicas pedidas em revisão). Sem asserts:
-    quem confere é o teste.
+    tipo é um de Compra, Venda, Desdobramento, Grupamento ou
+    Bonificação. Corretagem e Taxa B3 vêm do cenário de teste.
+    Sem asserts: quem confere é o teste.
     """
+    if tipo not in BOTOES_TIPO_OPERACAO:
+        raise ValueError(
+            "tipo de operação desconhecido: %r (esperado um de %s)"
+            % (tipo, ", ".join(BOTOES_TIPO_OPERACAO)))
     window, qtbot = harness.window, harness.qtbot
     clicar(window, qtbot, "Button_AddOperacao",
            harness.for_visual_check)
-    selecionar_data_hora(harness, ano, mes, dia, hora, 0)
-    clicar(window, qtbot,
-           "Button_Compra" if tipo == "Compra" else "Button_Venda",
+    selecionar_data(harness, ano, mes, dia)
+    selecionar_hora(harness, hora, 0)
+    clicar(window, qtbot, BOTOES_TIPO_OPERACAO[tipo],
            harness.for_visual_check)
-    preencher_campos(window, str(qqt), preco, "2.49", "0.03%")
+    preencher_campos(window, str(qqt), preco, corretagem, taxa_b3)
     clicar(window, qtbot, "Button_RegistrarOperacao",
            harness.for_visual_check)
     voltar(window, qtbot, harness.for_visual_check)
-    return {"estado": estado_registros(window),
+    return {"registros": registros_bolsa(window),
             "operacoes": operacoes_bruto(window)}
