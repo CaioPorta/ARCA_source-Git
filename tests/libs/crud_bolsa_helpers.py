@@ -16,10 +16,25 @@ import tests.libs.ui_nav_helpers as nav
 from tests.libs.navegacao_helpers import _seed_bolsa
 
 
+def limpar_operacoes_petr4_xp(window):
+    """Apagar operações XP/PETR4 de execuções anteriores.
+
+    A conta tester é reaproveitada entre execuções locais: sem
+    esta limpeza, uma execução que parou no meio deixa operações
+    no Bruto e o assert inicial de estoque zero falha na
+    seguinte. Só as tabelas da sequência (Bruto e os derivados
+    ST/DT) são limpas; corretora e ativo do seed ficam.
+    """
+    for sufixo in ("Bruto", "ST", "DT"):
+        window.DBManager.ModifyDB(
+            "DELETE FROM OPs¨PETR4¨XP¨Bolsa¨" + sufixo)
+
+
 def abrir_registros_bolsa(harness):
-    """Seed XP/PETR4 e Home -> Negociações -> Bolsa -> Registros."""
+    """Seed XP/PETR4 limpo e Home -> Negociações -> Bolsa -> Registros."""
     window, qtbot = harness.window, harness.qtbot
     _seed_bolsa(window)
+    limpar_operacoes_petr4_xp(window)
     ui.go_Trades_page(window, qtbot, harness.for_visual_check)
     ui.go_Trades_Bolsa_page(window, qtbot, harness.for_visual_check)
     nav.click(window, qtbot, "Button_AlterarOPBolsa",
