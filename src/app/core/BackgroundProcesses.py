@@ -120,8 +120,6 @@ class WorkerThread(QThread):
             if self.HMI.QuoteRequest is not None:
                 self.HMI.QuoteRequest.loading_show.emit()
             self.Thread_CalcularTributacao()
-        elif self.__id == 'Thread_EsmaecerMsgSucesso':
-            self.Thread_EsmaecerMsgSucesso()
         elif self.__id == 'Thread_BuscarSetoresExistentes':
             self.Thread_BuscarSetoresExistentes()
         elif self.__id == 'Thread_LoadingARCApage':
@@ -159,11 +157,6 @@ class WorkerThread(QThread):
             if self.HMI.QuoteRequest is not None:
                 self.HMI.QuoteRequest.loading_close.emit()
             self.HMI.DBManager.CalcularTributacao_is_running = False
-
-    def Thread_EsmaecerMsgSucesso(self):
-        try:self.HMI.Msg.Esmaecer()
-        except Exception as e:
-            print(e, traceback.format_exception(None, e, e.__traceback__))
 
     def Thread_BuscarSetoresExistentes(self):
         try:
