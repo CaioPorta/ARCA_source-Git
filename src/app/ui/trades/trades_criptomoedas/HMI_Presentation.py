@@ -414,6 +414,7 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Selecionadas.verticalHeader().hide()
         self.HMI.Table_Operacoes_Selecionadas.horizontalHeader().hide()
         self.HMI.Table_Operacoes_Selecionadas.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.HMI.Table_Operacoes_Selecionadas.setSelectionMode(QAbstractItemView.MultiSelection)
 
         HHeader = ['Data',
                    'Par',
@@ -437,7 +438,7 @@ class HMI_Presentation:
                         text = str(item[j])
                     it = self.HMI.Table_Operacoes_Selecionadas.item(linha, j)
                     it = QTableWidgetItem(text)
-                    it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsSelectable))
+                    it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable))
                     it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                     if text in ["Compra", "Drop", "Depósito"]: it.setForeground(QBrush(QColor('green')))
                     elif text in ["Venda", "Burn", "Saque"]: it.setForeground(QBrush(QColor('red')))
@@ -468,3 +469,4 @@ class HMI_Presentation:
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(6, SizeCol6)
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(7, SizeCol7)
         self.HMI.Table_Operacoes_Selecionadas.setColumnWidth(8, SizeCol8)
+        self.HMI.Table_Operacoes_Selecionadas.selectAll()
