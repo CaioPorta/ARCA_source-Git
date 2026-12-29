@@ -1163,7 +1163,13 @@ class HMI_Events:
             if not self.HMI.DBManager.CalcularTributacao_is_running:
                 Corretora = self.HMI.ComboBox_Corretoras.currentText().replace(" ","_")
                 table_data = self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.data_40_1
-                _, need_CalcularTributacao = self.HMI.DBManager.DeleteOperacao(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes,
+                OperacoesOrdenadas = sorted(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes)
+                LinhasSelecionadas = sorted({idx.row() for idx in self.HMI.Table_Operacoes_Selecionadas.selectedIndexes()})
+                OperacoesSelecionadas = [OperacoesOrdenadas[linha] for linha in LinhasSelecionadas]
+                if not OperacoesSelecionadas:
+                    MessageBox_Msg1 = QMessageBox.about(self.HMI,'Aviso','Selecione ao menos uma operação para deletar.')
+                    return
+                _, need_CalcularTributacao = self.HMI.DBManager.DeleteOperacao(OperacoesSelecionadas,
                                                                                 table_data,
                                                                                 Corretora,
                                                                                 self.HMI.BolsaOuCripto,
