@@ -1034,7 +1034,6 @@ class DBManager:
             Table_Inicial, _ = self.GetDataDB("SELECT rowid, * FROM "+TableName+"¨Bruto")
             aux = list(filter(lambda x: datetime.strptime(x[1],"%Y-%m-%d %H:%M:%S") == data and rowid != x[0], Table_Inicial))
             return len(aux) > 0
-        Item +=1
         Corretora = Corretora.replace(" ","_")
         ativo = ativo.replace(" ","_")
         TableName = str('OPs¨'+ativo +
@@ -1043,6 +1042,11 @@ class DBManager:
         TableNameBruto = TableName+'¨Bruto'
         TableNameDT = TableName+'¨DT'
         TableNameST = TableName+'¨ST'
+        # Item é a posição da operação no Bruto (0 = primeira),
+        # como a HMI calcula (len(tabela)-selecionada-1); o rowid
+        # dessa posição não é Item+1 com buraco nos rowids.
+        Item = self._RowIdDaOperacaoNaPosicao(TableNameBruto, Item)
+        if Item is None: return False
 
         # Verifica se tem outra operação nessa mesma data
         deuruim = ThereIsAnotherOPWithTheSameDate(TableName, Data, Item)
@@ -1078,11 +1082,15 @@ class DBManager:
             Table_Inicial, _ = self.GetDataDB("SELECT rowid, * FROM "+TableName+"¨Bruto")
             aux = list(filter(lambda x: datetime.strptime(x[2],"%Y-%m-%d %H:%M:%S") == data and rowid != x[0], Table_Inicial))
             return len(aux) > 0
-        Item +=1
         Corretora = Corretora.replace(" ","_")
         TableName = str('OPs¨'+Corretora+
                         '¨'+BolsaOuCripto)
         TableNameBruto = TableName+'¨Bruto'
+        # Item é a posição da operação no Bruto (0 = primeira),
+        # como a HMI calcula (len(tabela)-selecionada-1); o rowid
+        # dessa posição não é Item+1 com buraco nos rowids.
+        Item = self._RowIdDaOperacaoNaPosicao(TableNameBruto, Item)
+        if Item is None: return False
 
         # Verifica se tem outra operação nessa mesma data
         deuruim = ThereIsAnotherOPWithTheSameDate(TableName, Data, Item)
@@ -1155,6 +1163,21 @@ class DBManager:
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         return True
+
+    def _RowIdDaOperacaoNaPosicao(self, TableNameBruto, Item):
+        # Posição no Bruto (0 = primeira linha, ordem de rowid)
+        # para rowid real; None se a posição não existe, para o
+        # chamador abortar em vez de alterar outra operação.
+        retorno, _ = self.GetDataDB(
+            "SELECT rowid FROM "+TableNameBruto+" ORDER BY rowid")
+        rowids = [row[0] for row in retorno]
+        if not 0 <= Item < len(rowids):
+            logger.warning(
+                "AlterOperacao abortado: posição %s fora do "
+                "Bruto com %s linhas (%s)",
+                Item, len(rowids), TableNameBruto)
+            return None
+        return rowids[Item]
 
     def _RowIdsDasLinhasSelecionadas(self, TableNameBruto, Items, table_data):
         # A tabela de registros mostra o Bruto invertido (mais
