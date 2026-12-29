@@ -1123,11 +1123,11 @@ class HMI_Events:
                     Tipo = self.HMI.TipoDeOperacao
                     ParEsquerdo = self.HMI.TextBox_Par_Esquerda.text()
                     ParDireito = self.HMI.TextBox_Par_Direita.text()
-                    Qqt = float(self.HMI.TextBox_Qqt.text())
-                    Preco = float(self.HMI.TextBox_Preco.text())
-                    Taxa = float(self.HMI.TextBox_Taxa.text())
+                    Qqt = float(self.HMI.TextBox_Qqt.text().replace(",","."))
+                    Preco = float(self.HMI.TextBox_Preco.text().replace(",","."))
+                    Taxa = float(self.HMI.TextBox_Taxa.text().replace(",","."))
                     MoedaDaTaxa = self.HMI.TextBox_MoedaDaTaxa.text()
-                    Conversao = float(self.HMI.TextBox_Conversao.text())
+                    Conversao = float(self.HMI.TextBox_Conversao.text().replace(",","."))
                     Obs = self.HMI.TextBox_Obs.text()
                     Item = len(self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.data_40_1)-self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.Operacoes[self.HMI.HMI_Trades.HMI_Trades_Criptomoedas.item]-1
                     Corretora = self.HMI.ComboBox_Corretoras.currentText().replace(" ","_")
