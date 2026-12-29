@@ -1072,7 +1072,7 @@ class HMI_PageNavigation:
                         Data = str(self.Selecao_Ano+'/'+self.Selecao_Mes+'/'+self.Selecao_Dia+' '+self.Selecao_Hora+':'+self.Selecao_Minuto+':'+self.Selecao_Segundo)
                         Data = datetime.strptime(Data, '%Y/%m/%d %H:%M:%S')
                         sinal = 1 if self.Deposito else -1
-                        Valor = float(self.TextBox_Valor.text())*sinal
+                        Valor = float(self.TextBox_Valor.text().replace(",","."))*sinal
                         if not self.DBManager.CalcularTributacao_is_running:
                             Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
                             if self.DBManager.AddDepositoOuSaque(Data, Valor, self.BolsaOuCripto, Corretora):

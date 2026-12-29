@@ -16,9 +16,16 @@ from PyQt5.QtWidgets import (
     QMessageBox,
     QTableWidget,
 )
-from PyQt5.QtCore import (QSize, Qt)
+from PyQt5.QtCore import (QSize, Qt, QLocale)
 from ui.pages import (PAGE_BY_NAME)
 
+
+
+def _ValidadorDecimal():
+    """Validador decimal pt-BR: aceita vírgula como separador decimal."""
+    validador = QDoubleValidator(0.99, 99.99, 2)
+    validador.setLocale(QLocale("pt_BR"))
+    return validador
 
 class HMI_PageBuilders:
     def CreatePage19(self): # Edição das negociações em criptomoedas
@@ -604,7 +611,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg4.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         self.HMI.TextBox_Qqt = QLineEdit()
-        self.HMI.TextBox_Qqt.setValidator(QDoubleValidator(0.99,99.99,2))
+        self.HMI.TextBox_Qqt.setValidator(_ValidadorDecimal())
         self.HMI.TextBox_Qqt.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
         self.HMI.TextBox_Qqt.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
         self.HMI.TextBox_Qqt.setFont(self.HMI.font14)
@@ -616,7 +623,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg5.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         self.HMI.TextBox_Preco = QLineEdit()
-        self.HMI.TextBox_Preco.setValidator(QDoubleValidator(0.99,99.99,2))
+        self.HMI.TextBox_Preco.setValidator(_ValidadorDecimal())
         self.HMI.TextBox_Preco.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
         self.HMI.TextBox_Preco.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
         self.HMI.TextBox_Preco.setFont(self.HMI.font14)
@@ -628,7 +635,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg6.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         self.HMI.TextBox_Taxa = QLineEdit('0')
-        self.HMI.TextBox_Taxa.setValidator(QDoubleValidator(0.99,99.99,2))
+        self.HMI.TextBox_Taxa.setValidator(_ValidadorDecimal())
         self.HMI.TextBox_Taxa.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
         self.HMI.TextBox_Taxa.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
         self.HMI.TextBox_Taxa.setFont(self.HMI.font14)
@@ -652,7 +659,7 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg11.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         self.HMI.TextBox_Conversao = QLineEdit('1')
-        self.HMI.TextBox_Conversao.setValidator(QDoubleValidator(0.99,99.99,2))
+        self.HMI.TextBox_Conversao.setValidator(_ValidadorDecimal())
         self.HMI.TextBox_Conversao.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
         self.HMI.TextBox_Conversao.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
         self.HMI.TextBox_Conversao.setFont(self.HMI.font14)
@@ -1032,7 +1039,7 @@ class HMI_PageBuilders:
             self.HMI.Label_Msg4.setAlignment(Qt.AlignmentFlag.AlignRight)
 
             self.HMI.TextBox_Qqt = QLineEdit()
-            self.HMI.TextBox_Qqt.setValidator(QDoubleValidator(0.99,99.99,2))
+            self.HMI.TextBox_Qqt.setValidator(_ValidadorDecimal())
             self.HMI.TextBox_Qqt.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
             self.HMI.TextBox_Qqt.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
             self.HMI.TextBox_Qqt.setFont(self.HMI.font14)
@@ -1043,7 +1050,7 @@ class HMI_PageBuilders:
             self.HMI.Label_Msg5.setAlignment(Qt.AlignmentFlag.AlignRight)
 
             self.HMI.TextBox_Preco = QLineEdit()
-            self.HMI.TextBox_Preco.setValidator(QDoubleValidator(0.99,99.99,2))
+            self.HMI.TextBox_Preco.setValidator(_ValidadorDecimal())
             self.HMI.TextBox_Preco.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
             self.HMI.TextBox_Preco.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
             self.HMI.TextBox_Preco.setFont(self.HMI.font14)
@@ -1054,7 +1061,7 @@ class HMI_PageBuilders:
             self.HMI.Label_Msg6.setAlignment(Qt.AlignmentFlag.AlignRight)
 
             self.HMI.TextBox_Taxa = QLineEdit()
-            self.HMI.TextBox_Taxa.setValidator(QDoubleValidator(0.99,99.99,2))
+            self.HMI.TextBox_Taxa.setValidator(_ValidadorDecimal())
             self.HMI.TextBox_Taxa.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
             self.HMI.TextBox_Taxa.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
             self.HMI.TextBox_Taxa.setFont(self.HMI.font14)
@@ -1076,7 +1083,7 @@ class HMI_PageBuilders:
             self.HMI.Label_Msg11.setAlignment(Qt.AlignmentFlag.AlignRight)
 
             self.HMI.TextBox_Conversao = QLineEdit()
-            self.HMI.TextBox_Conversao.setValidator(QDoubleValidator(0.99,99.99,2))
+            self.HMI.TextBox_Conversao.setValidator(_ValidadorDecimal())
             self.HMI.TextBox_Conversao.setFixedWidth(int(self.HMI.frameGeometry().width()/7*0.9))
             self.HMI.TextBox_Conversao.setStyleSheet("background-color: "+BackgroundLineEdit+"; color: "+FontColorLineEdit+";")
             self.HMI.TextBox_Conversao.setFont(self.HMI.font14)
