@@ -46,9 +46,9 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
       - Janela fica aberta até fechar manualmente; os demais
         teardowns rodam.
     Main test steps:
-    1. Adicionar compra de 20 a R$ 16,45 em 2020/4/27: estoque 20, custo total R$ 331,59.
-    2. Adicionar compra de 5 a R$ 16,99 em 2020/4/28: estoque 25, custo total R$ 419,06.
-    3. Adicionar venda de 25 a R$ 27,25 em 2021/1/26: estoque 0, custo total R$ 0,00.
+    1. Adicionar Compra, quantidade 20, preço R$ 16,45, corretagem R$ 2,49 e Taxa B3 R$ 0,10: estoque 20, custo total R$ 331,59.
+    2. Adicionar Compra, quantidade 5, preço R$ 16,99, corretagem R$ 2,49 e Taxa B3 R$ 0,03: estoque 25, custo total R$ 419,06.
+    3. Adicionar Venda, quantidade 25, preço R$ 27,25, corretagem R$ 2,49 e Taxa B3 R$ 0,21: estoque 0, custo total R$ 0,00.
     """
     popups = nav.capture_message_boxes(monkeypatch)
     window, qtbot = harness.window, harness.qtbot
@@ -61,10 +61,10 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert registros["ativo"] == "PETR4"
     assert float(registros["estoque"]) == 0
     logger.info('[OK] Página RegistrosBolsa abre com PETR4 selecionado, tabela vazia e Em estoque igual a 0.')
-    # <ACTION> Adicionar compra de 20 a R$ 16,45 em 2020/4/27, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
+    # <ACTION> Adicionar compra de 20 a R$ 16,45 em 2020/4/27, corretagem R$ 2,49 e Taxa B3 de R$ 0,10 </ACTION>
     # <RESULT> Operação 1 registrada sem aviso de erro: estoque 20, Taxa B3 R$ 0,10, custo da operação R$ 2,59, custo total R$ 331,59, custo médio R$ 16,58, resultado não aplicável </RESULT>
     retorno = crud.adicionar_operacao(harness, 2020, 4, 27, 10, "Compra", 20, "16.45",
-                                       "2.49", "0.03%")
+                                       "2.49", "0.10")
     assert popups == []
     assert retorno["registros"]["pagina"] == "RegistrosBolsa"
     operacao = retorno["operacoes"][-1]
@@ -79,10 +79,10 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert round(operacao["CustoMedio"], 2) == 16.58
     assert operacao["Resultado"] == "NULL"
     logger.info('[OK] Operação 1 registrada sem aviso de erro: estoque 20, Taxa B3 R$ 0,10, custo da operação R$ 2,59, custo total R$ 331,59, custo médio R$ 16,58, resultado não aplicável.')
-    # <ACTION> Adicionar compra de 5 a R$ 16,99 em 2020/4/28, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
+    # <ACTION> Adicionar compra de 5 a R$ 16,99 em 2020/4/28, corretagem R$ 2,49 e Taxa B3 de R$ 0,03 </ACTION>
     # <RESULT> Operação 2 registrada sem aviso de erro: estoque 25, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 419,06, custo médio R$ 16,76, resultado não aplicável </RESULT>
-    retorno = crud.adicionar_operacao(harness, 2020, 4, 28, 10, "Compra", 5, "16.99",
-                                       "2.49", "0.03%")
+    retorno = crud.adicionar_operacao(harness, 2020, 4, 28, 11, "Compra", 5, "16.99",
+                                       "2.49", "0.03")
     assert popups == []
     assert retorno["registros"]["pagina"] == "RegistrosBolsa"
     operacao = retorno["operacoes"][-1]
@@ -97,10 +97,10 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert round(operacao["CustoMedio"], 2) == 16.76
     assert operacao["Resultado"] == "NULL"
     logger.info('[OK] Operação 2 registrada sem aviso de erro: estoque 25, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 419,06, custo médio R$ 16,76, resultado não aplicável.')
-    # <ACTION> Adicionar venda de 25 a R$ 27,25 em 2021/1/26, corretagem R$ 2,49 e Taxa B3 de 0,03% </ACTION>
+    # <ACTION> Adicionar venda de 25 a R$ 27,25 em 2021/1/26, corretagem R$ 2,49 e Taxa B3 de R$ 0,21 </ACTION>
     # <RESULT> Operação 3 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,21, custo da operação R$ 2,70, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 259,49 </RESULT>
-    retorno = crud.adicionar_operacao(harness, 2021, 1, 26, 10, "Venda", 25, "27.25",
-                                       "2.49", "0.03%")
+    retorno = crud.adicionar_operacao(harness, 2021, 1, 26, 12, "Venda", 25, "27.25",
+                                       "2.49", "0.21")
     assert popups == []
     assert retorno["registros"]["pagina"] == "RegistrosBolsa"
     operacao = retorno["operacoes"][-1]

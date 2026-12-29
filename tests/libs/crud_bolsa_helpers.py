@@ -13,6 +13,7 @@ from PyQt5.QtWidgets import QApplication
 
 import tests.libs.ui_helpers as ui
 import tests.libs.ui_nav_helpers as nav
+from tests.libs.constants import BOTOES_TIPO_OPERACAO
 from tests.libs.navegacao_helpers import _seed_bolsa
 
 
@@ -182,22 +183,13 @@ def texto_rotulo(window, attr):
     return rotulo.text() if rotulo is not None else None
 
 
-# Botão de cada tipo de operação da página de nova operação Bolsa.
-BOTOES_TIPO_OPERACAO = {
-    "Compra": "Button_Compra",
-    "Venda": "Button_Venda",
-    "Desdobramento": "Button_Desdobramento",
-    "Grupamento": "Button_Grupamento",
-    "Bonificação": "Button_Bonificacao",
-}
-
-
 def adicionar_operacao(harness, ano, mes, dia, hora, tipo, qqt, preco,
-                       corretagem, taxa_b3):
+                       corretagem, taxa_b3, minuto=0):
     """Adicionar uma operação pela HMI, de RegistrosBolsa a RegistrosBolsa.
 
     tipo é um de Compra, Venda, Desdobramento, Grupamento ou
-    Bonificação. Corretagem e Taxa B3 vêm do cenário de teste.
+    Bonificação. Corretagem, Taxa B3 e minuto vêm do cenário de teste
+    (minuto padrão 0).
     Sem asserts: quem confere é o teste.
     """
     if tipo not in BOTOES_TIPO_OPERACAO:
@@ -208,7 +200,7 @@ def adicionar_operacao(harness, ano, mes, dia, hora, tipo, qqt, preco,
     clicar(window, qtbot, "Button_AddOperacao",
            harness.for_visual_check)
     selecionar_data(harness, ano, mes, dia)
-    selecionar_hora(harness, hora, 0)
+    selecionar_hora(harness, hora, minuto)
     clicar(window, qtbot, BOTOES_TIPO_OPERACAO[tipo],
            harness.for_visual_check)
     preencher_campos(window, str(qqt), preco, corretagem, taxa_b3)
