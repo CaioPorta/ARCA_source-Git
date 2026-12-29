@@ -467,6 +467,10 @@ class HMI_PageBuilders:
 
         self.HMI.TextBox_NovoNomeCorretora.setFocus()
 
+    def OnCaptureRowsParaDeletar(self):
+        self.HMI.SelectedRowsParaDeletar = sorted({idx.row() for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes()})
+        self.HMI.CreatePage(PAGE_BY_NAME['DeletarOperacoesBolsa'].page_id)
+
     def CreatePage23(self): # Registros
         self.item = -1
 
@@ -574,7 +578,7 @@ class HMI_PageBuilders:
         self.HMI.Button_AlterarOperacao.setStyleSheet('QPushButton{background-color: rgba(0, 0, 0, 0); color: white; border: 1px solid rgba(0, 0, 0, 0)}')
 
         self.HMI.Button_DeletarOperacao = QPushButton('Deletar operação')
-        self.HMI.Button_DeletarOperacao.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['DeletarOperacoesBolsa'].page_id))
+        self.HMI.Button_DeletarOperacao.pressed.connect(self.OnCaptureRowsParaDeletar)
         self.HMI.Button_DeletarOperacao.setFixedSize(160,40)
         self.HMI.Button_DeletarOperacao.setIconSize(QSize(35, 35))
         self.HMI.Button_DeletarOperacao.setIcon(QIcon("./images/delete_broker.png"))
@@ -1789,10 +1793,13 @@ class HMI_PageBuilders:
         self.HMI.Label_Msg1.setFont(self.HMI.font24)
         self.HMI.Label_Msg1.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.Operacoes = [] # Será usada para fazer a tabela dessa pagina, com apenas os itens selecionados
-        for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes():
-            self.Operacoes.append(idx.row())
-        self.Operacoes = list(dict.fromkeys(self.Operacoes))
+        if getattr(self.HMI, 'SelectedRowsParaDeletar', None) is not None:
+            self.Operacoes = sorted(set(self.HMI.SelectedRowsParaDeletar))
+        else:
+            self.Operacoes = []
+            for idx in self.HMI.Table_Operacoes_Realizadas_com_Ativo.selectedIndexes():
+                self.Operacoes.append(idx.row())
+            self.Operacoes = sorted(set(self.Operacoes))
 
         self.HMI.Button_Cancelar = QPushButton('Cancelar')
         self.HMI.Button_Cancelar.pressed.connect(lambda: self.HMI.CreatePage(PAGE_BY_NAME['RegistrosBolsa'].page_id))
