@@ -4454,8 +4454,8 @@ def test_crud_cripto_sequencia_especifica_1(harness, assure_account_exists, logi
     # <ACTION> Voltar a RegistrosCripto e conferir cada linha da tabela de operações </ACTION>
     # <RESULT> Cada linha da UI é a operação correspondente da planilha, sem popup de erro </RESULT>
     estado = crud.finalizar_sequencia_especifica(harness, restaurar)
-    assert estado["linhas"] == esperado_ui[::-1]
-    assert popups == []
+    assert estado["linhas"] == esperado_ui[::-1], f"Linhas da tabela de operações: esperado {len(esperado_ui)} linhas da planilha em ordem inversa, observado {len(estado['linhas'])} linhas"
+    assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     logger.info('[OK] Cada linha da UI é a operação correspondente da planilha, sem popup de erro.')
 
 
@@ -4660,8 +4660,8 @@ def test_crud_cripto_sequencia_especifica_2(harness, assure_account_exists, logi
     # <ACTION> Voltar a RegistrosCripto e conferir cada linha da tabela de operações </ACTION>
     # <RESULT> Cada linha da UI é a operação correspondente da planilha, sem popup de erro </RESULT>
     estado = crud.finalizar_sequencia_especifica(harness, restaurar)
-    assert estado["linhas"] == esperado_ui[::-1]
-    assert popups == []
+    assert estado["linhas"] == esperado_ui[::-1], f"Linhas da tabela de operações: esperado {len(esperado_ui)} linhas da planilha em ordem inversa, observado {len(estado['linhas'])} linhas"
+    assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     logger.info('[OK] Cada linha da UI é a operação correspondente da planilha, sem popup de erro.')
 
 
@@ -5163,7 +5163,7 @@ def test_crud_cripto_sequencia_especifica_3(harness, assure_account_exists, logi
     # <ACTION> Voltar a RegistrosCripto e conferir cada linha da tabela de operações </ACTION>
     # <RESULT> Cada linha da UI é a operação correspondente da planilha, sem popup de erro </RESULT>
     estado = crud.finalizar_sequencia_especifica(harness, restaurar)
-    assert estado["linhas"] == esperado_ui[::-1]
-    assert popups == []
+    assert estado["linhas"] == esperado_ui[::-1], f"Linhas da tabela de operações: esperado {len(esperado_ui)} linhas da planilha em ordem inversa, observado {len(estado['linhas'])} linhas"
+    assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     logger.info('[OK] Cada linha da UI é a operação correspondente da planilha, sem popup de erro.')
 
