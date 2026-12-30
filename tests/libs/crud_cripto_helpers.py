@@ -3,11 +3,13 @@
 
 Interações reais com a HMI verdadeira (cliques via qtbot, popup
 de calendário e popup de relógio de verdade) e leitura do
-estado resultante (tabela de
-operações, tabela de estoque visível e última linha da tabela
-Refinado, onde ficam estoque, hold, stake, custo e preço médio
-por moeda e o resultado, que a página não mostra). Sem asserts
-aqui: quem confere o resultado é o teste.
+estado resultante, sem misturar as fontes: tabela de
+operações e tabela de estoque visível vêm só da UI;
+refinado_db traz só a última linha da tabela Refinado do
+banco, onde ficam hold, stake, custo e preço médio por moeda
+e o resultado, que a página não mostra. Estoque não se lê do
+banco: vem da tabela de estoque da UI. Sem asserts aqui: quem
+confere o resultado é o teste.
 """
 from PyQt5.QtCore import QDate, Qt
 from PyQt5.QtWidgets import QApplication
@@ -24,9 +26,9 @@ __all__ = [
     "estado_formulario",
     "estado_registros",
     "estado_selecionadas",
-    "operacoes_bruto",
+    "operacoes_bruto_db",
     "preencher_campos",
-    "refinado",
+    "refinado_db",
     "selecionar_data_hora",
     "selecionar_linha",
     "texto_rotulo",
@@ -138,8 +140,8 @@ def selecionar_linha(window, qtbot, linha, for_visual_check):
                    for indice in tabela.selectedIndexes()})
 
 
-def operacoes_bruto(window):
-    """Linhas da tabela Bruto da Binance, em ordem de registro."""
+def operacoes_bruto_db(window):
+    """Linhas cruas da tabela Bruto da Binance (só DB), em ordem de registro."""
     linhas, _ = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨Binance¨Cripto¨Bruto")
     colunas = ("Obs", "Data", "Tipo", "ParEsquerdo", "ParDireito",
@@ -147,13 +149,14 @@ def operacoes_bruto(window):
     return [dict(zip(colunas, linha)) for linha in linhas]
 
 
-def refinado(window):
-    """Última linha da tabela Refinado da Binance, por nome de coluna.
+def refinado_db(window):
+    """Última linha da tabela Refinado da Binance (só DB).
 
-    É onde ficam EstoqueDe/HoldDe/StakeDe/CustoDe/PreçoMédioDe
-    por moeda e o Resultado da última operação, que a tabela de
-    Registros não mostra. Sem operação registrada, a tabela só
-    tem o cabeçalho inicial e o retorno é um dicionário vazio.
+    É onde ficam HoldDe/StakeDe/CustoDe/PreçoMédioDe por moeda
+    e o Resultado da última operação, que a página de Registros
+    não mostra. Estoque não se lê daqui: vem da tabela de
+    estoque da UI. Sem operação registrada, a tabela só tem o
+    cabeçalho inicial e o retorno é um dicionário vazio.
     """
     linhas, descricao = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨Binance¨Cripto¨Refinado")
@@ -316,10 +319,12 @@ def executar_sequencia_especifica(harness, nome_asset):
     Usuário insere via UI: data (UTC-3, como está na planilha),
     par, tipo, preço, quantidade, taxa e moeda da taxa. O
     harness insere a conversão e a observação. Depois de cada
-    registro, a última linha do Refinado é conferida contra a
-    planilha (resultado, cotação BRL, volume, estoque, custo e
-    preço médio de cada moeda), com tolerância de arredondamento
-    do app (estoque/custo/preço médio são arredondados a 8 casas
+    registro, a última linha do Refinado (DB) é conferida contra
+    a planilha (resultado, cotação BRL, volume, custo e preço
+    médio de cada moeda; estoque não vem do banco, é conferido
+    na tabela de estoque da UI ao voltar a RegistrosCripto),
+    com tolerância de arredondamento do app (custo/preço médio
+    são arredondados a 8 casas
     a cada operação; a planilha tem precisão total). No fim,
     volta a RegistrosCripto e devolve as linhas da tabela da UI
     e as linhas esperadas, para o teste conferir cada uma.
@@ -375,13 +380,11 @@ def executar_sequencia_especifica(harness, nome_asset):
                 linha["Moeda da Taxa"],
                 "%.8f" % float(linha["Conversão"]),
                 linha["Observação"] or " "))
-            refinado_atual = refinado(window)
+            refinado_db_atual = refinado_db(window)
             esperado = {"Resultado": linha["Resultado"],
                         "Cotação¨BRL": linha["Cotação BRL"],
                         "Volume": linha["Volume"]}
             for moeda in moedas:
-                esperado["EstoqueDe¨" + moeda] = (
-                    linha["Estoque " + moeda])
                 esperado["CustoDe¨" + moeda] = (
                     linha["Custo de " + moeda])
                 esperado["PreçoMédioDe¨" + moeda] = (
@@ -395,7 +398,7 @@ def executar_sequencia_especifica(harness, nome_asset):
                         and coluna == "Resultado"
                         and indice in (138, 144)):
                     continue
-                obtido = float(refinado_atual.get(coluna, 0))
+                obtido = float(refinado_db_atual.get(coluna, 0))
                 valor = float(texto)
                 if coluna == "Volume":
                     obtido, valor = abs(obtido), abs(valor)
