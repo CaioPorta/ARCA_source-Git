@@ -3,13 +3,12 @@
 
 Interações reais com a HMI verdadeira (cliques via qtbot, popup
 de calendário e popup de relógio de verdade) e leitura dos registros
-resultantes (tabela de Registros, campo Em estoque e linhas da
-tabela Bruto). operacoes_bruto_ui recupera os valores como
-apresentados na UI (a tabela já formata os floats com duas
-casas); operacoes_bruto_db traz as linhas cruas do banco, onde
-ficam custo total, custo médio e resultado, que a tabela da
-página não mostra. Sem asserts aqui: quem confere o resultado
-é o teste.
+resultantes, sem misturar as fontes: operacoes_bruto_ui e o
+campo Em estoque (registros_bolsa) vêm só da UI;
+operacoes_bruto_db traz só as linhas cruas do banco, onde
+ficam custo da operação, custo total, custo médio e resultado,
+que a página não mostra. Sem asserts aqui: quem confere o
+resultado é o teste.
 """
 from PyQt5.QtCore import QDate, Qt
 from PyQt5.QtWidgets import QApplication
@@ -169,8 +168,9 @@ def selecionar_linha(window, qtbot, linha, for_visual_check):
 def operacoes_bruto_db(window):
     """Linhas cruas da tabela Bruto de PETR4/XP, em ordem de registro.
 
-    É onde ficam Estoque, CustoTotal, CustoMédio e Resultado,
-    que a tabela de Registros não mostra.
+    Só DB: é onde ficam CustoDaOperacao, CustoTotal, CustoMedio
+    e Resultado, que a página de Registros não mostra. Estoque
+    não se lê daqui: vem do campo Em estoque da UI.
     """
     linhas, _ = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨PETR4¨XP¨Bolsa¨Bruto")
@@ -184,14 +184,14 @@ def operacoes_bruto_db(window):
 def operacoes_bruto_ui(window):
     """Operações como apresentadas na UI, em ordem de registro.
 
-    Data, Tipo, Qqt, Preco, Corretagem, TaxaB3Per, TaxaB3 e Obs
-    são lidos das células da tabela de Registros (a mais recente
-    aparece primeiro na tela, por isso a inversão): quem faz o
-    round para duas casas é a UI ('%.2f' em CreateTable_23_2),
-    não o teste. Estoque, CustoDaOperacao, CustoTotal,
-    CustoMedio e Resultado a tabela não mostra; vêm da linha
-    correspondente do banco, apresentados com a mesma formatação
-    de duas casas que a UI usa para floats.
+    Só UI: Data, Tipo, Qqt, Preco, Corretagem, TaxaB3Per, TaxaB3
+    e Obs são lidos das células da tabela de Registros (a mais
+    recente aparece primeiro na tela, por isso a inversão): quem
+    faz o round para duas casas é a UI ('%.2f' em
+    CreateTable_23_2), não o teste. Nada aqui vem do banco:
+    Estoque vem do campo Em estoque da página (registros_bolsa)
+    e CustoDaOperacao, CustoTotal, CustoMedio e Resultado ficam
+    só em operacoes_bruto_db.
     """
     tabela = window.Table_Operacoes_Realizadas_com_Ativo
     colunas = ("Data", "Tipo", "Qqt", "Preco", "Corretagem",
@@ -208,14 +208,6 @@ def operacoes_bruto_ui(window):
             operacao[campo] = float(operacao[campo])
         linhas_ui.append(operacao)
     linhas_ui.reverse()
-    for operacao_ui, operacao_db in zip(linhas_ui,
-                                        operacoes_bruto_db(window)):
-        operacao_ui["Estoque"] = operacao_db["Estoque"]
-        for campo in ("CustoDaOperacao", "CustoTotal", "CustoMedio",
-                      "Resultado"):
-            valor = operacao_db[campo]
-            operacao_ui[campo] = (valor if valor == "NULL"
-                                  else float("%.2f" % valor))
     return linhas_ui
 
 

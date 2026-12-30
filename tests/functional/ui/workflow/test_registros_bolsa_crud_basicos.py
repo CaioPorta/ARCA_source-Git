@@ -68,16 +68,17 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 20, f"Quantidade da operação: esperado 20, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 16.45, f"Preço da operação: esperado 16.45, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 20, f"Estoque após a operação: esperado 20, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 20, f"Estoque (campo Em estoque da UI): esperado 20, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.10, f"Taxa B3 da operação: esperado 0.10, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.59, f"Custo da operação: esperado 2.59, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 331.59, f"Custo total: esperado 331.59, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 16.58, f"Custo médio: esperado 16.58, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.59, f"Custo da operação (DB): esperado 2.59, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 331.59, f"Custo total (DB): esperado 331.59, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 16.58, f"Custo médio (DB): esperado 16.58, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 1 registrada sem aviso de erro: estoque 20, Taxa B3 R$ 0,10, custo da operação R$ 2,59, custo total R$ 331,59, custo médio R$ 16,58, resultado não aplicável.')
     # <ACTION> Adicionar compra de 5 a R$ 16,99 em 2020/4/28, corretagem R$ 2,49 e Taxa B3 de R$ 0,03 </ACTION>
     # <RESULT> Operação 2 registrada sem aviso de erro: estoque 25, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 419,06, custo médio R$ 16,76, resultado não aplicável </RESULT>
@@ -86,16 +87,17 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 5, f"Quantidade da operação: esperado 5, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 16.99, f"Preço da operação: esperado 16.99, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 25, f"Estoque após a operação: esperado 25, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 25, f"Estoque (campo Em estoque da UI): esperado 25, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.03, f"Taxa B3 da operação: esperado 0.03, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.52, f"Custo da operação: esperado 2.52, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 419.06, f"Custo total: esperado 419.06, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 16.76, f"Custo médio: esperado 16.76, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.52, f"Custo da operação (DB): esperado 2.52, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 419.06, f"Custo total (DB): esperado 419.06, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 16.76, f"Custo médio (DB): esperado 16.76, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 2 registrada sem aviso de erro: estoque 25, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 419,06, custo médio R$ 16,76, resultado não aplicável.')
     # <ACTION> Adicionar venda de 25 a R$ 27,25 em 2021/1/26, corretagem R$ 2,49 e Taxa B3 de R$ 0,21 </ACTION>
     # <RESULT> Operação 3 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,21, custo da operação R$ 2,70, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 259,49 </RESULT>
@@ -104,16 +106,17 @@ def test_crud_bolsa_sequencia_especifica_1(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 25, f"Quantidade da operação: esperado 25, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 27.25, f"Preço da operação: esperado 27.25, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 0, f"Estoque após a operação: esperado 0, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 0, f"Estoque (campo Em estoque da UI): esperado 0, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.21, f"Taxa B3 da operação: esperado 0.21, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.70, f"Custo da operação: esperado 2.70, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 0.00, f"Custo total: esperado 0.00, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 0.00, f"Custo médio: esperado 0.00, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == 259.49, f"Resultado da operação: esperado 259.49, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.70, f"Custo da operação (DB): esperado 2.70, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 0.00, f"Custo total (DB): esperado 0.00, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 0.00, f"Custo médio (DB): esperado 0.00, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == 259.49, f"Resultado da operação (DB): esperado 259.49, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 3 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,21, custo da operação R$ 2,70, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 259,49.')
 
 
@@ -185,16 +188,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 18, f"Quantidade da operação: esperado 18, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 14.14, f"Preço da operação: esperado 14.14, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 18, f"Estoque após a operação: esperado 18, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 18, f"Estoque (campo Em estoque da UI): esperado 18, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.08, f"Taxa B3 da operação: esperado 0.08, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.57, f"Custo da operação: esperado 2.57, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 257.09, f"Custo total: esperado 257.09, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 14.28, f"Custo médio: esperado 14.28, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.57, f"Custo da operação (DB): esperado 2.57, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 257.09, f"Custo total (DB): esperado 257.09, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 14.28, f"Custo médio (DB): esperado 14.28, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 1 registrada sem aviso de erro: estoque 18, Taxa B3 R$ 0,08, custo da operação R$ 2,57, custo total R$ 257,09, custo médio R$ 14,28, resultado não aplicável.')
     # <ACTION> Adicionar venda de 4 a R$ 14,70 em 2020/4/28, corretagem R$ 2,49 e Taxa B3 de R$ 0,02 </ACTION>
     # <RESULT> Operação 2 registrada sem aviso de erro: estoque 14, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 199,96, custo médio R$ 14,28, resultado R$ -0,84 </RESULT>
@@ -203,16 +207,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 4, f"Quantidade da operação: esperado 4, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 14.70, f"Preço da operação: esperado 14.70, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 14, f"Estoque após a operação: esperado 14, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 14, f"Estoque (campo Em estoque da UI): esperado 14, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.02, f"Taxa B3 da operação: esperado 0.02, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.51, f"Custo da operação: esperado 2.51, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 199.96, f"Custo total: esperado 199.96, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 14.28, f"Custo médio: esperado 14.28, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == -0.84, f"Resultado da operação: esperado -0.84, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.51, f"Custo da operação (DB): esperado 2.51, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 199.96, f"Custo total (DB): esperado 199.96, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 14.28, f"Custo médio (DB): esperado 14.28, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == -0.84, f"Resultado da operação (DB): esperado -0.84, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 2 registrada sem aviso de erro: estoque 14, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 199,96, custo médio R$ 14,28, resultado R$ -0,84.')
     # <ACTION> Adicionar venda de 4 a R$ 14,71 em 2020/4/28, corretagem R$ 2,49 e Taxa B3 de R$ 0,02 </ACTION>
     # <RESULT> Operação 3 registrada sem aviso de erro: estoque 10, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 142,83, custo médio R$ 14,28, resultado R$ -0,80 </RESULT>
@@ -221,16 +226,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 4, f"Quantidade da operação: esperado 4, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 14.71, f"Preço da operação: esperado 14.71, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 10, f"Estoque após a operação: esperado 10, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 10, f"Estoque (campo Em estoque da UI): esperado 10, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.02, f"Taxa B3 da operação: esperado 0.02, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.51, f"Custo da operação: esperado 2.51, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 142.83, f"Custo total: esperado 142.83, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 14.28, f"Custo médio: esperado 14.28, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == -0.80, f"Resultado da operação: esperado -0.80, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.51, f"Custo da operação (DB): esperado 2.51, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 142.83, f"Custo total (DB): esperado 142.83, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 14.28, f"Custo médio (DB): esperado 14.28, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == -0.80, f"Resultado da operação (DB): esperado -0.80, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 3 registrada sem aviso de erro: estoque 10, Taxa B3 R$ 0,02, custo da operação R$ 2,51, custo total R$ 142,83, custo médio R$ 14,28, resultado R$ -0,80.')
     # <ACTION> Adicionar venda de 6 a R$ 15,66 em 2020/5/5, corretagem R$ 2,49 e Taxa B3 de R$ 0,03 </ACTION>
     # <RESULT> Operação 4 registrada sem aviso de erro: estoque 4, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 57,13, custo médio R$ 14,28, resultado R$ 5,74 </RESULT>
@@ -239,16 +245,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 6, f"Quantidade da operação: esperado 6, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 15.66, f"Preço da operação: esperado 15.66, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 4, f"Estoque após a operação: esperado 4, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 4, f"Estoque (campo Em estoque da UI): esperado 4, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.03, f"Taxa B3 da operação: esperado 0.03, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.52, f"Custo da operação: esperado 2.52, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 57.13, f"Custo total: esperado 57.13, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 14.28, f"Custo médio: esperado 14.28, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == 5.74, f"Resultado da operação: esperado 5.74, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.52, f"Custo da operação (DB): esperado 2.52, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 57.13, f"Custo total (DB): esperado 57.13, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 14.28, f"Custo médio (DB): esperado 14.28, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == 5.74, f"Resultado da operação (DB): esperado 5.74, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 4 registrada sem aviso de erro: estoque 4, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 57,13, custo médio R$ 14,28, resultado R$ 5,74.')
     # <ACTION> Adicionar venda de 4 a R$ 27,95 em 2020/9/28, corretagem R$ 2,49 e Taxa B3 de R$ 0,04 </ACTION>
     # <RESULT> Operação 5 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,13 </RESULT>
@@ -257,16 +264,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 4, f"Quantidade da operação: esperado 4, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 27.95, f"Preço da operação: esperado 27.95, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 0, f"Estoque após a operação: esperado 0, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 0, f"Estoque (campo Em estoque da UI): esperado 0, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.04, f"Taxa B3 da operação: esperado 0.04, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.53, f"Custo da operação: esperado 2.53, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 0.00, f"Custo total: esperado 0.00, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 0.00, f"Custo médio: esperado 0.00, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == 52.13, f"Resultado da operação: esperado 52.13, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.53, f"Custo da operação (DB): esperado 2.53, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 0.00, f"Custo total (DB): esperado 0.00, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 0.00, f"Custo médio (DB): esperado 0.00, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == 52.13, f"Resultado da operação (DB): esperado 52.13, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 5 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 52,13.')
     # <ACTION> Adicionar compra de 2 a R$ 43,96 em 2021/2/8, corretagem R$ 2,49 e Taxa B3 de R$ 0,03 </ACTION>
     # <RESULT> Operação 6 registrada sem aviso de erro: estoque 2, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 90,44, custo médio R$ 45,22, resultado não aplicável </RESULT>
@@ -275,16 +283,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 2, f"Quantidade da operação: esperado 2, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 43.96, f"Preço da operação: esperado 43.96, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 2, f"Estoque após a operação: esperado 2, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 2, f"Estoque (campo Em estoque da UI): esperado 2, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.03, f"Taxa B3 da operação: esperado 0.03, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.52, f"Custo da operação: esperado 2.52, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 90.44, f"Custo total: esperado 90.44, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 45.22, f"Custo médio: esperado 45.22, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.52, f"Custo da operação (DB): esperado 2.52, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 90.44, f"Custo total (DB): esperado 90.44, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 45.22, f"Custo médio (DB): esperado 45.22, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 6 registrada sem aviso de erro: estoque 2, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 90,44, custo médio R$ 45,22, resultado não aplicável.')
     # <ACTION> Adicionar venda de 2 a R$ 40,45 em 2021/3/12, corretagem R$ 2,49 e Taxa B3 de R$ 0,03 </ACTION>
     # <RESULT> Operação 7 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -12,06 </RESULT>
@@ -293,16 +302,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 2, f"Quantidade da operação: esperado 2, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 40.45, f"Preço da operação: esperado 40.45, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 0, f"Estoque após a operação: esperado 0, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 0, f"Estoque (campo Em estoque da UI): esperado 0, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.03, f"Taxa B3 da operação: esperado 0.03, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.52, f"Custo da operação: esperado 2.52, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 0.00, f"Custo total: esperado 0.00, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 0.00, f"Custo médio: esperado 0.00, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == -12.06, f"Resultado da operação: esperado -12.06, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.52, f"Custo da operação (DB): esperado 2.52, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 0.00, f"Custo total (DB): esperado 0.00, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 0.00, f"Custo médio (DB): esperado 0.00, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == -12.06, f"Resultado da operação (DB): esperado -12.06, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 7 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -12,06.')
     # <ACTION> Adicionar compra de 5 a R$ 100,00 em 2021/4/12, corretagem R$ 2,49 e Taxa B3 de R$ 0,15 </ACTION>
     # <RESULT> Operação 8 registrada sem aviso de erro: estoque 5, Taxa B3 R$ 0,15, custo da operação R$ 2,64, custo total R$ 502,64, custo médio R$ 100,53, resultado não aplicável </RESULT>
@@ -311,16 +321,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 5, f"Quantidade da operação: esperado 5, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 100.00, f"Preço da operação: esperado 100.00, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 5, f"Estoque após a operação: esperado 5, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 5, f"Estoque (campo Em estoque da UI): esperado 5, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.15, f"Taxa B3 da operação: esperado 0.15, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.64, f"Custo da operação: esperado 2.64, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 502.64, f"Custo total: esperado 502.64, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 100.53, f"Custo médio: esperado 100.53, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.64, f"Custo da operação (DB): esperado 2.64, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 502.64, f"Custo total (DB): esperado 502.64, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 100.53, f"Custo médio (DB): esperado 100.53, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 8 registrada sem aviso de erro: estoque 5, Taxa B3 R$ 0,15, custo da operação R$ 2,64, custo total R$ 502,64, custo médio R$ 100,53, resultado não aplicável.')
     # <ACTION> Adicionar venda de 5 a R$ 200,00 em 2021/4/13, corretagem R$ 2,49 e Taxa B3 de R$ 0,30 </ACTION>
     # <RESULT> Operação 9 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,30, custo da operação R$ 2,79, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 494,57 </RESULT>
@@ -329,16 +340,17 @@ def test_crud_bolsa_sequencia_especifica_2(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 5, f"Quantidade da operação: esperado 5, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 200.00, f"Preço da operação: esperado 200.00, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 0, f"Estoque após a operação: esperado 0, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 0, f"Estoque (campo Em estoque da UI): esperado 0, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.30, f"Taxa B3 da operação: esperado 0.30, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.79, f"Custo da operação: esperado 2.79, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 0.00, f"Custo total: esperado 0.00, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 0.00, f"Custo médio: esperado 0.00, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == 494.57, f"Resultado da operação: esperado 494.57, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.79, f"Custo da operação (DB): esperado 2.79, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 0.00, f"Custo total (DB): esperado 0.00, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 0.00, f"Custo médio (DB): esperado 0.00, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == 494.57, f"Resultado da operação (DB): esperado 494.57, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 9 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,30, custo da operação R$ 2,79, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ 494,57.')
 
 
@@ -395,16 +407,17 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 4, f"Quantidade da operação: esperado 4, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 51.53, f"Preço da operação: esperado 51.53, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 4, f"Estoque após a operação: esperado 4, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 4, f"Estoque (campo Em estoque da UI): esperado 4, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.07, f"Taxa B3 da operação: esperado 0.07, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.56, f"Custo da operação: esperado 2.56, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 208.68, f"Custo total: esperado 208.68, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 52.17, f"Custo médio: esperado 52.17, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.56, f"Custo da operação (DB): esperado 2.56, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 208.68, f"Custo total (DB): esperado 208.68, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 52.17, f"Custo médio (DB): esperado 52.17, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 1 registrada sem aviso de erro: estoque 4, Taxa B3 R$ 0,07, custo da operação R$ 2,56, custo total R$ 208,68, custo médio R$ 52,17, resultado não aplicável.')
     # <ACTION> Adicionar venda de 2 a R$ 55,00 em 2021/2/23, corretagem R$ 2,49 e Taxa B3 de R$ 0,04 </ACTION>
     # <RESULT> Operação 2 registrada sem aviso de erro: estoque 2, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 104,34, custo médio R$ 52,17, resultado R$ 3,13 </RESULT>
@@ -413,16 +426,17 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 2, f"Quantidade da operação: esperado 2, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 55.00, f"Preço da operação: esperado 55.00, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 2, f"Estoque após a operação: esperado 2, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 2, f"Estoque (campo Em estoque da UI): esperado 2, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.04, f"Taxa B3 da operação: esperado 0.04, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.53, f"Custo da operação: esperado 2.53, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 104.34, f"Custo total: esperado 104.34, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 52.17, f"Custo médio: esperado 52.17, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == 3.13, f"Resultado da operação: esperado 3.13, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.53, f"Custo da operação (DB): esperado 2.53, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 104.34, f"Custo total (DB): esperado 104.34, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 52.17, f"Custo médio (DB): esperado 52.17, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == 3.13, f"Resultado da operação (DB): esperado 3.13, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 2 registrada sem aviso de erro: estoque 2, Taxa B3 R$ 0,04, custo da operação R$ 2,53, custo total R$ 104,34, custo médio R$ 52,17, resultado R$ 3,13.')
     # <ACTION> Adicionar venda de 2 a R$ 48,31 em 2021/3/15, corretagem R$ 2,49 e Taxa B3 de R$ 0,03 </ACTION>
     # <RESULT> Operação 3 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -10,24 </RESULT>
@@ -431,16 +445,17 @@ def test_crud_bolsa_sequencia_especifica_3(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 2, f"Quantidade da operação: esperado 2, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 48.31, f"Preço da operação: esperado 48.31, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 0, f"Estoque após a operação: esperado 0, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 0, f"Estoque (campo Em estoque da UI): esperado 0, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.03, f"Taxa B3 da operação: esperado 0.03, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.52, f"Custo da operação: esperado 2.52, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 0.00, f"Custo total: esperado 0.00, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 0.00, f"Custo médio: esperado 0.00, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == -10.24, f"Resultado da operação: esperado -10.24, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.52, f"Custo da operação (DB): esperado 2.52, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 0.00, f"Custo total (DB): esperado 0.00, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 0.00, f"Custo médio (DB): esperado 0.00, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == -10.24, f"Resultado da operação (DB): esperado -10.24, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 3 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,03, custo da operação R$ 2,52, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -10,24.')
 
 
@@ -496,16 +511,17 @@ def test_crud_bolsa_sequencia_especifica_4(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Compra", f"Tipo da operação: esperado 'Compra', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 1, f"Quantidade da operação: esperado 1, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 28.34, f"Preço da operação: esperado 28.34, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 1, f"Estoque após a operação: esperado 1, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 1, f"Estoque (campo Em estoque da UI): esperado 1, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.01, f"Taxa B3 da operação: esperado 0.01, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.50, f"Custo da operação: esperado 2.50, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 30.84, f"Custo total: esperado 30.84, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 30.84, f"Custo médio: esperado 30.84, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == "NULL", f"Resultado da operação: esperado 'NULL', observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.50, f"Custo da operação (DB): esperado 2.50, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 30.84, f"Custo total (DB): esperado 30.84, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 30.84, f"Custo médio (DB): esperado 30.84, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert operacao_db["Resultado"] == "NULL", f"Resultado da operação (DB): esperado 'NULL', observado {operacao_db['Resultado']!r}"
     logger.info('[OK] Operação 1 registrada sem aviso de erro: estoque 1, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 30,84, custo médio R$ 30,84, resultado não aplicável.')
     # <ACTION> Adicionar venda de 1 a R$ 28,07 em 2021/2/8, corretagem R$ 2,49 e Taxa B3 de R$ 0,01 </ACTION>
     # <RESULT> Operação 2 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -5,27 </RESULT>
@@ -514,14 +530,15 @@ def test_crud_bolsa_sequencia_especifica_4(harness, assure_account_exists, login
     assert popups == [], f"Popups de erro: esperado [], observado {popups!r}"
     assert retorno["registros"]["pagina"] == "RegistrosBolsa", f"Página após registrar operação: esperado 'RegistrosBolsa', observado {retorno['registros']['pagina']!r}"
     operacao = retorno["operacoes_bruto_ui"][-1]
+    operacao_db = retorno["operacoes_bruto_db"][-1]
     assert operacao["Tipo"] == "Venda", f"Tipo da operação: esperado 'Venda', observado {operacao['Tipo']!r}"
     assert operacao["Qqt"] == 1, f"Quantidade da operação: esperado 1, observado {operacao['Qqt']!r}"
     assert operacao["Preco"] == 28.07, f"Preço da operação: esperado 28.07, observado {operacao['Preco']!r}"
     assert operacao["Corretagem"] == 2.49, f"Corretagem da operação: esperado 2.49, observado {operacao['Corretagem']!r}"
-    assert operacao["Estoque"] == 0, f"Estoque após a operação: esperado 0, observado {operacao['Estoque']!r}"
+    assert float(retorno["registros"]["estoque"]) == 0, f"Estoque (campo Em estoque da UI): esperado 0, observado {float(retorno['registros']['estoque'])!r}"
     assert operacao["TaxaB3"] == 0.01, f"Taxa B3 da operação: esperado 0.01, observado {operacao['TaxaB3']!r}"
-    assert operacao["CustoDaOperacao"] == 2.50, f"Custo da operação: esperado 2.50, observado {operacao['CustoDaOperacao']!r}"
-    assert operacao["CustoTotal"] == 0.00, f"Custo total: esperado 0.00, observado {operacao['CustoTotal']!r}"
-    assert operacao["CustoMedio"] == 0.00, f"Custo médio: esperado 0.00, observado {operacao['CustoMedio']!r}"
-    assert operacao["Resultado"] == -5.27, f"Resultado da operação: esperado -5.27, observado {operacao['Resultado']!r}"
+    assert round(operacao_db["CustoDaOperacao"], 2) == 2.50, f"Custo da operação (DB): esperado 2.50, observado {round(operacao_db['CustoDaOperacao'], 2)!r}"
+    assert round(operacao_db["CustoTotal"], 2) == 0.00, f"Custo total (DB): esperado 0.00, observado {round(operacao_db['CustoTotal'], 2)!r}"
+    assert round(operacao_db["CustoMedio"], 2) == 0.00, f"Custo médio (DB): esperado 0.00, observado {round(operacao_db['CustoMedio'], 2)!r}"
+    assert round(operacao_db["Resultado"], 2) == -5.27, f"Resultado da operação (DB): esperado -5.27, observado {round(operacao_db['Resultado'], 2)!r}"
     logger.info('[OK] Operação 2 registrada sem aviso de erro: estoque 0, Taxa B3 R$ 0,01, custo da operação R$ 2,50, custo total R$ 0,00, custo médio R$ 0,00, resultado R$ -5,27.')
