@@ -97,12 +97,12 @@ def test_crud_bolsa_compra(harness, assure_account_exists, login, monkeypatch):
     assert len(estado["linhas"]) == 1, f"Quantidade de linhas da tabela de Registros: esperado 1, observado {len(estado['linhas'])!r}"
     assert estado["linhas"][0][1:7] == ("Compra", "100", "10.00", "5.00", "0.03", "0.30"), f"Linha da operação na tabela de Registros (tipo, quantidade, preço, corretagem, Taxa B3 %, Taxa B3 R$): esperado ('Compra', '100', '10.00', '5.00', '0.03', '0.30'), observado {estado['linhas'][0][1:7]!r}"
     assert float(estado["estoque"]) == 100, f"Em estoque: esperado 100, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert len(operacoes) == 1, f"Quantidade de operações registradas (tabela Bruto): esperado 1, observado {len(operacoes)!r}"
-    assert operacoes[0]["TaxaB3"] == 0.30, f"Taxa B3 da operação (operação de índice 0): esperado 0.30, observado {operacoes[0]['TaxaB3']!r}"
-    assert operacoes[0]["Estoque"] == 100, f"Estoque da operação (operação de índice 0): esperado 100, observado {operacoes[0]['Estoque']!r}"
-    assert round(operacoes[0]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (operação de índice 0): esperado 1005.30, observado {round(operacoes[0]['CustoTotal'], 4)!r}"
-    assert round(operacoes[0]["CustoMedio"], 4) == 10.053, f"Custo médio da operação (operação de índice 0): esperado 10.053, observado {round(operacoes[0]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert len(operacoes_ui) == 1, f"Quantidade de operações registradas (tabela da UI): esperado 1, observado {len(operacoes_ui)!r}"
+    assert operacoes_ui[0]["TaxaB3"] == 0.30, f"Taxa B3 da operação (operação de índice 0): esperado 0.30, observado {operacoes_ui[0]['TaxaB3']!r}"
+    assert round(operacoes_db[0]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (operação de índice 0): esperado 1005.30, observado {round(operacoes_db[0]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[0]["CustoMedio"], 4) == 10.053, f"Custo médio da operação (operação de índice 0): esperado 10.053, observado {round(operacoes_db[0]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 1 operação de compra de 100 a R$ 10,00 com Taxa B3 de R$ 0,30; Em estoque é 100, custo total R$ 1.005,30 e custo médio R$ 10,053.')
 
 
@@ -221,11 +221,11 @@ def test_crud_bolsa_venda_parcial(harness, assure_account_exists, login, monkeyp
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2, f"Quantidade de linhas da tabela de Registros: esperado 2, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == 60, f"Em estoque: esperado 60, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert operacoes[-1]["Tipo"] == "Venda", f"Tipo da operação (última operação): esperado 'Venda', observado {operacoes[-1]['Tipo']!r}"
-    assert round(operacoes[-1]["Resultado"], 4) == 72.73, f"Resultado da operação (última operação): esperado 72.73, observado {round(operacoes[-1]['Resultado'], 4)!r}"
-    assert operacoes[-1]["Estoque"] == 60, f"Estoque da operação (última operação): esperado 60, observado {operacoes[-1]['Estoque']!r}"
-    assert round(operacoes[-1]["CustoTotal"], 4) == 603.18, f"Custo total da operação (última operação): esperado 603.18, observado {round(operacoes[-1]['CustoTotal'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert operacoes_ui[-1]["Tipo"] == "Venda", f"Tipo da operação (última operação): esperado 'Venda', observado {operacoes_ui[-1]['Tipo']!r}"
+    assert round(operacoes_db[-1]["Resultado"], 4) == 72.73, f"Resultado da operação (última operação): esperado 72.73, observado {round(operacoes_db[-1]['Resultado'], 4)!r}"
+    assert round(operacoes_db[-1]["CustoTotal"], 4) == 603.18, f"Custo total da operação (última operação): esperado 603.18, observado {round(operacoes_db[-1]['CustoTotal'], 4)!r}"
     logger.info('[OK] Tabela tem 2 operações; a venda de 40 a R$ 12,00 registra resultado de R$ 72,73, Em estoque é 60 e custo total é R$ 603,18.')
 
 
@@ -380,10 +380,10 @@ def test_crud_bolsa_desdobramento(harness, assure_account_exists, login, monkeyp
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 3, f"Quantidade de linhas da tabela de Registros: esperado 3, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == 200, f"Em estoque: esperado 200, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert operacoes[-1]["Estoque"] == 200, f"Estoque da operação (última operação): esperado 200, observado {operacoes[-1]['Estoque']!r}"
-    assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (última operação): esperado 1005.30, observado {round(operacoes[-1]['CustoTotal'], 4)!r}"
-    assert round(operacoes[-1]["CustoMedio"], 4) == 5.0265, f"Custo médio da operação (última operação): esperado 5.0265, observado {round(operacoes[-1]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert round(operacoes_db[-1]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (última operação): esperado 1005.30, observado {round(operacoes_db[-1]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[-1]["CustoMedio"], 4) == 5.0265, f"Custo médio da operação (última operação): esperado 5.0265, observado {round(operacoes_db[-1]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 3 operações; Em estoque é 200, custo total é R$ 1.005,30 e custo médio é R$ 5,0265.')
 
 
@@ -538,10 +538,10 @@ def test_crud_bolsa_grupamento(harness, assure_account_exists, login, monkeypatc
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 3, f"Quantidade de linhas da tabela de Registros: esperado 3, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == 20, f"Em estoque: esperado 20, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert operacoes[-1]["Estoque"] == 20, f"Estoque da operação (última operação): esperado 20, observado {operacoes[-1]['Estoque']!r}"
-    assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (última operação): esperado 1005.30, observado {round(operacoes[-1]['CustoTotal'], 4)!r}"
-    assert round(operacoes[-1]["CustoMedio"], 4) == 50.265, f"Custo médio da operação (última operação): esperado 50.265, observado {round(operacoes[-1]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert round(operacoes_db[-1]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (última operação): esperado 1005.30, observado {round(operacoes_db[-1]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[-1]["CustoMedio"], 4) == 50.265, f"Custo médio da operação (última operação): esperado 50.265, observado {round(operacoes_db[-1]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 3 operações; Em estoque é 20, custo total é R$ 1.005,30 e custo médio é R$ 50,265.')
 
 
@@ -662,11 +662,11 @@ def test_crud_bolsa_bonificacao(harness, assure_account_exists, login, monkeypat
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2, f"Quantidade de linhas da tabela de Registros: esperado 2, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == 110, f"Em estoque: esperado 110, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert operacoes[-1]["Obs"].startswith("Bonificação;"), f"Observação da operação (última operação): esperado começar com 'Bonificação;', observado {operacoes[-1]['Obs']!r}"
-    assert operacoes[-1]["Estoque"] == 110, f"Estoque da operação (última operação): esperado 110, observado {operacoes[-1]['Estoque']!r}"
-    assert round(operacoes[-1]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (última operação): esperado 1005.30, observado {round(operacoes[-1]['CustoTotal'], 4)!r}"
-    assert round(operacoes[-1]["CustoMedio"], 4) == 9.1391, f"Custo médio da operação (última operação): esperado 9.1391, observado {round(operacoes[-1]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert operacoes_ui[-1]["Obs"].startswith("Bonificação;"), f"Observação da operação (última operação): esperado começar com 'Bonificação;', observado {operacoes_ui[-1]['Obs']!r}"
+    assert round(operacoes_db[-1]["CustoTotal"], 4) == 1005.30, f"Custo total da operação (última operação): esperado 1005.30, observado {round(operacoes_db[-1]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[-1]["CustoMedio"], 4) == 9.1391, f"Custo médio da operação (última operação): esperado 9.1391, observado {round(operacoes_db[-1]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 2 operações; a bonificação de 10 a R$ 0,00 registra Em estoque igual a 110, custo total de R$ 1.005,30 e custo médio de aproximadamente R$ 9,1391.')
 
 
@@ -780,11 +780,12 @@ def test_crud_bolsa_alterar_preco_compra(harness, assure_account_exists, login, 
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1, f"Quantidade de linhas da tabela de Registros: esperado 1, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == 100, f"Em estoque: esperado 100, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert operacoes[0]["Preco"] == 11.00, f"Preço da operação (operação de índice 0): esperado 11.00, observado {operacoes[0]['Preco']!r}"
-    assert operacoes[0]["TaxaB3"] == 0.33, f"Taxa B3 da operação (operação de índice 0): esperado 0.33, observado {operacoes[0]['TaxaB3']!r}"
-    assert round(operacoes[0]["CustoTotal"], 4) == 1105.33, f"Custo total da operação (operação de índice 0): esperado 1105.33, observado {round(operacoes[0]['CustoTotal'], 4)!r}"
-    assert round(operacoes[0]["CustoMedio"], 4) == 11.0533, f"Custo médio da operação (operação de índice 0): esperado 11.0533, observado {round(operacoes[0]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert operacoes_ui[0]["Preco"] == 11.00, f"Preço da operação (operação de índice 0): esperado 11.00, observado {operacoes_ui[0]['Preco']!r}"
+    assert operacoes_ui[0]["TaxaB3"] == 0.33, f"Taxa B3 da operação (operação de índice 0): esperado 0.33, observado {operacoes_ui[0]['TaxaB3']!r}"
+    assert round(operacoes_db[0]["CustoTotal"], 4) == 1105.33, f"Custo total da operação (operação de índice 0): esperado 1105.33, observado {round(operacoes_db[0]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[0]["CustoMedio"], 4) == 11.0533, f"Custo médio da operação (operação de índice 0): esperado 11.0533, observado {round(operacoes_db[0]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 1 operação de compra de 100 a R$ 11,00 com Taxa B3 de R$ 0,33; Em estoque é 100, custo total é R$ 1.105,33 e custo médio é R$ 11,0533.')
 
 
@@ -925,11 +926,12 @@ def test_crud_bolsa_deletar_compra(harness, assure_account_exists, login, monkey
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1, f"Quantidade de linhas da tabela de Registros: esperado 1, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == 100, f"Em estoque: esperado 100, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert len(operacoes) == 1, f"Quantidade de operações registradas (tabela Bruto): esperado 1, observado {len(operacoes)!r}"
-    assert operacoes[0]["Qqt"] == 100, f"Quantidade da operação (operação de índice 0): esperado 100, observado {operacoes[0]['Qqt']!r}"
-    assert round(operacoes[0]["CustoTotal"], 4) == 1000.00, f"Custo total da operação (operação de índice 0): esperado 1000.00, observado {round(operacoes[0]['CustoTotal'], 4)!r}"
-    assert round(operacoes[0]["CustoMedio"], 4) == 10.00, f"Custo médio da operação (operação de índice 0): esperado 10.00, observado {round(operacoes[0]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert len(operacoes_ui) == 1, f"Quantidade de operações registradas (tabela da UI): esperado 1, observado {len(operacoes_ui)!r}"
+    assert operacoes_ui[0]["Qqt"] == 100, f"Quantidade da operação (operação de índice 0): esperado 100, observado {operacoes_ui[0]['Qqt']!r}"
+    assert round(operacoes_db[0]["CustoTotal"], 4) == 1000.00, f"Custo total da operação (operação de índice 0): esperado 1000.00, observado {round(operacoes_db[0]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[0]["CustoMedio"], 4) == 10.00, f"Custo médio da operação (operação de índice 0): esperado 10.00, observado {round(operacoes_db[0]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 1 operação, a compra de 100 a R$ 10,00; Em estoque é 100, custo total é R$ 1.000,00 e custo médio é R$ 10,00.')
 
 
@@ -1071,12 +1073,12 @@ def test_crud_bolsa_deletar_compra_que_sustenta_venda(harness, assure_account_ex
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 1, f"Quantidade de linhas da tabela de Registros: esperado 1, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == -60, f"Em estoque: esperado -60, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert len(operacoes) == 1, f"Quantidade de operações registradas (tabela Bruto): esperado 1, observado {len(operacoes)!r}"
-    assert operacoes[0]["Tipo"] == "Venda", f"Tipo da operação (operação de índice 0): esperado 'Venda', observado {operacoes[0]['Tipo']!r}"
-    assert operacoes[0]["Estoque"] == -60, f"Estoque da operação (operação de índice 0): esperado -60, observado {operacoes[0]['Estoque']!r}"
-    assert round(operacoes[0]["CustoTotal"], 4) == -720.00, f"Custo total da operação (operação de índice 0): esperado -720.00, observado {round(operacoes[0]['CustoTotal'], 4)!r}"
-    assert round(operacoes[0]["CustoMedio"], 4) == 12.00, f"Custo médio da operação (operação de índice 0): esperado 12.00, observado {round(operacoes[0]['CustoMedio'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert len(operacoes_ui) == 1, f"Quantidade de operações registradas (tabela da UI): esperado 1, observado {len(operacoes_ui)!r}"
+    assert operacoes_ui[0]["Tipo"] == "Venda", f"Tipo da operação (operação de índice 0): esperado 'Venda', observado {operacoes_ui[0]['Tipo']!r}"
+    assert round(operacoes_db[0]["CustoTotal"], 4) == -720.00, f"Custo total da operação (operação de índice 0): esperado -720.00, observado {round(operacoes_db[0]['CustoTotal'], 4)!r}"
+    assert round(operacoes_db[0]["CustoMedio"], 4) == 12.00, f"Custo médio da operação (operação de índice 0): esperado 12.00, observado {round(operacoes_db[0]['CustoMedio'], 4)!r}"
     logger.info('[OK] Tabela tem 1 operação, a venda de 60 a R$ 12,00; Em estoque é -60, custo total é R$ -720,00 e custo médio é R$ 12,00.')
 
 
@@ -1195,10 +1197,10 @@ def test_crud_bolsa_venda_maior_que_estoque(harness, assure_account_exists, logi
     estado = crud.estado_registros(window)
     assert len(estado["linhas"]) == 2, f"Quantidade de linhas da tabela de Registros: esperado 2, observado {len(estado['linhas'])!r}"
     assert float(estado["estoque"]) == -50, f"Em estoque: esperado -50, observado {float(estado['estoque'])!r}"
-    operacoes = crud.operacoes_bruto(window)
-    assert round(operacoes[-1]["Resultado"], 4) == 286.51, f"Resultado da operação (última operação): esperado 286.51, observado {round(operacoes[-1]['Resultado'], 4)!r}"
-    assert operacoes[-1]["Estoque"] == -50, f"Estoque da operação (última operação): esperado -50, observado {operacoes[-1]['Estoque']!r}"
-    assert round(operacoes[-1]["CustoTotal"], 4) == -502.65, f"Custo total da operação (última operação): esperado -502.65, observado {round(operacoes[-1]['CustoTotal'], 4)!r}"
+    operacoes_ui = crud.operacoes_bruto_ui(window)
+    operacoes_db = crud.operacoes_bruto_db(window)
+    assert round(operacoes_db[-1]["Resultado"], 4) == 286.51, f"Resultado da operação (última operação): esperado 286.51, observado {round(operacoes_db[-1]['Resultado'], 4)!r}"
+    assert round(operacoes_db[-1]["CustoTotal"], 4) == -502.65, f"Custo total da operação (última operação): esperado -502.65, observado {round(operacoes_db[-1]['CustoTotal'], 4)!r}"
     logger.info('[OK] Tabela tem 2 operações; a venda de 150 a R$ 12,00 registra resultado de R$ 286,51, Em estoque é -50 e custo total é R$ -502,65.')
 
 

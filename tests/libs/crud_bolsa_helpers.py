@@ -3,10 +3,11 @@
 
 Interações reais com a HMI verdadeira (cliques via qtbot, popup
 de calendário e popup de relógio de verdade) e leitura do estado
-resultante (tabela de Registros, campo Em estoque e linhas da
-tabela Bruto, onde ficam custo total, custo médio e resultado,
-que a tabela da página não mostra). Sem asserts aqui: quem
-confere o resultado é o teste.
+resultante, sem misturar as fontes: operacoes_bruto_ui e o
+campo Em estoque (estado_registros) vêm só da UI;
+operacoes_bruto_db traz só as linhas cruas do banco, onde
+ficam custo total, custo médio e resultado, que a página não
+mostra. Sem asserts aqui: quem confere o resultado é o teste.
 """
 from PyQt5.QtCore import QDate, Qt
 from PyQt5.QtWidgets import QApplication
@@ -157,11 +158,12 @@ def selecionar_linha(window, qtbot, linha, for_visual_check):
                    for indice in tabela.selectedIndexes()})
 
 
-def operacoes_bruto(window):
-    """Linhas da tabela Bruto de PETR4/XP, em ordem de registro.
+def operacoes_bruto_db(window):
+    """Linhas cruas da tabela Bruto de PETR4/XP, em ordem de registro.
 
-    É onde ficam Estoque, CustoTotal, CustoMédio e Resultado,
-    que a tabela de Registros não mostra.
+    Só DB: é onde ficam CustoTotal, CustoMedio e Resultado, que
+    a página de Registros não mostra. Estoque não se lê daqui:
+    vem do campo Em estoque da UI.
     """
     linhas, _ = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨PETR4¨XP¨Bolsa¨Bruto")
@@ -170,6 +172,32 @@ def operacoes_bruto(window):
                "CustoDaOperacao", "CustoTotal", "CustoMedio",
                "Resultado")
     return [dict(zip(colunas, linha)) for linha in linhas]
+
+
+def operacoes_bruto_ui(window):
+    """Operações como apresentadas na UI, em ordem de registro.
+
+    Só UI: Data, Tipo, Qqt, Preco, Corretagem, TaxaB3Per, TaxaB3
+    e Obs são lidos das células da tabela de Registros (a mais
+    recente aparece primeiro na tela, por isso a inversão).
+    Nada aqui vem do banco.
+    """
+    tabela = window.Table_Operacoes_Realizadas_com_Ativo
+    colunas = ("Data", "Tipo", "Qqt", "Preco", "Corretagem",
+               "TaxaB3Per", "TaxaB3", "Obs")
+    linhas_ui = []
+    for linha in range(tabela.rowCount()):
+        celulas = [tabela.item(linha, coluna).text()
+                   for coluna in range(len(colunas))]
+        if celulas[1] == "VAZIO":
+            continue
+        operacao = dict(zip(colunas, celulas))
+        operacao["Qqt"] = int(float(operacao["Qqt"]))
+        for campo in ("Preco", "Corretagem", "TaxaB3Per", "TaxaB3"):
+            operacao[campo] = float(operacao[campo])
+        linhas_ui.append(operacao)
+    linhas_ui.reverse()
+    return linhas_ui
 
 
 def texto_rotulo(window, attr):
@@ -196,4 +224,5 @@ def adicionar_operacao(harness, ano, mes, dia, hora, tipo, qqt, preco):
            harness.for_visual_check)
     voltar(window, qtbot, harness.for_visual_check)
     return {"estado": estado_registros(window),
-            "operacoes": operacoes_bruto(window)}
+            "operacoes_bruto_ui": operacoes_bruto_ui(window),
+            "operacoes_bruto_db": operacoes_bruto_db(window)}
