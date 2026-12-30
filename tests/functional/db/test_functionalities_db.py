@@ -44,11 +44,11 @@ def test_create_user(request, login_tester):
     # <RESULT> The account is created and returns True </RESULT>
     assert manager.CriarNovoPerfil(
         login_tester["USER"], login_tester["PASSWORD"], login_tester["EMAIL"],
-        login_tester["CURRENCY"]) is True
+        login_tester["CURRENCY"]) is True, "manager.CriarNovoPerfil( login_tester['USER'], login_tester['PASSWORD'], login_tester['EMAIL'], login_tester['CURRENCY']): esperado True, observado diferente de True"
     logger.info("[OK] The account is created and returns True.")
     # <ACTION> Check whether the user exists in Users.db </ACTION>
     # <RESULT> The user is found right after creation </RESULT>
-    assert manager.CheckIfUserExists(login_tester["USER"]) is True
+    assert manager.CheckIfUserExists(login_tester["USER"]) is True, f"manager.CheckIfUserExists(login_tester['USER']): esperado True, observado {manager.CheckIfUserExists(login_tester['USER'])!r}"
     request.addfinalizer(lambda: (manager.Disconnect(), manager.DeleteUserDB()))
     logger.info("[OK] The user is found right after creation.")
 
@@ -83,12 +83,12 @@ def test_remove_user(request, login_tester):
     # <RESULT> The account is removed from Users.db </RESULT>
     assert manager.CriarNovoPerfil(
         login_tester["USER"], login_tester["PASSWORD"], login_tester["EMAIL"],
-        login_tester["CURRENCY"]) is True
-    assert manager.DeleteUserDB() is True
+        login_tester["CURRENCY"]) is True, "manager.CriarNovoPerfil( login_tester['USER'], login_tester['PASSWORD'], login_tester['EMAIL'], login_tester['CURRENCY']): esperado True, observado diferente de True"
+    assert manager.DeleteUserDB() is True, "manager.DeleteUserDB(): esperado True, observado diferente de True"
     logger.info("[OK] The account is removed from Users.db.")
     # <ACTION> Check whether the user still exists </ACTION>
     # <RESULT> The user no longer exists </RESULT>
-    assert manager.CheckIfUserExists(login_tester["USER"]) is False
+    assert manager.CheckIfUserExists(login_tester["USER"]) is False, f"manager.CheckIfUserExists(login_tester['USER']): esperado False, observado {manager.CheckIfUserExists(login_tester['USER'])!r}"
     logger.info("[OK] The user no longer exists.")
 
 
@@ -138,19 +138,20 @@ def test_get_passwd_by_user_usa_path_registrado(
     assert manager.CriarNovoPerfil(
         user, login_tester["PASSWORD"], login_tester["EMAIL"],
         login_tester["CURRENCY"],
-        str(tmp_path)) is True
+        str(tmp_path)) is True, "manager.CriarNovoPerfil( user, login_tester['PASSWORD'], login_tester['EMAIL'], login_tester['CURRENCY'], str(tmp_path)): esperado True, observado diferente de True"
     request.addfinalizer(
         lambda: (manager.Disconnect(), manager.DeleteUserDB()))
     logger.info("[OK] A conta é criada e retorna True.")
     # <ACTION> Ler a senha pelo nome de usuário </ACTION>
     # <RESULT> A senha gravada no Path registrado é retornada
     # </RESULT>
-    assert manager.GetPasswdByUser(user) == login_tester["PASSWORD"]
+    assert manager.GetPasswdByUser(user) == login_tester["PASSWORD"], f"manager.GetPasswdByUser(user): esperado login_tester['PASSWORD'], observado {manager.GetPasswdByUser(user)!r}"
     logger.info("[OK] A senha gravada no Path registrado é retornada.")
     # <ACTION> Conferir o cwd depois da leitura </ACTION>
     # <RESULT> Nenhum "<usuario>.db" foi criado no cwd </RESULT>
     assert not os.path.exists(
-        os.path.join(os.getcwd(), user + ".db"))
+        os.path.join(os.getcwd(), user + ".db")), f"Arquivo do banco do usuário existe: esperado False, observado {os.path.exists(
+        os.path.join(os.getcwd(), user + '.db'))!r}"
     logger.info("[OK] Nenhum \"<usuario>.db\" foi criado no cwd.")
 
 
@@ -188,11 +189,11 @@ def test_check_if_email_exists(window, assure_account_exists, user_info):
     user, password, email, moedacorrente, userpath = user_info
     # <ACTION> Buscar o e-mail da conta tester em caixa alta </ACTION>
     # <RESULT> O e-mail é encontrado (True) </RESULT>
-    assert window.DBManager.CheckIfEmailExists(email.upper()) is True
+    assert window.DBManager.CheckIfEmailExists(email.upper()) is True, f"window.DBManager.CheckIfEmailExists(email.upper()): esperado True, observado {window.DBManager.CheckIfEmailExists(email.upper())!r}"
     logger.info("[OK] O e-mail é encontrado (True).")
     # <ACTION> Buscar um e-mail desconhecido </ACTION>
     # <RESULT> Nada é encontrado (False) </RESULT>
-    assert window.DBManager.CheckIfEmailExists("ninguem@exemplo.invalid") is False
+    assert window.DBManager.CheckIfEmailExists("ninguem@exemplo.invalid") is False, f"window.DBManager.CheckIfEmailExists('ninguem@exemplo.invalid'): esperado False, observado {window.DBManager.CheckIfEmailExists('ninguem@exemplo.invalid')!r}"
     logger.info("[OK] Nada é encontrado (False).")
 
 
@@ -230,11 +231,11 @@ def test_check_if_user_exists(window, assure_account_exists, user_info):
     user, password, email, moedacorrente, userpath = user_info
     # <ACTION> Buscar o usuário da conta tester </ACTION>
     # <RESULT> O usuário é encontrado (True) </RESULT>
-    assert window.DBManager.CheckIfUserExists(user) is True
+    assert window.DBManager.CheckIfUserExists(user) is True, f"window.DBManager.CheckIfUserExists(user): esperado True, observado {window.DBManager.CheckIfUserExists(user)!r}"
     logger.info("[OK] O usuário é encontrado (True).")
     # <ACTION> Buscar um usuário desconhecido </ACTION>
     # <RESULT> Nada é encontrado (False) </RESULT>
-    assert window.DBManager.CheckIfUserExists("usuario_inexistente_xyz") is False
+    assert window.DBManager.CheckIfUserExists("usuario_inexistente_xyz") is False, f"window.DBManager.CheckIfUserExists('usuario_inexistente_xyz'): esperado False, observado {window.DBManager.CheckIfUserExists('usuario_inexistente_xyz')!r}"
     logger.info("[OK] Nada é encontrado (False).")
 
 def test_read_db(window, assure_account_exists, user_info):
@@ -277,9 +278,9 @@ def test_read_db(window, assure_account_exists, user_info):
         conn.close()
     logger.info(f"DB data: {data}")
     # <RESULT> A linha do Perfil é a da conta tester </RESULT>
-    assert data[0][0] == user
-    assert data[0][2] == email
-    assert data[0][4] == moedacorrente
+    assert data[0][0] == user, f"Usuário gravado no Perfil: esperado user, observado {data[0][0]!r}"
+    assert data[0][2] == email, f"E-mail gravado no Perfil: esperado email, observado {data[0][2]!r}"
+    assert data[0][4] == moedacorrente, f"Moeda corrente gravada no Perfil: esperado moedacorrente, observado {data[0][4]!r}"
     logger.info("[OK] A linha do Perfil é a da conta tester.")
 
 
@@ -313,12 +314,12 @@ def test_add_banco_inserts_bank_and_returns_true(window, assure_account_exists):
     """
     # <ACTION> Add a new bank through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and the bank is stored </RESULT>
-    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True
+    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True, "window.DBManager.AddBanco('Bradesco', 'BRL', None, None): esperado True, observado diferente de True"
     data, _ = window.DBManager.GetDataDB("SELECT * FROM Bancos")
     logger.info("[OK] AddBanco returns True and the bank is stored.")
     # <ACTION> Read the Bancos table and check the bank was stored </ACTION>
     # <RESULT> The Bradesco row is present in Bancos </RESULT>
-    assert any("Bradesco" in str(row[0]) for row in data)
+    assert any("Bradesco" in str(row[0]) for row in data), f"Banco Bradesco gravado: esperado True, observado {any('Bradesco' in str(row[0]) for row in data)!r}"
     logger.info("[OK] The Bradesco row is present in Bancos.")
 
 
@@ -349,8 +350,8 @@ def test_add_banco_returns_false_on_duplicate(window, assure_account_exists):
     """
     # <ACTION> Add the same bank twice through window.DBManager.AddBanco </ACTION>
     # <RESULT> The second call is rejected with False </RESULT>
-    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True
-    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is False
+    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is True, "window.DBManager.AddBanco('Bradesco', 'BRL', None, None): esperado True, observado diferente de True"
+    assert window.DBManager.AddBanco("Bradesco", "BRL", None, None) is False, "window.DBManager.AddBanco('Bradesco', 'BRL', None, None): esperado False, observado diferente de False"
     logger.info("[OK] The second call is rejected with False.")
 
 
@@ -383,7 +384,7 @@ def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exi
     """
     # <ACTION> Add a bank with a quote mode through window.DBManager.AddBanco </ACTION>
     # <RESULT> AddBanco returns True and creates a Cotações-style table </RESULT>
-    assert window.DBManager.AddBanco("Itaú", "BRL", "Auto", "4.8") is True
+    assert window.DBManager.AddBanco("Itaú", "BRL", "Auto", "4.8") is True, "window.DBManager.AddBanco('Itaú', 'BRL', 'Auto', '4.8'): esperado True, observado diferente de True"
     logger.info("[OK] AddBanco returns True and creates a Cotações-style table.")
     # <ACTION> Discover the quotes table name via sqlite_master </ACTION>
     # <RESULT> A Cotações-style table exists </RESULT>
@@ -395,7 +396,7 @@ def test_add_banco_records_cotacao_when_mode_provided(window, assure_account_exi
     # <ACTION> Read the discovered quotes table and check the stored currency </ACTION>
     # <RESULT> The BRL row is present in the quotes table </RESULT>
     # AddBanco stores the currency in the 'Ativo' column (3rd position).
-    assert any(str(row[2]) == "BRL" for row in data)
+    assert any(str(row[2]) == "BRL" for row in data), f"Moeda BRL na cotação do banco Itaú: esperado True, observado {any(str(row[2]) == 'BRL' for row in data)!r}"
     logger.info("[OK] The BRL row is present in the quotes table.")
 
 
@@ -431,14 +432,14 @@ def test_add_deposito_ou_saque_inserts_and_returns_true(window, assure_account_e
     """
     # <ACTION> Register the broker and deposit through window.DBManager </ACTION>
     # <RESULT> Both calls return True and one row is written </RESULT>
-    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True, "window.DBManager.AddCorretora('Bolsa', 'XP', 'BRL'): esperado True, observado diferente de True"
     data = datetime(2024, 3, 15, 10, 30, 0)
-    assert window.DBManager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True
+    assert window.DBManager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True, "window.DBManager.AddDepositoOuSaque(data, 500.0, 'Bolsa', 'XP'): esperado True, observado diferente de True"
     rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
     logger.info("[OK] Both calls return True and one row is written.")
     # <ACTION> Read the DepSaq table and count its rows </ACTION>
     # <RESULT> Exactly one movement was recorded </RESULT>
-    assert len(rows) == 1
+    assert len(rows) == 1, f"Quantidade de linhas de depósito/saque: esperado 1, observado {len(rows)!r}"
     logger.info("[OK] Exactly one movement was recorded.")
 
 
@@ -470,10 +471,10 @@ def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
     """
     # <ACTION> Register a deposit and repeat it on the same date </ACTION>
     # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
-    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True, "window.DBManager.AddCorretora('Bolsa', 'XP', 'BRL'): esperado True, observado diferente de True"
     data = datetime(2024, 3, 15, 10, 30, 0)
-    assert window.DBManager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True
-    assert window.DBManager.AddDepositoOuSaque(data, 250.0, "Bolsa", "XP") is False
+    assert window.DBManager.AddDepositoOuSaque(data, 500.0, "Bolsa", "XP") is True, "window.DBManager.AddDepositoOuSaque(data, 500.0, 'Bolsa', 'XP'): esperado True, observado diferente de True"
+    assert window.DBManager.AddDepositoOuSaque(data, 250.0, "Bolsa", "XP") is False, "window.DBManager.AddDepositoOuSaque(data, 250.0, 'Bolsa', 'XP'): esperado False, observado diferente de False"
     logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
@@ -506,21 +507,21 @@ def test_add_deposito_ou_saque_orders_rows_by_date(window, assure_account_exists
     """
     # <ACTION> Register two deposits out of order through window.DBManager </ACTION>
     # <RESULT> Both movements succeed </RESULT>
-    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True, "window.DBManager.AddCorretora('Bolsa', 'XP', 'BRL'): esperado True, observado diferente de True"
     d_recent = datetime(2024, 3, 20, 9, 0, 0)
     d_early = datetime(2024, 3, 10, 9, 0, 0)
-    assert window.DBManager.AddDepositoOuSaque(d_recent, 100.0, "Bolsa", "XP") is True
-    assert window.DBManager.AddDepositoOuSaque(d_early, 200.0, "Bolsa", "XP") is True
+    assert window.DBManager.AddDepositoOuSaque(d_recent, 100.0, "Bolsa", "XP") is True, "window.DBManager.AddDepositoOuSaque(d_recent, 100.0, 'Bolsa', 'XP'): esperado True, observado diferente de True"
+    assert window.DBManager.AddDepositoOuSaque(d_early, 200.0, "Bolsa", "XP") is True, "window.DBManager.AddDepositoOuSaque(d_early, 200.0, 'Bolsa', 'XP'): esperado True, observado diferente de True"
     rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
     logger.info("[OK] Both movements succeed.")
     # <ACTION> Read the recorded dates and check their order </ACTION>
     # <RESULT> The dates are sorted ascending </RESULT>
-    assert len(rows) == 2
+    assert len(rows) == 2, f"Quantidade de linhas de depósito/saque: esperado 2, observado {len(rows)!r}"
     datas = [row[0] for row in rows]
     # Data is stored as "%Y-%m-%d %H:%M:%S", which sorts chronologically as a string.
-    assert datas == sorted(datas)
+    assert datas == sorted(datas), f"Datas dos depósitos/saques em ordem crescente: esperado sorted(datas), observado {datas!r}"
     # O depósito mais antigo (200) vem primeiro, pareado com seu valor.
-    assert rows[0][1] == 200.0 and rows[1][1] == 100.0
+    assert rows[0][1] == 200.0 and rows[1][1] == 100.0, f"Valores das linhas ordenadas por data (mais antiga, mais recente): esperado (200.0, 100.0), observado {(rows[0][1], rows[1][1])!r}"
     logger.info("[OK] The dates are sorted ascending.")
 
 
@@ -554,15 +555,15 @@ def test_add_corretora(window, assure_account_exists):
     """
     # <ACTION> Register the same broker twice through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The first is stored and the duplicate is rejected </RESULT>
-    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is True, "window.DBManager.AddCorretora('Bolsa', 'XP', 'BRL'): esperado True, observado diferente de True"
     rows, _ = window.DBManager.GetDataDB("SELECT * FROM Corretoras")
     names = [row[0] for row in rows]
     logger.info("[OK] The first is stored and the duplicate is rejected.")
     # <ACTION> Read the Corretoras table and check the broker name was stored </ACTION>
     # <RESULT> The XP/Bolsa broker is present with its suffix </RESULT>
-    assert f"XP{_SEP}Bolsa" in names
+    assert f"XP{_SEP}Bolsa" in names, f"Corretora XP/Bolsa gravada: esperado conter 'XP/Bolsa' (com o separador interno), observado {names!r}"
     # A second call with the same broker must be rejected.
-    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is False
+    assert window.DBManager.AddCorretora("Bolsa", "XP", "BRL") is False, "window.DBManager.AddCorretora('Bolsa', 'XP', 'BRL'): esperado False, observado diferente de False"
     logger.info("[OK] The XP/Bolsa broker is present with its suffix.")
 
 
@@ -594,13 +595,13 @@ def test_add_corretora_crypto(window, assure_account_exists):
     """
     # <ACTION> Register a crypto broker through window.DBManager.AddCorretora </ACTION>
     # <RESULT> The Binance/Cripto broker is stored </RESULT>
-    assert window.DBManager.AddCorretora("Cripto", "Binance", "USD") is True
+    assert window.DBManager.AddCorretora("Cripto", "Binance", "USD") is True, "window.DBManager.AddCorretora('Cripto', 'Binance', 'USD'): esperado True, observado diferente de True"
     rows, _ = window.DBManager.GetDataDB("SELECT * FROM Corretoras")
     names = [row[0] for row in rows]
     logger.info("[OK] The Binance/Cripto broker is stored.")
     # <ACTION> Read the Corretoras table and check the crypto broker name </ACTION>
     # <RESULT> The Binance/Cripto broker is present with its suffix </RESULT>
-    assert f"Binance{_SEP}Cripto" in names
+    assert f"Binance{_SEP}Cripto" in names, f"Corretora Binance/Cripto gravada: esperado conter 'Binance/Cripto' (com o separador interno), observado {names!r}"
     logger.info("[OK] The Binance/Cripto broker is present with its suffix.")
 
 
@@ -640,7 +641,7 @@ def test_add_ativo(window, assure_account_exists):
     logger.info("[OK] The asset is stored in the Bolsa table.")
     # <ACTION> Read the Bolsa table and check the asset was stored </ACTION>
     # <RESULT> The PETR4 asset is present </RESULT>
-    assert "PETR4" in ativos
+    assert "PETR4" in ativos, f"Ativo PETR4 gravado: esperado conter 'PETR4', observado {ativos!r}"
     logger.info("[OK] The PETR4 asset is present.")
 
 
@@ -691,13 +692,13 @@ def test_add_operacao_bolsa(window, assure_account_exists):
         Corretagem_text="2.50",
         Obs_text="",
     )
-    assert result[0] is True
+    assert result[0] is True, f"Sucesso ao adicionar operação de Bolsa: esperado True, observado {result[0]!r}"
     bruto = f"OPs{_SEP}PETR4{_SEP}XP{_SEP}Bolsa{_SEP}Bruto"
     rows, _ = window.DBManager.GetDataDB("SELECT rowid, * FROM " + bruto)
     logger.info("[OK] The operation succeeds.")
     # <ACTION> Read the asset's Bruto table and check the operation was recorded </ACTION>
     # <RESULT> At least one operation row is present </RESULT>
-    assert len(rows) > 0
+    assert len(rows) > 0, f"Quantidade de linhas da operação de Bolsa: esperado > 0, observado {len(rows)!r}"
     logger.info("[OK] At least one operation row is present.")
 
 
@@ -747,7 +748,7 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Corretagem_text="2.50",
         Obs_text="",
     )
-    assert result is True
+    assert result is True, f"Sucesso ao adicionar operação de Bolsa: esperado True, observado {result!r}"
     # A second operation on the same date must be rejected.
     result, _ = window.DBManager.AddOperacao_Bolsa(
         Corretora="XP",
@@ -760,7 +761,7 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Corretagem_text="2.50",
         Obs_text="",
     )
-    assert result is False
+    assert result is False, f"Rejeição da operação de Bolsa na mesma data: esperado False, observado {result!r}"
     logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
@@ -815,13 +816,13 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
         Par_Direita_text="USD",
         Obs_text="",
     )
-    assert result[0] is True
+    assert result[0] is True, f"Sucesso ao adicionar operação de Cripto: esperado True, observado {result[0]!r}"
     bruto = f"OPs{_SEP}Binance{_SEP}Cripto{_SEP}Bruto"
     rows, _ = window.DBManager.GetDataDB("SELECT rowid, * FROM " + bruto)
     logger.info("[OK] The operation succeeds.")
     # <ACTION> Read the broker's Bruto table and check the operation was recorded </ACTION>
     # <RESULT> At least one operation row is present </RESULT>
-    assert len(rows) > 0
+    assert len(rows) > 0, f"Quantidade de linhas da operação de Cripto: esperado > 0, observado {len(rows)!r}"
     logger.info("[OK] At least one operation row is present.")
 
 
@@ -875,7 +876,7 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
         Par_Direita_text="USD",
         Obs_text="",
     )
-    assert result is True
+    assert result is True, f"Sucesso ao adicionar operação de Cripto: esperado True, observado {result!r}"
     # A second operation in the same second is accepted.
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
@@ -891,7 +892,7 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
         Par_Direita_text="USD",
         Obs_text="",
     )
-    assert result is True
+    assert result is True, f"Sucesso ao adicionar operação de Cripto na mesma data: esperado True, observado {result!r}"
     logger.info("[OK] Both operations succeed.")
 
 
@@ -931,11 +932,11 @@ def test_get_data_db_sem_conexao_nao_quebra():
     # então a fixture de ERROR inesperado não falha este teste.
     # <ACTION> Ler sem conexão ativa </ACTION>
     # <RESULT> Retorna ([], None), sem exceção </RESULT>
-    assert manager.GetDataDB("SELECT * FROM Perfil") == ([], None)
+    assert manager.GetDataDB("SELECT * FROM Perfil") == ([], None), f"manager.GetDataDB('SELECT * FROM Perfil'): esperado ([], None), observado {manager.GetDataDB('SELECT * FROM Perfil')!r}"
     logger.info("[OK] Retorna ([], None), sem exceção.")
     # <ACTION> Modificar sem conexão ativa </ACTION>
     # <RESULT> Retorna False, sem exceção </RESULT>
-    assert manager.ModifyDB("DELETE FROM Perfil") is False
+    assert manager.ModifyDB("DELETE FROM Perfil") is False, "manager.ModifyDB('DELETE FROM Perfil'): esperado False, observado diferente de False"
     logger.info("[OK] Retorna False, sem exceção.")
 
 
@@ -974,7 +975,7 @@ def test_get_user_coin_currency_sem_perfil_retorna_vazio(tmp_path):
     logger.info("[OK] A conexão abre no banco temporário.")
     # <ACTION> Ler a moeda corrente </ACTION>
     # <RESULT> Retorna moeda vazia, sem exceção </RESULT>
-    assert manager.GetUserCoinCurrency() == ""
+    assert manager.GetUserCoinCurrency() == "", f"manager.GetUserCoinCurrency(): esperado '', observado {manager.GetUserCoinCurrency()!r}"
     manager.Disconnect()
     logger.info("[OK] Retorna moeda vazia, sem exceção.")
 
@@ -1019,13 +1020,13 @@ def test_delete_user_db_com_users_db_ativo(window, assure_account_exists, user_i
     # <ACTION> Ativar o slot do Users.db e deletar a conta </ACTION>
     # <RESULT> DeleteUserDB retorna True e o arquivo some </RESULT>
     manager.ConnectToDB(os.path.join(os.getcwd(), "Users.db"))
-    assert manager.DeleteUserDB() is True
-    assert not os.path.exists(os.path.join(userpath, f"{user}.db"))
-    assert manager.CheckIfUserExists(user) is False
+    assert manager.DeleteUserDB() is True, "manager.DeleteUserDB(): esperado True, observado diferente de True"
+    assert not os.path.exists(os.path.join(userpath, f"{user}.db")), f"Arquivo do banco do usuário existe: esperado False, observado {os.path.exists(os.path.join(userpath, f'{user}.db'))!r}"
+    assert manager.CheckIfUserExists(user) is False, f"manager.CheckIfUserExists(user): esperado False, observado {manager.CheckIfUserExists(user)!r}"
     logger.info("[OK] DeleteUserDB retorna True e o arquivo some.")
     # <ACTION> Recriar a conta tester para o teardown da fixture </ACTION>
     # <RESULT> Conta recriada e conectada </RESULT>
-    assert manager.CriarNovoPerfil(user, password, email, moedacorrente, userpath) is True
+    assert manager.CriarNovoPerfil(user, password, email, moedacorrente, userpath) is True, "manager.CriarNovoPerfil(user, password, email, moedacorrente, userpath): esperado True, observado diferente de True"
     logger.info("[OK] Conta recriada e conectada.")
 
 
@@ -1079,8 +1080,8 @@ def test_set_quote_from_fetch_so_atualiza_loading(window, assure_account_exists)
     rows, _ = manager.GetDataDB(
         "SELECT Modo, Cotação FROM Cotações WHERE Ativo IN ('TESTE3', 'MANU3')")
     por_modo = {row[0]: row[1] for row in rows}
-    assert por_modo['Auto'] == 42.0
-    assert por_modo['Manual'] == 7.0
+    assert por_modo['Auto'] == 42.0, f"Cotação do modo Auto após fetch: esperado 42.0, observado {por_modo['Auto']!r}"
+    assert por_modo['Manual'] == 7.0, f"Cotação do modo Manual após fetch: esperado 7.0, observado {por_modo['Manual']!r}"
     logger.info("[OK] Loading vira Auto=42 e Manual continua 7.")
 
 
@@ -1119,12 +1120,12 @@ def test_modify_db_sql_invalido_funcional_loga_error_esperado(
     # <ACTION> Modificar uma tabela que não existe </ACTION>
     # <RESULT> Retorna False e o ERROR esperado é logado </RESULT>
     assert window.DBManager.ModifyDB(
-        "INSERT INTO TabelaInexistente VALUES (1)") is False
+        "INSERT INTO TabelaInexistente VALUES (1)") is False, "window.DBManager.ModifyDB( 'INSERT INTO TabelaInexistente VALUES (1)'): esperado False, observado diferente de False"
     # ModifyDB loga dois ERROR: o resumo "Erro ModifyDB" e o
     # traceback; os dois nomeiam a tabela e são consumidos juntos.
     consumidas = erro_esperado("TabelaInexistente")
     assert any("Erro ModifyDB" in mensagem
-               for mensagem in consumidas)
+               for mensagem in consumidas), f"Mensagem de erro do ModifyDB no log: esperado True, observado {any('Erro ModifyDB' in mensagem for mensagem in consumidas)!r}"
     logger.info("[OK] Retorna False e o ERROR esperado é logado.")
 
 
@@ -1166,8 +1167,8 @@ def test_verificar_primeira_operacao_cripto_sem_operacoes_funcional(
     # <RESULT> Retorna False e nenhum WARNING/ERROR é logado
     # </RESULT>
     assert window.DBManager.VerificarPrimeiraOperacao(
-        "Cripto", "CorretoraSemOperacoes", None) is False
-    assert captura_log_app.mensagens() == []
+        "Cripto", "CorretoraSemOperacoes", None) is False, f"window.DBManager.VerificarPrimeiraOperacao( 'Cripto', 'CorretoraSemOperacoes', None): esperado False, observado {window.DBManager.VerificarPrimeiraOperacao( 'Cripto', 'CorretoraSemOperacoes', None)!r}"
+    assert captura_log_app.mensagens() == [], "Mensagens de erro no log do app: esperado [], observado diferente de []"
     logger.info("[OK] Retorna False e nenhum WARNING/ERROR é logado.")
 
 
@@ -1207,9 +1208,9 @@ def test_get_data_db_tabela_ausente_funcional_loga_warning(
     # <RESULT> Retorna ([], None) e o WARNING nomeia a tabela
     # </RESULT>
     assert window.DBManager.GetDataDB(
-        "SELECT * FROM TabelaInexistente") == ([], None)
+        "SELECT * FROM TabelaInexistente") == ([], None), f"window.DBManager.GetDataDB( 'SELECT * FROM TabelaInexistente'): esperado ([], None), observado {window.DBManager.GetDataDB( 'SELECT * FROM TabelaInexistente')!r}"
     mensagens = captura_log_app.mensagens()
-    assert len(mensagens) == 1
-    assert "Erro GetDataDB" in mensagens[0]
-    assert "TabelaInexistente" in mensagens[0]
+    assert len(mensagens) == 1, f"Quantidade de mensagens de warning no log: esperado 1, observado {len(mensagens)!r}"
+    assert "Erro GetDataDB" in mensagens[0], f"Mensagem de warning do GetDataDB: esperado conter 'Erro GetDataDB', observado {mensagens[0]!r}"
+    assert "TabelaInexistente" in mensagens[0], f"Tabela ausente citada no warning: esperado conter 'TabelaInexistente', observado {mensagens[0]!r}"
     logger.info("[OK] Retorna ([], None) e o WARNING nomeia a tabela.")
