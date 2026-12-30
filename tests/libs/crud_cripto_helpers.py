@@ -3,11 +3,13 @@
 
 Interações reais com a HMI verdadeira (cliques via qtbot, popup
 de calendário e popup de relógio de verdade) e leitura do
-estado resultante (tabela de
-operações, tabela de estoque visível e última linha da tabela
-Refinado, onde ficam estoque, hold, stake, custo e preço médio
-por moeda e o resultado, que a página não mostra). Sem asserts
-aqui: quem confere o resultado é o teste.
+estado resultante, sem misturar as fontes: tabela de
+operações e tabela de estoque visível vêm só da UI;
+refinado_db traz só a última linha da tabela Refinado do
+banco, onde ficam hold, stake, custo e preço médio por moeda
+e o resultado, que a página não mostra. Estoque não se lê do
+banco: vem da tabela de estoque da UI. Sem asserts aqui: quem
+confere o resultado é o teste.
 """
 from PyQt5.QtCore import QDate, Qt
 from PyQt5.QtWidgets import QApplication
@@ -24,9 +26,9 @@ __all__ = [
     "estado_formulario",
     "estado_registros",
     "estado_selecionadas",
-    "operacoes_bruto",
+    "operacoes_bruto_db",
     "preencher_campos",
-    "refinado",
+    "refinado_db",
     "selecionar_data_hora",
     "selecionar_linha",
     "texto_rotulo",
@@ -138,8 +140,8 @@ def selecionar_linha(window, qtbot, linha, for_visual_check):
                    for indice in tabela.selectedIndexes()})
 
 
-def operacoes_bruto(window):
-    """Linhas da tabela Bruto da Binance, em ordem de registro."""
+def operacoes_bruto_db(window):
+    """Linhas cruas da tabela Bruto da Binance (só DB), em ordem de registro."""
     linhas, _ = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨Binance¨Cripto¨Bruto")
     colunas = ("Obs", "Data", "Tipo", "ParEsquerdo", "ParDireito",
@@ -147,13 +149,14 @@ def operacoes_bruto(window):
     return [dict(zip(colunas, linha)) for linha in linhas]
 
 
-def refinado(window):
-    """Última linha da tabela Refinado da Binance, por nome de coluna.
+def refinado_db(window):
+    """Última linha da tabela Refinado da Binance (só DB).
 
-    É onde ficam EstoqueDe/HoldDe/StakeDe/CustoDe/PreçoMédioDe
-    por moeda e o Resultado da última operação, que a tabela de
-    Registros não mostra. Sem operação registrada, a tabela só
-    tem o cabeçalho inicial e o retorno é um dicionário vazio.
+    É onde ficam HoldDe/StakeDe/CustoDe/PreçoMédioDe por moeda
+    e o Resultado da última operação, que a página de Registros
+    não mostra. Estoque não se lê daqui: vem da tabela de
+    estoque da UI. Sem operação registrada, a tabela só tem o
+    cabeçalho inicial e o retorno é um dicionário vazio.
     """
     linhas, descricao = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨Binance¨Cripto¨Refinado")
@@ -163,7 +166,7 @@ def refinado(window):
     return dict(zip(colunas, linhas[-1]))
 
 
-def colunas_refinado(window):
+def colunas_refinado_db(window):
     """Nomes das colunas atuais da tabela Refinado da Binance."""
     _, descricao = window.DBManager.GetDataDB(
         "SELECT * FROM OPs¨Binance¨Cripto¨Refinado")
@@ -335,9 +338,12 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
 
     Usuário insere via UI: data (UTC-3, como está na planilha),
     par, tipo, preço, quantidade, taxa e moeda da taxa. O
-    harness insere a conversão e a observação. Devolve o
-    Refinado antes e depois do registro e a linha esperada na
-    tabela de RegistrosCripto; quem confere os valores é o
+    harness insere a conversão e a observação. Devolve, sem
+    misturar as fontes, o Refinado do banco antes e depois do
+    registro (refinado_db), o estoque lido na tabela de estoque
+    da UI (estoque_ui, voltando a RegistrosCripto e reabrindo o
+    formulário) e a linha esperada na tabela de
+    RegistrosCripto; quem confere os valores é o
     teste, operação a operação, como nas sequências específicas
     de Bolsa — a primeira divergência para o teste, sem acumular
     divergências para conferir no fim.
@@ -361,8 +367,8 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
         if par.endswith(moeda) and par[:-len(moeda)] in conhecidas:
             esquerda, direita = par[:-len(moeda)], moeda
             break
-    db_anterior = refinado(window)
-    bruto_anterior = len(operacoes_bruto(window))
+    refinado_db_anterior = refinado_db(window)
+    bruto_anterior = len(operacoes_bruto_db(window))
     data_hora = datetime.datetime.strptime(
         data_utc_3, "%Y-%m-%d %H:%M:%S")
     selecionar_data_hora_rapido(harness, data_hora)
@@ -372,9 +378,9 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
     window.TextBox_Obs.setText(observacao)
     clicar(window, qtbot, "Button_RegistrarOperacao",
            harness.for_visual_check)
-    bruto_depois = len(operacoes_bruto(window))
-    refinado_depois = refinado(window)
-    if bruto_depois != bruto_anterior + 1 or not refinado_depois:
+    bruto_depois = len(operacoes_bruto_db(window))
+    refinado_db_depois = refinado_db(window)
+    if bruto_depois != bruto_anterior + 1 or not refinado_db_depois:
         try:
             erro_pagina = texto_rotulo(window, "Label_Erro1")
         except RuntimeError:
@@ -386,11 +392,20 @@ def registrar_operacao_especifica(harness, data_utc_3, par, tipo,
             f"erro na pagina: {erro_pagina!r}; "
             f"formulario: {estado_formulario(window)}; "
             f"colunas atuais do Refinado: "
-            f"{colunas_refinado(window)}; "
-            f"Refinado anterior: {db_anterior}")
+            f"{colunas_refinado_db(window)}; "
+            f"Refinado anterior: {refinado_db_anterior}")
+    # Estoque vem da UI, não do banco: voltar a RegistrosCripto,
+    # ler a tabela de estoque visível e reabrir o formulário
+    # para a próxima operação da sequência.
+    voltar(window, qtbot, harness.for_visual_check)
+    estoque_ui = {moeda: float(valor) for moeda, valor
+                  in estado_registros(window)["estoque"]}
+    clicar(window, qtbot, "Button_AddOperacao",
+           harness.for_visual_check)
     return {
-        "db_anterior": db_anterior,
-        "refinado": refinado_depois,
+        "refinado_db_anterior": refinado_db_anterior,
+        "refinado_db": refinado_db_depois,
+        "estoque_ui": estoque_ui,
         "linha_ui_esperada": (
             data_utc_3,
             esquerda + ("/" + direita if direita else ""),
