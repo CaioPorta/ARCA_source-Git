@@ -10,6 +10,7 @@ import os
 from os.path import exists
 import copy
 from datetime import datetime, timedelta
+from decimal import Decimal, ROUND_DOWN
 import pandas as pd
 import sqlite3
 import math
@@ -3832,7 +3833,7 @@ class DBManager:
                                         ('CustoDaOperação', round(row[4]+row[6],2)),
                                         ('CustoTotal', CustoTotal),
                                         ('CustoMédio', CustoMedio),
-                                        ('Resultado', math.trunc(round(Resultado, 10)*100)/100)])  # Resultado trunca no centavo (TRONQUE)
+                                         ('Resultado', float(Decimal(str(Resultado)).quantize(Decimal('0.01'), rounding=ROUND_DOWN)))])
             logger.debug(TableName) # Debug
             for row in content:
                 logger.debug(row) # Debug
