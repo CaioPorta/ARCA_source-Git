@@ -410,8 +410,9 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
     session fixture -- as both the Users.db location and the user's Path, which keeps logout's
     Disconnect() from deleting the account (it only removes the db when Path differs from cwd).
 
-    When this fixture creates the account it registers a finalizer that deletes it at teardown, so no
-    leftover test account is left behind. Accounts that already existed before the test are kept.
+    Setup/teardown guarantee an empty tester DB: a leftover tester account from a previous run is
+    deleted and recreated empty at setup, and the account created for the test is deleted at
+    teardown. The official DB (--use-official-db) is never touched.
     """
     user, password, email, moedacorrente, userpath = user_info
 
@@ -424,26 +425,30 @@ def assure_account_exists(window, user_info, request: pytest.FixtureRequest) -> 
             raise ValueError(f"User {user} not found")
     else:
         account_db_path = os.path.join(userpath, f"{user}.db")
-        if not exists(account_db_path):
-            logger.info(f"currdir: {userpath}")
-            test_result = window.DBManager.CriarNovoPerfil(user, password, email, moedacorrente, userpath)
-            assert test_result == True, f"Expected True, but got {test_result}"
-            # The account was created for this test; remove it once the test finishes.
-            # Voltar ao Login troca window.DBManager por um novo
-            # (User/UserPath None): religar a identidade criada
-            # antes de apagar, senao DeleteUserDB quebra None+str.
-            def _apagar_conta_criada():
-                # O proprio teste pode ter encerrado a conta.
-                if not exists(account_db_path):
-                    return
-                # delete_account chama o método da classe, então um
-                # mock de instância do teste não vaza para cá.
-                window.DBManager.User = user
-                window.DBManager.UserPath = userpath
-                delete_account(window)
-            request.addfinalizer(_apagar_conta_criada)
-        else:
-            logger.info(f"User {user} already exists; leaving it in place.")
+        if exists(account_db_path):
+            # Resíduo de execução anterior: apagar para o setup
+            # garantir DB vazia (rerun local determinístico).
+            logger.info(f"User {user} already exists; recreating it empty.")
+            window.DBManager.User = user
+            window.DBManager.UserPath = userpath
+            delete_account(window)
+        logger.info(f"currdir: {userpath}")
+        test_result = window.DBManager.CriarNovoPerfil(user, password, email, moedacorrente, userpath)
+        assert test_result == True, f"Expected True, but got {test_result}"
+        # Teardown: apagar a conta criada, sem deixar resíduo.
+        # Voltar ao Login troca window.DBManager por um novo
+        # (User/UserPath None): religar a identidade criada
+        # antes de apagar, senao DeleteUserDB quebra None+str.
+        def _apagar_conta_criada():
+            # O proprio teste pode ter encerrado a conta.
+            if not exists(account_db_path):
+                return
+            # delete_account chama o método da classe, então um
+            # mock de instância do teste não vaza para cá.
+            window.DBManager.User = user
+            window.DBManager.UserPath = userpath
+            delete_account(window)
+        request.addfinalizer(_apagar_conta_criada)
         yield
 
 @pytest.fixture(scope="function", autouse=False)
