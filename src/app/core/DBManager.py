@@ -697,10 +697,9 @@ class DBManager:
                             '¨'+BolsaOuCripto)
             TableNameBruto = TableName+'¨Bruto'
 
-            # Operações no mesmo segundo são reais (ex.: drop e
-            # compra no mesmo instante) e a ordem de inserção é
-            # preservada por SortByDate (Data, rowid).
-            if data > datetime.now():
+            if (ThereIsAnotherOPWithTheSameDate(TableName, data) or
+                data > datetime.now()
+                ):
                 return False, need_CalcularTributacao
 
             Taxa = 0
@@ -3223,6 +3222,27 @@ class DBManager:
         return True
 
     def AddRowInCurrentDB(self, TableName, Content):
+        # Proibido duas datas/hora iguais (mesmo segundo) na mesma
+        # tabela de registros: sem um critério de ordem entre elas, os
+        # cálculos sequenciais ficam ambíguos. Vale também para quem
+        # insere direto (importação Excel), não só AddOperacao_*.
+        # SortByDate reinsere com nomes de coluna vazios e não passa
+        # por aqui: ele só reordena o que já está na tabela.
+        if TableName.endswith(("¨Bruto", "¨DepSaq")):
+            datas = [valor for nome, valor in Content if nome == 'Data']
+            if datas:
+                def _segundo(valor):
+                    if isinstance(valor, datetime):
+                        return valor.replace(microsecond=0)
+                    try:
+                        return datetime.strptime(str(valor), "%Y-%m-%d %H:%M:%S")
+                    except ValueError:
+                        return valor
+                nova_data = _segundo(datas[0])
+                existentes, _ = self.GetDataDB("SELECT Data FROM "+TableName)
+                if any(_segundo(row[0]) == nova_data for row in existentes):
+                    momento = nova_data.strftime("%d/%m/%Y %H:%M:%S") if isinstance(nova_data, datetime) else str(nova_data)
+                    raise ValueError("Há um registro na mesma data.\nVerifique em "+TableName+" no momento "+momento+"\ne tente novamente.")
         # Calcular a quantidade de colunas
         ColCount = ''
         for i in range(len(Content)): ColCount += "?,"

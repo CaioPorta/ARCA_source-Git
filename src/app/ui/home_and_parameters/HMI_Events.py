@@ -955,7 +955,10 @@ class HMI_Events:
                                         self.DBManager.CopiarBrutoPraDT(TableName)
                                         self.DBManager.CalcularCelsAutomatizadas(TableNameBruto)
                                         self.DBManager.CalcularCelsAutomatizadas(TableNameDT)
-                                except: raise ValueError("Verifique se a tabela de cotações contém\ntodos os ativos a serem processados.")
+                                except Exception as e:
+                                    # Data duplicada tem mensagem própria (proibido mesmo segundo)
+                                    if "mesma data" in str(e): raise
+                                    raise ValueError("Verifique se a tabela de cotações contém\ntodos os ativos a serem processados.")
 
                             elif "OPs¨" in sheet and "¨Cripto¨Bruto" in sheet:
                                 def ThereIsAnotherOPWithTheSameDate(TableName, data):

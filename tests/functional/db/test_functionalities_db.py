@@ -852,10 +852,10 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
 
 
 @pytest.mark.official_db_risks_to_be_modified
-def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no_live_quotes):
+def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no_live_quotes):
     """
-    A second crypto operation in the same second is accepted
-    (real sequences have same-second operations).
+    A second crypto operation on an already-used date is rejected
+    (returns False).
 
     Condições iniciais:
     - Conta de teste existe, sem login.
@@ -886,7 +886,7 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
     data = datetime(2024, 3, 15, 10, 30, 0)
     logger.info("[OK] The broker is stored.")
     # <ACTION> Record two crypto operations on the same date through window.DBManager </ACTION>
-    # <RESULT> Both operations succeed </RESULT>
+    # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
         data=data,
@@ -902,7 +902,7 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
         Obs_text="",
     )
     assert result is True, f"Resultado do registro da primeira operação Cripto: esperado True, observado {result!r}"
-    # A second operation in the same second is accepted.
+    # A second operation on the same date must be rejected.
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
         data=data,
@@ -917,8 +917,53 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
         Par_Direita_text="USD",
         Obs_text="",
     )
-    assert result is True, f"Resultado do registro da segunda operação Cripto no mesmo segundo: esperado True, observado {result!r}"
-    logger.info("[OK] Both operations succeed.")
+    assert result is False, f"Resultado do registro da segunda operação Cripto na mesma data: esperado False, observado {result!r}"
+    logger.info("[OK] The first succeeds and the duplicate is rejected.")
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_add_row_in_current_db_rejects_same_date(window, assure_account_exists):
+    """
+    Direct insertion (AddRowInCurrentDB, the Excel import path) of a
+    second record in the same second is rejected with ValueError:
+    equal datetimes are prohibited in the same records table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem movimento na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
+    # <ACTION> Register the broker and insert a movement directly </ACTION>
+    # <RESULT> Both calls succeed and one row is written </RESULT>
+    retorno_assert = window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
+    assert retorno_assert is True, f"Registro da corretora (AddCorretora): esperado True, observado {retorno_assert!r}"
+    data = datetime(2024, 3, 15, 10, 30, 0)
+    retorno_assert = window.DBManager.AddRowInCurrentDB(_dep_saq_table(), [('Data', data), ('Valor', 500.0)])
+    assert retorno_assert is True, f"Inserção direta do primeiro movimento (AddRowInCurrentDB): esperado True, observado {retorno_assert!r}"
+    logger.info("[OK] Both calls succeed and one row is written.")
+    # <ACTION> Insert a second movement in the same second directly </ACTION>
+    # <RESULT> ValueError is raised and no second row is written </RESULT>
+    with pytest.raises(ValueError, match="mesma data"):
+        window.DBManager.AddRowInCurrentDB(_dep_saq_table(), [('Data', data), ('Valor', 250.0)])
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    assert len(rows) == 1, f"Quantidade de movimentos registrados: esperado 1, observado {len(rows)!r}"
+    logger.info("[OK] ValueError is raised and no second row is written.")
 
 
 # %% Review: caminhos novos da independência DB/HMI sem cobertura
