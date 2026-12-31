@@ -697,9 +697,10 @@ class DBManager:
                             '¨'+BolsaOuCripto)
             TableNameBruto = TableName+'¨Bruto'
 
-            if (ThereIsAnotherOPWithTheSameDate(TableName, data) or
-                data > datetime.now()
-                ):
+            # Operações no mesmo segundo são reais (ex.: drop e
+            # compra no mesmo instante) e a ordem de inserção é
+            # preservada por SortByDate (Data, rowid).
+            if data > datetime.now():
                 return False, need_CalcularTributacao
 
             Taxa = 0
