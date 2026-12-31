@@ -4106,7 +4106,7 @@ class DBManager:
                     resultado = row[Quantidade_idx][1] * (1 - PrecoMedioAnterior)
                     if row[MoedaDaTaxa_idx][1] == MoedaCorrente:
                         resultado -= row[Taxa_idx][1]
-                    row[Resultado_idx] = (row[Resultado_idx][0], round(resultado, 2)) # Resultado
+                    row[Resultado_idx] = (row[Resultado_idx][0], float(Decimal(str(resultado)).quantize(Decimal('0.01'), rounding=ROUND_DOWN))) # Resultado trunca no centavo
 
             elif row[Tipo_idx][1] == "Drop":
                 # 4.2.1) Aumenta Estoque de ParEsquerdo
