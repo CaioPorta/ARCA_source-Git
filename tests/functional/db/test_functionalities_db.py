@@ -922,11 +922,11 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
 
 
 @pytest.mark.official_db_risks_to_be_modified
-def test_add_row_in_current_db_rejects_same_date(window, assure_account_exists):
+def test_add_row_in_current_db_bolsa_rejects_same_date(window, assure_account_exists):
     """
     Direct insertion (AddRowInCurrentDB, the Excel import path) of a
-    second record in the same second is rejected with ValueError:
-    equal datetimes are prohibited in the same records table.
+    second Bolsa record in the same second is rejected with
+    ValueError: equal datetimes are prohibited in the same records table.
 
     Condições iniciais:
     - Conta de teste existe, sem login.
@@ -962,6 +962,52 @@ def test_add_row_in_current_db_rejects_same_date(window, assure_account_exists):
     with pytest.raises(ValueError, match="mesma data"):
         window.DBManager.AddRowInCurrentDB(_dep_saq_table(), [('Data', data), ('Valor', 250.0)])
     rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    assert len(rows) == 1, f"Quantidade de movimentos registrados: esperado 1, observado {len(rows)!r}"
+    logger.info("[OK] ValueError is raised and no second row is written.")
+
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_add_row_in_current_db_cripto_rejects_same_date(window, assure_account_exists):
+    """
+    Direct insertion (AddRowInCurrentDB, the Excel import path) of a
+    second Cripto record in the same second is rejected with
+    ValueError: equal datetimes are prohibited in the same records table.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora Binance de Cripto não registrada, sem movimento na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
+    # <ACTION> Register the broker and insert a movement directly </ACTION>
+    # <RESULT> Both calls succeed and one row is written </RESULT>
+    retorno_assert = window.DBManager.AddCorretora("Cripto", "Binance", "USD")
+    assert retorno_assert is True, f"Registro da corretora (AddCorretora): esperado True, observado {retorno_assert!r}"
+    data = datetime(2024, 3, 15, 10, 30, 0)
+    retorno_assert = window.DBManager.AddRowInCurrentDB(_dep_saq_table("Binance", "Cripto"), [('Data', data), ('Valor', 500.0)])
+    assert retorno_assert is True, f"Inserção direta do primeiro movimento (AddRowInCurrentDB): esperado True, observado {retorno_assert!r}"
+    logger.info("[OK] Both calls succeed and one row is written.")
+    # <ACTION> Insert a second movement in the same second directly </ACTION>
+    # <RESULT> ValueError is raised and no second row is written </RESULT>
+    with pytest.raises(ValueError, match="mesma data"):
+        window.DBManager.AddRowInCurrentDB(_dep_saq_table("Binance", "Cripto"), [('Data', data), ('Valor', 250.0)])
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table("Binance", "Cripto"))
     assert len(rows) == 1, f"Quantidade de movimentos registrados: esperado 1, observado {len(rows)!r}"
     logger.info("[OK] ValueError is raised and no second row is written.")
 
