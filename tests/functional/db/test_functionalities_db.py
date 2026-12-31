@@ -852,10 +852,10 @@ def test_add_operacao_cripto(window, assure_account_exists, no_live_quotes):
 
 
 @pytest.mark.official_db_risks_to_be_modified
-def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no_live_quotes):
+def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no_live_quotes):
     """
-    A second crypto operation in the same second is accepted
-    (real sequences have same-second operations).
+    A second crypto operation on an already-used date is rejected
+    (returns False).
 
     Condições iniciais:
     - Conta de teste existe, sem login.
@@ -886,7 +886,7 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
     data = datetime(2024, 3, 15, 10, 30, 0)
     logger.info("[OK] The broker is stored.")
     # <ACTION> Record two crypto operations on the same date through window.DBManager </ACTION>
-    # <RESULT> Both operations succeed </RESULT>
+    # <RESULT> The first succeeds and the duplicate is rejected </RESULT>
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
         data=data,
@@ -902,7 +902,7 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
         Obs_text="",
     )
     assert result is True, f"Resultado do registro da primeira operação Cripto: esperado True, observado {result!r}"
-    # A second operation in the same second is accepted.
+    # A second operation on the same date must be rejected.
     result, _ = window.DBManager.AddOperacao_Cripto(
         Corretora="Binance",
         data=data,
@@ -917,8 +917,8 @@ def test_add_operacao_cripto_accepts_same_date(window, assure_account_exists, no
         Par_Direita_text="USD",
         Obs_text="",
     )
-    assert result is True, f"Resultado do registro da segunda operação Cripto no mesmo segundo: esperado True, observado {result!r}"
-    logger.info("[OK] Both operations succeed.")
+    assert result is False, f"Resultado do registro da segunda operação Cripto na mesma data: esperado False, observado {result!r}"
+    logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
 # %% Review: caminhos novos da independência DB/HMI sem cobertura
