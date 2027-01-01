@@ -22,6 +22,7 @@ from core.BackgroundProcesses import BackgroundProcess as BP
 from ui.popup.CalendarWindow import CalendarWindow as Calendario
 from ui.popup.RelogioWindow import RelogioWindow as Relogio
 from ui.pages import PAGE_BY_NAME
+from ui.home_and_parameters.insercao_registro import inserir_avancando_segundo
 
 
 class HMI_Events:
@@ -802,7 +803,13 @@ class HMI_Events:
                                     if DepSaqA[idx] != None or DepSaqB[idx] != None:
                                         DepSaq.append((DepSaqA[idx], DepSaqB[idx]))
                                 for info in DepSaq:
-                                    self.DBManager.AddRowInCurrentDB("¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq", [('Data', info[0]),('Valor', info[1])])
+                                    # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar
+                                    data = info[0] if isinstance(info[0], datetime) else datetime.strptime(str(info[0]), '%Y-%m-%d %H:%M:%S')
+                                    inseriu, data = inserir_avancando_segundo(
+                                        lambda data: self.DBManager.AddRowInCurrentDB("¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq", [('Data', data),('Valor', info[1])]),
+                                        data,
+                                        lambda: self.DBManager.insercao_recusada_por_data_duplicada)
+                                    if not inseriu: raise ValueError("Não foi possível inserir o movimento importado em ¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq no momento "+data.strftime("%d/%m/%Y %H:%M:%S"))
 
                             elif "¨Cripto" in corretora:
                                 BolsaOuCripto = "Cripto"
@@ -918,7 +925,11 @@ class HMI_Events:
                                     for row in Dados:
                                         Obs = ''
                                         if row[7] != None: Obs = row[7]
-                                        self.DBManager.AddRowInCurrentDB(TableNameBruto, [('Data', row[0]),
+                                        # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar;
+                                        # a linha do ST usa a mesma data aceita no Bruto
+                                        data = row[0] if isinstance(row[0], datetime) else datetime.strptime(str(row[0]), '%Y-%m-%d %H:%M:%S')
+                                        inseriu, data = inserir_avancando_segundo(
+                                            lambda data: self.DBManager.AddRowInCurrentDB(TableNameBruto, [('Data', data),
                                                                                           ('Tipo', row[1]),
                                                                                           ('Qqt', row[2]),
                                                                                           ('Preço', row[3]),
@@ -930,9 +941,12 @@ class HMI_Events:
                                                                                           ('CustoDaOperação', row[9]),
                                                                                           ('CustoTotal', row[10]),
                                                                                           ('CustoMédio', row[11]),
-                                                                                          ('Resultado', row[12])])
+                                                                                          ('Resultado', row[12])]),
+                                            data,
+                                            lambda: self.DBManager.insercao_recusada_por_data_duplicada)
+                                        if not inseriu: raise ValueError("Não foi possível inserir a operação importada em "+TableNameBruto+" no momento "+data.strftime("%d/%m/%Y %H:%M:%S"))
                                         if not 'Fundos Imobiliários' == [item[2] for item in Bolsa if item[0] == ativo][0]:
-                                            self.DBManager.AddRowInCurrentDB(TableNameST, [('Data', row[0]),
+                                            if not self.DBManager.AddRowInCurrentDB(TableNameST, [('Data', data),
                                                                                            ('Tipo', row[1]),
                                                                                            ('Qqt', row[2]),
                                                                                            ('Preço', row[3]),
@@ -944,7 +958,8 @@ class HMI_Events:
                                                                                            ('CustoDaOperação', row[9]),
                                                                                            ('CustoTotal', row[10]),
                                                                                            ('CustoMédio', row[11]),
-                                                                                           ('Resultado', row[12])])
+                                                                                           ('Resultado', row[12])]):
+                                                raise ValueError("Não foi possível inserir a operação importada em "+TableNameST+" no momento "+data.strftime("%d/%m/%Y %H:%M:%S"))
                                     # Separar DT e ST se não for FII. Se for FII fazer só pra DT
                                     if not 'Fundos Imobiliários' == [item[2] for item in Bolsa if item[0] == ativo][0]:
                                         self.DBManager.SepararDTeST(TableName)
@@ -956,20 +971,11 @@ class HMI_Events:
                                         self.DBManager.CalcularCelsAutomatizadas(TableNameBruto)
                                         self.DBManager.CalcularCelsAutomatizadas(TableNameDT)
                                 except Exception as e:
-                                    # Data duplicada tem mensagem própria (proibido mesmo segundo)
-                                    if "mesma data" in str(e): raise
+                                    # Falha de inserção tem mensagem própria (data duplicada não falha: avança +1s)
+                                    if "Não foi possível inserir" in str(e): raise
                                     raise ValueError("Verifique se a tabela de cotações contém\ntodos os ativos a serem processados.")
 
                             elif "OPs¨" in sheet and "¨Cripto¨Bruto" in sheet:
-                                def ThereIsAnotherOPWithTheSameDate(TableName, data):
-                                    Table_Inicial, cursor = self.DBManager.GetDataDB("SELECT rowid, * FROM "+TableName+"¨Bruto")
-                                    if "¨Bolsa" in TableName:
-                                        aux = list(filter(lambda x: datetime.strptime(x[1],"%Y-%m-%d %H:%M:%S") == data, Table_Inicial))
-                                    else:
-                                        aux = list(filter(lambda x: datetime.strptime(x[2],"%Y-%m-%d %H:%M:%S") == data, Table_Inicial))
-                                    if len(aux)>0: return True
-                                    return False
-
                                 corretora = sheet.replace("OPs¨","").replace("¨Cripto¨Bruto","")
                                 TableName = str('OPs'+
                                                 '¨'+corretora.replace(" ","_")+
@@ -1000,7 +1006,6 @@ class HMI_Events:
                                 for row in Dados:
                                     if not isinstance(row[1], datetime): data = datetime.strptime(row[1], '%Y-%m-%d %H:%M:%S')
                                     else: data = row[1]
-                                    if ThereIsAnotherOPWithTheSameDate(TableName, data): raise ValueError("Há uma operação na mesma data.\nVerifique em "+TableNameBruto+" no momento "+data.strftime("%d/%m/%Y %H:%M:%S")+"\ne tente novamente.")
                                     if data > datetime.now(): raise ValueError("Há uma operação ocorrendo no futuro.\nArrume isso em "+TableNameBruto+" no momento "+data.strftime("%d/%m/%Y %H:%M:%S")+"\ne tente novamente.")
 
                                     Taxa = 0; MoedaDaTaxa = UserCoin; Conversao = 1; ParDireito = ''
@@ -1012,7 +1017,9 @@ class HMI_Events:
 
                                     Obs = ''
                                     if row[0] != None: Obs = row[0]
-                                    self.DBManager.AddRowInCurrentDB(TableNameBruto, [('Observação', Obs),
+                                    # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar
+                                    inseriu, data = inserir_avancando_segundo(
+                                        lambda data: self.DBManager.AddRowInCurrentDB(TableNameBruto, [('Observação', Obs),
                                                                                       ('Data', data),
                                                                                       ('Tipo', row[2]),
                                                                                       ('ParEsquerdo', row[3]),
@@ -1021,7 +1028,10 @@ class HMI_Events:
                                                                                       ('Qqt', round(row[6],8)),
                                                                                       ('Taxa', Taxa),
                                                                                       ('MoedaDaTaxa', MoedaDaTaxa),
-                                                                                      ('Conversão', Conversao)])
+                                                                                      ('Conversão', Conversao)]),
+                                        data,
+                                        lambda: self.DBManager.insercao_recusada_por_data_duplicada)
+                                    if not inseriu: raise ValueError("Não foi possível inserir a operação importada em "+TableNameBruto+" no momento "+data.strftime("%d/%m/%Y %H:%M:%S"))
 
                                 self.DBManager.CalcularCelsAutomatizadas_CriptoRefinado(TableName)
 

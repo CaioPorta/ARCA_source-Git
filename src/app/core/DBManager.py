@@ -67,6 +67,14 @@ class DBManager:
 
         self.CalcularTributacao_is_running = False
 
+        # Sinal da última inserção recusada: True somente quando a DB
+        # recusou o registro por já existir outro na mesma data/hora
+        # (mesmo segundo) na mesma tabela. O retorno continua False
+        # (como nas outras recusas); é esta flag, lida logo após a
+        # chamada, que permite à UI distinguir a causa e tentar de
+        # novo com +1s. Toda inserção nova começa limpando a flag.
+        self.insercao_recusada_por_data_duplicada = False
+
         self.SumContasCorrentes = 0
 
         self.conn = None
@@ -533,6 +541,7 @@ class DBManager:
                     Corretagem_text: str,
                     Obs_text: str="",
                     ):
+        self.insercao_recusada_por_data_duplicada = False
         def ThereIsAnotherOPWithTheSameDate(TableName, data):
             Table_Inicial, _ = self.GetDataDB("SELECT rowid, * FROM "+TableName+"¨Bruto")
             if "¨Bolsa" in TableName:
@@ -559,11 +568,13 @@ class DBManager:
                 TaxaB3 = float(TaxaB3_text)
                 TaxaB3Per = round(TaxaB3/int(Qqt_text)/float(Preco_text)*100,2)
 
-            if ThereIsAnotherOPWithTheSameDate(TableName, data): return False, need_CalcularTributacao
+            if ThereIsAnotherOPWithTheSameDate(TableName, data):
+                self.insercao_recusada_por_data_duplicada = True
+                return False, need_CalcularTributacao
             if data > datetime.now(): return False, need_CalcularTributacao
 
             # if TipoDeOperacao in ["Compra", "Venda"]:
-            self.AddRowInCurrentDB(TableNameBruto, [('Data', data),
+            if not self.AddRowInCurrentDB(TableNameBruto, [('Data', data),
                                                     ('Tipo', TipoDeOperacao),
                                                     ('Qqt', int(Qqt_text)),
                                                     ('Preço', float(Preco_text)),
@@ -575,9 +586,10 @@ class DBManager:
                                                     ('CustoDaOperação', TaxaB3+float(Corretagem_text)),
                                                     ('CustoTotal', 'NULL'),
                                                     ('CustoMédio', 'NULL'),
-                                                    ('Resultado', 'NULL')])
+                                                    ('Resultado', 'NULL')]):
+                return False, need_CalcularTributacao
             if 'Fundos Imobiliários' != self.GetSubtipoDeAtivoDeAtivo(ativo):
-                self.AddRowInCurrentDB(TableNameST, [('Data', data),
+                if not self.AddRowInCurrentDB(TableNameST, [('Data', data),
                                                     ('Tipo', TipoDeOperacao),
                                                     ('Qqt', int(Qqt_text)),
                                                     ('Preço', float(Preco_text)),
@@ -589,7 +601,8 @@ class DBManager:
                                                     ('CustoDaOperação', TaxaB3+float(Corretagem_text)),
                                                     ('CustoTotal', 'NULL'),
                                                     ('CustoMédio', 'NULL'),
-                                                    ('Resultado', 'NULL')])
+                                                    ('Resultado', 'NULL')]):
+                    return False, need_CalcularTributacao
             # else:
             #     if TipoDeOperacao == "Desdobramento":
             #         self.AddRowInCurrentDB(TableNameBruto, [('Data', data),
@@ -681,6 +694,7 @@ class DBManager:
                            Par_Direita_text: str,
                            Obs_text: str="",
                            ):
+        self.insercao_recusada_por_data_duplicada = False
         def ThereIsAnotherOPWithTheSameDate(TableName, data):
             Table_Inicial, _ = self.GetDataDB("SELECT rowid, * FROM "+TableName+"¨Bruto")
             if "¨Bolsa" in TableName:
@@ -697,9 +711,10 @@ class DBManager:
                             '¨'+BolsaOuCripto)
             TableNameBruto = TableName+'¨Bruto'
 
-            if (ThereIsAnotherOPWithTheSameDate(TableName, data) or
-                data > datetime.now()
-                ):
+            if ThereIsAnotherOPWithTheSameDate(TableName, data):
+                self.insercao_recusada_por_data_duplicada = True
+                return False, need_CalcularTributacao
+            if data > datetime.now():
                 return False, need_CalcularTributacao
 
             Taxa = 0
@@ -710,7 +725,7 @@ class DBManager:
             if len(MoedaDaTaxa_text)>0: MoedaDaTaxa = MoedaDaTaxa_text
             if len(Conversao_text)>0: Conversao = round(float(Conversao_text),8)
 
-            self.AddRowInCurrentDB(TableNameBruto, [('Observação', Obs_text if Obs_text != '' else " "),
+            if not self.AddRowInCurrentDB(TableNameBruto, [('Observação', Obs_text if Obs_text != '' else " "),
                                                     ('Data', data),
                                                     ('Tipo', TipoDeOperacao),
                                                     ('ParEsquerdo', Par_Esquerda_text),
@@ -719,7 +734,8 @@ class DBManager:
                                                     ('Qqt', round(float(Qqt_text),8)),
                                                     ('Taxa', Taxa),
                                                     ('MoedaDaTaxa', MoedaDaTaxa),
-                                                    ('Conversão', Conversao)])
+                                                    ('Conversão', Conversao)]):
+                return False, need_CalcularTributacao
             self.CalcularCelsAutomatizadas_CriptoRefinado(TableName)
             self.UpdateContaCorrente_Cripto(Corretora)
 
@@ -763,15 +779,18 @@ class DBManager:
         return True, need_CalcularTributacao
 
     def AddDepositoOuSaque(self, Data, Valor, BolsaOuCripto: str, Corretora: str):
+        self.insercao_recusada_por_data_duplicada = False
         # Verificar se já tem movimentação nessa data. Se sim, return False
         def ThereIsAnotherOPWithTheSameDate(TableName, data):
             Table, _ = self.GetDataDB("SELECT rowid, * FROM "+TableName)
             aux = list(filter(lambda x: datetime.strptime(x[1],"%Y-%m-%d %H:%M:%S") == data, Table))
             return len(aux) > 0
         if ThereIsAnotherOPWithTheSameDate("¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq", Data):
+            self.insercao_recusada_por_data_duplicada = True
             return False
         # Adicionar linha nova: (Data, Valor)
-        self.AddRowInCurrentDB("¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq", [('Data', Data),('Valor', Valor)])
+        if not self.AddRowInCurrentDB("¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq", [('Data', Data),('Valor', Valor)]):
+            return False
         self.SortByDate("¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq", BolsaOuCripto)
 
         retorno, _ = self.GetDataDB("SELECT * FROM ¨"+Corretora+"¨"+BolsaOuCripto+"¨DepSaq")
@@ -3221,14 +3240,19 @@ class DBManager:
         self.ModifyDB("CREATE TABLE IF NOT EXISTS "+TableName+" ("+Header+")")
         return True
 
-    def AddRowInCurrentDB(self, TableName, Content):
-        # Proibido duas datas/hora iguais (mesmo segundo) na mesma
+    def AddRowInCurrentDB(self, TableName, Content,
+                          _reinsercao_interna=False):
+        # A DB proíbe duas datas/hora iguais (mesmo segundo) na mesma
         # tabela de registros: sem um critério de ordem entre elas, os
-        # cálculos sequenciais ficam ambíguos. Vale também para quem
-        # insere direto (importação Excel), não só AddOperacao_*.
-        # SortByDate reinsere com nomes de coluna vazios e não passa
-        # por aqui: ele só reordena o que já está na tabela.
-        if TableName.endswith(("¨Bruto", "¨DepSaq")):
+        # cálculos sequenciais ficam ambíguos. Recusar é só não
+        # adicionar e retornar False, sinalizando a causa em
+        # insercao_recusada_por_data_duplicada para a UI tentar +1s;
+        # vale também para quem insere direto (importação Excel),
+        # não só AddOperacao_*. Reinserção interna (SortByDate,
+        # CalcularCelsAutomatizadas) só reescreve o que já está na
+        # tabela, sem registro novo, e passa _reinsercao_interna.
+        self.insercao_recusada_por_data_duplicada = False
+        if not _reinsercao_interna and TableName.endswith(("¨Bruto", "¨DepSaq")):
             datas = [valor for nome, valor in Content if nome == 'Data']
             if datas:
                 def _segundo(valor):
@@ -3241,8 +3265,8 @@ class DBManager:
                 nova_data = _segundo(datas[0])
                 existentes, _ = self.GetDataDB("SELECT Data FROM "+TableName)
                 if any(_segundo(row[0]) == nova_data for row in existentes):
-                    momento = nova_data.strftime("%d/%m/%Y %H:%M:%S") if isinstance(nova_data, datetime) else str(nova_data)
-                    raise ValueError("Há um registro na mesma data.\nVerifique em "+TableName+" no momento "+momento+"\ne tente novamente.")
+                    self.insercao_recusada_por_data_duplicada = True
+                    return False
         # Calcular a quantidade de colunas
         ColCount = ''
         for i in range(len(Content)): ColCount += "?,"
@@ -3254,8 +3278,9 @@ class DBManager:
             if rowcontent[0]=='¨First¨Column¨Disconsider': rowcontent = (Content[item][1],)
             else: rowcontent += (Content[item][1],)
 
-        self.ModifyDB("INSERT INTO "+TableName+" VALUES ("+ColCount+")", rowcontent)
-        return True
+        # False também quando a escrita falha (ModifyDB), sem a flag
+        # de data duplicada: a UI só repete a inserção por duplicata.
+        return self.ModifyDB("INSERT INTO "+TableName+" VALUES ("+ColCount+")", rowcontent) is True
 
     def SortByDate(self, TableName, BolsaOuCripto: str):
         try:
@@ -3295,7 +3320,7 @@ class DBManager:
                 oneRowListOfTuples = []
                 for item in oneRowTupleNotInShape: oneRowListOfTuples.append(('',item))
                 content.append(oneRowListOfTuples)
-            for row in content: self.AddRowInCurrentDB(TableName, row)
+            for row in content: self.AddRowInCurrentDB(TableName, row, _reinsercao_interna=True)
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally: 
@@ -3854,7 +3879,7 @@ class DBManager:
             logger.debug(TableName) # Debug
             for row in content:
                 logger.debug(row) # Debug
-                self.AddRowInCurrentDB(TableName, row)
+                self.AddRowInCurrentDB(TableName, row, _reinsercao_interna=True)
         except Exception as e:
             logger.error(f"{e}, {traceback.format_exception(None, e, e.__traceback__)}")
         finally:
