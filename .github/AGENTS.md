@@ -706,8 +706,7 @@ Esta é a distinção mais importante do processo.
   Funcionais completa** (`tests/functional/db`), **Testes de DB
   Unitários completa** (`tests/unit`, menos `tests/unit/ui`), **Testes
   de UI Funcionais completa** (`tests/functional/ui` menos os básicos)
-  e **Testes de UI Unitários completa** (`tests/unit/ui`; ainda sem
-  testes, roda com relatório vazio até o primeiro entrar).
+  e **Testes de UI Unitários completa** (`tests/unit/ui`).
   Todo `tests/**/test_*.py` cai em exatamente uma partição
   (`tests/unit/test_ci_partitions.py` trava isso); para pôr um arquivo
   nos básicos, acrescentar em `TESTES_BASICOS` — ele sai da partição

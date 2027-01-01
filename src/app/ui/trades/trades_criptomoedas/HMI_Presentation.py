@@ -3,7 +3,7 @@
 Criptomoedas behaviour split into a single concern.
 HMI_Presentation - presentation helpers (inherited by the composition root).
 """
-from PyQt5.QtGui import (QColor, QBrush)
+from PyQt5.QtGui import (QColor, QBrush, QCursor)
 from PyQt5.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
@@ -179,6 +179,57 @@ class HMI_Presentation:
         self.HMI.Table_EstoqueHeader.setColumnWidth(0, SizeCol0)
         self.HMI.Table_EstoqueHeader.setColumnWidth(1, SizeCol1)
 
+        # Clicar em "Moeda" ordena de A a Z e o clique seguinte
+        # alterna para Z a A; clicar em "Estoque" ordena do maior
+        # para o menor e o clique seguinte alterna para o menor
+        # para o maior. O estado recomeça a cada entrada na página.
+        self._estoque_sort_reverse = {0: None, 1: None}
+        self.HMI.Table_EstoqueHeader.setCursor(
+            QCursor(Qt.CursorShape.PointingHandCursor))
+        try:
+            self.HMI.Table_EstoqueHeader.cellClicked.disconnect(
+                self.SortTable_Estoque)
+        except TypeError:
+            pass
+        self.HMI.Table_EstoqueHeader.cellClicked.connect(
+            self.SortTable_Estoque)
+
+
+    def SortTable_Estoque(self, row, col):
+        if col not in (0, 1):
+            return
+        reverse = self._estoque_sort_reverse[col]
+        if reverse is None:
+            # Primeiro clique: Moeda de A a Z, Estoque do maior
+            # para o menor.
+            reverse = (col == 1)
+        else:
+            reverse = not reverse
+        self._estoque_sort_reverse[col] = reverse
+
+        table = self.HMI.Table_Estoque
+        rows = []
+        for i in range(table.rowCount()):
+            rows.append([table.takeItem(i, j)
+                         for j in range(table.columnCount())])
+        # Desempate determinístico por moeda de A a Z, depois a
+        # ordenação pedida (estável) por cima.
+        rows.sort(key=lambda items: items[0].text().casefold())
+        if col == 0:
+            rows.sort(key=lambda items: items[0].text().casefold(),
+                      reverse=reverse)
+        else:
+            rows.sort(key=lambda items: float(
+                items[1].data(Qt.ItemDataRole.UserRole)),
+                reverse=reverse)
+        for i, items in enumerate(rows):
+            for j, item in enumerate(items):
+                table.setItem(i, j, item)
+        # data_40_3 acompanha a ordem exibida.
+        posicao = {items[0].text(): i for i, items in enumerate(rows)}
+        self.data_40_3 = sorted(
+            self.data_40_3, key=lambda item: posicao[str(item[0])])
+
 
     def CreateTable_40_4(self):
         self.HMI.Table_Estoque.setSizeAdjustPolicy(QAbstractScrollArea.AdjustToContents)
@@ -215,6 +266,8 @@ class HMI_Presentation:
 
                 it = self.HMI.Table_Estoque.item(i, j)
                 it = QTableWidgetItem(text)
+                if j == 1:
+                    it.setData(Qt.ItemDataRole.UserRole, item[j])
                 it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 it.setFlags(Qt.ItemFlags(Qt.ItemFlag.ItemIsSelectable))
                 self.HMI.Table_Estoque.setItem(i, j, it)
