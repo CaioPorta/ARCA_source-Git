@@ -14,6 +14,7 @@ from ui.popup import LoadingWindow
 from ui.popup import OperacaoRegistradaComSucesso
 from core.BackgroundProcesses import WorkerThread
 from ui.pages import PAGE_BY_NAME
+from ui.home_and_parameters.insercao_registro import inserir_avancando_segundo
 from src.app.core.logger_setup import logger
 
 
@@ -1075,14 +1076,19 @@ class HMI_PageNavigation:
                         Valor = float(self.TextBox_Valor.text().replace(",","."))*sinal
                         if not self.DBManager.CalcularTributacao_is_running:
                             Corretora = self.ComboBox_Corretoras.currentText().replace(" ","_")
-                            if self.DBManager.AddDepositoOuSaque(Data, Valor, self.BolsaOuCripto, Corretora):
+                            # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar
+                            inseriu, Data = inserir_avancando_segundo(
+                                lambda data: self.DBManager.AddDepositoOuSaque(data, Valor, self.BolsaOuCripto, Corretora),
+                                Data,
+                                lambda: self.DBManager.insercao_recusada_por_data_duplicada)
+                            if inseriu:
                                 self.UpdatePatrimonioRendimento()
                                 self.TextBox_Valor.setText('')
                                 self.OnButtonPressed('Deposito')
                                 self.HMI_Trades.HMI_Trades_Bolsa.CreateTable_24_2()
                                 self.TextBox_Valor.setFocus()
                             else:
-                                MessageBox_Msg1 = QMessageBox.about(self,'Informação','Movimentação não registrada.\nJá tem registro nessa data.')
+                                MessageBox_Msg1 = QMessageBox.about(self,'Informação','Movimentação não registrada.')
                                 self.TextBox_Valor.setFocus()
                         else:
                             MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nTente novamente mais tarde.')
@@ -1151,7 +1157,9 @@ class HMI_PageNavigation:
                                 Corretagem_text = self.TextBox_Corretagem.text()
                                 Obs_text = self.TextBox_Obs.text()
 
-                                result, need_CalcularTributacao = self.DBManager.AddOperacao_Bolsa(Corretora = Corretora,
+                                # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar
+                                (result, need_CalcularTributacao), data = inserir_avancando_segundo(
+                                    lambda data: self.DBManager.AddOperacao_Bolsa(Corretora = Corretora,
                                                                           data = data,
                                                                           Preco_text = Preco_text,
                                                                           Qqt_text = Qqt_text,
@@ -1160,7 +1168,9 @@ class HMI_PageNavigation:
                                                                           TaxaB3_text = TaxaB3_text,
                                                                           Corretagem_text = Corretagem_text,
                                                                           Obs_text = Obs_text
-                                                                          )
+                                                                          ),
+                                    data,
+                                    lambda: self.DBManager.insercao_recusada_por_data_duplicada)
                                 if result:
                                     if need_CalcularTributacao:
                                         # Calcular a tributação devida de ST e de DT
@@ -1179,7 +1189,7 @@ class HMI_PageNavigation:
                                     self.Label_Erro1.setStyleSheet('color: red')
                                     self.Label_Erro1.setFont(self.font12)
                                     self.Label_Erro1.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                                    self.Label_Erro1.setText('Data inválida.\nTalvez já tenha uma operação nesse momento.') # Substitui a string do erro mais provável
+                                    self.Label_Erro1.setText('Não foi possível registrar a operação.\nConfira a data e os valores inseridos.')
                                     self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 4, 1, 3, Qt.AlignmentFlag.AlignRight)
                             else:
                                 MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')
@@ -1255,7 +1265,9 @@ class HMI_PageNavigation:
                                     Corretagem_text = self.TextBox_Corretagem.text()
                                     Obs_text = self.TextBox_Obs.text()
 
-                                    result, need_CalcularTributacao = self.DBManager.AddOperacao_Bolsa(Corretora = Corretora,
+                                    # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar
+                                    (result, need_CalcularTributacao), data = inserir_avancando_segundo(
+                                        lambda data: self.DBManager.AddOperacao_Bolsa(Corretora = Corretora,
                                                                      data = data,
                                                                      Preco_text = Preco_text,
                                                                      Qqt_text = Qqt_text,
@@ -1264,7 +1276,9 @@ class HMI_PageNavigation:
                                                                      TaxaB3_text = TaxaB3_text,
                                                                      Corretagem_text = Corretagem_text,
                                                                      Obs_text = Obs_text
-                                                                     ) # Sempre vai dar bom na criação do ativo
+                                                                     ),
+                                        data,
+                                        lambda: self.DBManager.insercao_recusada_por_data_duplicada) # Sempre vai dar bom na criação do ativo
                                     if need_CalcularTributacao:
                                         # Calcular a tributação devida de ST e de DT
                                         # self.CalcularTributacao() # Via thread
@@ -1463,7 +1477,9 @@ class HMI_PageNavigation:
                                     Par_Esquerda_text = self.TextBox_Par_Esquerda.text()
                                     Par_Direita_text = self.TextBox_Par_Direita.text()
 
-                                    result, need_CalcularTributacao = self.DBManager.AddOperacao_Cripto(Corretora = Corretora,
+                                    # Data já usada: a DB recusa (False) e a UI tenta +1s até aceitar
+                                    (result, need_CalcularTributacao), data = inserir_avancando_segundo(
+                                        lambda data: self.DBManager.AddOperacao_Cripto(Corretora = Corretora,
                                                                                data = data,
                                                                                Qqt_text = Qqt_text,
                                                                                Preco_text = Preco_text,
@@ -1475,7 +1491,9 @@ class HMI_PageNavigation:
                                                                                Conversao_text = Conversao_text,
                                                                                Par_Esquerda_text = Par_Esquerda_text,
                                                                                Par_Direita_text = Par_Direita_text,
-                                                                               )
+                                                                               ),
+                                        data,
+                                        lambda: self.DBManager.insercao_recusada_por_data_duplicada)
                                     if result:
                                         if need_CalcularTributacao:
                                             # Calcular a tributação devida de ST e de DT
@@ -1494,7 +1512,7 @@ class HMI_PageNavigation:
                                         self.Label_Erro1.setStyleSheet('color: red')
                                         self.Label_Erro1.setFont(self.font12)
                                         self.Label_Erro1.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                                        self.Label_Erro1.setText('Data inválida.\nTalvez já tenha uma operação nesse momento.') # Substitui a string do erro mais provável
+                                        self.Label_Erro1.setText('Não foi possível registrar a operação.\nConfira a data e os valores inseridos.')
                                         self.F_GLayout[self.GCount-1].addWidget(self.Label_Erro1, 6, 4, 1, 3, Qt.AlignmentFlag.AlignCenter)
                                 else:
                                     MessageBox_Msg1 = QMessageBox.about(self,'Aviso','Existe outra operação em andamento.\nPode ser que a tabela de cotações\nesteja sendo atualizada\n\nTente novamente mais tarde.')

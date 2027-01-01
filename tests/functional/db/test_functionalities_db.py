@@ -494,6 +494,7 @@ def test_add_deposito_ou_saque_rejects_same_date(window, assure_account_exists):
     assert retorno_assert is True, f"Registro do depósito ou saque (AddDepositoOuSaque): esperado True, observado {retorno_assert!r}"
     retorno_assert = window.DBManager.AddDepositoOuSaque(data, 250.0, "Bolsa", "XP")
     assert retorno_assert is False, f"Registro do depósito ou saque (AddDepositoOuSaque): esperado False, observado {retorno_assert!r}"
+    assert window.DBManager.insercao_recusada_por_data_duplicada is True, f"Sinal de recusa por data duplicada: esperado True, observado {window.DBManager.insercao_recusada_por_data_duplicada!r}"
     logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
@@ -787,6 +788,7 @@ def test_add_operacao_bolsa_rejects_same_date(window, assure_account_exists):
         Obs_text="",
     )
     assert result is False, f"Resultado do registro da operação duplicada: esperado False, observado {result!r}"
+    assert window.DBManager.insercao_recusada_por_data_duplicada is True, f"Sinal de recusa por data duplicada: esperado True, observado {window.DBManager.insercao_recusada_por_data_duplicada!r}"
     logger.info("[OK] The first succeeds and the duplicate is rejected.")
 
 
@@ -918,7 +920,105 @@ def test_add_operacao_cripto_rejects_same_date(window, assure_account_exists, no
         Obs_text="",
     )
     assert result is False, f"Resultado do registro da segunda operação Cripto na mesma data: esperado False, observado {result!r}"
+    assert window.DBManager.insercao_recusada_por_data_duplicada is True, f"Sinal de recusa por data duplicada: esperado True, observado {window.DBManager.insercao_recusada_por_data_duplicada!r}"
     logger.info("[OK] The first succeeds and the duplicate is rejected.")
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_add_row_in_current_db_bolsa_rejects_same_date(window, assure_account_exists):
+    """
+    Direct insertion (AddRowInCurrentDB, the Excel import path) of a
+    second Bolsa record in the same second is refused by the DB:
+    returns False, signals the duplicate date and adds nothing.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora XP de Bolsa não registrada, sem movimento na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `DepSaq` da corretora vazia.
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
+    # <ACTION> Register the broker and insert a movement directly </ACTION>
+    # <RESULT> Both calls succeed and one row is written </RESULT>
+    retorno_assert = window.DBManager.AddCorretora("Bolsa", "XP", "BRL")
+    assert retorno_assert is True, f"Registro da corretora (AddCorretora): esperado True, observado {retorno_assert!r}"
+    data = datetime(2024, 3, 15, 10, 30, 0)
+    retorno_assert = window.DBManager.AddRowInCurrentDB(_dep_saq_table(), [('Data', data), ('Valor', 500.0)])
+    assert retorno_assert is True, f"Inserção direta do primeiro movimento (AddRowInCurrentDB): esperado True, observado {retorno_assert!r}"
+    logger.info("[OK] Both calls succeed and one row is written.")
+    # <ACTION> Insert a second movement in the same second directly </ACTION>
+    # <RESULT> False is returned, the duplicate date is signalled and no second row is written </RESULT>
+    retorno_assert = window.DBManager.AddRowInCurrentDB(_dep_saq_table(), [('Data', data), ('Valor', 250.0)])
+    assert retorno_assert is False, f"Inserção direta do segundo movimento (AddRowInCurrentDB): esperado False, observado {retorno_assert!r}"
+    assert window.DBManager.insercao_recusada_por_data_duplicada is True, f"Sinal de recusa por data duplicada: esperado True, observado {window.DBManager.insercao_recusada_por_data_duplicada!r}"
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table())
+    assert len(rows) == 1, f"Quantidade de movimentos registrados: esperado 1, observado {len(rows)!r}"
+    logger.info("[OK] False is returned, the duplicate date is signalled and no second row is written.")
+
+
+
+@pytest.mark.official_db_risks_to_be_modified
+def test_add_row_in_current_db_cripto_rejects_same_date(window, assure_account_exists):
+    """
+    Direct insertion (AddRowInCurrentDB, the Excel import path) of a
+    second Cripto record in the same second is refused by the DB:
+    returns False, signals the duplicate date and adds nothing.
+
+    Condições iniciais:
+    - Conta de teste existe, sem login.
+    - Internet não é necessária.
+    - Corretora Binance de Cripto não registrada, sem operação na data usada.
+
+    Aspectos técnicos:
+    - Fixture: conta em banco de teste não oficial (reutilizado ou
+      mínimo apagado depois); `login_tester.toml`, cotações
+      substituídas.
+    - Tabela `OPs¨Binance¨Cripto¨Bruto` da corretora vazia (Cripto não
+      tem tabela `DepSaq`; a importação Excel insere no `Bruto`).
+
+    Flags:
+    - `--visual-check`: compatível.
+      - Janela visível no Login com pausa inicial; modal e cotação reais
+        podem interferir.
+    - `--use-official-db`: não compatível.
+      - Escreve nela (seed sem limpeza).
+    - `--no-teardown`: compatível.
+      - Janela fica aberta até fechar manualmente; os demais teardowns
+        rodam, limpezas de fixture antes da espera.
+    """
+    # <ACTION> Register the broker and insert an operation directly </ACTION>
+    # <RESULT> Both calls succeed and one row is written </RESULT>
+    retorno_assert = window.DBManager.AddCorretora("Cripto", "Binance", "USD")
+    assert retorno_assert is True, f"Registro da corretora (AddCorretora): esperado True, observado {retorno_assert!r}"
+    tabela_bruto = f"OPs{_SEP}Binance{_SEP}Cripto{_SEP}Bruto"
+    data = datetime(2024, 3, 15, 10, 30, 0)
+    retorno_assert = window.DBManager.AddRowInCurrentDB(tabela_bruto, [('Observação', ' '), ('Data', data), ('Tipo', 'Compra'), ('ParEsquerdo', 'BTC'), ('ParDireito', 'USD'), ('Preço', 50000.0), ('Qqt', 0.01), ('Taxa', 1.50), ('MoedaDaTaxa', 'USD'), ('Conversão', 1.0)])
+    assert retorno_assert is True, f"Inserção direta da primeira operação (AddRowInCurrentDB): esperado True, observado {retorno_assert!r}"
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + tabela_bruto)
+    assert len(rows) == 1, f"Quantidade de operações registradas após a primeira inserção: esperado 1, observado {len(rows)!r}"
+    logger.info("[OK] Both calls succeed and one row is written.")
+    # <ACTION> Insert a second operation in the same second directly </ACTION>
+    # <RESULT> False is returned, the duplicate date is signalled and no second row is written </RESULT>
+    retorno_assert = window.DBManager.AddRowInCurrentDB(tabela_bruto, [('Observação', ' '), ('Data', data), ('Tipo', 'Compra'), ('ParEsquerdo', 'BTC'), ('ParDireito', 'USD'), ('Preço', 51000.0), ('Qqt', 0.02), ('Taxa', 1.50), ('MoedaDaTaxa', 'USD'), ('Conversão', 1.0)])
+    assert retorno_assert is False, f"Inserção direta da segunda operação (AddRowInCurrentDB): esperado False, observado {retorno_assert!r}"
+    assert window.DBManager.insercao_recusada_por_data_duplicada is True, f"Sinal de recusa por data duplicada: esperado True, observado {window.DBManager.insercao_recusada_por_data_duplicada!r}"
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + tabela_bruto)
+    assert len(rows) == 1, f"Quantidade de operações registradas: esperado 1, observado {len(rows)!r}"
+    logger.info("[OK] False is returned, the duplicate date is signalled and no second row is written.")
 
 
 # %% Review: caminhos novos da independência DB/HMI sem cobertura
