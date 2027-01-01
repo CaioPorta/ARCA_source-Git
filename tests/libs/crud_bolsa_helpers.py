@@ -110,6 +110,12 @@ def selecionar_hora(harness, hora, minuto):
     return window.Button_Relogio.text()
 
 
+
+def selecionar_data_hora(harness, ano, mes, dia, hora, minuto):
+    """Selecionar data e hora nos popups reais; retorna (data, hora)."""
+    return (selecionar_data(harness, ano, mes, dia),
+            selecionar_hora(harness, hora, minuto))
+
 def definir_data_futura(window, ano, mes, dia, hora, minuto):
     """Injetar seleção futura que o calendário não deixa escolher."""
     window.Selecao_Ano = str(ano)
