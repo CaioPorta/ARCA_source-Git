@@ -17,9 +17,8 @@ partição, e um job final agrega os cinco relatórios num dashboard só
 - ``ui-funcional``  ("Testes de UI Funcionais completa"):
   tests/functional/ui inteiro, menos os básicos.
 - ``ui-unitario``   ("Testes de UI Unitários completa"):
-  tests/unit/ui. Hoje ainda não há teste unitário de UI: a partição
-  roda vazia (relatório vazio, sem falhar) e arquivo novo nessa pasta
-  entra automaticamente — e sai do db-unitario.
+  tests/unit/ui. Arquivo novo nessa pasta entra automaticamente —
+  e sai do db-unitario.
 
 Organização da suíte: tests/unit/ é teste unitário (sem HMI, fontes
 simuladas); tests/functional/db/ e tests/functional/ui/ são testes
