@@ -176,6 +176,13 @@ escrito — mesmo que ele "passe".
   `pytestmark = pytest.mark.usefixtures(...)`. Dado que é o próprio
   caso (parâmetro de `parametrize`, payload/assert do cenário) fica no
   teste, inline ou no decorador.
+- **Constante de apoio vai para `tests/libs/constants.py`** (mapas de
+  botão/tipo, colunas de tabela, listas fixas compartilhadas), não
+  inline dentro de helper nem solta no módulo do helper. Helper de uso
+  comum a Bolsa e Cripto (ex.: selecionar data e hora nos popups) vai
+  para `tests/libs/crud_helpers.py`; `crud_bolsa_helpers.py` e
+  `crud_cripto_helpers.py` guardam só o específico de cada página.
+  Imports sempre no topo do arquivo, nunca dentro de função.
 
 ### 2.6 Template de Test Plan
 O Test Plan é a primeira coisa a se fazer quando devemos começar a testar uma nova feature.
