@@ -977,13 +977,14 @@ def test_add_row_in_current_db_cripto_rejects_same_date(window, assure_account_e
     Condições iniciais:
     - Conta de teste existe, sem login.
     - Internet não é necessária.
-    - Corretora Binance de Cripto não registrada, sem movimento na data usada.
+    - Corretora Binance de Cripto não registrada, sem operação na data usada.
 
     Aspectos técnicos:
     - Fixture: conta em banco de teste não oficial (reutilizado ou
       mínimo apagado depois); `login_tester.toml`, cotações
       substituídas.
-    - Tabela `DepSaq` da corretora vazia.
+    - Tabela `OPs¨Binance¨Cripto¨Bruto` da corretora vazia (Cripto não
+      tem tabela `DepSaq`; a importação Excel insere no `Bruto`).
 
     Flags:
     - `--visual-check`: compatível.
@@ -995,20 +996,23 @@ def test_add_row_in_current_db_cripto_rejects_same_date(window, assure_account_e
       - Janela fica aberta até fechar manualmente; os demais teardowns
         rodam, limpezas de fixture antes da espera.
     """
-    # <ACTION> Register the broker and insert a movement directly </ACTION>
+    # <ACTION> Register the broker and insert an operation directly </ACTION>
     # <RESULT> Both calls succeed and one row is written </RESULT>
     retorno_assert = window.DBManager.AddCorretora("Cripto", "Binance", "USD")
     assert retorno_assert is True, f"Registro da corretora (AddCorretora): esperado True, observado {retorno_assert!r}"
+    tabela_bruto = f"OPs{_SEP}Binance{_SEP}Cripto{_SEP}Bruto"
     data = datetime(2024, 3, 15, 10, 30, 0)
-    retorno_assert = window.DBManager.AddRowInCurrentDB(_dep_saq_table("Binance", "Cripto"), [('Data', data), ('Valor', 500.0)])
-    assert retorno_assert is True, f"Inserção direta do primeiro movimento (AddRowInCurrentDB): esperado True, observado {retorno_assert!r}"
+    retorno_assert = window.DBManager.AddRowInCurrentDB(tabela_bruto, [('Observação', ' '), ('Data', data), ('Tipo', 'Compra'), ('ParEsquerdo', 'BTC'), ('ParDireito', 'USD'), ('Preço', 50000.0), ('Qqt', 0.01), ('Taxa', 1.50), ('MoedaDaTaxa', 'USD'), ('Conversão', 1.0)])
+    assert retorno_assert is True, f"Inserção direta da primeira operação (AddRowInCurrentDB): esperado True, observado {retorno_assert!r}"
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + tabela_bruto)
+    assert len(rows) == 1, f"Quantidade de operações registradas após a primeira inserção: esperado 1, observado {len(rows)!r}"
     logger.info("[OK] Both calls succeed and one row is written.")
-    # <ACTION> Insert a second movement in the same second directly </ACTION>
+    # <ACTION> Insert a second operation in the same second directly </ACTION>
     # <RESULT> ValueError is raised and no second row is written </RESULT>
     with pytest.raises(ValueError, match="mesma data"):
-        window.DBManager.AddRowInCurrentDB(_dep_saq_table("Binance", "Cripto"), [('Data', data), ('Valor', 250.0)])
-    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + _dep_saq_table("Binance", "Cripto"))
-    assert len(rows) == 1, f"Quantidade de movimentos registrados: esperado 1, observado {len(rows)!r}"
+        window.DBManager.AddRowInCurrentDB(tabela_bruto, [('Observação', ' '), ('Data', data), ('Tipo', 'Compra'), ('ParEsquerdo', 'BTC'), ('ParDireito', 'USD'), ('Preço', 51000.0), ('Qqt', 0.02), ('Taxa', 1.50), ('MoedaDaTaxa', 'USD'), ('Conversão', 1.0)])
+    rows, _ = window.DBManager.GetDataDB("SELECT * FROM " + tabela_bruto)
+    assert len(rows) == 1, f"Quantidade de operações registradas: esperado 1, observado {len(rows)!r}"
     logger.info("[OK] ValueError is raised and no second row is written.")
 
 
