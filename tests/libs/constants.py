@@ -32,3 +32,10 @@ TIPOS_OPERACAO_CRIPTO_UI = {
 COLUNAS_BRUTO_CRIPTO_DB = (
     "Obs", "Data", "Tipo", "ParEsquerdo", "ParDireito",
     "Preco", "Qqt", "Taxa", "MoedaDaTaxa", "Conversao")
+
+# Colunas da tabela de operações de Cripto como apresentadas na UI
+# (CreateTable_40_2), na ordem exibida. Os valores numéricos são
+# formatados pela UI com '%.8f': até 8 casas depois da vírgula.
+COLUNAS_BRUTO_CRIPTO_UI = (
+    "Data", "Par", "Tipo", "Preço", "Qqt", "Taxa",
+    "Moeda da taxa", "Conversão", "Obs")
