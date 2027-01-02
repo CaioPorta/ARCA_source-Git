@@ -183,6 +183,23 @@ escrito — mesmo que ele "passe".
   para `tests/libs/crud_helpers.py`; `crud_bolsa_helpers.py` e
   `crud_cripto_helpers.py` guardam só o específico de cada página.
   Imports sempre no topo do arquivo, nunca dentro de função.
+- **Split UI/DB nas sequências específicas.** Data, Par, Tipo, Preço,
+  Qqt, Taxa, Moeda da taxa e Conversão vêm da UI
+  (`operacoes_bruto_ui`, valores numéricos com até 8 casas depois
+  da vírgula em Cripto); o resto (resultado, cotação, volume,
+  custo, preço médio) vem do DB. Nunca completar um valor da UI a
+  partir do DB, nem o contrário; estoque vem da UI. Escrita dos
+  passos, no Test Plan e no Test Case:
+  `1. Ação: Registrar RECEIVE 50.55 BRL, preço à 1 BRL, taxa 0 BRL, em 2021-02-07 16:14:16:` /
+  `Check: resultado 0, cotação BRL à 1 BRL, volume 50.55 BRL; estoque 50.55 BRL, custo 50.55 BRL, preço médio 1 BRL.` e
+  `# <ACTION> Registrar RECEIVE 50.55 BRL, preço à 1 BRL, taxa 0 BRL, em 2021-02-07 16:14:16 </ACTION>` /
+  `# <RESULT> Resultado 0, cotação BRL à 1 BRL, volume 50.55 BRL; estoque BRL 50.55 BRL, custo 50.55 BRL, preço médio BRL à 1 BRL </RESULT>`.
+- **Preferência UI × DB.** Quando uma informação pode ser recuperada da
+  UI ou da DB, a preferência é recuperá-la da UI se o teste estiver
+  dentro do contexto UI; senão, recuperá-la da DB. A preferência não
+  autoriza misturar as fontes: valor conferido como UI vem só da UI,
+  valor conferido como DB vem só da DB, sem completar um a partir do
+  outro.
 
 ### 2.6 Template de Test Plan
 O Test Plan é a primeira coisa a se fazer quando devemos começar a testar uma nova feature.
