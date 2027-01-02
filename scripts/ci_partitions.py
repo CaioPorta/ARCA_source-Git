@@ -50,6 +50,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 TESTES_BASICOS = [
     "tests/functional/ui/workflow/test_workflow.py",
     "tests/functional/ui/workflow/test_registros_bolsa_crud_basicos.py",
+    "tests/functional/ui/workflow/test_registros_cripto_crud_basicos.py",
 ]
 
 # Pastas de cada partição completa. "basicos" não tem pasta: é a lista
